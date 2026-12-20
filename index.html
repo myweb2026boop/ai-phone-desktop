@@ -1707,7 +1707,7 @@
     display:block;width:100%;border:0;outline:none;resize:none;background:transparent;
     font-family:inherit;font-size:calc(var(--s) * var(--fs,1) * 14.5);line-height:1.5;color:#141416;
     padding:calc(var(--s) * 9) calc(var(--s) * 14) calc(var(--s) * 14);
-    min-height:calc(var(--s) * 104);overflow:hidden;
+    min-height:calc(var(--s) * 104);height:calc(var(--s) * 148);overflow-y:auto;-webkit-overflow-scrolling:touch;
   }
   .ad-ta::placeholder{color:#c2c2ca}
   .ad-flist{border-top:1px solid #f4f4f6}
@@ -5755,8 +5755,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 #crBody .kr-tip{text-align:center;font-size:12.5px;color:#9a9aa1;padding:9px 0;margin:2px auto;letter-spacing:.2px}
 .message-wrapper.sent .message-bubble .bubble-zh.kzh-show{display:block !important;opacity:.55}
 /* 生成回复：输入中提示 / 房间内提示条 */
-#crTyping{position:absolute;left:52px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:95;display:none;align-items:center;gap:5px;background:#fff;border-radius:14px;padding:7px 12px;box-shadow:0 3px 12px rgba(0,0,0,.09);border:1px solid #efeff1;font-size:12.5px;color:#8a8a92;pointer-events:none}
-#crTyping.on{display:flex}
+#crTyping{display:none !important}
+#chat-room-screen #chat-room-header-default .title-container .title.typing{color:#8a8a92 !important;-webkit-text-fill-color:#8a8a92 !important;font-weight:500 !important;animation:crtpulse 1.3s ease-in-out infinite}
+@keyframes crtpulse{0%,100%{opacity:1}50%{opacity:.55}}
 #crTyping i{width:5px;height:5px;border-radius:50%;background:#a6a6ae;display:block;animation:crtdot 1.1s infinite ease-in-out}
 #crTyping i:nth-child(2){animation-delay:.16s}
 #crTyping i:nth-child(3){animation-delay:.32s}
@@ -8767,14 +8768,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     function closeEditor() { edit.classList.remove('open'); }
 
     function fitInfo() {
+      /* iOS 上输入过程中改动 textarea 高度会让键盘退格失效，这里只负责恢复默认滚动，不再改高度 */
       var ta = document.getElementById('adInfo');
       if (!ta) return;
-      ta.style.height = 'auto';
-      var min = parseFloat(getComputedStyle(ta).minHeight) || 0;
-      var cap = Math.round((window.innerHeight || 800) * 0.62);
-      var h = Math.max(min, ta.scrollHeight);
-      ta.style.height = Math.min(h, cap) + 'px';
-      ta.style.overflowY = h > cap ? 'auto' : 'hidden';
+      ta.style.height = '';
+      ta.style.overflowY = 'auto';
     }
 
     function compress(file, cb) {
@@ -8837,7 +8835,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       e.target.value = '';
     });
 
-    document.getElementById('adInfo').addEventListener('input', fitInfo);
 
     document.getElementById('adFileRow').addEventListener('click', function () {
       document.getElementById('adFileInput').click();
@@ -9521,15 +9518,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
       clearTimeout(crToastEl._t);
       crToastEl._t = setTimeout(function () { crToastEl.classList.remove('on'); }, 2200);
     }
-    var crTypingEl = null;
+    /* 微信式：角色生成回复时，顶栏备注（名字）变成「对方正在输入中…」，结束后恢复原名 */
     function paintTyping(on) {
-      if (!crTypingEl) {
-        crTypingEl = document.createElement('div');
-        crTypingEl.id = 'crTyping';
-        crTypingEl.innerHTML = '<i></i><i></i><i></i><span>对方正在输入…</span>';
-        room.appendChild(crTypingEl);
+      if (!nameEl) return;
+      if (on) {
+        nameEl.textContent = '对方正在输入中…';
+        nameEl.classList.add('typing');
+      } else {
+        nameEl.classList.remove('typing');
+        if (cur) paintSub(cur);
       }
-      crTypingEl.classList.toggle('on', !!on);
     }
     function reply() {
       if (!window.CharAPI || !window.CharAPI.ready()) { qToast('还没连 API，先去「设置 → API」里填写'); return; }
@@ -10025,6 +10023,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     function killAnySel() {
       try {
+        if (isEditingField(null)) return;
         clearTimeout(killAnySel._t);
         killAnySel._t = setTimeout(function () {
           var sel = window.getSelection && window.getSelection();
@@ -10039,13 +10038,21 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     document.addEventListener('selectionchange', killAnySel);
     var selHoldTimer = null;
+    function isEditingField(el) {
+      try {
+        var ae = document.activeElement;
+        if (ae && ae.closest && ae.closest('input,textarea,[contenteditable="true"]')) return true;
+        if (el && el.closest && el.closest('input,textarea,[contenteditable="true"]')) return true;
+      } catch (e) {}
+      return false;
+    }
     document.addEventListener('touchstart', function (e) {
-      var t = e.target;
-      if (t && t.closest && t.closest('input,textarea,[contenteditable="true"]')) return;
+      if (isEditingField(e.target)) return;
       killSysSel();
       clearInterval(selHoldTimer);
       var t0 = Date.now();
       selHoldTimer = setInterval(function () {
+        if (isEditingField(null)) { clearInterval(selHoldTimer); return; }
         killSysSel();
         try { var s2 = window.getSelection && window.getSelection(); if (s2 && s2.rangeCount) { var an = s2.anchorNode; var ael = an && (an.nodeType === 1 ? an : an.parentElement); if (!(ael && ael.closest && ael.closest('input,textarea,[contenteditable="true"]'))) { s2.removeAllRanges(); } } } catch (e2) {}
         if (Date.now() - t0 > 1800) clearInterval(selHoldTimer);
