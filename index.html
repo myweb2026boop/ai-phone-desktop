@@ -6093,7 +6093,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-sd-nav{display:flex;align-items:center;gap:10px;min-height:48px}
 .fd-sd-cover{width:50px;height:50px;border-radius:14px;object-fit:cover;background:#eceef1;flex:0 0 auto}
 .fd-sd-nm{font-size:16.5px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fd-sd-meta{background:#fff;margin:10px 12px 0;padding:12px 14px;border-radius:16px;box-shadow:0 2px 10px rgba(20,24,40,.04)}
+.fd-sd-meta{background:#fff;margin:10px 12px 14px;padding:12px 14px;border-radius:16px;box-shadow:0 2px 10px rgba(20,24,40,.04)}
 .fd-sd-stats{display:flex;gap:12px;font-size:12px;color:#7c8089;margin-top:6px}
 .fd-sd-stats b{color:#ff8a00}
 .fd-sd-notice{font-size:12px;color:#8a8f98;margin-top:10px;padding-top:9px;border-top:1px solid #f1f2f4;line-height:1.55}
@@ -6234,6 +6234,40 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-addr-item .ops{display:flex;gap:10px;font-size:12px;color:#8a8f98;flex:0 0 auto}
 .fd-addr-item .ops b{color:#e5484d;font-weight:500}
 .fd-about{font-size:12px;color:#9a9da5;line-height:1.65;padding:6px 6px 0}
+/* 优惠券 / 支付 / 代付 / 评价 */
+.fd-coupon-row{display:flex;align-items:center;gap:9px;margin-top:11px;padding-top:11px;border-top:1px dashed #eceef1}
+.fd-coupon-tag{width:22px;height:22px;border-radius:7px;background:#fff1e8;color:#ff5a00;font-size:11.5px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+.fd-coupon-row .fx1 b{display:block;font-size:12.5px;color:#3e4148;font-weight:700;line-height:1.3}
+.fd-coupon-row .fx1 span{display:block;font-size:10.5px;color:#9a9da5;margin-top:2px}
+.fd-coupon-btn{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#fff;background:#ff5a00;border-radius:12px;padding:4px 10px;cursor:pointer}
+.fd-coupon-btn.got{background:#f1f2f4;color:#9a9da5}
+.fd-pays{display:flex;flex-direction:column}
+.fd-pay{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid #f3f4f6;font-size:14px;cursor:pointer}
+.fd-pay:last-child{border-bottom:0}
+.fd-radio{width:17px;height:17px;border-radius:50%;border:1.5px solid #cfd2d9;flex:0 0 auto;position:relative}
+.fd-pay.on .fd-radio{border-color:#ffb000}
+.fd-pay.on .fd-radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#ffb000}
+.fd-pay-tip{margin-left:auto;font-size:11px;color:#9a9da5}
+.fd-friends{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f3f4f6}
+.fd-friend{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:18px;background:#f5f6f8;border:1.5px solid transparent;font-size:12.5px;font-weight:600;cursor:pointer;max-width:100%}
+.fd-friend .av{width:24px;height:24px;border-radius:50%;background:#e7e9ee center/cover no-repeat;display:grid;place-items:center;font-size:11px;color:#777c86;font-weight:700;flex:0 0 auto}
+.fd-friend span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:96px}
+.fd-friend.on{border-color:#ffb000;background:#fff9e3;color:#7a5200}
+.fd-pay-empty{font-size:12px;color:#9a9da5;margin-top:9px;line-height:1.5}
+.fd-paycard .fd-pay-top{display:flex;align-items:center;gap:10px}
+.fd-pay-ic{width:32px;height:32px;border-radius:10px;background:#fff3cc;color:#b26b00;font-weight:800;font-size:14px;display:grid;place-items:center;flex:0 0 auto}
+.fd-pay-sub{font-size:11.5px;color:#9a9da5;margin-top:3px}
+.fd-pay-st{font-size:12px;font-weight:700;flex:0 0 auto}
+.fd-pay-st.pending{color:#ff8a00}
+.fd-pay-st.paid{color:#18a058}
+.fd-pay-st.rejected{color:#e5484d}
+.fd-btn.ghost{background:#fff;color:#4b4f57;border:1px solid #e2e4e8;margin-bottom:10px}
+.fd-btn.dark.mt10{margin-top:10px}
+.fd-urge{display:inline-block;margin-top:7px;font-size:11.5px;color:#b26b00;background:#fff4d6;border-radius:10px;padding:3px 10px;cursor:pointer}
+.fd-stars{display:flex;gap:8px;font-size:26px;color:#e3e5ea;line-height:1;margin:2px 0 12px}
+.fd-stars b{cursor:pointer;font-weight:400}
+.fd-stars b.on{color:#ffb000}
+.fd-review-tx{font-size:13px;color:#3e4148;line-height:1.6;margin-top:4px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -9726,6 +9760,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       }
     }
     function push(msg) { pushTo(cur, msg); }
+    window.__chatPush = pushTo;
 
     function personaPrompt(c) {
       if (!c) return '';
@@ -20341,18 +20376,94 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function favs(){ var a = load('favs', []); return Array.isArray(a) ? a : []; }
   function toggleFav(id){ var a = favs(); var i = a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id); save('favs', a); }
   function searches(){ var a = load('searches', []); return Array.isArray(a) ? a : []; }
-  function toast(msg){
+  function coupons(){ var a = load('coupons', []); return Array.isArray(a) ? a : []; }
+  function couponOf(st){ var thr = Math.ceil(st.lo + 6); return {label:'满'+thr+'减5', thr:thr, off:5}; }
+  function couponDiscount(st, sub){ if(!st || coupons().indexOf(st.id) < 0) return 0; return sub >= couponOf(st).thr ? couponOf(st).off : 0; }
+  function charList(){
+    try { var d = JSON.parse(localStorage.getItem('addr.data') || '{}'); var cs = d && d.char; return Array.isArray(cs) ? cs.filter(function(c){ return c && c.name; }) : []; } catch(e){ return []; }
+  }
+  function findChar(nm){ var cs = charList(); for(var i=0;i<cs.length;i++) if(cs[i].name === nm) return cs[i]; return null; }
+  function charAvatarInner(c, nm){
+    var av = c && c.avatar;
+    if(av) return '<span class="av" style="background-image:url(&quot;'+esc(av)+'&quot;)"></span>';
+    return '<span class="av">'+esc(String(nm||'?').slice(0,1))+'</span>';
+  }
+  function chatContextOf(name){
+    try {
+      var m = JSON.parse(localStorage.getItem('chat.msgs') || '{}')[name] || [];
+      return m.slice(-12).map(function(x){ return (x.t === 'u' ? '用户：' : '你：') + String(x.text || ''); }).join('\n');
+    } catch(e){ return ''; }
+  }
+  function buildPaySys(name){
+    var c = findChar(name);
+    var bits = ['你现在扮演「'+name+'」，用第一人称；严格遵守角色卡、世界书和聊天记忆，不要 OOC，不要跳出角色，不要说自己是 AI。'];
+    if(c){
+      var a = [];
+      if(c.gender) a.push('性别'+c.gender);
+      if(c.age) a.push('年龄'+c.age);
+      if(c.role) a.push('身份'+c.role);
+      if(a.length) bits.push(a.join('，')+'。');
+      if(c.info) bits.push('角色设定：\n'+String(c.info));
+    }
+    var ctx = chatContextOf(name);
+    if(ctx) bits.push('【最近聊天记录】\n'+ctx);
+    try { if(window.__bookBlock) bits.push(window.__bookBlock(ctx, name)); } catch(e){}
+    return bits.filter(Boolean).join('\n\n');
+  }
+  function toast(msg, dur){
     var el = document.getElementById('foodToast');
     if(!el){ el = document.createElement('div'); el.id='foodToast'; el.className='life-toast'; document.body.appendChild(el); }
     el.textContent = msg; el.classList.add('on');
-    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, 1600);
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, dur || 1600);
   }
   function statusOf(o){
+    if(o.cancelled) return {t:'已取消', done:true, step:-1, cancelled:true};
+    if(o.payMode === 'daifu' && o.payStatus === 'pending') return {t:'等待'+o.payBy+'代付', done:false, step:0, waitingPay:true};
+    if(o.payMode === 'daifu' && o.payStatus === 'rejected') return {t:'代付未完成', done:false, step:0, payFailed:true};
     if(o.done) return {t:'已送达', done:true, step:3};
     var el = Date.now() - o.ts;
     if(el < 60000) return {t:'商家已接单', done:false, step:1};
     if(el < 180000) return {t:'骑手取餐中', done:false, step:2};
     return {t:'配送中', done:false, step:2};
+  }
+  function saveOrder(o){
+    var os = orders();
+    for(var i=0;i<os.length;i++) if(os[i].id === o.id){ os[i] = o; break; }
+    save('orders', os); updateFoodPreview();
+  }
+  function sendDaifuRequest(order, remind){
+    var c = findChar(order.payBy);
+    if(!c){ toast('找不到代付角色，请先去 Address 添加'); return; }
+    if(window.__chatAddRow) window.__chatAddRow({n:c.name, av:c.avatar||'', role:c.role||''});
+    var sum = order.items.map(function(x){ return x.name+' × '+x.qty; }).join('、');
+    var msg = remind ? ('外卖还没付款呢，能不能帮我代付一下～ '+order.storeName+'，一共 ¥'+Number(order.total).toFixed(1)+'。')
+                     : ('我点了外卖，想请你帮我代付一下～ '+order.storeName+'：'+sum+'，一共 ¥'+Number(order.total).toFixed(1)+'。');
+    if(window.__chatPush) window.__chatPush(c.name, {t:'u', text:msg, ts:Date.now(), payOrder:order.id});
+    if(!window.CharAPI || !window.CharAPI.ready()){
+      toast('已发出代付请求（还没连 API，TA 暂时无法回复）');
+      return;
+    }
+    toast('已发出代付请求，等待 '+c.name+' 回复…');
+    var sys = buildPaySys(c.name);
+    var ask = '【当前场景】user 在聊天里给你发来一条外卖代付请求：「'+msg+'」\n订单：'+order.storeName+'，'+sum+'，金额 ¥'+Number(order.total).toFixed(1)+'。\n请以你的角色身份、结合你对 user 的态度，自然决定愿不愿意帮 TA 代付，并回复 TA。\n输出格式要求：第一行只输出 <pay>yes</pay> 或 <pay>no</pay> 其中一个标签（愿意代付用 yes，拒绝或表示没法代付用 no）；第二行起输出你要对 user 说的话，口语自然，1-3 句，只输出对话本身，不要解释标签或规则。';
+    window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:ask}], null, null).then(function(j){
+      var raw = ''; try { raw = j.choices[0].message.content || ''; } catch(e){}
+      var yes = /<pay>\s*yes\s*<\/pay>/i.test(raw);
+      var no = /<pay>\s*no\s*<\/pay>/i.test(raw);
+      var reply = String(raw).replace(/<pay>\s*(yes|no)\s*<\/pay>/ig, '').trim();
+      if(!reply) reply = yes ? '好，我帮你付。' : '这次不太方便，抱歉。';
+      if(window.__chatPush) window.__chatPush(c.name, {t:'c', text:reply, ts:Date.now()});
+      var os = orders();
+      for(var i=0;i<os.length;i++) if(os[i].id === order.id){
+        if(os[i].payStatus === 'pending'){
+          os[i].payStatus = yes ? 'paid' : 'rejected';
+          if(yes) os[i].payTs = Date.now();
+        }
+      }
+      save('orders', os); updateFoodPreview();
+      if(F.view === 'orderDetail' && F.orderId === order.id) renderFood(true);
+      toast(yes ? (c.name + ' 已帮你代付') : (c.name + ' 暂时没有代付'), 1900);
+    }).catch(function(){ toast('代付请求已发出，回复生成失败'); });
   }
   function updateFoodPreview(){
     var prev = document.getElementById('cacFoodPrev'), tm = document.getElementById('cacFoodTime');
@@ -20514,7 +20625,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var h = '<div class="fd-sd-top"><div class="fd-sd-nav"><div class="fd-back" data-fdback>'+IC.back+'</div>'+
       '<img class="fd-sd-cover" src="'+esc(storeCover(cs))+'" alt=""><div class="fx1" style="min-width:0"><div class="fd-sd-nm">'+esc(st.name)+'</div><div class="fd-store-rate" style="margin-top:2px"><span class="fd-star">★ '+esc(st.rating)+'</span><span>月售 '+salesText(cs)+'</span><span>'+st.mins+' 分钟</span><span>'+esc(st.km)+'</span></div></div>'+
       '<div class="fd-fav'+(isFav?' on':'')+'" data-fav="'+esc(st.id)+'">'+IC.heart+'</div></div></div>';
-    h += '<div class="fd-sd-meta"><div class="fd-store-tags">'+st.tags.map(function(t){ return '<span class="fd-tag">'+esc(t)+'</span>'; }).join('')+'<span class="fd-tag">起送 ¥'+Math.ceil(st.lo+6)+'</span><span class="fd-tag">配送 ¥'+st.fee+'</span><span class="fd-tag">打包 ¥'+st.pack+'</span></div>'+
+    var cp = couponOf(st), gotCp = coupons().indexOf(st.id) >= 0;
+    h += '<div class="fd-sd-meta"><div class="fd-store-tags">'+st.tags.map(function(t){ return '<span class="fd-tag">'+esc(t)+'</span>'; }).join('')+'<span class="fd-tag">起送 ¥'+cp.thr+'</span><span class="fd-tag">配送 ¥'+st.fee+'</span><span class="fd-tag">打包 ¥'+st.pack+'</span></div>'+
+      '<div class="fd-coupon-row"><span class="fd-coupon-tag">券</span><div class="fx1"><b>'+esc(cp.label)+' 店铺券</b><span>商品小计满 ¥'+cp.thr+' 可用，减 ¥'+cp.off+'</span></div><b class="fd-coupon-btn'+(gotCp?' got':'')+'" data-coupon="'+esc(st.id)+'">'+(gotCp?'已领取':'领取')+'</b></div>'+
       '<div class="fd-sd-notice">菜品图片与菜名来自 TheMealDB 公开菜谱接口，点击菜品可查看真实做法。</div></div>';
     var hot = cs.meals.slice().sort(function(a,b){ return b.sales-a.sales; }).slice(0,5);
     var show = F.menuGroup==='hot' ? hot : cs.meals;
@@ -20529,9 +20642,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function cartBarHtml(){
     var st = storeMeta(F.storeId); if(!st) return '';
     var items = cartOf(F.storeId), cnt = cartCount(items), sub = cartSubtotal(items);
-    var total = cnt ? (sub + st.pack + st.fee) : 0;
+    var disc = cnt ? couponDiscount(st, sub) : 0;
+    var total = cnt ? (sub + st.pack + st.fee - disc) : 0;
     return '<div class="fd-cartbar"><div class="fd-cart-ic" id="fdCartOpen">'+IC.cart+(cnt?'<span class="fd-cart-badge">'+cnt+'</span>':'')+'</div>'+
-      '<div class="fd-cart-tx">'+(cnt?'<div class="fd-cart-total">¥'+Math.round(sub*100)/100+'</div><div class="fd-cart-fee">另需打包 ¥'+st.pack+' · 配送 ¥'+st.fee+'</div>':'<div class="fd-cart-empty">购物车是空的</div><div class="fd-cart-fee">起送 ¥'+Math.ceil(st.lo+6)+'</div>')+'</div>'+
+      '<div class="fd-cart-tx">'+(cnt?'<div class="fd-cart-total">¥'+Math.round(sub*100)/100+'</div><div class="fd-cart-fee">'+(disc?'已用券 -¥'+disc+' · ':'')+'打包 ¥'+st.pack+' · 配送 ¥'+st.fee+'</div>':'<div class="fd-cart-empty">购物车是空的</div><div class="fd-cart-fee">起送 ¥'+Math.ceil(st.lo+6)+'</div>')+'</div>'+
       '<button class="fd-cart-go'+(cnt?'':' dis')+'" id="fdCheckoutBtn">'+(cnt?'去结算 ¥'+Math.round(total*100)/100:'去结算')+'</button></div>';
   }
 
@@ -20544,7 +20658,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var st = storeMeta(F.storeId), items = cartOf(F.storeId);
     if(!st || !items.length) return emptyHtml(IC.cart,'购物车是空的','先去店里选点吃的吧','fdGoHome','返回首页');
     var ad = addrOf(F.addrId);
-    var sub = cartSubtotal(items), total = Math.round((sub + st.pack + st.fee)*100)/100;
+    var sub = cartSubtotal(items), disc = couponDiscount(st, sub);
+    var total = Math.round((sub + st.pack + st.fee - disc)*100)/100;
+    var payMode = F.payMode || 'online';
+    var cs = charList();
     var h = '<div class="fd-page">';
     h += '<div class="fd-card"><div class="fd-addr-row" data-go="address"><span>'+IC.pinS+'</span><div class="fx1">'+(ad?'<div class="fd-addr-nm">'+esc(ad.name)+' · '+esc(ad.phone)+'</div><div class="fd-addr-tx">'+esc(ad.addr)+'</div>':'<div class="fd-addr-ph">请添加收货地址</div>')+'</div>'+IC.chev+'</div></div>';
     h += '<div class="fd-card"><div class="fd-h">'+esc(st.name)+'</div>';
@@ -20556,21 +20673,37 @@ You are a professional fiction writer and actor. You are currently playing a cha
       '<span class="fd-chip'+(F.timeLabel==='立即配送'?' on':'')+'" data-time="立即配送">立即配送</span>'+
       '<span class="fd-chip'+(F.timeLabel==='30分钟后'?' on':'')+'" data-time="30分钟后">30分钟后</span>'+
       '<span class="fd-chip'+(F.timeLabel==='60分钟后'?' on':'')+'" data-time="60分钟后">60分钟后</span></div>'+
-      '<div style="height:12px"></div><input class="fd-in" id="fdNote" placeholder="备注：口味、忌口、放门口等" maxlength="60" value="'+esc(F.checkoutNote)+'" autocomplete="off"></div>';
+      '<div style="height:12px"></div><input class="fd-in" id="fdNote" placeholder="备注：口味、忌口、放门口等" maxlength="60" value="'+esc(F.checkoutNote)+'" autocomplete="off">'+
+      '<div class="fd-h" style="margin-top:14px">餐具份数</div><div class="fd-chips">'+['无需餐具','1份','2份','3份'].map(function(c){ return '<span class="fd-chip'+((F.cutlery||'1份')===c?' on':'')+'" data-cutlery="'+c+'">'+c+'</span>'; }).join('')+'</div></div>';
     h += '<div class="fd-card"><div class="fd-h">费用明细</div>'+
       '<div class="fd-sum"><span>商品小计</span><span>¥'+sub.toFixed(1)+'</span></div>'+
       '<div class="fd-sum"><span>打包费</span><span>¥'+st.pack.toFixed(1)+'</span></div>'+
       '<div class="fd-sum"><span>配送费</span><span>¥'+st.fee.toFixed(1)+'</span></div>'+
+      (disc?'<div class="fd-sum" style="color:#ff5a00"><span>店铺券（'+esc(couponOf(st).label)+'）</span><span>-¥'+disc.toFixed(1)+'</span></div>':'')+
       '<div class="fd-sum total"><span>合计</span><b>¥'+total.toFixed(1)+'</b></div></div>';
-    h += '<button class="fd-btn'+(ad?'':' dis')+'" id="fdSubmitOrder">提交订单 ¥'+total.toFixed(1)+'</button>';
-    h += '<div class="fd-about">提交后将生成真实本地订单，可在「订单」中查看进度。</div></div>';
+    h += '<div class="fd-card"><div class="fd-h">支付方式</div><div class="fd-pays">'+
+      '<div class="fd-pay'+(payMode==='online'?' on':'')+'" data-pay="online"><span class="fd-radio"></span><span>在线支付</span></div>'+
+      '<div class="fd-pay'+(payMode==='daifu'?' on':'')+'" data-pay="daifu"><span class="fd-radio"></span><span>找TA代付</span><span class="fd-pay-tip">发给角色替你先付</span></div></div>';
+    if(payMode === 'daifu'){
+      if(cs.length){
+        h += '<div class="fd-friends">'+cs.map(function(c){ return '<div class="fd-friend'+(F.payChar===c.name?' on':'')+'" data-paychar="'+esc(c.name)+'">'+charAvatarInner(c,c.name)+'<span class="nm">'+esc(c.name)+'</span></div>'; }).join('')+'</div>';
+      } else {
+        h += '<div class="fd-pay-empty">Address 里还没有角色，先添加角色才能发起代付。</div>';
+      }
+    }
+    h += '</div>';
+    h += '<button class="fd-btn'+(ad?'':' dis')+'" id="fdSubmitOrder">'+(payMode==='daifu'?'发起代付 ¥'+total.toFixed(1):'提交订单 ¥'+total.toFixed(1))+'</button>';
+    h += '<div class="fd-about">提交后会生成保存在本机的订单；选择「找TA代付」会把代付请求发到你和该角色的聊天里，由角色真实回复决定是否代付。</div></div>';
     return h;
   }
   function bodyOrders(){
     var os = orders();
     if(!os.length) return emptyHtml(IC.order,'还没有订单','去首页点一份吧','fdGoHome','去点餐');
-    var h = '<div class="fd-page">';
-    os.forEach(function(o){
+    var tab = F.orderTab || 'all';
+    var show = os.filter(function(o){ if(tab === 'ongoing') return !o.done && !o.cancelled; if(tab === 'done') return o.done || o.cancelled; return true; });
+    var h = '<div class="fd-page"><div class="fd-chips" style="margin:2px 0 4px">'+[['all','全部'],['ongoing','进行中'],['done','已完成']].map(function(x){ return '<span class="fd-chip'+(tab===x[0]?' on':'')+'" data-ordertab="'+x[0]+'">'+x[1]+'</span>'; }).join('')+'</div>';
+    if(!show.length) h += emptyHtml(IC.order, tab==='ongoing'?'没有进行中的订单':'还没有已完成的订单', tab==='ongoing'?'去首页点一份吧':'完成一次点餐后会显示在这里');
+    show.forEach(function(o){
       var stt = statusOf(o);
       h += '<div class="fd-order" data-order="'+esc(o.id)+'"><div class="fd-order-top"><span class="fd-order-nm">'+esc(o.storeName)+'</span><span class="fd-order-st'+(stt.done?' done':'')+'">'+esc(stt.t)+'</span></div>'+
         '<div class="fd-order-items"><img class="fd-order-thumb" src="'+esc(o.items[0]?o.items[0].img:'')+'" alt=""><div class="fd-order-sub">'+esc(o.items.map(function(x){ return x.name+' × '+x.qty; }).join('、'))+'<br>'+esc(dayName(o.ts)+' '+hm(o.ts))+'</div></div>'+
@@ -20584,8 +20717,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(!o) return emptyHtml(IC.order,'订单不存在','返回订单列表看看','fdGoOrders','查看订单');
     var st = storeMeta(o.storeId) || {mins:30, name:o.storeName};
     var stt = statusOf(o);
+    var pause = stt.waitingPay || stt.payFailed || stt.cancelled;
+    var activeStep = pause ? -1 : stt.step;
     var etaTs = o.ts + (st.mins||30)*60000;
-    var eta = (stt.done && o.receiveTs) ? '已于 '+hm(o.receiveTs)+' 送达' : ('预计 '+hm(etaTs)+' 送达');
+    var eta = o.cancelled ? '订单已取消' : (stt.waitingPay || stt.payFailed ? '完成支付后商家开始备餐' : ((stt.done && o.receiveTs) ? '已于 '+hm(o.receiveTs)+' 送达' : ('预计 '+hm(etaTs)+' 送达')));
     var steps = [
       ['订单已提交','订单信息已发送给商家'],
       ['商家已接单','商家正在为你备餐'],
@@ -20593,21 +20728,53 @@ You are a professional fiction writer and actor. You are currently playing a cha
       ['已送达','感谢使用，请确认收货']
     ];
     var h = '<div class="fd-track">';
-    h += '<div class="fd-track-card"><div class="fd-track-st">'+esc(stt.t)+'</div><div class="fd-track-eta">'+esc(eta)+'</div><div class="fd-steps">';
-    steps.forEach(function(s, i){
-      h += '<div class="fd-step-row'+(i<=stt.step?' on':'')+'"><span class="fd-step-dot"></span><div><div class="fd-step-t">'+esc(s[0])+'</div><div class="fd-step-m">'+esc(s[1])+'</div></div></div>';
+    h += '<div class="fd-track-card"><div class="fd-track-st">'+esc(stt.t)+'</div><div class="fd-track-eta">'+esc(eta)+'</div>';
+    if(!o.done && !pause && stt.step >= 1) h += '<div class="fd-urge" id="fdUrge">'+(o.urged?'已催单 · 再催一次':'催一催 · 让商家加急')+'</div>';
+    h += '<div class="fd-steps">';
+    steps.forEach(function(x, idx){
+      h += '<div class="fd-step-row'+(idx<=activeStep?' on':'')+'"><span class="fd-step-dot"></span><div><div class="fd-step-t">'+esc(x[0])+'</div><div class="fd-step-m">'+esc(x[1])+'</div></div></div>';
     });
     h += '</div></div>';
-    h += '<div class="fd-card"><div class="fd-addr-row" style="cursor:default"><span>'+IC.pinS+'</span><div class="fx1"><div class="fd-addr-nm">'+esc(o.addr.name)+' · '+esc(o.addr.phone)+'</div><div class="fd-addr-tx">'+esc(o.addr.addr)+'</div></div></div>'+(o.note?'<div class="fd-addr-tx" style="margin-top:8px">备注：'+esc(o.note)+'</div>':'')+'</div>';
+    h += '<div class="fd-card"><div class="fd-addr-row" style="cursor:default"><span>'+IC.pinS+'</span><div class="fx1"><div class="fd-addr-nm">'+esc(o.addr.name)+' · '+esc(o.addr.phone)+'</div><div class="fd-addr-tx">'+esc(o.addr.addr)+'</div></div></div>'+(o.note?'<div class="fd-addr-tx" style="margin-top:8px">备注：'+esc(o.note)+'</div>':'')+(o.cutlery?'<div class="fd-addr-tx" style="margin-top:6px">餐具：'+esc(o.cutlery)+'</div>':'')+'</div>';
+
+    if(o.payMode === 'daifu'){
+      var pst = o.payStatus==='paid' ? '已代付' : (o.payStatus==='rejected' ? '已婉拒' : '待代付');
+      h += '<div class="fd-card fd-paycard"><div class="fd-pay-top"><span class="fd-pay-ic">代</span><div class="fx1"><div class="fd-h" style="margin:0">请 '+esc(o.payBy)+' 代付</div><div class="fd-pay-sub">¥'+Number(o.total).toFixed(1)+' · '+pst+(o.payTs?' · '+hm(o.payTs):'')+'</div></div><span class="fd-pay-st '+(o.payStatus||'pending')+'">'+pst+'</span></div>';
+      if(stt.waitingPay || stt.payFailed){
+        h += '<div style="display:flex;gap:8px;margin-top:10px"><button class="fd-btn sm dark" id="fdUrgePay" style="flex:1;margin:0">'+(o.payUrged?'再催一次':'催一催')+'</button><button class="fd-btn sm" id="fdPaySelf" style="flex:1;margin:0">我自己支付</button></div>';
+      }
+      h += '</div>';
+    }
+
     h += '<div class="fd-card"><div class="fd-h">'+esc(o.storeName)+'</div>';
     o.items.forEach(function(x){
       h += '<div class="fd-co-item"><img src="'+esc(x.img)+'" alt=""><div class="nm"><b>'+esc(x.name)+'</b><span>'+esc(x.spec)+' × '+x.qty+'</span></div><span class="pr">¥'+(x.price*x.qty).toFixed(1)+'</span></div>';
     });
-    h += '<div class="fd-sum" style="margin-top:6px"><span>打包费 + 配送费</span><span>¥'+(Number(o.pack)+Number(o.fee)).toFixed(1)+'</span></div>'+
-      '<div class="fd-sum total"><span>实付</span><b>¥'+Number(o.total).toFixed(1)+'</b></div></div>';
-    if(!o.done && stt.step >= 2) h += '<button class="fd-btn" id="fdConfirmReceipt" style="margin-bottom:10px">确认收货</button>';
-    if(o.done) h += '<button class="fd-btn dark" id="fdReorder" style="margin-bottom:10px">再来一单</button>';
-    h += '<div class="fd-about">订单编号：'+esc(o.id)+' · 下单时间：'+esc(dayName(o.ts)+' '+hm(o.ts))+'</div></div>';
+    h += '<div class="fd-sum" style="margin-top:6px"><span>打包费 + 配送费</span><span>¥'+(Number(o.pack)+Number(o.fee)).toFixed(1)+'</span></div>';
+    if(o.discount) h += '<div class="fd-sum" style="color:#ff5a00"><span>店铺券'+(o.coupon?'（'+esc(o.coupon)+'）':'')+'</span><span>-¥'+Number(o.discount).toFixed(1)+'</span></div>';
+    h += '<div class="fd-sum total"><span>'+(o.payMode==='daifu'?'订单金额':'实付')+'</span><b>¥'+Number(o.total).toFixed(1)+'</b></div></div>';
+
+    if(!o.done && !o.cancelled && !stt.waitingPay && !stt.payFailed && stt.step >= 2) h += '<button class="fd-btn" id="fdConfirmReceipt" style="margin-bottom:10px">确认收货</button>';
+    if(!o.done && !o.cancelled && (stt.step <= 1 || stt.waitingPay || stt.payFailed)) h += '<button class="fd-btn ghost" id="fdCancelOrder" style="margin-bottom:10px">取消订单</button>';
+
+    if(o.cancelled){
+      h += '<div class="fd-card"><div class="fd-h" style="margin:0">订单已取消</div><div class="fd-addr-tx" style="margin-top:6px">取消时间：'+esc(dayName(o.cancelTs||o.ts)+' '+hm(o.cancelTs||o.ts))+'</div></div>';
+    }
+    if(o.done && !o.cancelled){
+      if(F.reviewing === o.id){
+        var stars = F.reviewStars || 5;
+        h += '<div class="fd-card"><div class="fd-h">评价这次订单</div><div class="fd-stars" id="fdStars">'+[1,2,3,4,5].map(function(n){ return '<b data-star="'+n+'" class="'+(n<=stars?'on':'')+'">★</b>'; }).join('')+'</div>'+
+          '<textarea class="fd-ta" id="fdReviewText" placeholder="说说菜品口味和配送体验…" maxlength="200">'+esc(F.reviewText||'')+'</textarea>'+
+          '<div style="display:flex;gap:10px"><button class="fd-btn sm dark" id="fdReviewCancel" style="flex:1;margin:0">取消</button><button class="fd-btn sm" id="fdReviewSubmit" style="flex:2;margin:0">提交评价</button></div></div>';
+      } else if(o.review){
+        h += '<div class="fd-card"><div class="fd-h" style="margin:0">我的评价</div><div class="fd-stars" style="font-size:17px;margin:7px 0 2px">'+[1,2,3,4,5].map(function(n){ return '<b class="'+(n<=o.review.stars?'on':'')+'">★</b>'; }).join('')+'</div>'+(o.review.text?'<div class="fd-review-tx">'+esc(o.review.text)+'</div>':'')+'<div class="fd-addr-tx" style="margin-top:6px">'+esc(dayName(o.review.ts)+' '+hm(o.review.ts))+'</div></div>';
+      } else {
+        h += '<button class="fd-btn dark" id="fdOpenReview" style="margin-bottom:10px">评价订单</button>';
+      }
+    }
+    if(o.done || o.cancelled) h += '<button class="fd-btn dark" id="fdReorder" style="margin-bottom:10px">再来一单</button>';
+
+    h += '<div class="fd-about">订单编号：'+esc(o.id)+' · 下单时间：'+esc(dayName(o.ts)+' '+hm(o.ts))+' · 支付方式：'+(o.payMode==='daifu'?('请 '+esc(o.payBy)+' 代付'):'在线支付')+'</div></div>';
     return h;
   }
   function bodyMine(){
@@ -20615,12 +20782,13 @@ You are a professional fiction writer and actor. You are currently playing a cha
     try { me = window.__meInfo ? (window.__meInfo() || {}) : {}; } catch(e){}
     var nm = me.name || me.nick || '我';
     var av = me.avatar || me.av || '';
-    var os = orders(), fs = favs(), ad = addrs();
+    var os = orders(), fs = favs(), ad = addrs(), cps = coupons();
     var h = '<div class="fd-page">';
     h += '<div class="fd-card" style="display:flex;align-items:center;gap:12px"><div style="width:52px;height:52px;border-radius:50%;background:#fff3cc center/cover no-repeat;display:grid;place-items:center;font-size:20px;font-weight:800;color:#a06b00;'+(av?'background-image:url(&quot;'+esc(av)+'&quot;)':'')+'">'+(av?'':esc(String(nm).charAt(0)))+'</div><div class="fx1"><div style="font-size:17px;font-weight:800">'+esc(nm)+'</div><div style="font-size:12.5px;color:#8a8f98;margin-top:3px">美团式外卖 · 点餐与订单</div></div></div>';
     h += '<div class="fd-card" style="display:flex;text-align:center">'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+os.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">订单</div></div>'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+fs.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">收藏店铺</div></div>'+
+      '<div class="fx1"><div style="font-size:19px;font-weight:800">'+cps.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">优惠券</div></div>'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+ad.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">收货地址</div></div></div>';
     h += '<div class="fd-card" style="padding-top:4px;padding-bottom:4px">'+
       '<div class="fd-li" data-go="address"><span>收货地址管理</span>'+IC.chev+'</div>'+
@@ -20875,15 +21043,25 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var st = storeMeta(F.storeId), items = cartOf(F.storeId);
       if(!st || !items.length){ toast('购物车是空的'); return; }
       var ni = view.querySelector('#fdNote'); if(ni) F.checkoutNote = ni.value || '';
-      var sub = cartSubtotal(items), total = Math.round((sub + st.pack + st.fee)*100)/100;
-      var order = {id:'FM'+Date.now(), storeId:st.id, storeName:st.name, items:items.map(function(x){ return {key:x.key,dishId:x.dishId,name:x.name,img:x.img,price:x.price,spec:x.spec,qty:x.qty}; }), addr:{name:ad.name, phone:ad.phone, addr:ad.addr}, timeLabel:F.timeLabel, note:F.checkoutNote, subtotal:sub, pack:st.pack, fee:st.fee, total:total, ts:Date.now(), done:false};
+      var payMode = F.payMode || 'online', payBy = F.payChar || '';
+      if(payMode === 'daifu'){
+        if(!charList().length){ toast('先去 Address 添加角色再发起代付'); return; }
+        if(!payBy || !findChar(payBy)){ toast('请选择代付角色'); return; }
+      }
+      var sub = cartSubtotal(items), disc = couponDiscount(st, sub), total = Math.round((sub + st.pack + st.fee - disc)*100)/100;
+      var order = {id:'FM'+Date.now(), storeId:st.id, storeName:st.name, items:items.map(function(x){ return {key:x.key,dishId:x.dishId,name:x.name,img:x.img,price:x.price,spec:x.spec,qty:x.qty}; }), addr:{name:ad.name, phone:ad.phone, addr:ad.addr}, timeLabel:F.timeLabel, note:F.checkoutNote, cutlery:F.cutlery||'1份', subtotal:sub, pack:st.pack, fee:st.fee, total:total, ts:Date.now(), done:false, payMode:payMode, payStatus:(payMode==='daifu'?'pending':'paid')};
+      if(payMode === 'daifu') order.payBy = payBy; else order.payTs = Date.now();
+      if(disc){ order.discount = disc; order.coupon = couponOf(st).label; save('coupons', coupons().filter(function(x){ return x !== st.id; })); }
       var os = orders(); os.unshift(order); save('orders', os);
-      cartSet(st.id, []); F.checkoutNote=''; F.timeLabel='立即配送';
+      cartSet(st.id, []); F.checkoutNote=''; F.timeLabel='立即配送'; F.cutlery='1份'; F.payMode='online';
       updateFoodPreview();
-      F.orderId = order.id; nav('orderDetail', null, 'orders'); toast('下单成功');
+      F.orderId = order.id; nav('orderDetail', null, 'orders');
+      if(payMode === 'daifu'){ toast('已发起代付请求'); sendDaifuRequest(order, false); }
+      else toast('下单成功');
     };
     // 订单
     view.querySelectorAll('[data-order]').forEach(function(el){ el.onclick = function(){ nav('orderDetail', {orderId:el.getAttribute('data-order')}, 'orders'); }; });
+    view.querySelectorAll('[data-ordertab]').forEach(function(el){ el.onclick = function(){ F.orderTab = el.getAttribute('data-ordertab'); renderFood(true); }; });
     var rc = view.querySelector('#fdConfirmReceipt');
     if(rc) rc.onclick = function(){
       var os = orders();
@@ -20897,6 +21075,78 @@ You are a professional fiction writer and actor. You are currently playing a cha
       if(!o) return;
       cartSet(o.storeId, o.items.map(function(x){ return {key:x.key,dishId:x.dishId,name:x.name,img:x.img,price:x.price,spec:x.spec,qty:x.qty}; }));
       nav('store', {storeId:o.storeId, menuGroup:'all'}, 'home'); toast('已加入购物车');
+    };
+    // 优惠券领取
+    view.querySelectorAll('[data-coupon]').forEach(function(el){
+      el.onclick = function(e){
+        e.stopPropagation();
+        var id = el.getAttribute('data-coupon'), a = coupons();
+        if(a.indexOf(id) >= 0){ toast('已经领过这张券了'); return; }
+        a.push(id); save('coupons', a); renderFood(true); toast('领取成功，下单时自动抵扣');
+      };
+    });
+    // 支付方式 / 代付角色 / 餐具份数
+    function grabCheckout(){
+      var ni = view.querySelector('#fdNote'); if(ni) F.checkoutNote = ni.value || '';
+    }
+    view.querySelectorAll('[data-pay]').forEach(function(el){
+      el.onclick = function(){
+        grabCheckout();
+        F.payMode = el.getAttribute('data-pay');
+        var cs = charList();
+        if(F.payMode === 'daifu' && (!F.payChar || !findChar(F.payChar)) && cs.length) F.payChar = cs[0].name;
+        renderFood(true);
+      };
+    });
+    view.querySelectorAll('[data-paychar]').forEach(function(el){
+      el.onclick = function(){ grabCheckout(); F.payChar = el.getAttribute('data-paychar'); renderFood(true); };
+    });
+    view.querySelectorAll('[data-cutlery]').forEach(function(el){
+      el.onclick = function(){ grabCheckout(); F.cutlery = el.getAttribute('data-cutlery'); renderFood(true); };
+    });
+    // 代付催付 / 自己支付
+    var up = view.querySelector('#fdUrgePay');
+    if(up) up.onclick = function(){
+      var os = orders(), o = null; for(var i=0;i<os.length;i++) if(os[i].id===F.orderId) o=os[i];
+      if(!o) return;
+      o.payUrged = true; saveOrder(o); renderFood(true); sendDaifuRequest(o, true);
+    };
+    var ps = view.querySelector('#fdPaySelf');
+    if(ps) ps.onclick = function(){
+      var os = orders(), o = null; for(var i=0;i<os.length;i++) if(os[i].id===F.orderId) o=os[i];
+      if(!o) return;
+      o.payMode = 'online'; o.payStatus = 'paid'; o.payTs = Date.now(); saveOrder(o); renderFood(true); toast('已支付，商家开始备餐');
+    };
+    // 催单 / 取消订单
+    var ug = view.querySelector('#fdUrge');
+    if(ug) ug.onclick = function(){
+      var os = orders(); for(var i=0;i<os.length;i++) if(os[i].id===F.orderId) os[i].urged = true;
+      save('orders', os); renderFood(true); toast('已催单，商家正在加急处理');
+    };
+    var cx = view.querySelector('#fdCancelOrder');
+    if(cx) cx.onclick = function(){
+      if(!window.confirm('确定取消这个订单吗？')) return;
+      var os = orders();
+      for(var i=0;i<os.length;i++) if(os[i].id===F.orderId){ os[i].cancelled = true; os[i].cancelTs = Date.now(); }
+      save('orders', os); updateFoodPreview(); renderFood(true); toast('订单已取消');
+    };
+    // 评价订单
+    var orv = view.querySelector('#fdOpenReview');
+    if(orv) orv.onclick = function(){ F.reviewing = F.orderId; F.reviewStars = 5; F.reviewText = ''; renderFood(true); };
+    view.querySelectorAll('[data-star]').forEach(function(el){
+      el.onclick = function(){
+        var ta = view.querySelector('#fdReviewText'); if(ta) F.reviewText = ta.value || '';
+        F.reviewStars = parseInt(el.getAttribute('data-star'), 10) || 5; renderFood(true);
+      };
+    });
+    var rvc = view.querySelector('#fdReviewCancel');
+    if(rvc) rvc.onclick = function(){ F.reviewing = null; F.reviewText = ''; renderFood(true); };
+    var rvs = view.querySelector('#fdReviewSubmit');
+    if(rvs) rvs.onclick = function(){
+      var ta = view.querySelector('#fdReviewText'); var txt = ta ? ta.value.trim() : '';
+      var os = orders();
+      for(var i=0;i<os.length;i++) if(os[i].id===F.orderId){ os[i].review = {stars:F.reviewStars||5, text:txt, ts:Date.now()}; }
+      save('orders', os); F.reviewing = null; F.reviewText = ''; renderFood(true); toast('评价已提交');
     };
     // 地址
     var an = view.querySelector('#fdAddrNew');
