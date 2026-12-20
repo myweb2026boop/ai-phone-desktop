@@ -5985,6 +5985,47 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .life-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%) translateY(8px);background:rgba(20,20,26,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;z-index:99998;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
 .life-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
+<style id="life-css2">
+/* ===== 生活类 App · 合并版 ===== */
+.life-body{background:#f5f5f7;position:relative}
+.life-tabsbar{position:sticky;top:0;z-index:6;background:#f5f5f7;padding:10px 16px 6px}
+.life-seg{display:flex;gap:4px;padding:4px;background:#e8e8ec;border-radius:13px}
+.life-seg-i{flex:1;text-align:center;padding:8px 0;border-radius:10px;font-size:13.5px;color:#5d626b;font-weight:500;cursor:pointer;transition:background .18s,color .18s;-webkit-user-select:none;user-select:none}
+.life-seg-i.on{background:#fff;color:#15161a;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.life-empty-card{margin:16px 0 0;padding:34px 22px;text-align:center;background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(20,20,30,.04)}
+.life-empty-ic{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:#f1f2f5;display:grid;place-items:center;color:#9aa0aa}
+.life-empty-ic svg{width:26px;height:26px}
+.life-empty-tt{font-size:15px;font-weight:600;color:#2a2b30}
+.life-empty-ss{font-size:13px;color:#8a8f98;line-height:1.65;margin-top:6px}
+.life-inp{display:block;width:100%;box-sizing:border-box;height:42px;border:0;outline:0;border-radius:12px;background:#f3f4f6;padding:0 12px;font-family:inherit;font-size:14.5px;color:#15161a;margin-bottom:10px;-webkit-appearance:none;appearance:none}
+.life-ta{display:block;width:100%;box-sizing:border-box;min-height:190px;border:0;outline:0;resize:vertical;border-radius:12px;background:#fff;padding:12px;font-family:inherit;font-size:15px;line-height:1.7;color:#15161a;margin-bottom:12px;box-shadow:0 1px 4px rgba(20,20,30,.04)}
+.life-btn{width:100%;height:44px;border:0;border-radius:13px;background:#15161a;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.life-form-card{background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(20,20,30,.04)}
+.life-search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:6px 6px 6px 12px;box-shadow:0 1px 4px rgba(20,20,30,.05)}
+.life-search svg{flex:0 0 auto;color:#9aa0a8}
+.life-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:14.5px;color:#15161a;height:34px}
+.life-search button{flex:0 0 auto;height:34px;padding:0 14px;border:0;border-radius:10px;background:#15161a;color:#fff;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.life-link{display:flex;align-items:center;gap:8px;padding:13px 14px;border-bottom:1px solid #f0f0f3;color:#1c4fd6;text-decoration:none;font-size:14px;font-weight:500}
+.life-link:last-child{border-bottom:0}
+.life-link:active{background:#f7f7f9}
+.life-link span{margin-left:auto;color:#a0a4ac;font-size:12px}
+.life-warn{margin-top:12px;font-size:12.5px;color:#b0602a;background:#fff3e6;border-radius:11px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.life-warn b{font-weight:600;cursor:pointer;color:#15161a}
+.life-w-retry{display:inline-block;margin-top:14px;height:38px;line-height:38px;padding:0 20px;border-radius:19px;background:#fff;color:#15161a;font-family:inherit;font-size:13.5px;font-weight:600;border:0;cursor:pointer}
+.life-w-hero.c-sun{background:linear-gradient(160deg,#7db5f2,#3f74c9);box-shadow:0 10px 24px rgba(50,110,200,.24)}
+.life-w-hero.c-night{background:linear-gradient(160deg,#3f4d70,#1c2338);box-shadow:0 10px 24px rgba(25,35,60,.3)}
+.life-w-hero.c-cloud{background:linear-gradient(160deg,#8ea3ba,#56677d);box-shadow:0 10px 24px rgba(70,90,115,.24)}
+.life-w-hero.c-rain{background:linear-gradient(160deg,#6f8fae,#3d5875);box-shadow:0 10px 24px rgba(55,85,120,.24)}
+.life-w-hero.c-snow{background:linear-gradient(160deg,#adc0d4,#7890a8);box-shadow:0 10px 24px rgba(90,115,140,.24)}
+.life-w-hero.c-thunder{background:linear-gradient(160deg,#545c6e,#2a2f3c);box-shadow:0 10px 24px rgba(35,40,55,.28)}
+.life-w-hero.c-load{background:linear-gradient(160deg,#a8b4c4,#7a8a9c);box-shadow:0 10px 24px rgba(90,105,125,.2)}
+.life-w-hero.c-err{background:linear-gradient(160deg,#8a94a3,#5e6878);box-shadow:0 10px 24px rgba(80,95,115,.22)}
+.life-w-cond{display:flex;align-items:center;gap:8px}
+.life-w-cond svg{width:24px;height:24px;flex:0 0 auto}
+.life-w-hero .life-w-city span:last-child{font-size:11.5px;opacity:.78}
+.life-fld-lb{font-size:12px;color:#8a8f98;margin:0 0 5px 2px}
+.life-inp,.life-ta,.life-comp-in,#brInput,#noteTitle,#noteBody,#calTitle,#calDate,#shopShop,#shopItems,#shopPrice,#fpTitle,#fpBody{-webkit-user-select:text;user-select:text}
+</style>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -6085,9 +6126,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="p2-mid">
         <div class="p2-side">
           <div class="app" data-hk="dock2"><div class="tile"></div><span class="label">相册</span></div>
-          <div class="app" data-hk="life-sms" data-life="sms"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7.5 10.5h9M7.5 13.5h6"/></svg></div><span class="label">短信</span></div>
-          <div class="app" data-hk="life-notes" data-life="notes"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></svg></div><span class="label">备忘录</span></div>
-          <div class="app" data-hk="life-browser" data-life="browser"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.3 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.3-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg></div><span class="label">浏览器</span></div>
+          <div class="app" data-hk="life-phone" data-life="phone"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7.5 10.5h9M7.5 13.5h6"/></svg></div><span class="label">通讯</span></div>
+          <div class="app" data-hk="life-journal" data-life="journal"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H19"/><path d="M9 8.5h6M9 11.8h4"/></svg></div><span class="label">记录</span></div>
+          <div class="app" data-hk="life-life" data-life="life"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.2" cy="8.2" r="3.2"/><path d="M8.2 2.5v1.4M2.5 8.2h1.4M4.2 4.2l1 1M12.2 4.2l-1 1"/><path d="M8.5 18.5h9.2a3 3 0 0 0 .4-6 4.6 4.6 0 0 0-8.8-1.1 3.7 3.7 0 0 0-.8 7.1z"/></svg></div><span class="label">生活</span></div>
         </div>
         <div class="widget w-music">
           <div class="wm-cover"></div>
@@ -6101,14 +6142,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
           </div>
         </div>
-      </div>
-
-      <div class="approw life-approw">
-        <div class="app" data-hk="life-calls" data-life="calls"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/></svg></div><span class="label">通话</span></div>
-        <div class="app" data-hk="life-cal" data-life="cal"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg></div><span class="label">日历</span></div>
-        <div class="app" data-hk="life-weather" data-life="weather"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.2" cy="8.2" r="3.2"/><path d="M8.2 2.5v1.4M2.5 8.2h1.4M4.2 4.2l1 1M12.2 4.2l-1 1"/><path d="M8.5 18.5h9.2a3 3 0 0 0 .4-6 4.6 4.6 0 0 0-8.8-1.1 3.7 3.7 0 0 0-.8 7.1z"/></svg></div><span class="label">天气</span></div>
-        <div class="app" data-hk="life-shop" data-life="shop"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 11.5a1.5 1.5 0 0 1-1.5 1.3h-9A1.5 1.5 0 0 1 6 19.5z"/><path d="M8.8 10.5V7a3.2 3.2 0 0 1 6.4 0v3.5"/></svg></div><span class="label">外卖</span></div>
-        <div class="app" data-hk="life-forum" data-life="forum"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.8h16a1.5 1.5 0 0 1 1.5 1.5v9.4a1.5 1.5 0 0 1-1.5 1.5H9.2L4.8 20v-2.8H4a1.5 1.5 0 0 1-1.5-1.5V6.3A1.5 1.5 0 0 1 4 4.8z"/><path d="M7.5 9h9M7.5 12.2h6"/></svg></div><span class="label">论坛</span></div>
       </div>
 
       <div class="spacer" style="flex:1.2"></div>
@@ -18919,15 +18952,18 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function iconsOf(c){ return [].slice.call(c.el.children).filter(isIcon); }
 
   /* 给每个图标分配稳定唯一 id */
-  var used = {};
+  var used = {}, origKey = {};
   containers.forEach(function(c){
     iconsOf(c).forEach(function(el, ii){
       var base = el.getAttribute('data-hk') || ('ph-' + c.key + '-' + ii);
       if (used[base]) base = base + '#' + c.key;
       used[base] = 1;
+      origKey[base] = c.key;
       el.setAttribute('data-did', base);
     });
   });
+  var LOCK_KEY = 'p1-side';
+  function lockedOf(el){ return el && origKey[el.getAttribute('data-did')] === LOCK_KEY; }
 
   /* 恢复上次保存的位置（含跨容器） */
   try {
@@ -18938,7 +18974,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if (!Array.isArray(arr)) return;
         arr.forEach(function(id){
           var el = document.querySelector('[data-did="' + id + '"]');
-          if (el) c.el.appendChild(el);
+          if (!el) return;
+          if (c.key === LOCK_KEY) { if (origKey[id] !== LOCK_KEY) return; }
+          else if (origKey[id] === LOCK_KEY) return;
+          c.el.appendChild(el);
         });
       });
     }
@@ -19003,7 +19042,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     document.body.appendChild(el);
     window.__homeDragLock = true;
     suppressUntil = Date.now() + 600;
-    drag = { el: el, ph: ph, pid: p.pid, sx: p.x, sy: p.y, cx: p.x, cy: p.y, raf: 0, origStyle: origStyle, switchAt: 0 };
+    drag = { el: el, ph: ph, pid: p.pid, sx: p.x, sy: p.y, cx: p.x, cy: p.y, raf: 0, origStyle: origStyle, switchAt: 0, locked: lockedOf(el) };
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
     clearEdge();
   }
@@ -19044,7 +19083,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
     /* 拖到屏幕左右边缘停一下就翻页 */
     var W = phone.clientWidth;
-    var dir = drag.cx < 24 ? -1 : (drag.cx > W - 24 ? 1 : 0);
+    var dir = drag.locked ? 0 : (drag.cx < 24 ? -1 : (drag.cx > W - 24 ? 1 : 0));
+    if(!drag.locked && curPage()===0 && dir===1) dir = 0; /* 第二页固定 4 个 App：不接受其他图标拖入 */
     var np = curPage() + dir;
     if (dir && np >= 0 && np < pages.length) {
       if (edgeDir !== dir || !edgeTimer) {
@@ -19058,7 +19098,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
           setTimeout(function(){
             if (!drag) return;
             var c = null;
-            for (var i = 0; i < containers.length; i++) if (containers[i].page === curPage()) { c = containers[i]; break; }
+            for (var i = 0; i < containers.length; i++) {
+              if (containers[i].page !== curPage()) continue;
+              if (drag.locked ? containers[i].key === LOCK_KEY : containers[i].key !== LOCK_KEY) { c = containers[i]; break; }
+            }
             if (c && drag.ph.parentElement !== c.el) {
               flip(pageIcons(), function(){ c.el.appendChild(drag.ph); });
             }
@@ -19073,8 +19116,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var best = null, bd = 1e9;
     containers.forEach(function(c){
       if (c.page !== curPage()) return;
+      if (drag.locked && c.key !== LOCK_KEY) return;
+      if (!drag.locked && c.key === LOCK_KEY) return;
       iconsOf(c).forEach(function(ic){
         if (ic === drag.el) return;
+        if (drag.locked && !lockedOf(ic)) return;
+        if (!drag.locked && lockedOf(ic)) return;
         var r = ic.getBoundingClientRect();
         if (r.bottom < -10 || r.top > (window.innerHeight || 800) + 10) return;
         var nx = Math.max(r.left, Math.min(drag.cx, r.right));
@@ -19163,17 +19210,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var actEl = document.getElementById('lifeAct');
   var backEl = document.getElementById('lifeBack');
   if(!appEl || !body) return;
-
-  var K = 'life.v1.';
+  var K = 'life.v2.';
   var $ = function(s,r){ return (r||document).querySelector(s); };
   var E = function(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   function load(k,d){ try{ var v = JSON.parse(localStorage.getItem(K+k)||'null'); return v==null ? d : v; }catch(e){ return d; } }
   function save(k,v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); }catch(e){} }
+  try { ['sms','notes','browser','calls','cal','shop','forum'].forEach(function(k){ localStorage.removeItem('life.v1.'+k); }); } catch(e){}
   function getChars(){ try{ var a = JSON.parse(localStorage.getItem('addr.data')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
   var CHS = getChars();
   var CN = (CHS[0] && (CHS[0].name || CHS[0].nick)) || 'TA';
-  var CN2 = (CHS[1] && (CHS[1].name || CHS[1].nick)) || '';
-  var NOW = Date.now(), MIN = 60000, HOUR = 3600000, DAY = 86400000;
+  var MIN = 60000, DAY = 86400000, HOUR = 3600000;
 
   var toastEl = null, toastT = 0;
   function toast(msg){
@@ -19194,189 +19240,309 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function fullTime(ts){ var d = new Date(ts); return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+two(d.getHours())+':'+two(d.getMinutes()); }
   function dayKey(ts){ var d = new Date(ts); return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate()); }
+  function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); }
 
-  /* ============ 数据种子 ============ */
-  function ensureSms(){
-    var v = load('sms', null);
-    if(v) return v;
-    v = [
-      {id:'s1', title:'陌生号码', num:'+86 138 **** 2741', initial:'?', cls:'warm', unread:2, msgs:[
-        {text:'你今晚还来吗？', ts: NOW-12*MIN},
-        {text:'他们都在等你。', ts: NOW-10*MIN}
-      ]},
-      {id:'s2', title:'1069 验证码', num:'1069 5582', initial:'码', cls:'blue', unread:1, msgs:[
-        {text:'【微讯】验证码 837492，用于登录验证，5 分钟内有效。请勿泄露给他人。', ts: NOW-26*MIN}
-      ]},
-      {id:'s3', title:'美团外卖', num:'1010 5777', initial:'外', cls:'warm', unread:1, msgs:[
-        {text:'您的外卖已放到门口保温箱，请及时取走～', ts: NOW-38*MIN}
-      ]},
-      {id:'s4', title:'顺丰速运', num:'95338', initial:'顺', cls:'green', unread:0, msgs:[
-        {text:'【顺丰】您的快递已到南充顺庆区驿站，取件码 6-3-2102，请及时领取。', ts: NOW-HOUR}
-      ]},
-      {id:'s5', title:'前同事 · 林', num:'+86 186 **** 0392', initial:'林', cls:'purple', unread:0, msgs:[
-        {text:'到哪了？', ts: NOW-DAY-HOUR},
-        {me:true, text:'刚下班，今天不过去了。', ts: NOW-DAY-50*MIN},
-        {text:'好，那改天。', ts: NOW-DAY-40*MIN}
-      ]},
-      {id:'s6', title:'骚扰号码', num:'+86 170 **** 8812', initial:'骚', cls:'red', unread:0, msgs:[
-        {text:'【秒到账】您有一笔 20 万额度待领取，点击链接立即办理，退订回 T。', ts: NOW-2*DAY}
-      ]},
-      {id:'s7', title:CN, num:'', initial:CN.charAt(0), cls:'blue', unread:0, msgs:[
-        {text:'今晚降温，记得多穿一件。', ts: NOW-4*MIN}
-      ]}
-    ];
-    save('sms', v); return v;
-  }
-  function ensureNotes(){
-    var v = load('notes', null);
-    if(v) return v;
-    v = [
-      {id:'n1', title:'没发出去的话', body:'其实那天我想说的是——\n你别走那么快，我跟不上。\n\n打完了，又删掉。\n没发。', ts: NOW-50*MIN},
-      {id:'n2', title:'周五前', body:'- 取干洗的大衣\n- 回他消息（别秒回）\n- 买胃药\n- 把借的书还了', ts: NOW-3*HOUR},
-      {id:'n3', title:CN+'喜欢的东西', body:'冰美式，不加糖\n下雨天不出门\n讨厌别人说“随便”\n生气的时候不说话，过一会儿会自己好\n睡觉喜欢留一盏小灯', ts: NOW-DAY},
-      {id:'n4', title:'凌晨三点', body:'又醒了。\n窗帘没拉严，外面路灯还亮着。\n想给他发消息，看了一眼时间，算了。', ts: NOW-2*DAY},
-      {id:'n5', title:'摘抄', body:'“人总是在晚上想起不该想的人。”\n\n——不知道在哪看到的，记下来了。', ts: NOW-4*DAY}
-    ];
-    save('notes', v); return v;
-  }
-  function ensureBrowser(){
-    var v = load('browser', null);
-    if(v) return v;
-    v = {
-      bm:[{t:'树洞论坛', u:'shudong.club'},{t:'深夜电台', u:'fm.3am.fm'},{t:'知乎', u:'zhihu.com'},{t:'豆瓣', u:'douban.com'}],
-      hist:[
-        {q:'怎么和重要的人道歉', ts: NOW-2*HOUR},
-        {q:'异地恋能撑多久', ts: NOW-DAY},
-        {q:'她说不安全是什么意思', ts: NOW-2*DAY},
-        {q:'生日礼物 女生 实用', ts: NOW-3*DAY},
-        {q:'深夜失眠怎么办', ts: NOW-4*DAY},
-        {q:CN+' 喜欢什么', ts: NOW-5*DAY}
-      ]
-    };
-    save('browser', v); return v;
-  }
-  function ensureCalls(){
-    var v = load('calls', null);
-    if(v) return v;
-    v = [
-      {name:'陌生号码', num:'+86 138 **** 2741', type:'missed', ts: (function(){var d=new Date(); d.setHours(3,12,0,0); return d.getTime();})(), dur:''},
-      {name:'前同事 · 林', num:'', type:'missed', ts: NOW-70*MIN, dur:''},
-      {name:CN, num:'', type:'out', ts: NOW-5*HOUR, dur:'18 分 32 秒'},
-      {name:'美团骑手', num:'', type:'in', ts: NOW-6*HOUR, dur:'45 秒'},
-      {name:CN, num:'', type:'in', ts: NOW-DAY-2*HOUR, dur:'6 分 12 秒'},
-      {name:'陌生号码', num:'+86 138 **** 2741', type:'missed', ts: NOW-DAY-3*HOUR, dur:''},
-      {name:'顺丰快递', num:'', type:'out', ts: NOW-DAY-9*HOUR, dur:'1 分 03 秒'},
-      {name:'骚扰号码', num:'+86 170 **** 8812', type:'in', ts: NOW-2*DAY, dur:'12 秒'}
-    ];
-    save('calls', v); return v;
-  }
-  function ensureCal(){
-    var v = load('cal', null);
-    if(v) return v;
-    var t = new Date(); t.setHours(0,0,0,0);
-    v = [
-      {title:'答应给'+CN+'打电话', tone:'purple', ts: t.getTime()},
-      {title:'和'+CN+'约好看展', tone:'', ts: t.getTime()+3*DAY + 19*HOUR},
-      {title:CN+'的生日', tone:'pink', ts: t.getTime()+12*DAY},
-      {title:'在一起 100 天', tone:'warm', ts: t.getTime()-45*DAY},
-      {title:'还伞给楼下便利店', tone:'', ts: t.getTime()+5*DAY}
-    ];
-    save('cal', v); return v;
-  }
-  function ensureShop(){
-    var v = load('shop', null);
-    if(v) return v;
-    v = [
-      {shop:'美团外卖 · 轻食研究所', items:'鸡肉牛油果沙拉 ×1、无糖气泡水 ×1', price:32.5, ts: NOW-45*MIN, status:'已送达', done:false},
-      {shop:'瑞幸咖啡', items:'生椰拿铁（不另外加糖）×1', price:19.9, ts: NOW-DAY-2*HOUR, status:'已送达', done:true},
-      {shop:'盒马鲜生', items:'草莓 500g、热牛奶 ×2、关东煮', price:56.8, ts: NOW-DAY, status:'已送达', done:true},
-      {shop:'淘宝 · 针织围巾', items:'燕麦色羊毛围巾 ×1', price:89, ts: NOW-2*DAY, status:'运输中', done:false}
-    ];
-    save('shop', v); return v;
-  }
-  function ensureForum(){
-    var v = load('forum', null);
-    if(v && v.posts) return v;
-    v = {posts:[
-      {id:'f1', board:'情感', anon:'momo#2049', ts: NOW-3*HOUR, title:'喜欢的人从来不主动找我，还要继续吗', body:'每次都是我找话题，他回得不算敷衍，但从来不会主动。\n\n朋友说这叫不够喜欢，可我又觉得他只是慢热。\n\n你们会怎么选？', replies:[
-        {anon:'过期汽水', text:'不主动就是答案，别再替他找理由了。'},
-        {anon:'夜航船', text:'我撑了两年，最后先累的是我。'}
-      ]},
-      {id:'f2', board:'亚文化', anon:'盐系小狗', ts: NOW-6*HOUR, title:'有没有那种很冷但很干净的小众乐队推荐', body:'最近歌单听腻了，想找点冷感一点的。\n不要吵的，要那种耳机里像下过雨的感觉。', replies:[
-        {anon:'nunmeongi', text:'去听深夜电台那期，第三首。'},
-        {anon:'铁皮月亮', text:'试试自赏系，一整个下午都合适。'}
-      ]},
-      {id:'f3', board:'深夜', anon:'03:17', ts: NOW-9*HOUR, title:'凌晨三点还没睡的人出来集合', body:'又醒了。\n房间里只有空调的声音。\n有没有人也没睡，说句话。', replies:[
-        {anon:'失眠冠军', text:'在。'},
-        {anon:'03:17', text:'他回我了，说“怎么还没睡”。'}
-      ]},
-      {id:'f4', board:'亚文化', anon:'nunmeongi', ts: NOW-DAY, title:'今天化了很久的妆，最后没出门', body:'底妆很服帖，眼线也一次画好了。\n拍了张照片，看了看，又卸掉了。', replies:[
-        {anon:'盐系小狗', text:'照片呢（伸手）'}
-      ]},
-      {id:'f5', board:'情感', anon:'过期汽水', ts: NOW-2*DAY, title:'前任突然点赞了半年前的动态', body:'凌晨一点点的赞，三点又取消了。\n我盯着那条通知看了很久，不知道该不该当没看见。', replies:[
-        {anon:'momo#2049', text:'当没看见。真的。'}
-      ]}
-    ]};
-    save('forum', v); return v;
+  /* ============ 数据层（不预置任何虚假内容，只读写用户真实产生 / 接口返回的数据） ============ */
+  function ensureSms(){ var v = load('sms', []); return Array.isArray(v) ? v : []; }
+  function ensureNotes(){ var v = load('notes', []); return Array.isArray(v) ? v : []; }
+  function ensureBrowser(){ var v = load('browser', null); if(!v || typeof v!=='object') v = {bm:[], hist:[]}; if(!Array.isArray(v.bm)) v.bm=[]; if(!Array.isArray(v.hist)) v.hist=[]; return v; }
+  function ensureCalls(){ var v = load('calls', []); return Array.isArray(v) ? v : []; }
+  function ensureCal(){ var v = load('cal', []); return Array.isArray(v) ? v : []; }
+  function ensureShop(){ var v = load('shop', []); return Array.isArray(v) ? v : []; }
+  function ensureForum(){ var v = load('forum', null); if(!v || !Array.isArray(v.posts)) v = {posts:[]}; return v; }
+
+  var EIC = {
+    chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7.5 10.5h9M7.5 13.5h6"/></svg>',
+    phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/></svg>',
+    note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.6"/><path d="M15.8 15.8l4.2 4.2"/></svg>',
+    forum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.8h16a1.5 1.5 0 0 1 1.5 1.5v9.4a1.5 1.5 0 0 1-1.5 1.5H9.2L4.8 20v-2.8H4a1.5 1.5 0 0 1-1.5-1.5V6.3A1.5 1.5 0 0 1 4 4.8z"/><path d="M7.5 9h9M7.5 12.2h6"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg>',
+    bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 11.5a1.5 1.5 0 0 1-1.5 1.3h-9A1.5 1.5 0 0 1 6 19.5z"/><path d="M8.8 10.5V7a3.2 3.2 0 0 0 6.4 0v3.5"/></svg>',
+    cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18.5h11a3.4 3.4 0 0 0 .5-6.8 5.2 5.2 0 0 0-10-1.3A4.1 4.1 0 0 0 6.5 18.5z"/></svg>'
+  };
+  function emptyCard(kind, title, sub){
+    return '<div class="life-empty-card"><div class="life-empty-ic">'+(EIC[kind]||EIC.chat)+'</div><div class="life-empty-tt">'+E(title)+'</div><div class="life-empty-ss">'+E(sub)+'</div></div>';
   }
 
-  /* ============ 通用渲染入口 ============ */
-  var state = { app:'', sub:null, calM:0, selDay:null, tab:'全部', post:null, q:null, thread:null, note:null };
-  var scrollRemember = 0;
+  /* ============ 真实天气（Open-Meteo + 定位，不依赖任何大模型 API） ============ */
+  var WKEY = 'weather.real';
+  var wstate = { data: load(WKEY, null), loading: false, err: '', seq: 0 };
+  if(wstate.data && wstate.data.v !== 2) wstate.data = null;
 
-  function openLife(app){
-    state.app = app; state.sub = null; state.thread = null; state.note = null; state.post = null; state.q = null; state.calM = 0; state.selDay = null;
-    appEl.classList.add('open');
-    paint();
-    body.scrollTop = 0;
+  function jget(url){
+    return fetch(url, {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
   }
-  function closeLife(){ appEl.classList.remove('open'); state.app=''; }
-  window.__openLife = openLife;
-
-  var TITLES = {sms:'短信', notes:'备忘录', browser:'浏览器', calls:'通话记录', cal:'日历', weather:'天气', shop:'外卖与购物', forum:'匿名论坛'};
-
-  function paint(){
-    var keep = body.scrollTop;
-    titleEl.textContent = TITLES[state.app] || '';
-    actEl.textContent = '';
-    actEl.onclick = null;
-    var html = '';
-    if(state.app==='sms') html = renderSms();
-    else if(state.app==='notes') html = renderNotes();
-    else if(state.app==='browser') html = renderBrowser();
-    else if(state.app==='calls') html = renderCalls();
-    else if(state.app==='cal') html = renderCal();
-    else if(state.app==='weather') html = renderWeather();
-    else if(state.app==='shop') html = renderShop();
-    else if(state.app==='forum') html = renderForum();
-    body.innerHTML = html;
-    bind(appEl);
-    body.scrollTop = 0;
+  function getGeo(){
+    return new Promise(function(res){
+      try{
+        if(!navigator.geolocation) return res(null);
+        navigator.geolocation.getCurrentPosition(function(p){
+          res({lat:p.coords.latitude, lon:p.coords.longitude});
+        }, function(){ res(null); }, {enableHighAccuracy:false, timeout:6500, maximumAge:300000});
+      }catch(e){ res(null); }
+    });
   }
-  function rerender(keepScroll){
-    var top = body.scrollTop;
-    titleEl.textContent = TITLES[state.app] || '';
-    actEl.textContent = ''; actEl.onclick = null;
-    if(state.app==='sms') body.innerHTML = renderSms();
-    else if(state.app==='notes') body.innerHTML = renderNotes();
-    else if(state.app==='browser') body.innerHTML = renderBrowser();
-    else if(state.app==='calls') body.innerHTML = renderCalls();
-    else if(state.app==='cal') body.innerHTML = renderCal();
-    else if(state.app==='weather') body.innerHTML = renderWeather();
-    else if(state.app==='shop') body.innerHTML = renderShop();
-    else if(state.app==='forum') body.innerHTML = renderForum();
-    bind(appEl);
-    body.scrollTop = keepScroll ? top : 0;
+  function revGeo(lat, lon){
+    return jget('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=zh-CN').then(function(r){
+      var a = [];
+      if(r && r.principalSubdivision) a.push(r.principalSubdivision);
+      var c = r && (r.city || r.locality);
+      if(c && c !== (r && r.principalSubdivision)) a.push(c);
+      return a.join(' · ') || '';
+    }).catch(function(){ return ''; });
+  }
+  function locate(){
+    return getGeo().then(function(g){
+      if(g){
+        return revGeo(g.lat, g.lon).then(function(name){
+          return {lat:g.lat, lon:g.lon, place:name || '当前位置', precise:true};
+        });
+      }
+      return jget('https://ipwho.is/').then(function(ip){
+        if(!ip || !ip.success || ip.latitude == null) throw new Error('无法获取位置');
+        var lat = ip.latitude, lon = ip.longitude;
+        return revGeo(lat, lon).then(function(nm){
+          var name = nm || [ip.region, ip.city].filter(Boolean).join(' · ') || '当前位置';
+          return {lat:lat, lon:lon, place:name, precise:false};
+        });
+      });
+    });
+  }
+  function fetchWeather(force){
+    if(wstate.loading) return;
+    wstate.loading = true; wstate.err = '';
+    var seq = ++wstate.seq;
+    syncWeatherUI();
+    locate().then(function(loc){
+      var u = 'https://api.open-meteo.com/v1/forecast?latitude='+loc.lat.toFixed(4)+'&longitude='+loc.lon.toFixed(4)+
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m'+
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,sunrise,sunset'+
+        '&hourly=temperature_2m&timezone=auto&forecast_days=2';
+      return jget(u).then(function(q){
+        var c = q.current, dy = q.daily;
+        if(!c || !dy) throw new Error('天气数据缺失');
+        var hours = [];
+        try{
+          var ht = q.hourly.time, hv = q.hourly.temperature_2m, nowKey = (c.time || '').slice(0,13), st = 0;
+          for(var i=0;i<ht.length;i++){ if(ht[i].slice(0,13) >= nowKey){ st = i; break; } }
+          for(var j=0;j<5 && st+j<ht.length;j++){
+            hours.push({l: j===0 ? '现在' : parseInt(ht[st+j].slice(11,13),10)+'时', t: Math.round(hv[st+j])});
+          }
+        }catch(e){}
+        return {
+          v:2, ts:Date.now(), lat:loc.lat, lon:loc.lon, place:loc.place, precise:loc.precise,
+          code:c.weather_code, temp:Math.round(c.temperature_2m), feels:Math.round(c.apparent_temperature),
+          humidity:Math.round(c.relative_humidity_2m), wind:Math.round(c.wind_speed_10m), isDay:(c.is_day===1),
+          hi:Math.round(dy.temperature_2m_max[0]), lo:Math.round(dy.temperature_2m_min[0]),
+          uv:(dy.uv_index_max && dy.uv_index_max[0]!=null) ? Math.round(dy.uv_index_max[0]) : null,
+          rain:(dy.precipitation_probability_max && dy.precipitation_probability_max[0]!=null) ? Math.round(dy.precipitation_probability_max[0]) : null,
+          sunrise:(dy.sunrise && dy.sunrise[0]) ? String(dy.sunrise[0]).slice(11,16) : '',
+          sunset:(dy.sunset && dy.sunset[0]) ? String(dy.sunset[0]).slice(11,16) : '',
+          hours:hours
+        };
+      });
+    }).then(function(d){
+      if(seq !== wstate.seq) return;
+      wstate.data = d; wstate.loading = false; wstate.err = '';
+      save(WKEY, d);
+      syncWeatherUI();
+    }).catch(function(err){
+      if(seq !== wstate.seq) return;
+      wstate.loading = false;
+      wstate.err = (err && err.message === '无法获取位置') ? '无法获取你的位置，请允许定位或检查网络后重试' : '天气获取失败，请检查网络后重试';
+      syncWeatherUI();
+    });
+  }
+  function weatherEnsure(force){
+    var w = wstate.data;
+    if(!force && !wstate.loading && w && (Date.now() - w.ts) < 10*60000) return;
+    if(wstate.loading) return;
+    fetchWeather(force);
+  }
+  function syncWeatherUI(){
+    if(state.app==='life' && state.tabs.life==='weather' && appEl.classList.contains('open')) repaint(true);
+  }
+  function wxInfo(code){
+    code = Number(code);
+    if(code===0) return {k:'clear', t:'晴'};
+    if(code===1) return {k:'partly', t:'晴间少云'};
+    if(code===2) return {k:'partly', t:'多云'};
+    if(code===3) return {k:'cloud', t:'阴'};
+    if(code===45||code===48) return {k:'fog', t:'雾'};
+    if((code>=51&&code<=57)) return {k:'rain', t:'毛毛雨'};
+    if((code>=61&&code<=67)) return {k:'rain', t:'雨'};
+    if((code>=71&&code<=77)) return {k:'snow', t:'雪'};
+    if(code>=80&&code<=82) return {k:'rain', t:'阵雨'};
+    if(code===85||code===86) return {k:'snow', t:'阵雪'};
+    if(code>=95) return {k:'thunder', t:'雷阵雨'};
+    return {k:'cloud', t:'多云'};
+  }
+  function wxSvg(kind, isDay){
+    var open = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
+    if(kind==='clear'){
+      if(isDay===false) return open+'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8.2 8.2 0 1 0 10.1 10.1z"/></svg>';
+      return open+'<circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
+    }
+    if(kind==='partly'){
+      return open+'<circle cx="8" cy="8" r="3.2"/><path d="M8 2.7v1.2M2.7 8h1.2M4.3 4.3l.9.9M11.7 4.3l-.9.9"/><path d="M8.5 18.5h8.7a2.9 2.9 0 0 0 .4-5.8 4.4 4.4 0 0 0-8.4-1.1 3.5 3.5 0 0 0-.7 6.9z"/></svg>';
+    }
+    if(kind==='rain'){
+      return open+'<path d="M6.5 15.5h11a3.2 3.2 0 0 0 .5-6.4 5 5 0 0 0-9.6-1.2 3.9 3.9 0 0 0-1.9 7.6z"/><path d="M8.5 18.5v2.2M12 18v2.6M15.5 18.5v2.2"/></svg>';
+    }
+    if(kind==='snow'){
+      return open+'<path d="M6.5 15.5h11a3.2 3.2 0 0 0 .5-6.4 5 5 0 0 0-9.6-1.2 3.9 3.9 0 0 0-1.9 7.6z"/><circle cx="8.5" cy="19" r=".9"/><circle cx="12" cy="20.3" r=".9"/><circle cx="15.5" cy="19" r=".9"/></svg>';
+    }
+    if(kind==='thunder'){
+      return open+'<path d="M6.5 15h11a3.2 3.2 0 0 0 .5-6.4 5 5 0 0 0-9.6-1.2A3.9 3.9 0 0 0 6.5 15z"/><path d="M12.6 16.5l-1.7 3.1h2.3l-1 2.6"/></svg>';
+    }
+    if(kind==='fog'){
+      return open+'<path d="M6.5 15.5h11a3.2 3.2 0 0 0 .5-6.4 5 5 0 0 0-9.6-1.2 3.9 3.9 0 0 0-1.9 7.6z"/><path d="M6 18.5h12M8 21h8"/></svg>';
+    }
+    return open+'<path d="M6.5 18h11a3.4 3.4 0 0 0 .5-6.8 5.2 5.2 0 0 0-10-1.3A4.1 4.1 0 0 0 6.5 18z"/></svg>';
+  }
+  function outfitFor(w){
+    var arr = [];
+    if(w.temp <= 5){ arr.push('羽绒服'); arr.push('围巾'); }
+    else if(w.temp <= 12){ arr.push('毛衣'); arr.push('大衣'); }
+    else if(w.temp <= 18){ arr.push('针织衫'); arr.push('风衣'); }
+    else if(w.temp <= 24){ arr.push('长袖'); arr.push('薄外套'); }
+    else { arr.push('短袖'); arr.push('防晒'); }
+    if(w.rain != null && w.rain >= 40) arr.push('记得带伞');
+    if(w.wind >= 20) arr.push('注意防风');
+    if(w.uv != null && w.uv >= 6) arr.push('注意防晒');
+    return arr;
+  }
+  function tipsFor(w){
+    var a = [];
+    a.push('当前 '+w.temp+'°，体感 '+w.feels+'°，今日最高 '+w.hi+'°、最低 '+w.lo+'°。');
+    if(w.rain != null){
+      if(w.rain >= 50) a.push('降水概率 '+w.rain+'%，出门记得带伞。');
+      else if(w.rain >= 20) a.push('降水概率 '+w.rain+'%，可以备一把折叠伞。');
+      else a.push('降水概率 '+w.rain+'%，今天降水可能性不大。');
+    }
+    if(w.uv != null) a.push(w.uv >= 6 ? '紫外线指数 '+w.uv+'，外出注意防晒。' : '紫外线指数 '+w.uv+'，防晒压力不大。');
+    if(w.sunrise && w.sunset) a.push('日出 '+w.sunrise+'，日落 '+w.sunset+'。');
+    a.push('湿度 '+w.humidity+'%，风速 '+w.wind+' km/h。');
+    return a.join('');
+  }
+  function renderWeather(){
+    var w = wstate.data;
+    if(!w){
+      if(wstate.err){
+        return '<div class="life-wrap"><div class="life-w-hero c-err"><div class="life-w-city"><span>无法获取天气</span><span>真实天气</span></div><div class="life-w-temp">--°</div><div class="life-w-cond">'+E(wstate.err)+'</div><button class="life-w-retry" data-wxretry="1">重新获取</button></div></div>';
+      }
+      return '<div class="life-wrap"><div class="life-w-hero c-load"><div class="life-w-city"><span>正在定位…</span><span>真实天气</span></div><div class="life-w-temp">--°</div><div class="life-w-cond">正在获取你所在地区的真实天气</div></div></div>';
+    }
+    var info = wxInfo(w.code);
+    var cls = info.k==='thunder' ? 'c-thunder' : (info.k==='snow' ? 'c-snow' : ((info.k==='rain'||info.k==='fog') ? 'c-rain' : (info.k==='cloud' ? 'c-cloud' : (w.isDay ? 'c-sun' : 'c-night'))));
+    var h = '<div class="life-wrap">';
+    h += '<div class="life-w-hero '+cls+'"><div class="life-w-city"><span>'+E(w.place)+'</span><span>'+E((w.precise?'GPS 定位':'网络定位')+' · '+hm(w.ts)+' 更新')+'</span></div>';
+    h += '<div class="life-w-temp">'+w.temp+'°</div><div class="life-w-cond">'+wxSvg(info.k, w.isDay)+'<span>'+E(info.t)+' · 体感 '+w.feels+'°</span></div>';
+    h += '<div class="life-w-hl"><span>最高 '+w.hi+'°</span><span>最低 '+w.lo+'°</span><span>湿度 '+w.humidity+'%</span><span>风速 '+w.wind+' km/h</span></div>';
+    if(w.hours && w.hours.length){
+      h += '<div class="life-w-hours">';
+      w.hours.forEach(function(x){ h += '<div class="life-w-h"><span>'+E(x.l)+'</span><b>'+x.t+'°</b></div>'; });
+      h += '</div>';
+    }
+    h += '</div>';
+    if(wstate.err) h += '<div class="life-warn"><span>刷新失败，正在显示上次获取的数据</span><b data-wxretry="1">重试</b></div>';
+    h += '<div class="life-w-card"><div class="life-w-ct"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#e08a2d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 10.5 6 9 7.5M14.5 4.5 16 6l-1.5 1.5"/><path d="M7 18.5h10a3.2 3.2 0 0 0 .5-6.4A5 5 0 0 0 8 11a3.9 3.9 0 0 0-1 7.5z"/></svg>今日穿搭建议</div>';
+    h += '<div class="life-w-cb">按当前真实气温 '+w.temp+'°、体感 '+w.feels+'° 和降水情况生成。</div><div class="life-w-tags">';
+    outfitFor(w).forEach(function(x){ h += '<span class="life-w-tag hot">'+E(x)+'</span>'; });
+    h += '</div></div>';
+    h += '<div class="life-w-card"><div class="life-w-ct"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#5b6170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.5 4 5.5 6.8 5.5 9.3a5.5 5.5 0 0 1-11 0c0-2.5 2-5.3 5.5-9.3z"/></svg>生活提示</div><div class="life-w-cb">'+E(tipsFor(w))+'</div></div>';
+    h += '</div>';
+    return h;
+  }
+
+  /* ============ 视图状态 ============ */
+  var TITLES = {phone:'通讯', journal:'记录', life:'生活'};
+  var TABS = {
+    phone:[['sms','短信'],['calls','通话']],
+    journal:[['notes','备忘录'],['browser','浏览'],['forum','树洞']],
+    life:[['weather','天气'],['cal','日历'],['shop','订单']]
+  };
+  var state = { app:'', tabs:{phone:'sms', journal:'notes', life:'weather'}, thread:null, note:null, noteNew:false, q:null, post:null, newPost:false, board:'全部', calM:0, selDay:null, calAdd:false, shopNew:false };
+
+  function isSub(){
+    if(state.app==='phone') return state.thread != null;
+    if(state.app==='journal'){
+      var t = state.tabs.journal;
+      if(t==='notes') return state.note != null || state.noteNew;
+      if(t==='browser') return state.q != null;
+      if(t==='forum') return state.post != null || state.newPost;
+    }
+    return false;
+  }
+  function tabsHtml(){
+    var list = TABS[state.app] || [], cur = state.tabs[state.app];
+    var h = '<div class="life-tabsbar"><div class="life-seg">';
+    list.forEach(function(t){ h += '<div class="life-seg-i'+(t[0]===cur?' on':'')+'" data-ltab="'+t[0]+'">'+E(t[1])+'</div>'; });
+    return h + '</div></div>';
+  }
+  function setHeader(){
+    var app = state.app, tab = state.tabs[app];
+    var title = TITLES[app] || '', act = '', fn = null;
+    if(app==='phone' && state.thread != null){
+      var c = ensureSms().filter(function(x){return x.id===state.thread;})[0];
+      title = c ? c.title : '短信';
+    } else if(app==='journal'){
+      if(tab==='notes'){
+        if(state.note){
+          title = '备忘录'; act = '删除';
+          fn = function(){
+            save('notes', ensureNotes().filter(function(n){ return n.id !== state.note; }));
+            state.note = null; paint(); toast('已删除');
+          };
+        } else if(state.noteNew){
+          title = '新建备忘录';
+        } else {
+          act = '＋ 新建';
+          fn = function(){ state.noteNew = true; state.note = null; paint(); };
+        }
+      } else if(tab==='browser'){
+        if(state.q != null){
+          title = '搜索';
+          var has = ensureBrowser().bm.some(function(b){ return b.t === state.q; });
+          if(!has){
+            act = '收藏';
+            fn = function(){
+              var d = ensureBrowser();
+              if(!d.bm.some(function(b){ return b.t === state.q; })){ d.bm.unshift({t:state.q, u:''}); save('browser', d); }
+              toast('已加入书签'); paint(true);
+            };
+          }
+        }
+      } else if(tab==='forum'){
+        if(state.post){ title = '帖子'; }
+        else if(state.newPost){ title = '发帖'; }
+        else { act = '＋ 发帖'; fn = function(){ state.newPost = true; state.post = null; paint(); }; }
+      }
+    } else if(app==='life'){
+      if(tab==='weather'){
+        act = '刷新';
+        fn = function(){ if(wstate.loading){ toast('正在刷新…'); return; } fetchWeather(true); };
+      } else if(tab==='cal' && !state.calAdd){
+        act = '＋ 添加';
+        fn = function(){ state.calAdd = true; paint(true); };
+      } else if(tab==='shop' && !state.shopNew){
+        act = '＋ 记录';
+        fn = function(){ state.shopNew = true; paint(); };
+      }
+    }
+    titleEl.textContent = title;
+    if(act){ actEl.textContent = act; actEl.style.display = ''; actEl.onclick = fn; }
+    else { actEl.textContent = ''; actEl.style.display = 'none'; actEl.onclick = null; }
   }
 
   /* ============ 短信 ============ */
   function renderSms(){
     var list = ensureSms();
-    if(state.thread){
-      var c = list.filter(function(x){return x.id===state.thread;})[0];
+    if(state.thread != null){
+      var c = list.filter(function(x){ return x.id === state.thread; })[0];
       if(!c){ state.thread = null; }
       else {
-        titleEl.textContent = c.title;
         var h = '<div class="life-chat">';
         c.msgs.forEach(function(m, i){
           var prev = i>0 ? c.msgs[i-1] : null;
@@ -19385,11 +19551,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
         });
         h += '</div><div class="life-composer"><input class="life-comp-in" id="smsInput" placeholder="发消息…" autocomplete="off"><button class="life-comp-btn" id="smsSend">发送</button></div>';
         setTimeout(function(){
-          var inp = $('#smsInput'); if(inp){ inp.focus({preventScroll:true}); }
+          var inp = $('#smsInput'); if(inp){ try{ inp.focus({preventScroll:true}); }catch(e){} }
           body.scrollTop = body.scrollHeight;
           var send = function(){
-            var v = (inp.value||'').trim(); if(!v) return;
-            c.msgs.push({me:true, text:v, ts:Date.now()}); save('sms', list); inp.value=''; rerender(false);
+            var v = (inp.value || '').trim(); if(!v) return;
+            c.msgs.push({me:true, text:v, ts:Date.now()}); save('sms', list);
+            inp.value = ''; paint(); setTimeout(function(){ body.scrollTop = body.scrollHeight; }, 20);
           };
           var btn = $('#smsSend'); if(btn) btn.onclick = send;
           if(inp) inp.onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } };
@@ -19397,9 +19564,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
         return h;
       }
     }
-    var total = 0; list.forEach(function(c){ total += (c.unread||0); });
+    if(!list.length) return '<div class="life-wrap">'+emptyCard('chat','还没有短信','收到消息或接入角色后，短信会出现在这里')+'</div>';
+    var total = 0; list.forEach(function(c){ total += (c.unread || 0); });
     var h = '<div class="life-wrap">';
-    if(total>0) h += '<div class="life-sec">未读 '+total+' 条</div>';
+    if(total > 0) h += '<div class="life-sec">未读 '+total+' 条</div>';
     h += '<div class="life-card">';
     list.forEach(function(c){
       var last = c.msgs[c.msgs.length-1] || {text:'', ts:Date.now()};
@@ -19410,78 +19578,112 @@ You are a professional fiction writer and actor. You are currently playing a cha
         (c.unread ? '<span class="life-badge">'+c.unread+'</span>' : '')+
       '</div>';
     });
-    h += '</div></div>';
-    return h;
+    return h + '</div></div>';
+  }
+
+  /* ============ 通话记录 ============ */
+  function renderCalls(){
+    var list = ensureCalls();
+    if(!list.length) return '<div class="life-wrap">'+emptyCard('phone','还没有通话记录','来电、去电和未接来电会记录在这里')+'</div>';
+    var IC = {
+      missed:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/><path d="M15.5 4.5l4 4M19.5 4.5l-4 4"/></svg>',
+      out:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/><path d="M14.5 6h4.5v4.5M19 6l-5 5"/></svg>',
+      in:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/><path d="M14.5 10.5v-4.5h4.5M19 6l-5 5"/></svg>'
+    };
+    var missCount = list.filter(function(x){ return x.type==='missed'; }).length;
+    var h = '<div class="life-wrap"><div class="life-sec">最近通话'+(missCount?' · 未接 '+missCount+' 通':'')+'</div><div class="life-card">';
+    list.forEach(function(c){
+      var cls = c.type==='missed' ? 'red' : (c.type==='out' ? 'green' : 'blue');
+      var sub = c.type==='missed' ? '未接来电' : (c.type==='out' ? '呼出'+(c.dur?' · '+c.dur:'') : '呼入'+(c.dur?' · '+c.dur:''));
+      h += '<div class="life-row" style="cursor:default"><div class="life-ic '+cls+'">'+(IC[c.type]||IC.in)+'</div><div class="life-row-m"><div class="life-row-top"><span class="life-row-nm" style="'+(c.type==='missed'?'color:#e5484d':'')+'">'+E(c.name||'未知号码')+'</span><span class="life-row-tm">'+E(dayName(c.ts)+' '+hm(c.ts))+'</span></div><div class="life-row-sub">'+E(sub+(c.num?' · '+c.num:''))+'</div></div></div>';
+    });
+    return h + '</div></div>';
   }
 
   /* ============ 备忘录 ============ */
   function renderNotes(){
     var list = ensureNotes();
+    if(state.noteNew){
+      return '<div class="life-wrap"><input id="noteTitle" class="life-inp" placeholder="标题" maxlength="40" autocomplete="off"><textarea id="noteBody" class="life-ta" placeholder="写点什么…"></textarea><button id="noteSave" class="life-btn">保存备忘录</button></div>';
+    }
     if(state.note){
-      var n = list.filter(function(x){return x.id===state.note;})[0];
-      if(!n) state.note = null;
+      var n = list.filter(function(x){ return x.id === state.note; })[0];
+      if(!n){ state.note = null; }
       else {
-        titleEl.textContent = '';
         return '<div class="life-note-detail"><div class="life-note-dt">'+E(n.title)+'</div><div class="life-note-dd">'+E(fullTime(n.ts))+'</div><div class="life-note-db">'+E(n.body)+'</div></div>';
       }
     }
-    list = list.slice().sort(function(a,b){return b.ts-a.ts;});
+    if(!list.length) return '<div class="life-wrap">'+emptyCard('note','还没有备忘录','点右上角「＋ 新建」，记下想留着的事')+'</div>';
+    list = list.slice().sort(function(a,b){ return b.ts - a.ts; });
     var h = '<div class="life-wrap"><div class="life-card">';
     list.forEach(function(n){
-      var first = n.body.split('\n')[0] || '';
-      h += '<div class="life-row" data-note="'+E(n.id)+'"><div class="life-row-m"><div class="life-note-tt">'+E(n.title)+'</div><div class="life-row-sub" style="margin-top:4px">'+E(n.body.replace(/\n/g,' '))+'</div></div><span class="life-row-tm">'+E(dayName(n.ts))+'</span></div>';
+      h += '<div class="life-row" data-note="'+E(n.id)+'"><div class="life-row-m"><div class="life-note-tt">'+E(n.title)+'</div><div class="life-row-sub" style="margin-top:4px">'+E(String(n.body||'').replace(/\n/g,' '))+'</div></div><span class="life-row-tm">'+E(dayName(n.ts))+'</span></div>';
     });
-    h += '</div></div>';
-    return h;
+    return h + '</div></div>';
   }
 
   /* ============ 浏览器 ============ */
   function renderBrowser(){
     var d = ensureBrowser();
     if(state.q != null){
-      titleEl.textContent = '搜索';
-      var q = state.q;
-      var res = [
-        {t:q+' - 知乎', u:'zhihu.com/question/…', s:'谢邀。先说结论：与其反复猜测对方的想法，不如把话说清楚。真正在意你的人，不会让你一直等。'},
-        {t:q+' 是什么意思？ - 豆瓣小组', u:'douban.com/group/topic/…', s:'楼主说的这种情况我也遇到过，后来发现其实是他自己也没想明白，先别急着往坏处想。'},
-        {t:'关于「'+q+'」的 12 条回答 - 树洞论坛', u:'shudong.club/t/8842', s:'凌晨两点刷到这个帖子，看完评论区突然有点想哭。原来不止我一个人这样。'}
+      var q = state.q, enc = encodeURIComponent(q);
+      var links = [
+        ['Bing 搜索','https://www.bing.com/search?q='+enc,'bing.com'],
+        ['百度搜索','https://www.baidu.com/s?wd='+enc,'baidu.com'],
+        ['知乎搜索','https://www.zhihu.com/search?type=content&q='+enc,'zhihu.com']
       ];
-      var h = '<div class="life-wrap"><div class="life-sec">搜索：'+E(q)+'</div><div class="life-card">';
-      res.forEach(function(r){ h += '<div class="life-res"><div class="life-res-t">'+E(r.t)+'</div><div class="life-res-u">'+E(r.u)+'</div><div class="life-res-s">'+E(r.s)+'</div></div>'; });
-      h += '</div></div>';
-      return h;
+      var h = '<div class="life-wrap"><div class="life-sec">搜索内容</div><div class="life-card"><div class="life-res"><div class="life-res-t" style="color:#15161a">'+E(q)+'</div><div class="life-res-s">选择一个搜索引擎查看真实结果</div></div></div><div class="life-sec">用其他网站搜索</div><div class="life-card">';
+      links.forEach(function(l){ h += '<a class="life-link" href="'+E(l[1])+'" target="_blank" rel="noopener">'+E(l[0])+'<span>'+E(l[2])+' ↗</span></a>'; });
+      return h + '</div></div>';
     }
-    var h = '<div class="life-wrap"><div class="life-sec">书签</div><div class="life-card"><div class="life-bm-grid">';
-    d.bm.forEach(function(b,i){
-      var icons = ['<path d="M4 6.5h16v11H4z"/><path d="M4 6.5l8 6 8-6"/>','<path d="M12 3.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.5l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>','<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.3 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.3-3.9-8.5s1.3-6.1 3.9-8.5z"/>','<path d="M2.5 9.5c4-3 7-3 9.5 0 2.5-3 5.5-3 9.5 0M2.5 14.5c4-3 7-3 9.5 0 2.5-3 5.5-3 9.5 0"/>'];
-      h += '<div class="life-bm" data-bm="'+E(b.t)+'"><div class="life-bm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[i%icons.length]+'</svg></div><span class="life-bm-t">'+E(b.t)+'</span></div>';
-    });
-    h += '</div></div><div class="life-sec">搜索历史</div><div class="life-card">';
-    d.hist.forEach(function(x,i){
-      h += '<div class="life-row" data-hist="'+i+'"><div class="life-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg></div><div class="life-row-m"><div class="life-row-nm" style="font-weight:500">'+E(x.q)+'</div></div><span class="life-row-tm">'+E(dayName(x.ts))+'</span></div>';
-    });
-    h += '</div></div>';
-    return h;
+    var h = '<div class="life-wrap"><form class="life-search" id="brSearch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8l4 4"/></svg><input id="brInput" placeholder="搜索或输入网址" autocomplete="off" enterkeyhint="search"><button type="submit">搜索</button></form>';
+    if(d.bm.length){
+      h += '<div class="life-sec">书签</div><div class="life-card"><div class="life-bm-grid">';
+      d.bm.forEach(function(b){
+        h += '<div class="life-bm" data-bm="'+E(b.t)+'"><div class="life-bm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.5l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div><span class="life-bm-t">'+E(b.t)+'</span></div>';
+      });
+      h += '</div></div>';
+    }
+    h += '<div class="life-sec">搜索历史</div>';
+    if(!d.hist.length){ h += emptyCard('search','还没有浏览记录','在上面的搜索框输入内容，记录会保存在这里'); }
+    else {
+      h += '<div class="life-card">';
+      d.hist.forEach(function(x){
+        h += '<div class="life-row" data-hist="'+E(x.q)+'"><div class="life-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg></div><div class="life-row-m"><div class="life-row-nm" style="font-weight:500">'+E(x.q)+'</div></div><span class="life-row-tm">'+E(dayName(x.ts))+'</span></div>';
+      });
+      h += '</div>';
+    }
+    return h + '</div>';
   }
 
-  /* ============ 通话记录 ============ */
-  function renderCalls(){
-    var list = ensureCalls();
-    var IC = {
-      missed:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/><path d="M15.5 4.5l4 4M19.5 4.5l-4 4"/></svg>',
-      out:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/><path d="M14.5 6h4.5v4.5M19 6l-5 5"/></svg>',
-      in:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/><path d="M14.5 10.5v-4.5h4.5M19 6l-5 5"/></svg>'
-    };
-    var missCount = list.filter(function(x){return x.type==='missed';}).length;
-    var h = '<div class="life-wrap">';
-    h += '<div class="life-sec">最近通话 · 未接 '+missCount+' 通</div><div class="life-card">';
-    list.forEach(function(c){
-      var cls = c.type==='missed' ? 'red' : (c.type==='out' ? 'green' : 'blue');
-      var sub = c.type==='missed' ? '未接来电' : (c.type==='out' ? '呼出 · '+c.dur : '呼入 · '+c.dur);
-      h += '<div class="life-row" style="cursor:default"><div class="life-ic '+cls+'">'+IC[c.type]+'</div><div class="life-row-m"><div class="life-row-top"><span class="life-row-nm" style="'+(c.type==='missed'?'color:#e5484d':'')+'">'+E(c.name)+'</span><span class="life-row-tm">'+E(dayName(c.ts)+' '+hm(c.ts))+'</span></div><div class="life-row-sub">'+E(sub+(c.num?' · '+c.num:''))+'</div></div></div>';
+  /* ============ 匿名论坛（树洞） ============ */
+  function renderForum(){
+    var d = ensureForum();
+    if(state.newPost){
+      var opts = ['亚文化','情感','深夜'].map(function(b){ return '<option value="'+b+'">'+b+'</option>'; }).join('');
+      return '<div class="life-wrap"><div class="life-fld-lb">选择版块</div><select id="fpBoard" class="life-inp">'+opts+'</select><div class="life-fld-lb">标题</div><input id="fpTitle" class="life-inp" placeholder="想说什么" maxlength="60" autocomplete="off"><div class="life-fld-lb">正文</div><textarea id="fpBody" class="life-ta" placeholder="写下内容…"></textarea><button id="fpSave" class="life-btn">发布帖子</button></div>';
+    }
+    if(state.post){
+      var p = d.posts.filter(function(x){ return x.id === state.post; })[0];
+      if(!p){ state.post = null; }
+      else {
+        var h = '<div class="life-wrap" style="padding-bottom:92px"><div class="life-pd"><div class="life-post-top"><span class="life-post-bd">'+E(p.board)+'</span><span>'+E(p.anon||'匿名')+'</span><span>·</span><span>'+E(dayName(p.ts)+' '+hm(p.ts))+'</span></div><div class="life-pd-t" style="margin-top:10px">'+E(p.title)+'</div><div class="life-pd-b">'+E(p.body)+'</div></div>';
+        h += '<div class="life-sec">全部回复 '+p.replies.length+'</div><div class="life-pd" style="padding-top:4px;padding-bottom:4px">';
+        if(!p.replies.length) h += '<div class="life-empty" style="padding:20px 0">还没有回复</div>';
+        p.replies.forEach(function(r){ h += '<div class="life-rep"><div class="life-rep-n">'+E(r.anon)+'</div><div class="life-rep-t">'+E(r.text)+'</div></div>'; });
+        return h + '</div></div><div class="life-composer"><input class="life-comp-in" id="forumInput" placeholder="说点什么…" autocomplete="off"><button class="life-comp-btn" id="forumSend">回复</button></div>';
+      }
+    }
+    var boards = ['全部','亚文化','情感','深夜'];
+    var h = '<div class="life-tabs">';
+    boards.forEach(function(b){ h += '<div class="life-tab'+(state.board===b?' on':'')+'" data-board="'+E(b)+'">'+E(b)+'</div>'; });
+    h += '</div><div class="life-wrap" style="padding-top:10px">';
+    var list = d.posts.filter(function(p){ return state.board==='全部' || p.board===state.board; });
+    if(!list.length) h += emptyCard('forum','还没有帖子','点右上角「＋ 发帖」，写下第一条');
+    list.forEach(function(p){
+      h += '<div class="life-post" data-post="'+E(p.id)+'"><div class="life-post-top"><span class="life-post-bd">'+E(p.board)+'</span><span>'+E(p.anon||'匿名')+'</span><span>·</span><span>'+E(dayName(p.ts))+'</span></div><div class="life-post-t">'+E(p.title)+'</div><div class="life-post-s">'+E(String(p.body||'').replace(/\n/g,' '))+'</div><div class="life-post-ft">'+p.replies.length+' 条回复</div></div>';
     });
-    h += '</div></div>';
-    return h;
+    return h + '</div>';
   }
 
   /* ============ 日历 ============ */
@@ -19490,20 +19692,22 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var base = new Date(); base.setDate(1); base.setHours(0,0,0,0);
     base.setMonth(base.getMonth() + state.calM);
     var y = base.getFullYear(), m = base.getMonth();
-    titleEl.textContent = y+'年'+(m+1)+'月';
-    var now = new Date(); var todayKey = dayKey(now.getTime());
+    titleEl.textContent = '生活';
+    var todayKey = dayKey(Date.now());
     var firstDow = new Date(y, m, 1).getDay();
-    var daysInM = new Date(y, m+1, 0).getDate();
     var startTs = new Date(y, m, 1-firstDow).getTime();
     var evMap = {};
     evs.forEach(function(ev){ var k = dayKey(ev.ts); if(!evMap[k]) evMap[k]=[]; evMap[k].push(ev); });
     var h = '<div class="life-wrap">';
+    if(state.calAdd){
+      h += '<div class="life-form-card"><div class="life-fld-lb">日期</div><input type="date" id="calDate" class="life-inp" value="'+todayKey+'"><div class="life-fld-lb">是什么日子</div><input id="calTitle" class="life-inp" placeholder="生日 / 纪念日 / 约定" maxlength="40" autocomplete="off"><button id="calSave" class="life-btn">添加到日历</button></div>';
+    }
     h += '<div class="life-cal-head"><div class="life-cal-m">'+(m+1)+'月</div><div class="life-cal-nav"><button class="life-cal-btn" data-cal="-1">‹</button><button class="life-cal-btn" data-cal="0" style="font-size:12px;width:auto;padding:0 11px;border-radius:16px">今天</button><button class="life-cal-btn" data-cal="1">›</button></div></div>';
     h += '<div class="life-card"><div class="life-cal-grid">';
     ['日','一','二','三','四','五','六'].forEach(function(w){ h += '<div class="life-cal-w">'+w+'</div>'; });
     for(var i=0;i<42;i++){
       var ts = startTs + i*DAY; var d = new Date(ts); var k = dayKey(ts);
-      var out = d.getMonth()!==m;
+      var out = d.getMonth() !== m;
       var cls = 'life-cal-d' + (out?' out':'') + (k===todayKey?' today':'') + (state.selDay===k?' sel':'');
       h += '<div class="'+cls+'" data-day="'+k+'">'+d.getDate()+(evMap[k]?'<i class="ev"></i>':'')+'</div>';
     }
@@ -19512,170 +19716,240 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var sel = evMap[state.selDay] || [];
       h += '<div class="life-sec">'+E(state.selDay.replace(/-/g,'.'))+' 的安排</div><div class="life-card">';
       if(!sel.length) h += '<div class="life-empty" style="padding:24px 0">这一天没有安排</div>';
-      sel.forEach(function(ev){ h += '<div class="life-ev"><div class="life-ev-d '+ev.tone+'"><b>'+new Date(ev.ts).getDate()+'</b><span>'+E(ev.title.indexOf('生日')>=0?'生日':(ev.title.indexOf('纪念')>=0||ev.title.indexOf('天')>=0?'纪念':'约定'))+'</span></div><div><div class="life-ev-t">'+E(ev.title)+'</div><div class="life-ev-s">'+E(fullTime(ev.ts))+'</div></div></div>'; });
+      sel.forEach(function(ev){ h += '<div class="life-ev"><div class="life-ev-d"><b>'+new Date(ev.ts).getDate()+'</b><span>'+E(ev.label||'约定')+'</span></div><div><div class="life-ev-t">'+E(ev.title)+'</div><div class="life-ev-s">'+E(fullTime(ev.ts))+'</div></div></div>'; });
       h += '</div>';
     }
-    var sorted = evs.slice().sort(function(a,b){return a.ts-b.ts;});
-    var t0 = new Date(); t0.setHours(0,0,0,0);
-    h += '<div class="life-sec">重要的日子</div><div class="life-card">';
-    sorted.forEach(function(ev){
-      var d = new Date(ev.ts); d.setHours(0,0,0,0);
-      var diff = Math.round((d.getTime()-t0.getTime())/DAY);
-      var rel = diff===0?'就是今天':(diff>0?diff+' 天后':Math.abs(diff)+' 天前');
-      var tone = ev.tone || '';
-      var label = ev.title.indexOf('生日')>=0?'生日':((ev.title.indexOf('天')>=0||ev.title.indexOf('纪念')>=0)?'纪念':'约定');
-      h += '<div class="life-ev"><div class="life-ev-d '+tone+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b><span>'+E(label)+'</span></div><div><div class="life-ev-t">'+E(ev.title)+'</div><div class="life-ev-s">'+E((d.getMonth()+1)+'月'+d.getDate()+'日')+'</div></div><span class="life-ev-r">'+E(rel)+'</span></div>';
-    });
-    h += '</div></div>';
-    return h;
+    h += '<div class="life-sec">重要的日子</div>';
+    if(!evs.length){
+      h += emptyCard('cal','还没有重要的日子','点右上角「＋ 添加」，记下生日、纪念日或约定');
+    } else {
+      var sorted = evs.slice().sort(function(a,b){ return a.ts - b.ts; });
+      var t0 = new Date(); t0.setHours(0,0,0,0);
+      h += '<div class="life-card">';
+      sorted.forEach(function(ev){
+        var d = new Date(ev.ts); d.setHours(0,0,0,0);
+        var diff = Math.round((d.getTime() - t0.getTime())/DAY);
+        var rel = diff===0 ? '就是今天' : (diff>0 ? diff+' 天后' : Math.abs(diff)+' 天前');
+        h += '<div class="life-ev"><div class="life-ev-d '+(ev.tone||'')+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b><span>'+E(ev.label||'约定')+'</span></div><div><div class="life-ev-t">'+E(ev.title)+'</div><div class="life-ev-s">'+E((d.getMonth()+1)+'月'+d.getDate()+'日')+'</div></div><span class="life-ev-r">'+E(rel)+'</span></div>';
+      });
+      h += '</div>';
+    }
+    return h + '</div>';
   }
 
-  /* ============ 天气 ============ */
-  function renderWeather(){
-    var dayIdx = Math.floor(NOW/DAY) % 4;
-    var modes = [
-      {n:'多云', cls:'', t:14, hi:17, lo:9, wind:'东北风 2 级', aqi:58, hours:[11,13,15,17,14], outfit:'针织衫 · 风衣', tip:'今天风有点凉，出门记得把外套拉好。晚上回来的时候，我去接你。'},
-      {n:'晴', cls:'c3', t:19, hi:22, lo:11, wind:'南风 2 级', aqi:64, hours:[16,18,20,22,19], outfit:'白衬衫 · 薄开衫', tip:'太阳很好，适合出去走走。要不要一起去河边？'},
-      {n:'小雨', cls:'c2', t:12, hi:14, lo:8, wind:'北风 3 级', aqi:32, hours:[10,11,12,13,11], outfit:'毛衣 · 防水外套', tip:'下雨了，记得带伞。没带的话……就站在原地等我。'},
-      {n:'阴', cls:'c4', t:10, hi:12, lo:6, wind:'西北风 3 级', aqi:47, hours:[8,9,10,11,9], outfit:'高领毛衣 · 大衣', tip:'天阴阴的，人也容易没精神。今天早点休息，别熬夜。'}
-    ];
-    var w = modes[dayIdx];
-    var hours = ['现在','14时','16时','18时','20时'];
-    var h = '<div class="life-wrap">';
-    h += '<div class="life-w-hero '+w.cls+'"><div class="life-w-city"><span>南充</span><span>今天 · '+E(dayIdx===2?'11月18日':'')+'</span></div>';
-    h = h.replace('<span>今天 · '+E(dayIdx===2?'11月18日':'')+'</span>', '<span>今天</span>');
-    h += '<div class="life-w-temp">'+w.t+'°</div><div class="life-w-cond">'+E(w.n)+' · 体感有点凉</div><div class="life-w-hl"><span>最高 '+w.hi+'°</span><span>最低 '+w.lo+'°</span><span>'+E(w.wind)+'</span></div><div class="life-w-hours">';
-    hours.forEach(function(hr,i){ h += '<div class="life-w-h"><span>'+hr+'</span><b>'+w.hours[i]+'°</b></div>'; });
-    h += '</div></div>';
-    h += '<div class="life-w-card"><div class="life-w-ct"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#e08a2d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 10.5 6 9 7.5M14.5 4.5 16 6l-1.5 1.5"/><path d="M7 18.5 17 18.5a3.2 3.2 0 0 0 .5-6.4A5 5 0 0 0 8 11a3.9 3.9 0 0 0-1 7.5z"/></svg>'+E(CN)+' 今天的穿搭</div>';
-    h += '<div class="life-w-cb">'+E(w.tip)+'</div><div class="life-w-tags">';
-    w.outfit.split(' · ').forEach(function(x){ h += '<span class="life-w-tag hot">'+E(x)+'</span>'; });
-    h += '<span class="life-w-tag">'+E(w.n)+' '+w.t+'°</span><span class="life-w-tag">空气 '+w.aqi+' 良</span></div></div>';
-    h += '<div class="life-w-card"><div class="life-w-ct"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#5b6170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.5 4 5.5 6.8 5.5 9.3a5.5 5.5 0 0 1-11 0c0-2.5 2-5.3 5.5-9.3z"/></svg>生活提示</div><div class="life-w-cb">紫外线弱，不用防晒；早晚温差 '+Math.abs(w.hi-w.lo)+'°，出门加一件；空气湿度偏高，头发可能会有点毛躁。</div></div>';
-    h += '</div>';
-    return h;
-  }
-
-  /* ============ 外卖与购物 ============ */
+  /* ============ 外卖与购物（只记录用户真实填写的内容） ============ */
   function renderShop(){
     var list = ensureShop();
-    var h = '<div class="life-wrap"><div class="life-shop-top"><div class="life-shop-t">'+E(CN)+' 的订单</div><button class="life-shop-add" id="shopAdd">帮 TA 点一份</button></div>';
-    list.forEach(function(o){
-      h += '<div class="life-od"><div class="life-od-top"><span class="life-od-shop">'+E(o.shop)+'</span><span class="life-od-st'+(o.done?' done':'')+'">'+E(o.status)+'</span></div><div class="life-od-items">'+E(o.items)+'</div><div class="life-od-foot"><span>'+E(dayName(o.ts)+' '+hm(o.ts))+'</span><span class="life-od-price">¥'+Number(o.price).toFixed(1)+'</span></div></div>';
-    });
-    h += '</div>';
-    return h;
-  }
-
-  /* ============ 匿名论坛 ============ */
-  function renderForum(){
-    var d = ensureForum();
-    var boards = ['全部','亚文化','情感','深夜'];
-    if(state.post){
-      var p = d.posts.filter(function(x){return x.id===state.post;})[0];
-      if(!p){ state.post = null; }
-      else {
-        titleEl.textContent = '帖子';
-        var h = '<div class="life-wrap" style="padding-bottom:92px"><div class="life-pd"><div class="life-post-top"><span class="life-post-bd">'+E(p.board)+'</span><span>'+E(p.anon)+'</span><span>·</span><span>'+E(dayName(p.ts)+' '+hm(p.ts))+'</span></div><div class="life-pd-t" style="margin-top:10px">'+E(p.title)+'</div><div class="life-pd-b">'+E(p.body)+'</div></div>';
-        h += '<div class="life-sec">全部回复 '+p.replies.length+'</div><div class="life-pd" style="padding-top:4px;padding-bottom:4px">';
-        if(!p.replies.length) h += '<div class="life-empty" style="padding:20px 0">还没有回复</div>';
-        p.replies.forEach(function(r){ h += '<div class="life-rep"><div class="life-rep-n">'+E(r.anon)+'</div><div class="life-rep-t">'+E(r.text)+'</div></div>'; });
-        h += '</div></div><div class="life-composer"><input class="life-comp-in" id="forumInput" placeholder="说点什么…" autocomplete="off"><button class="life-comp-btn" id="forumSend">回复</button></div>';
-        return h;
-      }
+    var h = '<div class="life-wrap">';
+    if(state.shopNew){
+      h += '<div class="life-form-card"><div class="life-fld-lb">店铺 / 平台</div><input id="shopShop" class="life-inp" placeholder="例如：美团外卖" maxlength="30" autocomplete="off"><div class="life-fld-lb">点了什么 / 买了什么</div><input id="shopItems" class="life-inp" placeholder="例如：热牛奶、三明治" maxlength="80" autocomplete="off"><div class="life-fld-lb">金额（元）</div><input id="shopPrice" class="life-inp" placeholder="0.0" inputmode="decimal"><button id="shopSave" class="life-btn">保存记录</button></div>';
     }
-    var h = '<div class="life-tabs">';
-    boards.forEach(function(b){ h += '<div class="life-tab'+(state.tab===b?' on':'')+'" data-tab="'+E(b)+'">'+E(b)+'</div>'; });
-    h += '</div><div class="life-wrap" style="padding-top:10px">';
-    d.posts.filter(function(p){ return state.tab==='全部' || p.board===state.tab; }).forEach(function(p){
-      h += '<div class="life-post" data-post="'+E(p.id)+'"><div class="life-post-top"><span class="life-post-bd">'+E(p.board)+'</span><span>'+E(p.anon)+'</span><span>·</span><span>'+E(dayName(p.ts))+'</span></div><div class="life-post-t">'+E(p.title)+'</div><div class="life-post-s">'+E(p.body.replace(/\n/g,' '))+'</div><div class="life-post-ft">'+p.replies.length+' 条回复</div></div>';
-    });
-    h += '</div>';
-    return h;
+    if(!list.length){
+      h += emptyCard('bag','还没有订单','点右上角「＋ 记录」，记下点过或买过的东西');
+    } else {
+      list.forEach(function(o){
+        h += '<div class="life-od"><div class="life-od-top"><span class="life-od-shop">'+E(o.shop)+'</span><span class="life-od-st'+(o.done?' done':'')+'">'+E(o.status||'记录')+'</span></div><div class="life-od-items">'+E(o.items||'')+'</div><div class="life-od-foot"><span>'+E(dayName(o.ts)+' '+hm(o.ts))+'</span><span class="life-od-price">'+(o.price!=null?'¥'+Number(o.price).toFixed(1):'')+'</span></div></div>';
+      });
+    }
+    return h + '</div>';
   }
 
-  /* ============ 事件绑定 ============ */
+  function contentHtml(){
+    var app = state.app, tab = state.tabs[app];
+    if(app==='phone') return tab==='sms' ? renderSms() : renderCalls();
+    if(app==='journal'){
+      if(tab==='notes') return renderNotes();
+      if(tab==='browser') return renderBrowser();
+      return renderForum();
+    }
+    if(app==='life'){
+      if(tab==='weather') return renderWeather();
+      if(tab==='cal') return renderCal();
+      return renderShop();
+    }
+    return '';
+  }
+
+  function paint(keepScroll){
+    var top = body.scrollTop;
+    setHeader();
+    body.innerHTML = (isSub() ? '' : tabsHtml()) + contentHtml();
+    bind(appEl);
+    if(keepScroll) body.scrollTop = top; else body.scrollTop = 0;
+  }
+  function repaint(keepScroll){ paint(keepScroll); }
+
+  function openLife(app){
+    state.app = app;
+    state.thread = null; state.note = null; state.noteNew = false; state.q = null; state.post = null; state.newPost = false;
+    state.calM = 0; state.selDay = null; state.calAdd = false; state.shopNew = false; state.board = '全部';
+    appEl.classList.add('open');
+    paint();
+    if(app==='life' && state.tabs.life==='weather') weatherEnsure(false);
+  }
+  function closeLife(){ appEl.classList.remove('open'); state.app = ''; }
+  window.__openLife = openLife;
+
   function bind(root){
-    // 短信
+    root.querySelectorAll('[data-ltab]').forEach(function(el){
+      el.onclick = function(){
+        var k = el.getAttribute('data-ltab');
+        state.tabs[state.app] = k;
+        if(state.app==='phone'){ state.thread = null; }
+        if(state.app==='journal'){ state.note = null; state.noteNew = false; state.q = null; state.post = null; state.newPost = false; }
+        if(state.app==='life'){ state.calAdd = false; state.shopNew = false; }
+        paint();
+        if(state.app==='life' && k==='weather') weatherEnsure(false);
+      };
+    });
+
+    /* 短信 */
     root.querySelectorAll('[data-sms]').forEach(function(el){
       el.onclick = function(){
         var id = el.getAttribute('data-sms'); var list = ensureSms();
         list.forEach(function(c){ if(c.id===id) c.unread = 0; }); save('sms', list);
-        state.thread = id; rerender(false);
+        state.thread = id; paint();
       };
     });
+
+    /* 备忘录 */
     root.querySelectorAll('[data-note]').forEach(function(el){
-      el.onclick = function(){ state.note = el.getAttribute('data-note'); rerender(false); };
+      el.onclick = function(){ state.note = el.getAttribute('data-note'); paint(); };
     });
+    var ns = root.querySelector('#noteSave');
+    if(ns) ns.onclick = function(){
+      var t = (root.querySelector('#noteTitle').value || '').trim();
+      var b = (root.querySelector('#noteBody').value || '').trim();
+      if(!t && !b){ toast('写点内容再保存'); return; }
+      var list = ensureNotes();
+      var id = uid('n');
+      list.push({id:id, title:t || '新备忘录', body:b, ts:Date.now()});
+      save('notes', list);
+      state.noteNew = false; state.note = id; paint(); toast('已保存');
+    };
+
+    /* 浏览器 */
+    var bf = root.querySelector('#brSearch');
+    if(bf) bf.onsubmit = function(e){
+      e.preventDefault();
+      var v = (root.querySelector('#brInput').value || '').trim();
+      if(!v){ toast('输入搜索内容'); return; }
+      var d = ensureBrowser();
+      d.hist = d.hist.filter(function(x){ return x.q !== v; });
+      d.hist.unshift({q:v, ts:Date.now()});
+      if(d.hist.length > 60) d.hist.length = 60;
+      save('browser', d);
+      state.q = v; paint();
+    };
     root.querySelectorAll('[data-hist]').forEach(function(el){
-      el.onclick = function(){ var i = +el.getAttribute('data-hist'); var d = ensureBrowser(); state.q = d.hist[i].q; rerender(false); };
+      el.onclick = function(){ state.q = el.getAttribute('data-hist'); paint(); };
     });
     root.querySelectorAll('[data-bm]').forEach(function(el){
-      el.onclick = function(){ state.q = el.getAttribute('data-bm'); rerender(false); };
+      el.onclick = function(){ state.q = el.getAttribute('data-bm'); paint(); };
     });
-    root.querySelectorAll('[data-cal]').forEach(function(el){
-      el.onclick = function(){
-        var v = el.getAttribute('data-cal');
-        if(v==='0'){ state.calM = 0; state.selDay = dayKey(Date.now()); }
-        else { state.calM += (+v); state.selDay = null; }
-        rerender(false);
-      };
-    });
-    root.querySelectorAll('[data-day]').forEach(function(el){
-      el.onclick = function(){ var k = el.getAttribute('data-day'); state.selDay = (state.selDay===k ? null : k); rerender(false); };
-    });
-    var add = root.querySelector('#shopAdd');
-    if(add) add.onclick = function(){
-      var list = ensureShop();
-      var menu = [
-        {shop:'美团外卖 · 深夜食堂', items:'皮蛋瘦肉粥 ×1、小馄饨 ×1', price:26.0},
-        {shop:'饿了么 · 茶百道', items:'热烤黑糖波波牛乳 ×1', price:18.0},
-        {shop:'美团外卖 · 炸鸡很忙', items:'蜂蜜芥末炸鸡（小份）×1', price:29.9},
-        {shop:'盒马鲜生', items:'热牛奶 ×2、红豆面包 ×1', price:23.5}
-      ];
-      var m = menu[list.length % menu.length];
-      list.unshift({shop:m.shop, items:m.items, price:m.price, ts:Date.now(), status:'已下单 · 预计 30 分钟送达', done:false});
-      save('shop', list); rerender(false);
-      toast('已帮 '+CN+' 点了一份 '+m.shop.split(' · ').pop());
-    };
-    root.querySelectorAll('[data-tab]').forEach(function(el){
-      el.onclick = function(){ state.tab = el.getAttribute('data-tab'); rerender(false); };
+
+    /* 树洞论坛 */
+    root.querySelectorAll('[data-board]').forEach(function(el){
+      el.onclick = function(){ state.board = el.getAttribute('data-board'); paint(); };
     });
     root.querySelectorAll('[data-post]').forEach(function(el){
-      el.onclick = function(){ state.post = el.getAttribute('data-post'); rerender(false); };
+      el.onclick = function(){ state.post = el.getAttribute('data-post'); paint(); };
     });
+    var fsave = root.querySelector('#fpSave');
+    if(fsave) fsave.onclick = function(){
+      var board = root.querySelector('#fpBoard').value || '亚文化';
+      var t = (root.querySelector('#fpTitle').value || '').trim();
+      var b = (root.querySelector('#fpBody').value || '').trim();
+      if(!t || !b){ toast('标题和正文都要写'); return; }
+      var d = ensureForum();
+      var id = uid('p');
+      d.posts.unshift({id:id, board:board, anon:'我', ts:Date.now(), title:t, body:b, replies:[]});
+      save('forum', d);
+      state.newPost = false; state.post = id; state.board = '全部'; paint(); toast('已发布');
+    };
     var fs = root.querySelector('#forumSend');
     if(fs){
       var doReply = function(){
-        var inp = root.querySelector('#forumInput'); var v = (inp.value||'').trim(); if(!v) return;
-        var d = ensureForum(); var p = d.posts.filter(function(x){return x.id===state.post;})[0];
+        var inp = root.querySelector('#forumInput'); var v = (inp.value || '').trim(); if(!v) return;
+        var d = ensureForum(); var p = d.posts.filter(function(x){ return x.id === state.post; })[0];
         if(!p) return;
-        p.replies.push({anon:'你', text:v}); save('forum', d); rerender(true);
+        p.replies.push({anon:'我', text:v}); save('forum', d); paint(true);
         setTimeout(function(){ body.scrollTop = body.scrollHeight; }, 20);
       };
       fs.onclick = doReply;
       var fi = root.querySelector('#forumInput');
       if(fi) fi.onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); doReply(); } };
     }
+
+    /* 日历 */
+    root.querySelectorAll('[data-cal]').forEach(function(el){
+      el.onclick = function(){
+        var v = el.getAttribute('data-cal');
+        if(v==='0'){ state.calM = 0; state.selDay = dayKey(Date.now()); }
+        else { state.calM += (+v); state.selDay = null; }
+        paint();
+      };
+    });
+    root.querySelectorAll('[data-day]').forEach(function(el){
+      el.onclick = function(){ var k = el.getAttribute('data-day'); state.selDay = (state.selDay===k ? null : k); paint(); };
+    });
+    var cs = root.querySelector('#calSave');
+    if(cs) cs.onclick = function(){
+      var dv = root.querySelector('#calDate').value;
+      var t = (root.querySelector('#calTitle').value || '').trim();
+      if(!dv || !t){ toast('填写日期和内容'); return; }
+      var ts = new Date(dv + 'T09:00:00').getTime();
+      if(isNaN(ts)){ toast('日期无效'); return; }
+      var label = t.indexOf('生日')>=0 ? '生日' : ((t.indexOf('纪念')>=0 || t.indexOf('天')>=0) ? '纪念' : '约定');
+      var tone = label==='生日' ? 'pink' : (label==='纪念' ? 'warm' : '');
+      var list = ensureCal();
+      list.push({id:uid('e'), title:t, ts:ts, label:label, tone:tone});
+      save('cal', list);
+      state.calAdd = false; state.calM = 0; state.selDay = dv; paint(); toast('已添加到日历');
+    };
+
+    /* 订单 */
+    var ss = root.querySelector('#shopSave');
+    if(ss) ss.onclick = function(){
+      var sh = (root.querySelector('#shopShop').value || '').trim();
+      var it = (root.querySelector('#shopItems').value || '').trim();
+      var pr = parseFloat(root.querySelector('#shopPrice').value || '');
+      if(!sh && !it){ toast('写点内容再保存'); return; }
+      var list = ensureShop();
+      list.unshift({shop: sh || '订单', items: it, price: isNaN(pr) ? null : Math.round(pr*100)/100, ts: Date.now(), status: '记录', done: true});
+      save('shop', list);
+      state.shopNew = false; paint(); toast('已记录');
+    };
+
+    /* 天气重试 */
+    root.querySelectorAll('[data-wxretry]').forEach(function(el){
+      el.onclick = function(){ fetchWeather(true); };
+    });
   }
 
-  // 返回键：子视图 → 返回列表；否则关闭 App
+  /* 返回键：子视图 → 返回上一级；表单 → 收起；否则关闭 App */
   backEl.onclick = function(){
-    if(state.app==='sms' && state.thread){ state.thread = null; rerender(false); return; }
-    if(state.app==='notes' && state.note){ state.note = null; rerender(false); return; }
-    if(state.app==='browser' && state.q != null){ state.q = null; rerender(false); return; }
-    if(state.app==='forum' && state.post){ state.post = null; rerender(false); return; }
-    if(state.app==='cal' && (state.calM!==0 || state.selDay)){ state.calM = 0; state.selDay = null; rerender(false); return; }
+    if(state.app==='phone' && state.thread != null){ state.thread = null; paint(); return; }
+    if(state.app==='journal'){
+      var t = state.tabs.journal;
+      if(t==='notes' && (state.note || state.noteNew)){ state.note = null; state.noteNew = false; paint(); return; }
+      if(t==='browser' && state.q != null){ state.q = null; paint(); return; }
+      if(t==='forum' && (state.post || state.newPost)){ state.post = null; state.newPost = false; paint(); return; }
+    }
+    if(state.app==='life'){
+      if(state.calAdd){ state.calAdd = false; paint(true); return; }
+      if(state.shopNew){ state.shopNew = false; paint(); return; }
+    }
     closeLife();
   };
 
-  // 桌面图标点击 → 打开对应 App
+  /* 桌面图标点击 → 打开对应 App */
   document.querySelectorAll('[data-life]').forEach(function(el){
-    el.addEventListener('click', function(e){
-      if(window.__homeDragLock || (window.__homeWasDragged && Date.now() < window.__homeWasDragged)) return;
+    el.addEventListener('click', function(){
+      if(window.__homeDragLock) return;
       openLife(el.getAttribute('data-life'));
     });
-    el.setAttribute('role','button');
+    el.setAttribute('role', 'button');
     el.setAttribute('aria-label', el.querySelector('.label') ? el.querySelector('.label').textContent : 'App');
   });
 })();
