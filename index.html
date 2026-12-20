@@ -20771,20 +20771,23 @@ You are a professional fiction writer and actor. You are currently playing a cha
       '<div class="fd-fav'+(isFav?' on':'')+'" data-fav="'+esc(st.id)+'">'+IC.heart+'</div></div>';
   }
 
+  function quickHtml(compact){
+    return '<div class="fd-quick"'+(compact?' style="padding:4px 0 2px"':'')+'>'+
+      '<div class="fd-qi" data-quick="group"><span class="fd-qi-ic g">拼</span><b>拼单</b><span>一起点</span></div>'+
+      '<div class="fd-qi" data-quick="errand"><span class="fd-qi-ic e">跑</span><b>跑腿</b><span>帮买帮送</span></div>'+
+      '<div class="fd-qi" data-quick="reserve"><span class="fd-qi-ic r">约</span><b>预约配送</b><span>约时间送</span></div>'+
+      '<div class="fd-qi" data-quick="map"><span class="fd-qi-ic m">图</span><b>骑手地图</b><span>看配送</span></div></div>';
+  }
   function bodyHome(){
     if(!F.catalog){
-      if(F.err) return emptyHtml(IC.cart, '加载失败', F.err, 'fdRetry', '重新加载');
-      return '<div class="fd-hero-wrap"><div class="fd-hero" style="background:#eef0f3"></div></div><div class="fd-empty"><b>正在加载菜单…</b><span>正在获取真实菜品数据</span></div>';
+      if(F.err) return '<div class="fd-page">'+quickHtml()+'<div class="fd-empty"><b>菜单加载失败</b><span>'+esc(F.err)+'</span><button class="fd-btn sm" id="fdRetry" style="max-width:150px;margin:12px auto 0">重新加载</button></div></div>';
+      return '<div class="fd-page">'+quickHtml()+'<div class="fd-empty"><b>正在加载商家菜单…</b><span>拼单、跑腿等服务可以先用</span></div></div>';
     }
     var h = '';
     var heroCs = catalogStore('st-chicken') || F.catalog.stores[0];
     var heroMeal = heroCs && heroCs.meals && heroCs.meals[0];
     h += '<div class="fd-hero-wrap"><div class="fd-hero">'+(heroMeal?'<img src="'+esc(heroMeal.img)+'" alt="">':'')+'<div class="fd-hero-tx"><b>今日推荐</b><span>'+esc(heroMeal ? heroMeal.name : '真实菜谱 · 现点现做')+'</span></div></div></div>';
-    h += '<div class="fd-quick">'+
-      '<div class="fd-qi" data-quick="group"><span class="fd-qi-ic g">拼</span><b>拼单</b><span>一起点</span></div>'+
-      '<div class="fd-qi" data-quick="errand"><span class="fd-qi-ic e">跑</span><b>跑腿</b><span>帮买帮送</span></div>'+
-      '<div class="fd-qi" data-quick="reserve"><span class="fd-qi-ic r">约</span><b>预约配送</b><span>约定时间</span></div>'+
-      '<div class="fd-qi" data-quick="map"><span class="fd-qi-ic m">图</span><b>骑手地图</b><span>看配送</span></div></div>';
+    h += quickHtml();
     h += '<div class="fd-cats">';
     CATS.forEach(function(c){
       h += '<div class="fd-cat'+(F.cat===c.id?' on':'')+'" data-cat="'+c.id+'"><div class="fd-cat-ic" style="background:'+c.c+'">'+esc(c.t)+'</div><div class="fd-cat-n">'+esc(c.n)+'</div></div>';
@@ -21044,6 +21047,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+fs.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">收藏店铺</div></div>'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+cps.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">优惠券</div></div>'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+ad.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">收货地址</div></div></div>';
+    h += '<div class="fd-card"><div class="fd-h">外卖服务</div>'+quickHtml(true)+'</div>';
     h += '<div class="fd-card" style="padding-top:4px;padding-bottom:4px">'+
       '<div class="fd-li" data-go="address"><span>收货地址管理</span>'+IC.chev+'</div>'+
       '<div class="fd-li" data-go="favs"><span>我的收藏</span><span class="fd-li-r">'+fs.length+' 家</span>'+IC.chev+'</div>'+
