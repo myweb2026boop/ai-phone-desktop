@@ -6236,6 +6236,21 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-addr-item .ops{display:flex;gap:10px;font-size:12px;color:#8a8f98;flex:0 0 auto}
 .fd-addr-item .ops b{color:#e5484d;font-weight:500}
 .fd-about{font-size:12px;color:#9a9da5;line-height:1.65;padding:6px 6px 0}
+.fd-refresh{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#8a6100;background:#ffe9a6;border-radius:10px;padding:3px 9px;cursor:pointer;vertical-align:1px}
+/* 聊天里的美团式代付卡片 */
+.mt-pay-card{width:236px;max-width:74vw;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #f0f1f4;box-shadow:0 2px 10px rgba(20,24,40,.08);cursor:pointer;font-family:inherit;text-align:left}
+.mt-pay-head{background:#ffd100;padding:9px 12px;display:flex;align-items:center;justify-content:space-between}
+.mt-pay-brand{font-size:12px;font-weight:800;color:#15161a;letter-spacing:.2px}
+.mt-pay-st{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,.72);color:#8a6100}
+.mt-pay-st.paid{background:#e6f7ec;color:#18a058}
+.mt-pay-st.rejected{background:#ffecec;color:#e5484d}
+.mt-pay-body{padding:10px 12px 11px}
+.mt-pay-store{font-size:13.5px;font-weight:800;color:#15161a;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-pay-items{font-size:11px;color:#8a8f98;line-height:1.5;margin-top:4px;max-height:32px;overflow:hidden}
+.mt-pay-amt{margin-top:8px;font-size:12px;color:#5d626b;display:flex;align-items:baseline}
+.mt-pay-amt b{margin-left:auto;color:#ff5a00;font-size:19px;font-weight:800}
+.mt-pay-amt b small{font-size:11px}
+.mt-pay-ft{margin-top:9px;padding-top:8px;border-top:1px dashed #eceef1;font-size:10.5px;color:#9a9da5;display:flex;justify-content:space-between}
 /* 优惠券 / 支付 / 代付 / 评价 */
 .fd-coupon-row{display:flex;align-items:center;gap:9px;margin-top:11px;padding-top:11px;border-top:1px dashed #eceef1}
 .fd-coupon-tag{width:22px;height:22px;border-radius:7px;background:#fff1e8;color:#ff5a00;font-size:11.5px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
@@ -9614,7 +9629,40 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         }
         var b;
         var rowExtra = null;
-        if (msg.kind === 'rec' && msg.rec) {
+        if (msg.kind === 'meituanPay') {
+          b = document.createElement('div');
+          b.className = 'mt-pay-card';
+          var pinfo = null;
+          try { pinfo = window.__foodOrderInfo ? window.__foodOrderInfo(msg.payOrder) : null; } catch (e) {}
+          var pst = (pinfo && pinfo.payStatus) || msg.payStatus || 'pending';
+          var phead = document.createElement('div'); phead.className = 'mt-pay-head';
+          var pbrand = document.createElement('span'); pbrand.className = 'mt-pay-brand'; pbrand.textContent = '美团外卖 · 好友代付';
+          var pstEl = document.createElement('span'); pstEl.className = 'mt-pay-st ' + pst;
+          pstEl.textContent = pst === 'paid' ? '已代付' : (pst === 'rejected' ? '已婉拒' : '待代付');
+          phead.appendChild(pbrand); phead.appendChild(pstEl);
+          var pbody = document.createElement('div'); pbody.className = 'mt-pay-body';
+          var psn = document.createElement('div'); psn.className = 'mt-pay-store'; psn.textContent = (pinfo && pinfo.storeName) || msg.storeName || '外卖订单';
+          var pit = document.createElement('div'); pit.className = 'mt-pay-items'; pit.textContent = (pinfo && pinfo.itemsText) || msg.itemsText || '外卖商品';
+          var pam = document.createElement('div'); pam.className = 'mt-pay-amt';
+          var pal = document.createElement('span'); pal.textContent = '代付金额';
+          var pav = document.createElement('b');
+          var psm = document.createElement('small'); psm.textContent = '¥'; pav.appendChild(psm);
+          pav.appendChild(document.createTextNode(Number((pinfo && pinfo.total) || msg.total || 0).toFixed(1)));
+          pam.appendChild(pal); pam.appendChild(pav);
+          var pft = document.createElement('div'); pft.className = 'mt-pay-ft';
+          var pfl = document.createElement('span'); pfl.textContent = '外卖代付';
+          var pfr = document.createElement('span'); pfr.textContent = '查看订单 ›';
+          pft.appendChild(pfl); pft.appendChild(pfr);
+          pbody.appendChild(psn); pbody.appendChild(pit); pbody.appendChild(pam); pbody.appendChild(pft);
+          b.appendChild(phead); b.appendChild(pbody);
+          (function (oid) {
+            b.addEventListener('click', function () {
+              try { var cb = document.getElementById('crBack'); if (cb) cb.click(); } catch (e) {}
+              try { var ca = document.getElementById('chatapp'); if (ca) ca.classList.remove('open'); } catch (e) {}
+              try { if (window.__openFoodOrder) window.__openFoodOrder(oid); } catch (e) {}
+            });
+          })(msg.payOrder);
+        } else if (msg.kind === 'rec' && msg.rec) {
           b = document.createElement('div');
           b.className = 'rec-card';
           var rtop = document.createElement('div');
@@ -9762,6 +9810,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       }
       if (msg.t === 'c' && msg.payIntent && window.__foodPayResult) {
         try { window.__foodPayResult(name, msg.payIntent); } catch (e) {}
+        if (cur === name && room.classList.contains('open')) render();
       }
     }
     function push(msg) { pushTo(cur, msg); }
@@ -20282,7 +20331,22 @@ You are a professional fiction writer and actor. You are currently playing a cha
     {id:'st-veg', name:'轻食研究所', cat:'veg', catLabel:'轻食沙拉', q:'c=Vegetarian', rating:'4.8', km:'1.5km', mins:30, fee:3, pack:1, lo:18.8, hi:29.8, tags:['轻卡','新鲜现做']},
     {id:'st-sea', name:'海味鲜食堂', cat:'sea', catLabel:'海鲜', q:'c=Seafood', rating:'4.7', km:'2.1km', mins:38, fee:5, pack:2, lo:28.8, hi:48.8, tags:['鲜活现做','包装精致']},
     {id:'st-pasta', name:'麦香面馆', cat:'pasta', catLabel:'面食', q:'c=Pasta', rating:'4.8', km:'1.0km', mins:29, fee:3, pack:1, lo:16.8, hi:27.8, tags:['手工现煮','分量足']},
-    {id:'st-break', name:'早安早点铺', cat:'break', catLabel:'早餐', q:'c=Breakfast', rating:'4.6', km:'0.5km', mins:20, fee:2, pack:0.5, lo:6.8, hi:15.8, tags:['早餐','快速出餐']}
+    {id:'st-break', name:'早安早点铺', cat:'break', catLabel:'早餐', q:'c=Breakfast', rating:'4.6', km:'0.5km', mins:20, fee:2, pack:0.5, lo:6.8, hi:15.8, tags:['早餐','快速出餐']},
+    {id:'st-cn', name:'川香小炒馆', cat:'rice', catLabel:'中式小炒', q:'a=Chinese', rating:'4.8', km:'1.1km', mins:30, fee:3, pack:1, lo:18.8, hi:32.8, tags:['现炒现做','下饭']},
+    {id:'st-jp', name:'深夜居酒屋', cat:'sea', catLabel:'日式料理', q:'a=Japanese', rating:'4.9', km:'1.6km', mins:34, fee:4, pack:1.5, lo:22.8, hi:42.8, tags:['人气高','深夜营业']},
+    {id:'st-in', name:'摩洛哥香料小馆', cat:'rice', catLabel:'摩洛哥风味', q:'a=Moroccan', rating:'4.7', km:'2.0km', mins:35, fee:4, pack:1, lo:19.8, hi:34.8, tags:['异域香料','配饭香']},
+    {id:'st-it', name:'街角意式厨房', cat:'pasta', catLabel:'意面披萨', q:'a=Italian', rating:'4.8', km:'1.4km', mins:31, fee:3, pack:1, lo:20.8, hi:38.8, tags:['手工意面','芝士拉丝']},
+    {id:'st-th', name:'曼谷小馆', cat:'sea', catLabel:'泰式风味', q:'a=Thai', rating:'4.7', km:'1.8km', mins:33, fee:4, pack:1.5, lo:21.8, hi:39.8, tags:['酸辣开胃','香茅现熬']},
+    {id:'st-mx', name:'玉米卷兄弟', cat:'chicken', catLabel:'墨西哥风味', q:'a=Mexican', rating:'4.6', km:'2.2km', mins:36, fee:5, pack:1, lo:17.8, hi:31.8, tags:['卷饼现做','辣度可选']},
+    {id:'st-fr', name:'爱琴海轻食馆', cat:'veg', catLabel:'希腊风味', q:'a=Greek', rating:'4.9', km:'1.3km', mins:28, fee:4, pack:1.5, lo:16.8, hi:34.8, tags:['橄榄油轻食','颜值高']},
+    {id:'st-us', name:'西班牙海鲜饭庄', cat:'sea', catLabel:'西班牙风味', q:'a=Spanish', rating:'4.8', km:'1.7km', mins:34, fee:4, pack:1.5, lo:24.8, hi:46.8, tags:['海鲜焖饭','大分量']},
+    {id:'st-tr', name:'博斯普鲁斯烤肉', cat:'rice', catLabel:'土耳其烤肉', q:'a=Turkish', rating:'4.7', km:'2.3km', mins:37, fee:5, pack:1, lo:19.8, hi:35.8, tags:['炭火现烤','卷饼管饱']},
+    {id:'st-vn', name:'西贡粉面店', cat:'pasta', catLabel:'越南粉面', q:'a=Vietnamese', rating:'4.8', km:'1.5km', mins:27, fee:3, pack:1, lo:14.8, hi:26.8, tags:['清汤慢熬','新鲜香草']},
+    {id:'st-pork', name:'豚骨盖饭社', cat:'rice', catLabel:'猪排盖饭', q:'c=Pork', rating:'4.8', km:'0.9km', mins:26, fee:3, pack:1, lo:17.8, hi:30.8, tags:['现炸猪排','回头客多']},
+    {id:'st-lamb', name:'草原羊汤馆', cat:'rice', catLabel:'羊肉汤锅', q:'c=Lamb', rating:'4.7', km:'2.4km', mins:39, fee:5, pack:2, lo:24.8, hi:42.8, tags:['慢火炖煮','冬季暖胃']},
+    {id:'st-vegan', name:'纯植轻食铺', cat:'veg', catLabel:'纯素轻食', q:'c=Vegan', rating:'4.8', km:'1.9km', mins:30, fee:3, pack:1, lo:15.8, hi:27.8, tags:['纯素友好','低负担']},
+    {id:'st-side', name:'小食拼盘铺', cat:'break', catLabel:'小吃零食', q:'c=Side', rating:'4.6', km:'1.0km', mins:22, fee:2, pack:0.5, lo:8.8, hi:19.8, tags:['解馋小食','出餐快']},
+    {id:'st-starter', name:'开胃小馆', cat:'break', catLabel:'汤品前菜', q:'c=Starter', rating:'4.7', km:'1.2km', mins:24, fee:2, pack:0.5, lo:7.8, hi:17.8, tags:['开胃爽口','清淡不腻']}
   ];
   function storeMeta(id){ for(var i=0;i<STORES.length;i++) if(STORES[i].id===id) return STORES[i]; return null; }
   function priceOf(st, m){
@@ -20301,9 +20365,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var F = {
     view:'home', back:null, cat:'all', storeId:null, menuGroup:'hot', sheet:null, spec:{size:0, flavor:1},
     searchQ:'', searchResults:null, orderId:null, addrEdit:null, addrFrom:'home',
-    checkoutTime:'now', timeLabel:'立即配送', checkoutNote:'', addrId:null, loading:false, err:'', catalog:null
+    checkoutTime:'now', timeLabel:'立即配送', checkoutNote:'', addrId:null, loading:false, err:'', catalog:null, batch:0, pendingSearch:''
   };
-  var cat0 = load('catalog', null);
+  var cat0 = load('catalog2', null);
   if(cat0 && cat0.stores && cat0.stores.length) F.catalog = cat0;
   var addr0 = load('addrs', []);
   if(Array.isArray(addr0) && addr0.length) F.addrId = addr0[0].id;
@@ -20330,27 +20394,29 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
   function loadCatalog(force){
     if(F.loading) return;
-    var cached = load('catalog', null);
+    var cached = load('catalog2', null);
     if(!force && cached && cached.ts && cached.stores && cached.stores.length && (Date.now()-cached.ts) < 12*3600000){
       F.catalog = cached; F.loading = false; F.err = '';
+      if(F.pendingSearch){ var pq0 = F.pendingSearch; F.pendingSearch = null; doSearch(pq0); return; }
       if(app.classList.contains('open')) renderFood(true);
       return;
     }
     F.loading = true; F.err = '';
-    if(app.classList.contains('open')) renderFood(true);
+    if(app.classList.contains('open')) renderFood();
     Promise.all(STORES.map(function(st){
       return jget('https://www.themealdb.com/api/json/v1/1/filter.php?'+st.q).then(function(d){
         var meals = (d && d.meals ? d.meals : []).slice(0,12).map(function(m){
           return {id:m.idMeal, name:m.strMeal, img:m.strMealThumb, price:priceOf(st,m), sales:salesOf(m)};
         });
         return {id:st.id, meals:meals};
-      });
+      }).catch(function(){ return {id:st.id, meals:[]}; });
     })).then(function(list){
       list = list.filter(function(x){ return x.meals.length; });
       if(!list.length) throw new Error('empty');
       F.catalog = {ts:Date.now(), stores:list};
       F.loading = false; F.err = '';
-      save('catalog', F.catalog);
+      save('catalog2', F.catalog);
+      if(F.pendingSearch){ var pq1 = F.pendingSearch; F.pendingSearch = null; doSearch(pq1); return; }
       if(app.classList.contains('open')) renderFood(true);
     }).catch(function(){
       F.loading = false; F.err = '菜单加载失败，请检查网络后重试';
@@ -20470,7 +20536,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       if(remind) os[i].payUrged = true;
     }
     save('orders', os); updateFoodPreview();
-    if(window.__chatPush) window.__chatPush(c.name, {t:'u', text:msg, ts:Date.now(), payOrder:order.id});
+    if(window.__chatPush) window.__chatPush(c.name, {t:'u', kind:'meituanPay', payOrder:order.id, payBy:c.name, storeName:order.storeName, total:order.total, itemsText:sum, payStatus:'pending', text:'[外卖代付请求] 我在'+order.storeName+'点了外卖（'+sum+'），想请你帮我代付 ¥'+Number(order.total).toFixed(1), ts:Date.now()});
     toast('代付请求已发到聊天，去聊天点回复键让 ' + c.name + ' 回复', 2400);
   }
   /* 角色在聊天里真实回复后，根据回复里的代付意向更新订单（只在用户点回复键、生成完成后触发） */
@@ -20585,8 +20651,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
       h += '<div class="fd-cat'+(F.cat===c.id?' on':'')+'" data-cat="'+c.id+'"><div class="fd-cat-ic" style="background:'+c.c+'">'+esc(c.t)+'</div><div class="fd-cat-n">'+esc(c.n)+'</div></div>';
     });
     h += '</div>';
-    h += '<div class="fd-sec"><b>附近商家</b><span>共 '+F.catalog.stores.length+' 家</span></div><div class="fd-stores">';
-    var list = STORES.filter(function(st){ return F.cat==='all' || st.cat===F.cat; }).filter(function(st){ return !!catalogStore(st.id); });
+    var pool = STORES.filter(function(st){ return F.cat==='all' || st.cat===F.cat; }).filter(function(st){ return !!catalogStore(st.id); });
+    var BATCH = 6, pages = Math.max(1, Math.ceil(pool.length / BATCH));
+    var bi = ((F.batch || 0) % pages + pages) % pages;
+    var list = pool.slice(bi * BATCH, bi * BATCH + BATCH);
+    h += '<div class="fd-sec"><b>附近商家</b><span>共 '+pool.length+' 家 · '+((bi*BATCH)+1)+'-'+Math.min(pool.length, bi*BATCH+BATCH)+' <b class="fd-refresh" id="fdRefreshStores">换一批</b></span></div><div class="fd-stores">';
     if(!list.length) h += emptyHtml(IC.search,'这个分类暂时没有商家','换一个分类看看');
     list.forEach(function(st){ h += storeCardHtml(st); });
     h += '</div>';
@@ -20596,11 +20665,20 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function doSearch(q){
     q = (q || '').trim();
     if(!q){ toast('输入搜索内容'); return; }
+    if(!F.catalog){ F.pendingSearch = q; F.searchQ = q; toast('正在加载全部商家菜单…'); loadCatalog(true); return; }
     var hs = searches().filter(function(x){ return x !== q; });
     hs.unshift(q); if(hs.length > 12) hs.length = 12; save('searches', hs);
-    var stores = STORES.filter(function(st){ return catalogStore(st.id) && (st.name.indexOf(q) >= 0 || st.catLabel.indexOf(q) >= 0 || st.tags.join('').indexOf(q) >= 0); });
     var ql = q.toLowerCase();
-    var dishes = allMeals().filter(function(m){ return m.name.toLowerCase().indexOf(ql) >= 0; }).slice(0,30);
+    var dishes = allMeals().filter(function(m){ return m.name.toLowerCase().indexOf(ql) >= 0; }).slice(0,60);
+    var dishStores = {};
+    dishes.forEach(function(m){ dishStores[m.storeId] = true; });
+    var stores = STORES.filter(function(st){
+      var cs = catalogStore(st.id); if(!cs) return false;
+      if(st.name.toLowerCase().indexOf(ql) >= 0 || st.catLabel.toLowerCase().indexOf(ql) >= 0 || st.tags.join('').toLowerCase().indexOf(ql) >= 0) return true;
+      if(dishStores[st.id]) return true;
+      for(var ci=0; ci<CATS.length; ci++) if(CATS[ci].id === st.cat && CATS[ci].n.indexOf(q) >= 0) return true;
+      return false;
+    });
     F.searchQ = q; F.searchResults = {q:q, stores:stores, dishes:dishes};
     renderFood(); view.scrollTop = 0;
   }
@@ -20619,14 +20697,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
       return h;
     }
     if(r.stores.length){
-      h += '<div class="fd-sh">店铺</div>';
+      h += '<div class="fd-sh">相关店铺 · '+r.stores.length+' 家</div>';
       r.stores.forEach(function(st){
         var cs = catalogStore(st.id); if(!cs) return;
         h += '<div class="fd-store" data-store="'+esc(st.id)+'" style="margin-bottom:9px"><img class="fd-store-img" style="width:62px;height:62px" src="'+esc(storeCover(cs))+'" alt=""><div class="fd-store-m"><div class="fd-store-nm">'+esc(st.name)+'</div><div class="fd-store-rate"><span class="fd-star">★ '+esc(st.rating)+'</span><span>'+st.mins+' 分钟</span><span>'+esc(st.km)+'</span></div><div class="fd-store-sub"><span>'+esc(st.catLabel)+'</span><span>起送 ¥'+Math.ceil(st.lo+6)+'</span></div></div></div>';
       });
     }
     if(r.dishes.length){
-      h += '<div class="fd-sh">菜品</div>';
+      h += '<div class="fd-sh">相关菜品 · '+r.dishes.length+' 道</div>';
       r.dishes.forEach(function(m){
         h += '<div class="fd-dish-res" data-dish-res="'+esc(m.storeId)+'|'+esc(m.id)+'"><img src="'+esc(m.img)+'" alt=""><div class="fx1"><b>'+esc(m.name)+'</b><span>'+esc(m.storeName)+' · ¥'+m.price.toFixed(1)+'</span></div>'+IC.chev+'</div>';
       });
@@ -20856,6 +20934,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
     return h + '</div>';
   }
 
+  window.__foodOrderInfo = function(id){
+    var os = orders();
+    for(var i=0;i<os.length;i++) if(os[i].id === id){
+      var o = os[i];
+      return {id:o.id, storeName:o.storeName, total:o.total, payStatus:o.payStatus || '', payBy:o.payBy || '', itemsText:(o.items||[]).map(function(x){ return x.name+' × '+x.qty; }).join('、')};
+    }
+    return null;
+  };
+  window.__openFoodOrder = function(id){
+    app.classList.add('open');
+    F.orderId = id; F.view = 'orderDetail'; F.back = 'orders';
+    renderFood(); view.scrollTop = 0;
+  };
   function bodyHtml(){
     switch(F.view){
       case 'home': return bodyHome();
@@ -20882,6 +20973,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
   /* ===== 弹层：规格 / 购物车 / 菜品详情 ===== */
   var SIZES = [['标准份',0],['大份',4]];
   var FLAVORS = ['不辣','微辣','中辣','麻辣'];
+  var FLAVOR_BY_CAT = {
+    rice:['不辣','微辣','中辣','麻辣'],
+    chicken:['原味','香辣','孜然','甜辣'],
+    veg:['油醋汁','千岛酱','凯撒酱','芝麻酱'],
+    sea:['清蒸','蒜蓉','香辣','椒盐'],
+    pasta:['原味','番茄','香辣','蒜香'],
+    dessert:[],
+    break:[]
+  };
+  function flavorsFor(sid){ var st = storeMeta(sid); return (st && FLAVOR_BY_CAT[st.cat]) ? FLAVOR_BY_CAT[st.cat] : FLAVORS; }
   function openSheet(type, data){
     F.sheet = {type:type};
     if(data) for(var k in data) if(data.hasOwnProperty(k)) F.sheet[k] = data[k];
@@ -20905,14 +21006,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(sh.type === 'spec'){
       var st = storeMeta(sh.storeId), dish = findDish(sh.storeId, sh.dishId);
       if(!st || !dish){ closeSheet(); return; }
-      var size = F.spec.size, fl = F.spec.flavor;
+      var size = F.spec.size, fl = F.spec.flavor, fls = flavorsFor(sh.storeId);
+      if(fl >= fls.length) fl = 0;
       var price = dish.price + SIZES[size][1];
       var h = '<div class="fs-head"><img src="'+esc(dish.img)+'" alt=""><div class="t"><b>'+esc(dish.name)+'</b><span>'+esc(st.name)+' · 月售 '+dish.sales+'</span></div><div class="fs-close" data-sheet-close>×</div></div>';
       h += '<div class="fs-body"><div class="fs-grp-lb">份量</div><div class="fd-chips">';
       SIZES.forEach(function(s,i){ h += '<span class="fd-chip'+(size===i?' on':'')+'" data-spec-size="'+i+'">'+esc(s[0])+(s[1]?' +¥'+s[1]:'')+'</span>'; });
-      h += '</div><div class="fs-grp-lb">口味</div><div class="fd-chips">';
-      FLAVORS.forEach(function(f,i){ h += '<span class="fd-chip'+(fl===i?' on':'')+'" data-spec-flavor="'+i+'">'+esc(f)+'</span>'; });
-      h += '</div><div class="fs-grp-lb">已选：'+esc(SIZES[size][0]+' / '+FLAVORS[fl])+'</div></div>';
+      h += '</div>';
+      if(fls.length){
+        h += '<div class="fs-grp-lb">口味</div><div class="fd-chips">';
+        fls.forEach(function(f,i){ h += '<span class="fd-chip'+(fl===i?' on':'')+'" data-spec-flavor="'+i+'">'+esc(f)+'</span>'; });
+        h += '</div>';
+      }
+      h += '<div class="fs-grp-lb">已选：'+esc(fls.length ? (SIZES[size][0]+' / '+fls[fl]) : SIZES[size][0])+'</div></div>';
       h += '<div class="fs-foot"><button class="fd-btn" id="fsAddCart">加入购物车 ¥'+price.toFixed(1)+'</button></div>';
       sheet.innerHTML = h;
     } else if(sh.type === 'cart'){
@@ -20986,8 +21092,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(add) add.onclick = function(){
       var sh = F.sheet; if(!sh || sh.type!=='spec') return;
       var dish = findDish(sh.storeId, sh.dishId); if(!dish) return;
-      var size = F.spec.size, fl = F.spec.flavor;
-      var spec = SIZES[size][0] + ' / ' + FLAVORS[fl];
+      var size = F.spec.size, fl = F.spec.flavor, fls = flavorsFor(sh.storeId);
+      if(fl >= fls.length) fl = 0;
+      var spec = SIZES[size][0] + (fls.length ? ' / ' + fls[fl] : '');
       var price = dish.price + SIZES[size][1];
       addToCart(sh.storeId, dish, spec, price, 1);
       closeSheet(); renderFood(true); toast('已加入购物车');
@@ -21039,7 +21146,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var si = view.querySelector('#fdSearchInput');
     if(si && !si._b){ si.onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); doSearch(si.value); } }; }
     view.querySelectorAll('[data-sq]').forEach(function(el){ el.onclick = function(){ var q = el.getAttribute('data-sq'); F.searchQ = q; doSearch(q); }; });
-    view.querySelectorAll('[data-cat]').forEach(function(el){ el.onclick = function(){ F.cat = el.getAttribute('data-cat'); renderFood(true); }; });
+    view.querySelectorAll('[data-cat]').forEach(function(el){ el.onclick = function(){ F.cat = el.getAttribute('data-cat'); F.batch = 0; renderFood(true); }; });
+    var rf = view.querySelector('#fdRefreshStores');
+    if(rf) rf.onclick = function(e){ e.stopPropagation(); F.batch = (F.batch || 0) + 1; renderFood(true); view.scrollTop = 0; toast('已为你换一批商家'); };
     view.querySelectorAll('[data-store]').forEach(function(el){
       el.onclick = function(e){
         if(e.target && e.target.closest && e.target.closest('[data-fav]')) return;
