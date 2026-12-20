@@ -5792,6 +5792,45 @@ body input,body textarea,body [contenteditable="true"]{-webkit-user-select:text!
 #kselBar .ks-count{flex:1 1 auto;min-width:0;font-size:14.5px;color:#141416;font-weight:600;white-space:nowrap}
 #kselBar .ks-del{background:#ffeae7 !important;color:#e0331f !important}
 </style>
+<style id="x-dm-css">
+/* ===== 推特站内私信 ===== */
+#xDm{position:absolute;inset:0;z-index:80;background:#f4f5f6;display:none;flex-direction:column;font-family:inherit}
+#xDm.on{display:flex}
+.xdm-head{flex:0 0 auto;position:relative;display:flex;align-items:center;height:calc(env(safe-area-inset-top,0px) + 54px);padding:env(safe-area-inset-top,0px) 8px 0;background:#fff}
+.xdm-back{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer;color:#8b9099}
+.xdm-back svg{width:23px;height:23px}
+.xdm-title{position:absolute;left:50%;top:calc(50% + env(safe-area-inset-top,0px) * .5);transform:translate(-50%,-50%);font-size:18px;font-weight:700;color:#101114;max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px}
+.xdm-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 18px}
+.xdm-card{display:flex;align-items:center;background:#fff;border-radius:14px;height:76px;padding:0 4px;box-shadow:0 1px 3px rgba(20,20,30,.04)}
+.xdm-card button{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;height:100%;border:0;background:transparent;cursor:pointer;padding:0;font-family:inherit;color:inherit;min-width:0}
+.xdm-card button + button{border-left:1px solid #ececef}
+.xdm-card svg{width:24px;height:24px;color:#16171a;flex:0 0 auto}
+.xdm-card-t{font-size:16.5px;font-weight:600;color:#15161a;line-height:1.25;text-align:left;white-space:nowrap}
+.xdm-card-s{font-size:12.5px;color:#9aa0a8;margin-top:3px;text-align:left;white-space:nowrap}
+.xdm-note{display:table;margin:16px auto 0;background:#e9eaec;color:#8d939c;font-size:13px;line-height:1.3;padding:6px 14px;border-radius:999px;white-space:nowrap}
+.xdm-time{text-align:center;color:#9aa0a8;font-size:13px;margin:16px 0 12px}
+.xdm-msg{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.xdm-msg.xdm-me{flex-direction:row-reverse}
+.xdm-av{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#e5e7ea center/cover no-repeat;display:grid;place-items:center;font-size:15px;color:#777;overflow:hidden}
+.xdm-bub{max-width:76%;background:#fff;border-radius:16px;padding:13px 15px;font-size:16px;line-height:1.6;color:#15161a;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(20,20,30,.035);box-sizing:border-box}
+.xdm-msg.xdm-me .xdm-bub{background:#bfe1ff;color:#0c1420}
+.xdm-auto{margin-top:11px;padding-top:10px;border-top:1px solid #efeff1;color:#a0a5ad;font-size:13px;line-height:1.3}
+.xdm-empty{text-align:center;color:#9aa0a8;font-size:13.5px;line-height:1.7;margin-top:38px}
+.xdm-bar{flex:0 0 auto;display:flex;align-items:center;gap:9px;background:#fff;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));border-top:1px solid #eef0f2}
+.xdm-in{flex:1;min-width:0;height:40px;border:0;outline:0;background:#f2f3f5;border-radius:20px;padding:0 16px;font-family:inherit;font-size:16px;color:#111;box-sizing:border-box}
+.xdm-send{flex:0 0 auto;height:40px;padding:0 18px;border:0;border-radius:20px;background:#111;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.xdm-send:disabled{opacity:.35}
+.xdm-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #eff3f4;cursor:pointer;background:#fff}
+.xdm-row:active{background:#f7f9f9}
+.xdm-row-av{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#e9e9eb center/cover no-repeat;display:grid;place-items:center;color:#888;font-size:17px;overflow:hidden}
+.xdm-row-m{flex:1;min-width:0}
+.xdm-row-top{display:flex;align-items:baseline;gap:6px}
+.xdm-row-nm{font-size:15px;font-weight:700;color:#0f1419;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xdm-row-hd{font-size:13px;color:#536471;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xdm-row-tm{margin-left:auto;font-size:12.5px;color:#536471;flex:0 0 auto}
+.xdm-row-pv{font-size:13.5px;color:#536471;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xdm-list-head{padding:12px 16px 10px;font-size:18px;font-weight:800;color:#0f1419;background:#fff;border-bottom:1px solid #eff3f4}
+</style>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -17406,11 +17445,227 @@ You are a professional fiction writer and actor. You are currently playing a cha
     });
   }
 
+  /* ---------------- 站内私信 ---------------- */
+  var DMKEY = 'x.dm', DMSET = 'x.dm.set';
+  function dmAll(){ try { var o = JSON.parse(localStorage.getItem(DMKEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; } }
+  function dmStore(o){ try { localStorage.setItem(DMKEY, JSON.stringify(o)); } catch (e) {} }
+  function dmSetAll(){ try { var o = JSON.parse(localStorage.getItem(DMSET) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; } }
+  function dmSetStore(o){ try { localStorage.setItem(DMSET, JSON.stringify(o)); } catch (e) {} }
+  function dmChar(name){
+    var cs = chars();
+    for (var i = 0; i < cs.length; i++) if (cs[i].name === name) return cs[i];
+    return { name: name, avatar: '' };
+  }
+  function dmClock(ts){
+    var d = new Date(ts || Date.now());
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m);
+  }
+  var dmOverlay = null, dmCur = null;
+  function dmBuild(){
+    if (dmOverlay) return dmOverlay;
+    var ov = document.createElement('div');
+    ov.id = 'xDm';
+    ov.innerHTML =
+      '<div class="xdm-head">' +
+        '<button class="xdm-back" id="xDmBack" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>' +
+        '<div class="xdm-title" id="xDmTitle"></div>' +
+      '</div>' +
+      '<div class="xdm-body" id="xDmBody"></div>' +
+      '<div class="xdm-bar">' +
+        '<input class="xdm-in" id="xDmIn" type="text" placeholder="说点什么…" autocomplete="off" enterkeyhint="send">' +
+        '<button class="xdm-send" id="xDmSend" disabled>发送</button>' +
+      '</div>';
+    $('xApp').appendChild(ov);
+    $('xDmBack').addEventListener('click', function(){
+      ov.classList.remove('on');
+      dmCur = null;
+      if (xNav === 'msgs') renderX();
+    });
+    var inp = $('xDmIn');
+    inp.addEventListener('input', function(){ $('xDmSend').disabled = !inp.value.trim(); });
+    inp.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); dmSend(); }
+    });
+    $('xDmSend').addEventListener('click', dmSend);
+    dmOverlay = ov;
+    return ov;
+  }
+  function dmSend(){
+    if (!dmCur) return;
+    var inp = $('xDmIn');
+    var txt = String(inp.value || '').replace(/^\s+|\s+$/g, '');
+    if (!txt) return;
+    var all = dmAll();
+    var arr = Array.isArray(all[dmCur]) ? all[dmCur] : [];
+    arr.push({ from: 'me', text: txt, ts: Date.now() });
+    all[dmCur] = arr;
+    dmStore(all);
+    inp.value = '';
+    $('xDmSend').disabled = true;
+    dmPaint();
+    var b = $('xDmBody'); b.scrollTop = b.scrollHeight;
+  }
+  function dmPaint(){
+    var body = $('xDmBody');
+    if (!body || !dmCur) return;
+    var name = dmCur;
+    var ch = dmChar(name);
+    var all = dmAll();
+    var arr = Array.isArray(all[name]) ? all[name] : [];
+    var sets = dmSetAll();
+    var st = (sets[name] && typeof sets[name] === 'object') ? sets[name] : {};
+    var pushOn = !!st.push;
+    var fm = followMap();
+    var followed = !!fm[name];
+    $('xDmTitle').textContent = name;
+    body.innerHTML = '';
+
+    /* 通知 / 关注 卡片 */
+    var card = document.createElement('div');
+    card.className = 'xdm-card';
+    var bPush = document.createElement('button');
+    bPush.id = 'xDmPush';
+    bPush.innerHTML = (pushOn
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 8.2a6 6 0 0 1 11.4 2c0 2.3-.6 4.2-1.4 5.6"/><path d="M6.3 9.2C5.4 11.3 5 13.6 3 17h12"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M3.5 3.2l17 17"/></svg>') +
+      '<div><div class="xdm-card-t">' + (pushOn ? '接受推送' : '不接受推送') + '</div><div class="xdm-card-s">通知正常接收</div></div>';
+    bPush.addEventListener('click', function(){
+      var a = dmSetAll();
+      var s0 = (a[name] && typeof a[name] === 'object') ? a[name] : {};
+      s0.push = !s0.push;
+      a[name] = s0;
+      dmSetStore(a);
+      dmPaint();
+    });
+    var bFollow = document.createElement('button');
+    bFollow.id = 'xDmFollow';
+    bFollow.innerHTML = (followed
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.6"/><path d="M3.2 20c.5-3.4 3.1-5.4 6.3-5.4 1.4 0 2.7.4 3.8 1.1"/><path d="M15.2 17.6l2 2 4-4.2"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.6"/><path d="M3.2 20c.5-3.4 3.1-5.4 6.3-5.4 1.4 0 2.7.4 3.8 1.1"/><path d="M17.5 14.2v5.6M14.7 17h5.6"/></svg>') +
+      '<div class="xdm-card-t">' + (followed ? '已关注' : '关注') + '</div>';
+    bFollow.addEventListener('click', function(){
+      var m = followMap();
+      if (m[name]) delete m[name]; else m[name] = 1;
+      followSet(m);
+      dmPaint();
+    });
+    card.appendChild(bPush); card.appendChild(bFollow);
+    body.appendChild(card);
+
+    var note = document.createElement('div');
+    note.className = 'xdm-note';
+    note.textContent = '这是推特站内私信，和主聊天分开';
+    body.appendChild(note);
+
+    if (!arr.length) {
+      var em = document.createElement('div');
+      em.className = 'xdm-empty';
+      em.textContent = '还没有私信，发一条打个招呼吧';
+      body.appendChild(em);
+      return;
+    }
+    var prevTs = 0;
+    arr.forEach(function(m){
+      var ts = m.ts || Date.now();
+      if (!prevTs || ts - prevTs > 5 * 60 * 1000) {
+        var tm = document.createElement('div');
+        tm.className = 'xdm-time';
+        tm.textContent = dmClock(ts);
+        body.appendChild(tm);
+      }
+      prevTs = ts;
+      var row = document.createElement('div');
+      row.className = 'xdm-msg' + (m.from === 'me' ? ' xdm-me' : '');
+      var av = document.createElement('div');
+      av.className = 'xdm-av';
+      if (m.from === 'me') {
+        var pr = xProf();
+        if (pr.av) av.style.backgroundImage = 'url("' + pr.av + '")';
+        else av.textContent = String(pr.name || '我').slice(0, 1);
+      } else {
+        if (ch.avatar) av.style.backgroundImage = 'url("' + ch.avatar + '")';
+        else av.textContent = String(ch.name || '?').slice(0, 1);
+      }
+      var bub = document.createElement('div');
+      bub.className = 'xdm-bub';
+      var tx = document.createElement('div');
+      tx.textContent = String(m.text || '');
+      bub.appendChild(tx);
+      if (m.auto) {
+        var au = document.createElement('div');
+        au.className = 'xdm-auto';
+        au.textContent = m.autoText || '此条消息为自动回复';
+        bub.appendChild(au);
+      }
+      row.appendChild(av); row.appendChild(bub);
+      body.appendChild(row);
+    });
+  }
+  function openDm(name){
+    dmCur = name;
+    var ov = dmBuild();
+    var all = dmAll();
+    /* 第一次进入：生成一条站方自动欢迎私信，方便直接看到界面 */
+    if (!Array.isArray(all[name]) || !all[name].length) {
+      all[name] = [{ from: 'them', text: '欢迎关注。\n这里是站内私信，有什么想说的可以直接发给我。', ts: Date.now(), auto: true, autoText: '此条消息为自动回复' }];
+      dmStore(all);
+    }
+    dmPaint();
+    ov.classList.add('on');
+    var b = $('xDmBody'); b.scrollTop = b.scrollHeight;
+  }
+  window.__openXdm = openDm;
+
   function renderMsgs(body){
-    var em = document.createElement('div');
-    em.className = 'bk-empty';
-    em.textContent = '消息\n私信在 Whats 里';
-    body.appendChild(em);
+    var cs = chars();
+    if (!cs.length) {
+      var em = document.createElement('div');
+      em.className = 'bk-empty';
+      em.textContent = '还没有可以私信的角色\n先在 Address 里添加角色';
+      body.appendChild(em);
+      return;
+    }
+    var all = dmAll();
+    var list = cs.map(function(c){
+      var arr = Array.isArray(all[c.name]) ? all[c.name] : [];
+      var last = arr.length ? arr[arr.length - 1] : null;
+      return { c: c, last: last, ts: last ? (last.ts || 0) : 0 };
+    }).sort(function(a, b){ return b.ts - a.ts; });
+    var head = document.createElement('div');
+    head.className = 'xdm-list-head';
+    head.textContent = '私信';
+    body.appendChild(head);
+    list.forEach(function(o){
+      var row = document.createElement('div');
+      row.className = 'xdm-row';
+      row.setAttribute('data-name', o.c.name);
+      var av = document.createElement('div');
+      av.className = 'xdm-row-av';
+      if (o.c.avatar) av.style.backgroundImage = 'url("' + o.c.avatar + '")';
+      else av.textContent = String(o.c.name || '?').slice(0, 1);
+      var mid = document.createElement('div');
+      mid.className = 'xdm-row-m';
+      var top = document.createElement('div');
+      top.className = 'xdm-row-top';
+      var nm = document.createElement('span');
+      nm.className = 'xdm-row-nm';
+      nm.textContent = o.c.name;
+      var hd = document.createElement('span');
+      hd.className = 'xdm-row-hd';
+      hd.textContent = '@' + handleOf(o.c.name);
+      var tm = document.createElement('span');
+      tm.className = 'xdm-row-tm';
+      tm.textContent = o.last ? relTime(o.ts) : '';
+      top.appendChild(nm); top.appendChild(hd); top.appendChild(tm);
+      var pv = document.createElement('div');
+      pv.className = 'xdm-row-pv';
+      pv.textContent = o.last ? (o.last.from === 'me' ? '我：' : '') + String(o.last.text || '').replace(/\n/g, ' ') : '还没有私信';
+      mid.appendChild(top); mid.appendChild(pv);
+      row.appendChild(av); row.appendChild(mid);
+      row.addEventListener('click', function(){ openDm(o.c.name); });
+      body.appendChild(row);
+    });
   }
 
   function renderExplore(body){
