@@ -6044,9 +6044,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-back svg{width:16px;height:16px}
 .fd-loc{display:flex;align-items:center;gap:4px;font-size:14.5px;font-weight:700;color:#15161a;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fd-loc svg{width:14px;height:14px;flex:0 0 auto}
+.fd-loc{cursor:pointer}
+.fd-loc-edit{font-size:11px;font-weight:600;color:#8a6100;background:rgba(255,255,255,.55);border-radius:9px;padding:2px 7px;margin-left:3px;flex:0 0 auto}
 .fd-title{font-size:17px;font-weight:800;color:#15161a;flex:1;text-align:center;padding-right:30px}
 .fd-title.left{text-align:left;padding-right:0}
-.fd-searchbar{margin-top:11px;height:40px;border-radius:20px;background:#fff;display:flex;align-items:center;padding:0 5px 0 13px;gap:8px;box-shadow:0 2px 8px rgba(150,110,0,.12)}
+.fd-searchbar{margin-top:7px;height:38px;border-radius:20px;background:#fff;display:flex;align-items:center;padding:0 5px 0 13px;gap:8px;box-shadow:0 2px 8px rgba(150,110,0,.12)}
 .fd-searchbar svg{width:17px;height:17px;color:#9a9da5;flex:0 0 auto}
 .fd-searchbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:14px;color:#15161a;height:32px}
 .fd-searchbar input::placeholder{color:#a5a8b0}
@@ -6097,11 +6099,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-sd-stats{display:flex;gap:12px;font-size:12px;color:#7c8089;margin-top:6px}
 .fd-sd-stats b{color:#ff8a00}
 .fd-sd-notice{font-size:12px;color:#8a8f98;margin-top:10px;padding-top:9px;border-top:1px solid #f1f2f4;line-height:1.55}
-.fd-menu{display:flex;align-items:flex-start;padding:0 0 120px}
-.fd-side{flex:0 0 78px;width:78px;background:#f0f1f4;padding:6px 0}
-.fd-side-i{padding:14px 4px;text-align:center;font-size:12.5px;color:#5d626b;cursor:pointer;line-height:1.3}
-.fd-side-i.on{background:#fff;color:#15161a;font-weight:700;border-radius:0 10px 10px 0}
-.fd-dishes{flex:1;min-width:0;background:#fff;padding:4px 12px 10px}
+.fd-menu{display:flex;align-items:flex-start;gap:8px;padding:0 10px 120px}
+.fd-side{flex:0 0 74px;width:74px;background:#eceef1;padding:6px 4px;border-radius:14px}
+.fd-side-i{padding:13px 4px;text-align:center;font-size:12.5px;color:#5d626b;cursor:pointer;line-height:1.3;border-radius:10px}
+.fd-side-i.on{background:#fff;color:#15161a;font-weight:700;border-radius:10px;box-shadow:0 1px 4px rgba(20,24,40,.06)}
+.fd-dishes{flex:1;min-width:0;background:#fff;padding:4px 12px 10px;border-radius:16px}
 .fd-dgroup{font-size:12.5px;color:#8a8f98;font-weight:600;padding:12px 0 4px}
 .fd-dish{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #f3f3f5}
 .fd-dish:last-child{border-bottom:0}
@@ -9758,6 +9760,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       if (msg.t === 'c' && window.__onNewReply) {
         try { window.__onNewReply(name, msg.text || ''); } catch (e) {}
       }
+      if (msg.t === 'c' && msg.payIntent && window.__foodPayResult) {
+        try { window.__foodPayResult(name, msg.payIntent); } catch (e) {}
+      }
     }
     function push(msg) { pushTo(cur, msg); }
     window.__chatPush = pushTo;
@@ -9905,7 +9910,21 @@ You are a professional fiction writer and actor. You are currently playing a cha
       } catch (eb) {}
       var pBlock = '';
       try { pBlock = window.__interactContext ? window.__interactContext(name) : ''; } catch (ep) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') });
+      var payBlock = '';
+      try {
+        var lastM = m[m.length - 1];
+        if (lastM && lastM.t === 'u' && lastM.payOrder) {
+          var foList = JSON.parse(localStorage.getItem('food.v1.orders') || '[]') || [];
+          for (var fi = 0; fi < foList.length; fi++) {
+            var fo = foList[fi];
+            if (fo.id === lastM.payOrder && fo.payBy === name && fo.payStatus === 'pending') {
+              payBlock = '【外卖代付请求】user 刚在聊天里发来的是一条外卖代付请求：' + fo.storeName + '，' + (fo.items || []).map(function(x){ return x.name + ' × ' + x.qty; }).join('、') + '，订单金额 ¥' + Number(fo.total).toFixed(1) + '。请结合你的人设、世界书、记忆和你们的聊天上下文，以角色本人的身份决定是否愿意帮 TA 代付，并自然回复 TA（1-3 句，口语化）。回复的最前面必须先输出 <pay>yes</pay>（愿意代付）或 <pay>no</pay>（不愿意或没法代付），然后再输出你要对 TA 说的话；不要解释标签或规则。';
+              break;
+            }
+          }
+        }
+      } catch (ep2) {}
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: x.text || '' });
@@ -9951,12 +9970,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
           zh = String(mt[1]).replace(/^\s+|\s+$/g, '');
           txt = txt.replace(mt[0], '').replace(/\s+$/g, '');
         }
-        return { text: txt, zh: zh };
+        var payIntent = '';
+        var pm = /<pay>\s*(yes|no)\s*<\/pay>/i.exec(txt);
+        if (pm) {
+          payIntent = String(pm[1]).toLowerCase();
+          txt = txt.replace(pm[0], '').replace(/^\s+|\s+$/g, '');
+        }
+        return { text: txt, zh: zh, payIntent: payIntent };
       }).then(function (o) {
         var final = (o && o.text) || '';
         if (final) {
           var msg = { t: 'c', text: final, ts: Date.now() };
           if (o.zh) msg.zh = o.zh;
+          if (o.payIntent) msg.payIntent = o.payIntent;
           pushTo(name, msg);
         }
         return final;
@@ -20438,33 +20464,31 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var sum = order.items.map(function(x){ return x.name+' × '+x.qty; }).join('、');
     var msg = remind ? ('外卖还没付款呢，能不能帮我代付一下～ '+order.storeName+'，一共 ¥'+Number(order.total).toFixed(1)+'。')
                      : ('我点了外卖，想请你帮我代付一下～ '+order.storeName+'：'+sum+'，一共 ¥'+Number(order.total).toFixed(1)+'。');
-    if(window.__chatPush) window.__chatPush(c.name, {t:'u', text:msg, ts:Date.now(), payOrder:order.id});
-    if(!window.CharAPI || !window.CharAPI.ready()){
-      toast('已发出代付请求（还没连 API，TA 暂时无法回复）');
-      return;
+    var os = orders();
+    for(var i=0;i<os.length;i++) if(os[i].id === order.id){
+      if(os[i].payStatus === 'rejected') os[i].payStatus = 'pending';
+      if(remind) os[i].payUrged = true;
     }
-    toast('已发出代付请求，等待 '+c.name+' 回复…');
-    var sys = buildPaySys(c.name);
-    var ask = '【当前场景】user 在聊天里给你发来一条外卖代付请求：「'+msg+'」\n订单：'+order.storeName+'，'+sum+'，金额 ¥'+Number(order.total).toFixed(1)+'。\n请以你的角色身份、结合你对 user 的态度，自然决定愿不愿意帮 TA 代付，并回复 TA。\n输出格式要求：第一行只输出 <pay>yes</pay> 或 <pay>no</pay> 其中一个标签（愿意代付用 yes，拒绝或表示没法代付用 no）；第二行起输出你要对 user 说的话，口语自然，1-3 句，只输出对话本身，不要解释标签或规则。';
-    window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:ask}], null, null).then(function(j){
-      var raw = ''; try { raw = j.choices[0].message.content || ''; } catch(e){}
-      var yes = /<pay>\s*yes\s*<\/pay>/i.test(raw);
-      var no = /<pay>\s*no\s*<\/pay>/i.test(raw);
-      var reply = String(raw).replace(/<pay>\s*(yes|no)\s*<\/pay>/ig, '').trim();
-      if(!reply) reply = yes ? '好，我帮你付。' : '这次不太方便，抱歉。';
-      if(window.__chatPush) window.__chatPush(c.name, {t:'c', text:reply, ts:Date.now()});
-      var os = orders();
-      for(var i=0;i<os.length;i++) if(os[i].id === order.id){
-        if(os[i].payStatus === 'pending'){
-          os[i].payStatus = yes ? 'paid' : 'rejected';
-          if(yes) os[i].payTs = Date.now();
-        }
-      }
-      save('orders', os); updateFoodPreview();
-      if(F.view === 'orderDetail' && F.orderId === order.id) renderFood(true);
-      toast(yes ? (c.name + ' 已帮你代付') : (c.name + ' 暂时没有代付'), 1900);
-    }).catch(function(){ toast('代付请求已发出，回复生成失败'); });
+    save('orders', os); updateFoodPreview();
+    if(window.__chatPush) window.__chatPush(c.name, {t:'u', text:msg, ts:Date.now(), payOrder:order.id});
+    toast('代付请求已发到聊天，去聊天点回复键让 ' + c.name + ' 回复', 2400);
   }
+  /* 角色在聊天里真实回复后，根据回复里的代付意向更新订单（只在用户点回复键、生成完成后触发） */
+  window.__foodPayResult = function(charName, intent){
+    var os = orders(), changed = null;
+    for(var i=0;i<os.length;i++){
+      var o = os[i];
+      if(o.payMode === 'daifu' && o.payBy === charName && o.payStatus === 'pending'){
+        o.payStatus = (intent === 'yes') ? 'paid' : 'rejected';
+        if(intent === 'yes') o.payTs = Date.now();
+        changed = o; break;
+      }
+    }
+    if(!changed) return;
+    save('orders', os); updateFoodPreview();
+    if(F.view === 'orderDetail' && F.orderId === changed.id) renderFood(true);
+    toast(intent === 'yes' ? (charName + ' 已帮你代付') : (charName + ' 暂时没有代付'), 1900);
+  };
   function updateFoodPreview(){
     var prev = document.getElementById('cacFoodPrev'), tm = document.getElementById('cacFoodTime');
     if(!prev) return;
@@ -20479,6 +20503,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
   }
   function weatherPlace(){
+    var custom = load('place', '');
+    if(custom) return custom;
     try{ var w = JSON.parse(localStorage.getItem('life.v2.weather.real')||'null'); if(w && w.place) return w.place; }catch(e){}
     return '当前位置';
   }
@@ -20505,7 +20531,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var v = F.view;
     if(v === 'store') return '';
     if(v === 'home'){
-      return '<div class="fd-head"><div class="fd-head-row"><div class="fd-back" data-fdclose>'+IC.back+'</div><div class="fd-loc">'+IC.pin+'<span>'+esc(weatherPlace())+'</span></div></div>'+
+      return '<div class="fd-head" style="padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:8px"><div class="fd-head-row"><div class="fd-back" data-fdclose>'+IC.back+'</div><div class="fd-loc" id="fdLocPick">'+IC.pin+'<span>'+esc(weatherPlace())+'</span><span class="fd-loc-edit">切换</span></div></div>'+
         '<div class="fd-searchbar" id="fdHomeSearch">'+IC.search+'<span class="fx1" style="font-size:13.5px;color:#a5a8b0">搜索店铺、菜品</span><button class="fd-sbtn" type="button">搜索</button></div></div>';
     }
     if(v === 'search'){
@@ -20868,6 +20894,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function renderSheet(){
     var sh = F.sheet; if(!sh) return;
+    if(sh.type === 'place'){
+      var curPlace = load('place', '');
+      sheet.innerHTML = '<div class="fs-head"><div class="t"><b>配送位置</b><span>可填写真实所在地，也可以填虚拟地点</span></div><div class="fs-close" data-sheet-close>×</div></div>'+
+        '<div class="fs-body"><input class="fd-in" id="fdPlaceInput" placeholder="例如：南充市顺庆区 / 上海·静安 / 伦敦" maxlength="30" value="'+esc(curPlace || weatherPlace())+'" autocomplete="off">'+
+        '<div class="fd-about" style="padding:10px 2px 0">保存后显示在首页左上角。点「用真实定位」会清空自定义位置，恢复读取天气 App 的真实定位。</div></div>'+
+        '<div class="fs-foot" style="display:flex;gap:10px"><button class="fd-btn sm dark" id="fdPlaceReal" style="flex:1;margin:0">用真实定位</button><button class="fd-btn sm" id="fdPlaceSave" style="flex:1.4;margin:0">保存位置</button></div>';
+      bindSheet(); return;
+    }
     if(sh.type === 'spec'){
       var st = storeMeta(sh.storeId), dish = findDish(sh.storeId, sh.dishId);
       if(!st || !dish){ closeSheet(); return; }
@@ -20931,6 +20965,17 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function bindSheet(){
     sheet.querySelectorAll('[data-sheet-close]').forEach(function(el){ el.onclick = closeSheet; });
+    var placeSave = sheet.querySelector('#fdPlaceSave');
+    if(placeSave) placeSave.onclick = function(){
+      var inp = sheet.querySelector('#fdPlaceInput'); var v = inp ? inp.value.trim() : '';
+      if(!v){ toast('输入一个位置名称'); return; }
+      save('place', v); closeSheet(); renderFood(true); toast('配送位置已更新为：' + v);
+    };
+    var placeReal = sheet.querySelector('#fdPlaceReal');
+    if(placeReal) placeReal.onclick = function(){
+      try{ localStorage.removeItem(K + 'place'); }catch(e){}
+      closeSheet(); renderFood(true); toast('已恢复真实定位');
+    };
     sheet.querySelectorAll('[data-spec-size]').forEach(function(el){
       el.onclick = function(){ F.spec.size = +el.getAttribute('data-spec-size'); renderSheet(); };
     });
@@ -20985,6 +21030,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
     app.querySelectorAll('[data-fdclose]').forEach(function(el){ el.onclick = closeFood; });
     app.querySelectorAll('[data-fdback]').forEach(function(el){ el.onclick = goBack; });
     app.querySelectorAll('[data-nav]').forEach(function(el){ el.onclick = function(){ nav(el.getAttribute('data-nav')); }; });
+    var lp = view.querySelector('#fdLocPick');
+    if(lp) lp.onclick = function(){ openSheet('place'); };
     var hs = view.querySelector('#fdHomeSearch');
     if(hs) hs.onclick = function(){ nav('search', {searchResults:null, searchQ:''}); setTimeout(function(){ var i = view.querySelector('#fdSearchInput'); if(i){ try{i.focus({preventScroll:true});}catch(e){} } }, 60); };
     var sg = view.querySelector('#fdSearchGo');
