@@ -6288,7 +6288,18 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-stars b.on{color:#ffb000}
 .fd-review-tx{font-size:13px;color:#3e4148;line-height:1.6;margin-top:4px;white-space:pre-wrap}
 .fd-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:10px 12px 0;background:#fff;border-radius:18px;padding:13px 4px 12px;box-shadow:0 2px 10px rgba(20,24,40,.04)}
+.fd-quick.two{grid-template-columns:repeat(2,1fr)}
 .fd-quick.compact{margin:0;padding:10px 0 6px;background:transparent;box-shadow:none}
+.fd-svc-row{display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fd-svc-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 3px 8px rgba(20,24,40,.07)}
+.fd-svc-ic svg{width:20px;height:20px}
+.fd-svc-ic.g{background:linear-gradient(150deg,#fff3c4,#ffdf80);color:#8a5a00}
+.fd-svc-ic.r{background:linear-gradient(150deg,#ffe4df,#ffc4bd);color:#b54036}
+.fd-svc-row .fx1 b{display:block;font-size:14px;font-weight:800;color:#15171b;line-height:1.3}
+.fd-svc-row .fx1 span{display:block;font-size:11.5px;color:#8a8f98;margin-top:2px}
+.fd-svc-go{font-size:12px;font-weight:700;color:#8a6100;background:#fff4d6;border-radius:11px;padding:5px 10px;flex:0 0 auto}
+.fd-svc-go.on{color:#1f6f4a;background:#e3f5ea}
+.fd-reserve-box{margin-top:10px;padding:12px;border-radius:14px;background:#f7f8fa;display:flex;align-items:center;gap:10px;cursor:pointer}
 .fd-qi{padding:2px 2px 1px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fd-qi:active{transform:scale(.96)}
 .fd-qi-ic{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;margin:0 auto 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 10px rgba(20,24,40,.08)}
@@ -20578,6 +20589,13 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var a = groups(); a.unshift(g); saveGroups(a);
     nav('group', {groupId:g.id}, 'store'); toast('拼单已创建，可以加菜并分享给好友');
   }
+  function createGroupFromCheckout(){
+    var st = storeMeta(F.storeId), items = cartOf(F.storeId);
+    if(!st || !items.length){ toast('购物车是空的'); return; }
+    var g = {id:'GP'+Date.now(), storeId:F.storeId, storeName:st.name, owner:'我', members:['我'], shared:[], items:items.map(function(x){ return {key:x.key,dishId:x.dishId,name:x.name,img:x.img,price:x.price,spec:x.spec,qty:x.qty}; }), ts:Date.now(), status:'open'};
+    var a = groups(); a.unshift(g); saveGroups(a);
+    nav('group', {groupId:g.id}, 'checkout'); toast('已带上当前菜品发起拼单');
+  }
   function addGroupDish(gid, dishId){
     var a = groups(), g = null; for(var i=0;i<a.length;i++) if(a[i].id===gid) g=a[i];
     if(!g) return; var dish = findDish(g.storeId, dishId); if(!dish) return;
@@ -20793,10 +20811,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
 
   function quickHtml(compact){
-    return '<div class="fd-quick'+(compact?' compact':'')+'">'+
-      '<div class="fd-qi" data-quick="group"><span class="fd-qi-ic g">'+Q_IC.group+'</span><b>拼单</b></div>'+
+    return '<div class="fd-quick two'+(compact?' compact':'')+'">'+
       '<div class="fd-qi" data-quick="errand"><span class="fd-qi-ic e">'+Q_IC.errand+'</span><b>跑腿</b></div>'+
-      '<div class="fd-qi" data-quick="reserve"><span class="fd-qi-ic r">'+Q_IC.reserve+'</span><b>预约配送</b></div>'+
       '<div class="fd-qi" data-quick="map"><span class="fd-qi-ic m">'+Q_IC.map+'</span><b>骑手地图</b></div></div>';
   }
   function bodyHome(){
@@ -20895,7 +20911,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var cp = couponOf(st), gotCp = coupons().indexOf(st.id) >= 0;
     h += '<div class="fd-sd-meta"><div class="fd-store-tags">'+st.tags.map(function(t){ return '<span class="fd-tag">'+esc(t)+'</span>'; }).join('')+'<span class="fd-tag">起送 ¥'+cp.thr+'</span><span class="fd-tag">配送 ¥'+st.fee+'</span><span class="fd-tag">打包 ¥'+st.pack+'</span></div>'+
       '<div class="fd-coupon-row"><span class="fd-coupon-tag">券</span><div class="fx1"><b>'+esc(cp.label)+' 店铺券</b><span>商品小计满 ¥'+cp.thr+' 可用，减 ¥'+cp.off+'</span></div><b class="fd-coupon-btn'+(gotCp?' got':'')+'" data-coupon="'+esc(st.id)+'">'+(gotCp?'已领取':'领取')+'</b></div>'+
-      '<div class="fd-group-entry" id="fdStartGroup"><span class="fd-group-ic">拼</span><div class="fx1"><b>发起拼单</b><span>叫上朋友一起点，各选各的</span></div><span class="fd-group-go">去拼单 ›</span></div>'+
       '<div class="fd-sd-notice">菜品图片与菜名来自 TheMealDB 公开菜谱接口，点击菜品可查看真实做法。</div></div>';
     var hot = cs.meals.slice().sort(function(a,b){ return b.sales-a.sales; }).slice(0,5);
     var show = F.menuGroup==='hot' ? hot : cs.meals;
@@ -20937,14 +20952,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
       h += '<div class="fd-co-item"><img src="'+esc(x.img)+'" alt=""><div class="nm"><b>'+esc(x.name)+'</b><span>'+esc(x.spec)+' × '+x.qty+'</span></div><span class="pr">¥'+(x.price*x.qty).toFixed(1)+'</span></div>';
     });
     h += '</div>';
+    h += '<div class="fd-card fd-svc-row" id="fdCheckoutGroup"><span class="fd-svc-ic g">'+Q_IC.group+'</span><div class="fx1"><b>拼单</b><span>带上当前菜品，叫上朋友一起选</span></div><span class="fd-svc-go">去拼单 ›</span></div>';
     var nowD = new Date(Date.now() + 5*60000), pad2 = function(n){ return n<10?'0'+n:''+n; };
     var minDT = nowD.getFullYear()+'-'+pad2(nowD.getMonth()+1)+'-'+pad2(nowD.getDate())+'T'+pad2(nowD.getHours())+':'+pad2(nowD.getMinutes());
+    var isReserve = (F.timeLabel === '预约配送');
     h += '<div class="fd-card"><div class="fd-h">配送时间</div><div class="fd-chips">'+
       '<span class="fd-chip'+(F.timeLabel==='立即配送'?' on':'')+'" data-time="立即配送">立即配送</span>'+
       '<span class="fd-chip'+(F.timeLabel==='30分钟后'?' on':'')+'" data-time="30分钟后">30分钟后</span>'+
-      '<span class="fd-chip'+(F.timeLabel==='60分钟后'?' on':'')+'" data-time="60分钟后">60分钟后</span>'+
-      '<span class="fd-chip'+(F.timeLabel==='预约配送'?' on':'')+'" data-time="预约配送">预约配送</span></div>'+
-      (F.timeLabel==='预约配送' ? '<div style="height:10px"></div><div class="fd-sd-notice" style="margin:2px 0 0;padding-top:0;border-top:0">选择希望送达的日期和时间</div><div style="height:8px"></div><input class="fd-in" type="datetime-local" id="fdReserveTime" min="'+minDT+'" value="'+esc(F.reserveVal||minDT)+'">' : '')+
+      '<span class="fd-chip'+(F.timeLabel==='60分钟后'?' on':'')+'" data-time="60分钟后">60分钟后</span></div>'+
+      '<div class="fd-reserve-box'+(isReserve?' on':'')+'" id="fdReserveRow" style="'+(isReserve?'background:#fff8e3;box-shadow:inset 0 0 0 1.5px #ffd100':'')+'"><span class="fd-svc-ic r">'+Q_IC.reserve+'</span><div class="fx1"><b style="display:block;font-size:14px;font-weight:800;color:#15171b;line-height:1.3">预约配送</b><span style="display:block;font-size:11.5px;color:#8a8f98;margin-top:2px">选好送达日期和时间，按时送到</span></div><span class="fd-svc-go'+(isReserve?' on':'')+'">'+(isReserve?'已选 · 修改':'选择时间 ›')+'</span></div>'+
+      (isReserve ? '<div style="height:10px"></div><div class="fd-sd-notice" style="margin:2px 0 0;padding-top:0;border-top:0">选择希望送达的日期和时间</div><div style="height:8px"></div><input class="fd-in" type="datetime-local" id="fdReserveTime" min="'+minDT+'" value="'+esc(F.reserveVal||minDT)+'">' : '')+
       '<div style="height:12px"></div><input class="fd-in" id="fdNote" placeholder="备注：口味、忌口、放门口等" maxlength="60" value="'+esc(F.checkoutNote)+'" autocomplete="off">'+
       '<div class="fd-h" style="margin-top:14px">餐具份数</div><div class="fd-chips">'+['无需餐具','1份','2份','3份'].map(function(c){ return '<span class="fd-chip'+((F.cutlery||'1份')===c?' on':'')+'" data-cutlery="'+c+'">'+c+'</span>'; }).join('')+'</div></div>';
     h += '<div class="fd-card"><div class="fd-h">费用明细</div>'+
@@ -21481,6 +21498,15 @@ You are a professional fiction writer and actor. You are currently playing a cha
     });
     var sge = view.querySelector('#fdStartGroup');
     if(sge) sge.onclick = function(){ createGroup(F.storeId); };
+    var cgr = view.querySelector('#fdCheckoutGroup');
+    if(cgr) cgr.onclick = function(){ createGroupFromCheckout(); };
+    var rsv = view.querySelector('#fdReserveRow');
+    if(rsv) rsv.onclick = function(){
+      var ni = view.querySelector('#fdNote'); if(ni) F.checkoutNote = ni.value || '';
+      var rti = view.querySelector('#fdReserveTime'); if(rti) F.reserveVal = rti.value || '';
+      F.timeLabel = (F.timeLabel === '预约配送') ? '立即配送' : '预约配送';
+      renderFood(true);
+    };
     var lp = view.querySelector('#fdLocPick');
     if(lp) lp.onclick = function(){ openSheet('place'); };
     var hs = view.querySelector('#fdHomeSearch');
