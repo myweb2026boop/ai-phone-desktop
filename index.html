@@ -6038,7 +6038,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fx1{flex:1;min-width:0}
 .fx-b{justify-content:space-between}
 /* 顶部黄色区 */
-.fd-head{background:linear-gradient(180deg,#ffd919 0%,#ffd100 68%,#f5f6f8 68%);padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0}
+.fd-head{background:#ffd100;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0}
 .fd-head-row{display:flex;align-items:center;gap:10px;height:34px}
 .fd-back{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;flex:0 0 auto;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .fd-back svg{width:16px;height:16px}
@@ -20405,7 +20405,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var plain = (v === 'checkout' || v === 'orderDetail' || v === 'address' || v === 'favs');
     var headCls = plain ? 'fd-head' : 'fd-head';
     var style = plain ? ' style="background:#fff;padding-bottom:13px;border-bottom:1px solid #eef0f2"' : ' style="padding-bottom:13px"';
-    var left = plain ? '<div class="fd-back" data-fdback>'+IC.back+'</div>' : '<div style="width:30px;flex:0 0 auto"></div>';
+    var left = plain ? '<div class="fd-back" data-fdback>'+IC.back+'</div>' : '';
     return '<div class="'+headCls+'"'+style+'><div class="fd-head-row">'+left+'<div class="fd-title left">'+esc(titles[v]||'')+'</div></div></div>';
   }
   function tabsHtml(){
