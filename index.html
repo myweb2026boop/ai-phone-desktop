@@ -4967,6 +4967,7 @@ html body #chat-room-header-default #chat-settings-btn {
     display:flex;flex-direction:column;
   }
   .al-view.open{transform:translateY(0)}
+  .al-view:not(.open){pointer-events:none}
   .al-view-top{
     position:relative;flex:0 0 auto;display:flex;align-items:center;
     padding:calc(env(safe-area-inset-top, 0px) + var(--s) * 6) calc(var(--s) * 20) calc(var(--s) * 6);
@@ -6026,6 +6027,214 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .life-fld-lb{font-size:12px;color:#8a8f98;margin:0 0 5px 2px}
 .life-inp,.life-ta,.life-comp-in,#brInput,#noteTitle,#noteBody,#calTitle,#calDate,#shopShop,#shopItems,#shopPrice,#fpTitle,#fpBody{-webkit-user-select:text;user-select:text}
 </style>
+
+<style id="food-css">
+.av-food{background:#fff3cc;color:#c98a00}
+.food-app{position:absolute;inset:0;z-index:75;background:#f5f6f8;transform:translateY(100%);transition:transform .32s cubic-bezier(.22,.61,.36,1);display:flex;flex-direction:column;overflow:hidden;font-family:inherit;color:#15161a}
+.food-app.open{transform:translateY(0)}
+.food-view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative;background:#f5f6f8}
+.food-view::-webkit-scrollbar{display:none}
+.fx{display:flex;align-items:center}
+.fx1{flex:1;min-width:0}
+.fx-b{justify-content:space-between}
+/* 顶部黄色区 */
+.fd-head{background:linear-gradient(180deg,#ffd919 0%,#ffd100 68%,#f5f6f8 68%);padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0}
+.fd-head-row{display:flex;align-items:center;gap:10px;height:34px}
+.fd-back{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;flex:0 0 auto;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.fd-back svg{width:16px;height:16px}
+.fd-loc{display:flex;align-items:center;gap:4px;font-size:14.5px;font-weight:700;color:#15161a;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-loc svg{width:14px;height:14px;flex:0 0 auto}
+.fd-title{font-size:17px;font-weight:800;color:#15161a;flex:1;text-align:center;padding-right:30px}
+.fd-title.left{text-align:left;padding-right:0}
+.fd-searchbar{margin-top:11px;height:40px;border-radius:20px;background:#fff;display:flex;align-items:center;padding:0 5px 0 13px;gap:8px;box-shadow:0 2px 8px rgba(150,110,0,.12)}
+.fd-searchbar svg{width:17px;height:17px;color:#9a9da5;flex:0 0 auto}
+.fd-searchbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:14px;color:#15161a;height:32px}
+.fd-searchbar input::placeholder{color:#a5a8b0}
+.fd-sbtn{flex:0 0 auto;height:30px;padding:0 14px;border:0;border-radius:15px;background:#15161a;color:#fff;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.fd-hero-wrap{padding:12px 12px 0}
+.fd-hero{border-radius:18px;overflow:hidden;position:relative;height:128px;background:#ffe9a6;box-shadow:0 6px 18px rgba(40,30,0,.1)}
+.fd-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fd-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,12,5,.68),rgba(15,12,5,.12))}
+.fd-hero-tx{position:absolute;left:16px;top:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:center;color:#fff}
+.fd-hero-tx b{font-size:18px;font-weight:800;letter-spacing:.2px}
+.fd-hero-tx span{font-size:12px;opacity:.88;margin-top:6px}
+.fd-cats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 0;padding:14px 8px 6px}
+.fd-cat{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:4px 0;border-radius:12px}
+.fd-cat-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:15px;font-weight:800}
+.fd-cat-ic svg{width:23px;height:23px}
+.fd-cat-n{font-size:12px;color:#4b4f57;font-weight:500}
+.fd-cat.on .fd-cat-n{color:#15161a;font-weight:700}
+.fd-cat.on .fd-cat-ic{box-shadow:inset 0 0 0 2px #15161a}
+.fd-sec{display:flex;align-items:baseline;padding:12px 14px 8px}
+.fd-sec b{font-size:15.5px;font-weight:800}
+.fd-sec span{margin-left:auto;font-size:12px;color:#8a8f98}
+.fd-stores{padding:0 12px 110px}
+.fd-store{display:flex;gap:11px;background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(20,20,30,.04);cursor:pointer}
+.fd-store:active{background:#fafafa}
+.fd-store-img{width:82px;height:82px;border-radius:12px;object-fit:cover;flex:0 0 auto;background:#eceef1}
+.fd-store-m{flex:1;min-width:0}
+.fd-store-nm{font-size:15.5px;font-weight:800;color:#15161a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-store-rate{display:flex;align-items:center;gap:6px;font-size:12px;color:#8a8f98;margin-top:4px}
+.fd-star{color:#ff9f1a;font-weight:700}
+.fd-store-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.fd-tag{font-size:10.5px;color:#b26b00;background:#fff4d6;border-radius:5px;padding:2px 6px}
+.fd-store-sub{font-size:12px;color:#8a8f98;margin-top:6px;display:flex;gap:8px}
+.fd-fav{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:#c2c4ca;cursor:pointer}
+.fd-fav svg{width:20px;height:20px}
+.fd-fav.on{color:#ff5a4e}
+/* 空/加载态 */
+.fd-empty{padding:60px 24px;text-align:center;color:#8a8f98}
+.fd-empty svg{width:40px;height:40px;color:#c2c5cc;margin-bottom:10px}
+.fd-empty b{display:block;font-size:15px;color:#33353b;margin-bottom:6px}
+.fd-empty span{font-size:12.5px;line-height:1.6}
+.fd-retry{margin-top:14px;height:38px;padding:0 22px;border:0;border-radius:19px;background:#ffd100;color:#15161a;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+/* 店铺详情 */
+.fd-sd-top{background:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;position:sticky;top:0;z-index:8}
+.fd-sd-nav{display:flex;align-items:center;gap:10px;height:32px}
+.fd-sd-cover{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#eceef1}
+.fd-sd-nm{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-sd-meta{background:linear-gradient(180deg,#fff 0%,#fff 70%,#f5f6f8 70%);padding:12px 16px 18px;margin-top:10px;border-radius:18px 18px 0 0}
+.fd-sd-stats{display:flex;gap:12px;font-size:12px;color:#7c8089;margin-top:6px}
+.fd-sd-stats b{color:#ff8a00}
+.fd-sd-notice{font-size:12px;color:#8a8f98;margin-top:8px;line-height:1.5}
+.fd-menu{display:flex;align-items:flex-start;padding:0 0 120px}
+.fd-side{flex:0 0 78px;width:78px;background:#f0f1f4;padding:6px 0}
+.fd-side-i{padding:14px 4px;text-align:center;font-size:12.5px;color:#5d626b;cursor:pointer;line-height:1.3}
+.fd-side-i.on{background:#fff;color:#15161a;font-weight:700;border-radius:0 10px 10px 0}
+.fd-dishes{flex:1;min-width:0;background:#fff;padding:4px 12px 10px}
+.fd-dgroup{font-size:12.5px;color:#8a8f98;font-weight:600;padding:12px 0 4px}
+.fd-dish{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #f3f3f5}
+.fd-dish:last-child{border-bottom:0}
+.fd-dish-img{width:76px;height:76px;border-radius:11px;object-fit:cover;flex:0 0 auto;background:#eceef1;cursor:pointer}
+.fd-dish-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.fd-dish-nm{font-size:14.5px;font-weight:700;line-height:1.35;color:#15161a;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fd-dish-sub{font-size:11.5px;color:#9a9da5;margin-top:4px}
+.fd-dish-bot{display:flex;align-items:center;margin-top:auto;padding-top:6px}
+.fd-price{font-size:16px;font-weight:800;color:#ff5a00}
+.fd-price small{font-size:11px;font-weight:700}
+.fd-spec-link{font-size:11px;color:#8a8f98;margin-left:6px;cursor:pointer;text-decoration:underline}
+.fd-add{width:26px;height:26px;border-radius:50%;border:0;background:#ffd100;color:#15161a;font-size:19px;font-weight:700;line-height:24px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.fd-step{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.fd-step button{width:24px;height:24px;border-radius:50%;border:0;font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer;font-weight:700}
+.fd-step .minus{background:#fff;border:1px solid #e2e4e8;color:#4b4f57}
+.fd-step .plus{background:#ffd100;color:#15161a}
+.fd-step b{min-width:14px;text-align:center;font-size:13px}
+/* 底部购物车悬浮条 */
+.fd-cartbar{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);height:54px;border-radius:27px;background:#22242a;display:flex;align-items:center;padding:0 6px 0 14px;z-index:15;box-shadow:0 8px 22px rgba(10,12,20,.28);color:#fff}
+.fd-cart-ic{position:relative;width:38px;height:38px;border-radius:50%;background:#ffd100;display:grid;place-items:center;margin-top:-14px;margin-right:10px;color:#15161a;cursor:pointer;flex:0 0 auto;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.fd-cart-ic svg{width:21px;height:21px}
+.fd-cart-badge{position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.fd-cart-tx{flex:1;min-width:0;line-height:1.25}
+.fd-cart-total{font-size:17px;font-weight:800}
+.fd-cart-fee{font-size:10.5px;color:#aeb2bb;margin-top:2px}
+.fd-cart-empty{font-size:13px;color:#aeb2bb}
+.fd-cart-go{flex:0 0 auto;height:42px;padding:0 20px;border:0;border-radius:21px;background:#ffd100;color:#15161a;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.fd-cart-go.dis{background:#4a4d56;color:#9a9da5}
+/* 底部标签栏 */
+.fd-tabbar{flex:0 0 auto;display:flex;background:#fff;border-top:1px solid #eceef1;padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 5px);z-index:10}
+.fd-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#8a8f98;cursor:pointer;padding:3px 0}
+.fd-tab svg{width:23px;height:23px}
+.fd-tab.on{color:#15161a;font-weight:700}
+.fd-tab.on svg{color:#f0a800}
+/* 通用内页 */
+.fd-page{padding:14px 14px 40px}
+.fd-card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(20,20,30,.04)}
+.fd-h{font-size:15.5px;font-weight:800;margin-bottom:10px}
+.fd-addr-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.fd-addr-row svg{width:19px;height:19px;color:#ff8a00;flex:0 0 auto;margin-top:2px}
+.fd-addr-nm{font-size:14.5px;font-weight:700}
+.fd-addr-tx{font-size:12.5px;color:#7c8089;line-height:1.5;margin-top:3px}
+.fd-addr-ph{font-size:13.5px;color:#8a8f98}
+.fd-chev{width:16px;height:16px;color:#c2c4ca;flex:0 0 auto;align-self:center}
+.fd-li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f2f3f5;font-size:14px;cursor:pointer}
+.fd-li:last-child{border-bottom:0}
+.fd-li .fd-chev{margin-left:auto}
+.fd-li-r{margin-left:auto;font-size:12.5px;color:#9a9da5}
+.fd-chips{display:flex;gap:8px;flex-wrap:wrap}
+.fd-chip{padding:7px 12px;border-radius:999px;background:#f2f3f5;color:#5d626b;font-size:12.5px;cursor:pointer}
+.fd-chip.on{background:#fff3cc;color:#8a5a00;font-weight:700;box-shadow:inset 0 0 0 1px #ffd100}
+.fd-in{display:block;width:100%;box-sizing:border-box;height:42px;border:0;outline:0;border-radius:12px;background:#f4f5f7;padding:0 12px;font-family:inherit;font-size:14px;color:#15161a;margin-bottom:10px;-webkit-user-select:text;user-select:text}
+.fd-ta{display:block;width:100%;box-sizing:border-box;min-height:74px;border:0;outline:0;border-radius:12px;background:#f4f5f7;padding:11px 12px;font-family:inherit;font-size:14px;line-height:1.5;color:#15161a;margin-bottom:10px;resize:none;-webkit-user-select:text;user-select:text}
+.fd-btn{width:100%;height:45px;border:0;border-radius:14px;background:#ffd100;color:#15161a;font-family:inherit;font-size:15.5px;font-weight:800;cursor:pointer}
+.fd-btn.dark{background:#22242a;color:#fff}
+.fd-btn.dis{background:#e5e6ea;color:#a0a4ac}
+.fd-btn.sm{height:38px;font-size:13.5px;border-radius:12px}
+.fd-co-item{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13.5px}
+.fd-co-item img{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:#eceef1}
+.fd-co-item .nm{flex:1;min-width:0}
+.fd-co-item .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-co-item .nm span{font-size:11.5px;color:#9a9da5}
+.fd-co-item .pr{font-weight:700;flex:0 0 auto}
+.fd-sum{display:flex;justify-content:space-between;font-size:13px;color:#5d626b;padding:5px 0}
+.fd-sum.total{font-size:15px;color:#15161a;font-weight:800;padding-top:10px;border-top:1px solid #f0f1f3;margin-top:6px}
+.fd-sum.total b{color:#ff5a00;font-size:18px}
+.fd-order{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:11px;box-shadow:0 1px 4px rgba(20,20,30,.04);cursor:pointer}
+.fd-order-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.fd-order-nm{font-size:14.5px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-order-st{font-size:12px;color:#ff8a00;font-weight:700;flex:0 0 auto}
+.fd-order-st.done{color:#8a8f98}
+.fd-order-items{display:flex;gap:10px;align-items:center}
+.fd-order-thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eceef1;flex:0 0 auto}
+.fd-order-sub{font-size:12.5px;color:#7c8089;line-height:1.5;flex:1;min-width:0}
+.fd-order-ft{display:flex;align-items:center;margin-top:9px;font-size:12px;color:#9a9da5}
+.fd-order-total{margin-left:auto;font-size:14px;font-weight:800;color:#15161a}
+.fd-track{padding:16px 14px 40px}
+.fd-track-card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(20,20,30,.04)}
+.fd-track-st{font-size:19px;font-weight:800}
+.fd-track-eta{font-size:12.5px;color:#8a8f98;margin-top:5px}
+.fd-steps{margin-top:16px}
+.fd-step-row{display:flex;gap:10px;position:relative;padding-bottom:18px}
+.fd-step-row:last-child{padding-bottom:0}
+.fd-step-dot{width:12px;height:12px;border-radius:50%;background:#dfe1e5;flex:0 0 auto;margin-top:3px;position:relative;z-index:2}
+.fd-step-row.on .fd-step-dot{background:#ffb000;box-shadow:0 0 0 3px #fff3cc}
+.fd-step-row::before{content:'';position:absolute;left:5px;top:14px;bottom:-2px;width:2px;background:#ecedf0}
+.fd-step-row:last-child::before{display:none}
+.fd-step-row.on::before{background:#ffd978}
+.fd-step-t{font-size:13.5px;color:#9a9da5;font-weight:500}
+.fd-step-row.on .fd-step-t{color:#15161a;font-weight:700}
+.fd-step-m{font-size:11.5px;color:#9a9da5;margin-top:2px}
+.fd-search-view{padding:12px 14px 40px}
+.fd-sh{font-size:12.5px;color:#8a8f98;margin:14px 2px 8px}
+.fd-sh-chips{display:flex;gap:8px;flex-wrap:wrap}
+.fd-sh-chip{padding:7px 13px;border-radius:999px;background:#fff;color:#3d4047;font-size:12.5px;box-shadow:0 1px 3px rgba(20,20,30,.05);cursor:pointer}
+.fd-dish-res{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px;margin-bottom:9px;box-shadow:0 1px 3px rgba(20,20,30,.04);cursor:pointer}
+.fd-dish-res img{width:52px;height:52px;border-radius:9px;object-fit:cover;background:#eceef1}
+.fd-dish-res b{font-size:13.5px;display:block;line-height:1.35}
+.fd-dish-res span{font-size:11.5px;color:#9a9da5}
+/* 规格 / 购物车 / 配送信息 sheet */
+.food-sheet-mask{position:absolute;inset:0;background:rgba(10,12,18,.42);z-index:20;opacity:0;pointer-events:none;transition:opacity .22s}
+.food-sheet-mask.on{opacity:1;pointer-events:auto}
+.food-sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:20px 20px 0 0;max-height:78%;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .26s cubic-bezier(.22,.61,.36,1);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+.food-sheet.on{transform:translateY(0)}
+.fs-head{display:flex;align-items:center;padding:14px 16px 8px;flex:0 0 auto}
+.fs-head img{width:64px;height:64px;border-radius:12px;object-fit:cover;margin-right:11px;background:#eceef1}
+.fs-head .t{flex:1;min-width:0}
+.fs-head .t b{display:block;font-size:16px;font-weight:800;line-height:1.35}
+.fs-head .t span{font-size:12px;color:#8a8f98;display:block;margin-top:3px}
+.fs-close{width:28px;height:28px;border-radius:50%;background:#f2f3f5;display:grid;place-items:center;font-size:16px;color:#5d626b;flex:0 0 auto;cursor:pointer}
+.fs-body{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 6px;-webkit-overflow-scrolling:touch}
+.fs-grp-lb{font-size:12.5px;color:#8a8f98;margin:10px 0 8px}
+.fs-foot{padding:10px 16px 4px;flex:0 0 auto;border-top:1px solid #f2f3f5}
+.fs-line{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f4f5f7}
+.fs-line:last-child{border-bottom:0}
+.fs-line img{width:50px;height:50px;border-radius:10px;object-fit:cover;background:#eceef1;flex:0 0 auto}
+.fs-line .m{flex:1;min-width:0}
+.fs-line .m b{display:block;font-size:13.5px;font-weight:700;line-height:1.35}
+.fs-line .m span{font-size:11.5px;color:#9a9da5}
+.fs-line .p{font-size:14px;font-weight:800;color:#ff5a00;flex:0 0 auto}
+.fs-clear{font-size:12.5px;color:#8a8f98;cursor:pointer;flex:0 0 auto}
+.fs-detail-p{font-size:15px;line-height:1.5;color:#15161a;font-weight:600;margin:4px 0 10px}
+.fs-detail-lb{font-size:12.5px;color:#8a8f98;margin:12px 0 6px}
+.fs-detail-tx{font-size:13.5px;line-height:1.7;color:#3e4148;white-space:pre-wrap}
+.fd-addr-item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #f2f3f5}
+.fd-addr-item:last-child{border-bottom:0}
+.fd-addr-item .m{flex:1;min-width:0}
+.fd-addr-item .m b{font-size:14px}
+.fd-addr-item .m span{display:block;font-size:12.5px;color:#7c8089;margin-top:3px;line-height:1.5}
+.fd-addr-item .ops{display:flex;gap:10px;font-size:12px;color:#8a8f98;flex:0 0 auto}
+.fd-addr-item .ops b{color:#e5484d;font-weight:500}
+.fd-about{font-size:12px;color:#9a9da5;line-height:1.65;padding:6px 6px 0}
+</style>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -6126,9 +6335,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="p2-mid">
         <div class="p2-side">
           <div class="app" data-hk="dock2"><div class="tile"></div><span class="label">相册</span></div>
-          <div class="app" data-hk="life-phone" data-life="phone"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7.5 10.5h9M7.5 13.5h6"/></svg></div><span class="label">通讯</span></div>
-          <div class="app" data-hk="life-journal" data-life="journal"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H19"/><path d="M9 8.5h6M9 11.8h4"/></svg></div><span class="label">记录</span></div>
-          <div class="app" data-hk="life-life" data-life="life"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.2" cy="8.2" r="3.2"/><path d="M8.2 2.5v1.4M2.5 8.2h1.4M4.2 4.2l1 1M12.2 4.2l-1 1"/><path d="M8.5 18.5h9.2a3 3 0 0 0 .4-6 4.6 4.6 0 0 0-8.8-1.1 3.7 3.7 0 0 0-.8 7.1z"/></svg></div><span class="label">生活</span></div>
+          <div class="app" data-hk="life-phone" data-life="phone"><div class="tile"></div><span class="label">通讯</span></div>
+          <div class="app" data-hk="life-journal" data-life="journal"><div class="tile"></div><span class="label">记录</span></div>
+          <div class="app" data-hk="life-life" data-life="life"><div class="tile"></div><span class="label">生活</span></div>
         </div>
         <div class="widget w-music">
           <div class="wm-cover"></div>
@@ -6625,6 +6834,22 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           <div class="fe-field">
             <div class="fe-pv-text" id="cacWallPrev">暂无留言，来写第一条</div>
             <div class="fe-pv-time" id="cacWallTime">—</div>
+          </div>
+          <div class="fe-go">进入</div>
+        </div>
+        <div class="fe-card" id="cacFood">
+          <div class="fe-head">
+            <div class="fe-av av-food">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M7.5 8.2c0-1.6 1.5-2 1.5-3.5M12 8.2c0-1.6 1.5-2 1.5-3.5M16.5 8.2c0-1.6 1.5-2 1.5-3.5"/><path d="M8 20h8"/></svg>
+            </div>
+            <div class="fe-tx">
+              <div class="fe-row"><div class="fe-name">外卖</div></div>
+              <div class="fe-sub">点餐 · 购物 · 订单</div>
+            </div>
+          </div>
+          <div class="fe-field">
+            <div class="fe-pv-text" id="cacFoodPrev">还没有订单，去点一份</div>
+            <div class="fe-pv-time" id="cacFoodTime">—</div>
           </div>
           <div class="fe-go">进入</div>
         </div>
@@ -7494,6 +7719,15 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         <span class="box-send" id="wallSend">发表</span>
       </div>
     </div>
+  </div>
+
+  <!-- ================= 外卖（美团式点餐） ================= -->
+  <div class="food-app" id="foodApp">
+    <div class="food-view" id="foodView"></div>
+    <div id="foodCartHost"></div>
+    <div id="foodTabHost"></div>
+    <div class="food-sheet-mask" id="foodSheetMask"></div>
+    <div class="food-sheet" id="foodSheet"></div>
   </div>
 
   <!-- ================= 美化 ================= -->
@@ -16038,7 +16272,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var APPS = [
     { k: 'whats', n: 'Whats' }, { k: 'addr', n: 'Address' },
     { k: 'book', n: '世界书' }, { k: 'x', n: '推特' },
-    { k: 'dock1', n: '设置' }, { k: 'dock2', n: '相册' }, { k: 'dock3', n: '美化' }
+    { k: 'dock1', n: '设置' }, { k: 'dock2', n: '相册' }, { k: 'dock3', n: '美化' },
+    { k: 'life-phone', n: '通讯' }, { k: 'life-journal', n: '记录' }, { k: 'life-life', n: '生活' }
   ];
   var BGS = ['#f2f2f3', '#ffffff', '#e9edf2', '#f4efe8'];
   var PRESETS = [
@@ -19215,7 +19450,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var E = function(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   function load(k,d){ try{ var v = JSON.parse(localStorage.getItem(K+k)||'null'); return v==null ? d : v; }catch(e){ return d; } }
   function save(k,v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); }catch(e){} }
-  try { ['sms','notes','browser','calls','cal','shop','forum'].forEach(function(k){ localStorage.removeItem('life.v1.'+k); }); } catch(e){}
+  try { ['sms','notes','browser','calls','cal','shop','forum'].forEach(function(k){ localStorage.removeItem('life.v1.'+k); }); localStorage.removeItem('life.v2.shop'); } catch(e){}
   function getChars(){ try{ var a = JSON.parse(localStorage.getItem('addr.data')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
   var CHS = getChars();
   var CN = (CHS[0] && (CHS[0].name || CHS[0].nick)) || 'TA';
@@ -19461,7 +19696,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var TABS = {
     phone:[['sms','短信'],['calls','通话']],
     journal:[['notes','备忘录'],['browser','浏览'],['forum','树洞']],
-    life:[['weather','天气'],['cal','日历'],['shop','订单']]
+    life:[['weather','天气'],['cal','日历']]
   };
   var state = { app:'', tabs:{phone:'sms', journal:'notes', life:'weather'}, thread:null, note:null, noteNew:false, q:null, post:null, newPost:false, board:'全部', calM:0, selDay:null, calAdd:false, shopNew:false };
 
@@ -19526,9 +19761,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       } else if(tab==='cal' && !state.calAdd){
         act = '＋ 添加';
         fn = function(){ state.calAdd = true; paint(true); };
-      } else if(tab==='shop' && !state.shopNew){
-        act = '＋ 记录';
-        fn = function(){ state.shopNew = true; paint(); };
       }
     }
     titleEl.textContent = title;
@@ -19764,8 +19996,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     if(app==='life'){
       if(tab==='weather') return renderWeather();
-      if(tab==='cal') return renderCal();
-      return renderShop();
+      return renderCal();
     }
     return '';
   }
@@ -19908,19 +20139,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       state.calAdd = false; state.calM = 0; state.selDay = dv; paint(); toast('已添加到日历');
     };
 
-    /* 订单 */
-    var ss = root.querySelector('#shopSave');
-    if(ss) ss.onclick = function(){
-      var sh = (root.querySelector('#shopShop').value || '').trim();
-      var it = (root.querySelector('#shopItems').value || '').trim();
-      var pr = parseFloat(root.querySelector('#shopPrice').value || '');
-      if(!sh && !it){ toast('写点内容再保存'); return; }
-      var list = ensureShop();
-      list.unshift({shop: sh || '订单', items: it, price: isNaN(pr) ? null : Math.round(pr*100)/100, ts: Date.now(), status: '记录', done: true});
-      save('shop', list);
-      state.shopNew = false; paint(); toast('已记录');
-    };
-
     /* 天气重试 */
     root.querySelectorAll('[data-wxretry]').forEach(function(el){
       el.onclick = function(){ fetchWeather(true); };
@@ -19938,7 +20156,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     if(state.app==='life'){
       if(state.calAdd){ state.calAdd = false; paint(true); return; }
-      if(state.shopNew){ state.shopNew = false; paint(); return; }
     }
     closeLife();
   };
@@ -19955,5 +20172,798 @@ You are a professional fiction writer and actor. You are currently playing a cha
 })();
 </script>
 
+<script id="food-app-js">
+(function(){
+  var app = document.getElementById('foodApp');
+  var view = document.getElementById('foodView');
+  var cartHost = document.getElementById('foodCartHost');
+  var tabHost = document.getElementById('foodTabHost');
+  var mask = document.getElementById('foodSheetMask');
+  var sheet = document.getElementById('foodSheet');
+  if(!app || !view) return;
+  var K = 'food.v1.';
+  var $ = function(s,r){ return (r||document).querySelector(s); };
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(K+k)||'null'); return v==null?d:v; }catch(e){ return d; } }
+  function save(k,v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); }catch(e){} }
+  function two(n){ return n<10?'0'+n:''+n; }
+  function hm(ts){ var d=new Date(ts); return two(d.getHours())+':'+two(d.getMinutes()); }
+  function dayName(ts){ var d=new Date(ts), t=new Date(); t.setHours(0,0,0,0); var x=new Date(d); x.setHours(0,0,0,0); var diff=Math.round((t-x)/86400000); if(diff===0) return '今天'; if(diff===1) return '昨天'; return (d.getMonth()+1)+'月'+d.getDate()+'日'; }
+  function jget(u){ return fetch(u,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
+
+  var IC = {
+    back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.7-3.4 6.8-8.6 11.4z"/></svg>',
+    pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6 6.5-11.2A6.5 6.5 0 0 0 5.5 9.8C5.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8l4 4"/></svg>',
+    cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h2.2l2.1 10.2h9.6l1.8-7.3H6.4"/><circle cx="9.4" cy="19" r="1.4"/><circle cx="16.8" cy="19" r="1.4"/></svg>',
+    home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg>',
+    order:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>',
+    user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c.8-3.6 3.6-5.5 7.2-5.5s6.4 1.9 7.2 5.5"/></svg>',
+    chev:'<svg class="fd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+    pinS:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6 6.5-11.2A6.5 6.5 0 0 0 5.5 9.8C5.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg>'
+  };
+
+  var CATS = [
+    {id:'all', n:'全部', c:'#fff3cc', t:'全'},
+    {id:'rice', n:'盖浇饭', c:'#ffe2d1', t:'饭'},
+    {id:'chicken', n:'炸鸡', c:'#ffe9b8', t:'鸡'},
+    {id:'dessert', n:'甜品', c:'#ffd9e4', t:'甜'},
+    {id:'veg', n:'轻食', c:'#d9f2dd', t:'轻'},
+    {id:'sea', n:'海鲜', c:'#d6ecff', t:'鲜'},
+    {id:'pasta', n:'面食', c:'#f3e3c8', t:'面'},
+    {id:'break', n:'早餐', c:'#e8e4ff', t:'早'}
+  ];
+  var STORES = [
+    {id:'st-beef', name:'牛肉饭堂', cat:'rice', catLabel:'盖浇饭', q:'c=Beef', rating:'4.8', km:'0.8km', mins:28, fee:3, pack:1, lo:24.8, hi:36.8, tags:['现炒热卖','准时达']},
+    {id:'st-chicken', name:'炸鸡便当局', cat:'chicken', catLabel:'炸鸡炸串', q:'c=Chicken', rating:'4.9', km:'1.2km', mins:32, fee:4, pack:1.5, lo:19.8, hi:34.8, tags:['回头客多','脆皮现炸']},
+    {id:'st-dessert', name:'甜心糖水铺', cat:'dessert', catLabel:'甜品饮品', q:'c=Dessert', rating:'4.7', km:'0.6km', mins:25, fee:2, pack:1, lo:7.8, hi:18.8, tags:['下午茶','冰镇']},
+    {id:'st-veg', name:'轻食研究所', cat:'veg', catLabel:'轻食沙拉', q:'c=Vegetarian', rating:'4.8', km:'1.5km', mins:30, fee:3, pack:1, lo:18.8, hi:29.8, tags:['轻卡','新鲜现做']},
+    {id:'st-sea', name:'海味鲜食堂', cat:'sea', catLabel:'海鲜', q:'c=Seafood', rating:'4.7', km:'2.1km', mins:38, fee:5, pack:2, lo:28.8, hi:48.8, tags:['鲜活现做','包装精致']},
+    {id:'st-pasta', name:'麦香面馆', cat:'pasta', catLabel:'面食', q:'c=Pasta', rating:'4.8', km:'1.0km', mins:29, fee:3, pack:1, lo:16.8, hi:27.8, tags:['手工现煮','分量足']},
+    {id:'st-break', name:'早安早点铺', cat:'break', catLabel:'早餐', q:'c=Breakfast', rating:'4.6', km:'0.5km', mins:20, fee:2, pack:0.5, lo:6.8, hi:15.8, tags:['早餐','快速出餐']}
+  ];
+  function storeMeta(id){ for(var i=0;i<STORES.length;i++) if(STORES[i].id===id) return STORES[i]; return null; }
+  function priceOf(st, m){
+    var n = parseInt(String(m.idMeal||'1').replace(/\D/g,''),10) || 1;
+    var span = Math.max(1, Math.round((st.hi - st.lo) * 10));
+    return Math.round((st.lo + ((n * 7) % span) / 10) * 10) / 10;
+  }
+  function salesOf(m){ var n = parseInt(String(m.idMeal||'1').replace(/\D/g,''),10) || 1; return 80 + (n * 13) % 820; }
+  function salesText(cs){
+    var n = 0; if(cs && cs.meals) cs.meals.forEach(function(m){ n += (m.sales||0); });
+    if(n >= 10000) return (n/10000).toFixed(1)+'万+';
+    if(n >= 1000) return (n/1000).toFixed(1)+'k+';
+    return String(n);
+  }
+
+  var F = {
+    view:'home', back:null, cat:'all', storeId:null, menuGroup:'hot', sheet:null, spec:{size:0, flavor:1},
+    searchQ:'', searchResults:null, orderId:null, addrEdit:null, addrFrom:'home',
+    checkoutTime:'now', timeLabel:'立即配送', checkoutNote:'', addrId:null, loading:false, err:'', catalog:null
+  };
+  var cat0 = load('catalog', null);
+  if(cat0 && cat0.stores && cat0.stores.length) F.catalog = cat0;
+  var addr0 = load('addrs', []);
+  if(Array.isArray(addr0) && addr0.length) F.addrId = addr0[0].id;
+
+  function catalogStore(id){
+    if(!F.catalog) return null;
+    for(var i=0;i<F.catalog.stores.length;i++) if(F.catalog.stores[i].id===id) return F.catalog.stores[i];
+    return null;
+  }
+  function allMeals(){
+    var out = [];
+    if(!F.catalog) return out;
+    F.catalog.stores.forEach(function(cs){
+      var st = storeMeta(cs.id); if(!st) return;
+      cs.meals.forEach(function(m){ out.push({id:m.id, name:m.name, img:m.img, price:m.price, sales:m.sales, storeId:st.id, storeName:st.name, catLabel:st.catLabel}); });
+    });
+    return out;
+  }
+  function findDish(storeId, dishId){
+    var cs = catalogStore(storeId); if(!cs) return null;
+    for(var i=0;i<cs.meals.length;i++) if(cs.meals[i].id===dishId) return cs.meals[i];
+    return null;
+  }
+
+  function loadCatalog(force){
+    if(F.loading) return;
+    var cached = load('catalog', null);
+    if(!force && cached && cached.ts && cached.stores && cached.stores.length && (Date.now()-cached.ts) < 12*3600000){
+      F.catalog = cached; F.loading = false; F.err = '';
+      if(app.classList.contains('open')) renderFood(true);
+      return;
+    }
+    F.loading = true; F.err = '';
+    if(app.classList.contains('open')) renderFood(true);
+    Promise.all(STORES.map(function(st){
+      return jget('https://www.themealdb.com/api/json/v1/1/filter.php?'+st.q).then(function(d){
+        var meals = (d && d.meals ? d.meals : []).slice(0,12).map(function(m){
+          return {id:m.idMeal, name:m.strMeal, img:m.strMealThumb, price:priceOf(st,m), sales:salesOf(m)};
+        });
+        return {id:st.id, meals:meals};
+      });
+    })).then(function(list){
+      list = list.filter(function(x){ return x.meals.length; });
+      if(!list.length) throw new Error('empty');
+      F.catalog = {ts:Date.now(), stores:list};
+      F.loading = false; F.err = '';
+      save('catalog', F.catalog);
+      if(app.classList.contains('open')) renderFood(true);
+    }).catch(function(){
+      F.loading = false; F.err = '菜单加载失败，请检查网络后重试';
+      if(app.classList.contains('open')) renderFood();
+    });
+  }
+
+  /* ===== 购物车 / 订单 / 地址 / 收藏 / 搜索历史 ===== */
+  function carts(){ var c = load('carts', {}); if(!c || typeof c !== 'object') c = {}; return c; }
+  function cartOf(sid){ var c = carts(); return (c[sid] && Array.isArray(c[sid].items)) ? c[sid].items : []; }
+  function cartSet(sid, items){ var c = carts(); if(items.length) c[sid] = {items:items}; else delete c[sid]; save('carts', c); }
+  function cartCount(items){ var n=0; items.forEach(function(x){ n += x.qty; }); return n; }
+  function cartSubtotal(items){ var s=0; items.forEach(function(x){ s += x.price * x.qty; }); return Math.round(s*100)/100; }
+  function addToCart(sid, dish, spec, price, qty){
+    var items = cartOf(sid).map(function(x){ return {key:x.key, dishId:x.dishId, name:x.name, img:x.img, price:x.price, spec:x.spec, qty:x.qty}; });
+    var key = dish.id + '|' + spec;
+    var found = null;
+    for(var i=0;i<items.length;i++) if(items[i].key===key) found=items[i];
+    if(found) found.qty += qty;
+    else items.push({key:key, dishId:dish.id, name:dish.name, img:dish.img, price:price, spec:spec, qty:qty});
+    cartSet(sid, items);
+  }
+  function setItemQty(sid, key, qty){
+    var items = cartOf(sid).map(function(x){ return {key:x.key, dishId:x.dishId, name:x.name, img:x.img, price:x.price, spec:x.spec, qty:x.qty}; });
+    for(var i=0;i<items.length;i++){
+      if(items[i].key===key){
+        if(qty <= 0) items.splice(i,1); else items[i].qty = qty;
+        break;
+      }
+    }
+    cartSet(sid, items);
+  }
+  function dishQty(sid, dishId){ var n=0; cartOf(sid).forEach(function(x){ if(x.dishId===dishId) n+=x.qty; }); return n; }
+  function decDish(sid, dishId){
+    var items = cartOf(sid).map(function(x){ return {key:x.key, dishId:x.dishId, name:x.name, img:x.img, price:x.price, spec:x.spec, qty:x.qty}; });
+    for(var i=items.length-1;i>=0;i--){
+      if(items[i].dishId===dishId){ if(items[i].qty>1) items[i].qty--; else items.splice(i,1); break; }
+    }
+    cartSet(sid, items);
+  }
+  function incDish(sid, dishId){
+    var items = cartOf(sid);
+    for(var i=0;i<items.length;i++){
+      if(items[i].dishId===dishId){ var next = items.map(function(x){ return {key:x.key, dishId:x.dishId, name:x.name, img:x.img, price:x.price, spec:x.spec, qty:x.qty}; }); for(var j=0;j<next.length;j++) if(next[j].dishId===dishId){ next[j].qty++; break; } cartSet(sid, next); return; }
+    }
+  }
+  function orders(){ var o = load('orders', []); return Array.isArray(o) ? o : []; }
+  function addrs(){ var a = load('addrs', []); return Array.isArray(a) ? a : []; }
+  function favs(){ var a = load('favs', []); return Array.isArray(a) ? a : []; }
+  function toggleFav(id){ var a = favs(); var i = a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id); save('favs', a); }
+  function searches(){ var a = load('searches', []); return Array.isArray(a) ? a : []; }
+  function toast(msg){
+    var el = document.getElementById('foodToast');
+    if(!el){ el = document.createElement('div'); el.id='foodToast'; el.className='life-toast'; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, 1600);
+  }
+  function statusOf(o){
+    if(o.done) return {t:'已送达', done:true, step:3};
+    var el = Date.now() - o.ts;
+    if(el < 60000) return {t:'商家已接单', done:false, step:1};
+    if(el < 180000) return {t:'骑手取餐中', done:false, step:2};
+    return {t:'配送中', done:false, step:2};
+  }
+  function updateFoodPreview(){
+    var prev = document.getElementById('cacFoodPrev'), tm = document.getElementById('cacFoodTime');
+    if(!prev) return;
+    var os = orders();
+    if(os.length){
+      var o = os[0], st = statusOf(o);
+      prev.textContent = o.storeName + '：' + (o.items[0] ? o.items[0].name : '订单') + (o.items.length>1 ? ' 等' : '') + ' · ' + st.t;
+      if(tm) tm.textContent = dayName(o.ts) + ' ' + hm(o.ts);
+    } else {
+      prev.textContent = '还没有订单，去点一份';
+      if(tm) tm.textContent = '—';
+    }
+  }
+  function weatherPlace(){
+    try{ var w = JSON.parse(localStorage.getItem('life.v2.weather.real')||'null'); if(w && w.place) return w.place; }catch(e){}
+    return '当前位置';
+  }
+
+  /* ===== 导航 / 渲染 ===== */
+  function nav(v, data, backOverride){
+    if(['store','search','checkout','orderDetail','address','favs'].indexOf(v) >= 0) F.back = (backOverride != null ? backOverride : F.view);
+    else F.back = null;
+    F.view = v;
+    if(data) for(var k in data) if(data.hasOwnProperty(k)) F[k] = data[k];
+    renderFood();
+    view.scrollTop = 0;
+  }
+  function goBack(){
+    var b = F.back || 'home';
+    var cur = F.view;
+    F.view = b;
+    F.back = (b === 'store') ? 'home' : null;
+    renderFood(); view.scrollTop = 0;
+  }
+  function closeFood(){ app.classList.remove('open'); closeSheet(); updateFoodPreview(); }
+
+  function headHtml(){
+    var v = F.view;
+    if(v === 'store') return '';
+    if(v === 'home'){
+      return '<div class="fd-head"><div class="fd-head-row"><div class="fd-back" data-fdclose>'+IC.back+'</div><div class="fd-loc">'+IC.pin+'<span>'+esc(weatherPlace())+'</span></div></div>'+
+        '<div class="fd-searchbar" id="fdHomeSearch">'+IC.search+'<span class="fx1" style="font-size:13.5px;color:#a5a8b0">搜索店铺、菜品</span><button class="fd-sbtn" type="button">搜索</button></div></div>';
+    }
+    if(v === 'search'){
+      return '<div class="fd-head" style="padding-bottom:14px"><div class="fd-head-row"><div class="fd-back" data-fdback>'+IC.back+'</div>'+
+        '<div class="fd-searchbar" style="flex:1;margin-top:0;height:38px;padding-left:12px">'+IC.search+'<input id="fdSearchInput" value="'+esc(F.searchQ)+'" placeholder="搜索店铺、菜品" autocomplete="off" enterkeyhint="search"><button class="fd-sbtn" id="fdSearchGo" type="button">搜索</button></div></div></div>';
+    }
+    var titles = {orders:'我的订单', mine:'我的', checkout:'确认订单', orderDetail:'订单详情', address:'收货地址', favs:'我的收藏'};
+    var plain = (v === 'checkout' || v === 'orderDetail' || v === 'address' || v === 'favs');
+    var headCls = plain ? 'fd-head' : 'fd-head';
+    var style = plain ? ' style="background:#fff;padding-bottom:13px;border-bottom:1px solid #eef0f2"' : ' style="padding-bottom:13px"';
+    var left = plain ? '<div class="fd-back" data-fdback>'+IC.back+'</div>' : '<div style="width:30px;flex:0 0 auto"></div>';
+    return '<div class="'+headCls+'"'+style+'><div class="fd-head-row">'+left+'<div class="fd-title left">'+esc(titles[v]||'')+'</div></div></div>';
+  }
+  function tabsHtml(){
+    var v = F.view;
+    if(['home','orders','mine'].indexOf(v) < 0) return '';
+    var oc = orders().length;
+    return '<div class="fd-tabbar">'+
+      '<div class="fd-tab'+(v==='home'?' on':'')+'" data-nav="home">'+IC.home+'<span>首页</span></div>'+
+      '<div class="fd-tab'+(v==='orders'?' on':'')+'" data-nav="orders">'+IC.order+'<span>订单'+(oc?' ('+oc+')':'')+'</span></div>'+
+      '<div class="fd-tab'+(v==='mine'?' on':'')+'" data-nav="mine">'+IC.user+'<span>我的</span></div></div>';
+  }
+  function emptyHtml(icon, title, sub, btnId, btnText){
+    return '<div class="fd-empty">'+icon+'<b>'+esc(title)+'</b><span>'+esc(sub)+'</span>'+(btnId?'<br><button class="fd-retry" id="'+btnId+'">'+esc(btnText||'')+'</button>':'')+'</div>';
+  }
+  function storeCover(cs){ return (cs && cs.meals && cs.meals[0]) ? cs.meals[0].img : ''; }
+  function storeCardHtml(st){
+    var cs = catalogStore(st.id); if(!cs) return '';
+    var isFav = favs().indexOf(st.id) >= 0;
+    var minOrder = Math.ceil(st.lo + 6);
+    return '<div class="fd-store" data-store="'+esc(st.id)+'">'+
+      '<img class="fd-store-img" src="'+esc(storeCover(cs))+'" alt="">'+
+      '<div class="fd-store-m"><div class="fd-store-nm">'+esc(st.name)+'</div>'+
+      '<div class="fd-store-rate"><span class="fd-star">★ '+esc(st.rating)+'</span><span>月售 '+salesText(cs)+'</span><span>'+st.mins+' 分钟</span><span>'+esc(st.km)+'</span></div>'+
+      '<div class="fd-store-tags">'+st.tags.map(function(t){ return '<span class="fd-tag">'+esc(t)+'</span>'; }).join('')+'</div>'+
+      '<div class="fd-store-sub"><span>起送 ¥'+minOrder+'</span><span>配送 ¥'+st.fee+'</span><span>打包 ¥'+st.pack+'</span></div></div>'+
+      '<div class="fd-fav'+(isFav?' on':'')+'" data-fav="'+esc(st.id)+'">'+IC.heart+'</div></div>';
+  }
+
+  function bodyHome(){
+    if(!F.catalog){
+      if(F.err) return emptyHtml(IC.cart, '加载失败', F.err, 'fdRetry', '重新加载');
+      return '<div class="fd-hero-wrap"><div class="fd-hero" style="background:#eef0f3"></div></div><div class="fd-empty"><b>正在加载菜单…</b><span>正在获取真实菜品数据</span></div>';
+    }
+    var h = '';
+    var heroCs = catalogStore('st-chicken') || F.catalog.stores[0];
+    var heroMeal = heroCs && heroCs.meals && heroCs.meals[0];
+    h += '<div class="fd-hero-wrap"><div class="fd-hero">'+(heroMeal?'<img src="'+esc(heroMeal.img)+'" alt="">':'')+'<div class="fd-hero-tx"><b>今日推荐</b><span>'+esc(heroMeal ? heroMeal.name : '真实菜谱 · 现点现做')+'</span></div></div></div>';
+    h += '<div class="fd-cats">';
+    CATS.forEach(function(c){
+      h += '<div class="fd-cat'+(F.cat===c.id?' on':'')+'" data-cat="'+c.id+'"><div class="fd-cat-ic" style="background:'+c.c+'">'+esc(c.t)+'</div><div class="fd-cat-n">'+esc(c.n)+'</div></div>';
+    });
+    h += '</div>';
+    h += '<div class="fd-sec"><b>附近商家</b><span>共 '+F.catalog.stores.length+' 家</span></div><div class="fd-stores">';
+    var list = STORES.filter(function(st){ return F.cat==='all' || st.cat===F.cat; }).filter(function(st){ return !!catalogStore(st.id); });
+    if(!list.length) h += emptyHtml(IC.search,'这个分类暂时没有商家','换一个分类看看');
+    list.forEach(function(st){ h += storeCardHtml(st); });
+    h += '</div>';
+    return h;
+  }
+
+  function doSearch(q){
+    q = (q || '').trim();
+    if(!q){ toast('输入搜索内容'); return; }
+    var hs = searches().filter(function(x){ return x !== q; });
+    hs.unshift(q); if(hs.length > 12) hs.length = 12; save('searches', hs);
+    var stores = STORES.filter(function(st){ return catalogStore(st.id) && (st.name.indexOf(q) >= 0 || st.catLabel.indexOf(q) >= 0 || st.tags.join('').indexOf(q) >= 0); });
+    var ql = q.toLowerCase();
+    var dishes = allMeals().filter(function(m){ return m.name.toLowerCase().indexOf(ql) >= 0; }).slice(0,30);
+    F.searchQ = q; F.searchResults = {q:q, stores:stores, dishes:dishes};
+    renderFood(); view.scrollTop = 0;
+  }
+  function bodySearch(){
+    var h = '<div class="fd-search-view">';
+    if(F.searchResults == null){
+      var hs = searches();
+      h += '<div class="fd-sh">搜索历史</div>';
+      if(hs.length) h += '<div class="fd-sh-chips">'+hs.map(function(x){ return '<span class="fd-sh-chip" data-sq="'+esc(x)+'">'+esc(x)+'</span>'; }).join('')+'</div>';
+      else h += '<div class="fd-empty" style="padding:36px 0">'+IC.search+'<b>还没有搜索记录</b><span>试试搜索菜品或店铺名</span></div>';
+      return h + '</div>';
+    }
+    var r = F.searchResults;
+    if(!r.stores.length && !r.dishes.length){
+      h += '<div class="fd-empty">'+IC.search+'<b>没有找到「'+esc(r.q)+'」</b><span>换个关键词试试</span></div></div>';
+      return h;
+    }
+    if(r.stores.length){
+      h += '<div class="fd-sh">店铺</div>';
+      r.stores.forEach(function(st){
+        var cs = catalogStore(st.id); if(!cs) return;
+        h += '<div class="fd-store" data-store="'+esc(st.id)+'" style="margin-bottom:9px"><img class="fd-store-img" style="width:62px;height:62px" src="'+esc(storeCover(cs))+'" alt=""><div class="fd-store-m"><div class="fd-store-nm">'+esc(st.name)+'</div><div class="fd-store-rate"><span class="fd-star">★ '+esc(st.rating)+'</span><span>'+st.mins+' 分钟</span><span>'+esc(st.km)+'</span></div><div class="fd-store-sub"><span>'+esc(st.catLabel)+'</span><span>起送 ¥'+Math.ceil(st.lo+6)+'</span></div></div></div>';
+      });
+    }
+    if(r.dishes.length){
+      h += '<div class="fd-sh">菜品</div>';
+      r.dishes.forEach(function(m){
+        h += '<div class="fd-dish-res" data-dish-res="'+esc(m.storeId)+'|'+esc(m.id)+'"><img src="'+esc(m.img)+'" alt=""><div class="fx1"><b>'+esc(m.name)+'</b><span>'+esc(m.storeName)+' · ¥'+m.price.toFixed(1)+'</span></div>'+IC.chev+'</div>';
+      });
+    }
+    return h + '</div>';
+  }
+
+  function dishRowHtml(st, m){
+    var qty = dishQty(st.id, m.id);
+    var stepper = qty > 0
+      ? '<div class="fd-step"><button class="minus" data-dec="'+esc(m.id)+'">−</button><b>'+qty+'</b><button class="plus" data-inc="'+esc(m.id)+'">+</button></div>'
+      : '<button class="fd-add" data-open-spec="'+esc(m.id)+'">+</button>';
+    return '<div class="fd-dish"><img class="fd-dish-img" data-dish-detail="'+esc(m.id)+'" src="'+esc(m.img)+'" alt="">'+
+      '<div class="fd-dish-m"><div class="fd-dish-nm" data-dish-detail="'+esc(m.id)+'">'+esc(m.name)+'</div>'+
+      '<div class="fd-dish-sub">月售 '+m.sales+' · '+esc(st.catLabel)+'</div>'+
+      '<div class="fd-dish-bot"><span class="fd-price"><small>¥</small>'+m.price.toFixed(1)+'</span><span class="fd-spec-link" data-open-spec="'+esc(m.id)+'">选规格</span><span style="margin-left:auto">'+stepper+'</span></div></div></div>';
+  }
+  function bodyStore(){
+    var st = storeMeta(F.storeId), cs = catalogStore(F.storeId);
+    if(!st || !cs) return emptyHtml(IC.cart,'店铺不存在','返回首页看看其他商家','fdGoHome','返回首页');
+    var isFav = favs().indexOf(st.id) >= 0;
+    var h = '<div class="fd-sd-top"><div class="fd-sd-nav"><div class="fd-back" data-fdback>'+IC.back+'</div>'+
+      '<img class="fd-sd-cover" src="'+esc(storeCover(cs))+'" alt=""><div class="fx1" style="min-width:0"><div class="fd-sd-nm">'+esc(st.name)+'</div><div class="fd-store-rate" style="margin-top:2px"><span class="fd-star">★ '+esc(st.rating)+'</span><span>月售 '+salesText(cs)+'</span><span>'+st.mins+' 分钟</span><span>'+esc(st.km)+'</span></div></div>'+
+      '<div class="fd-fav'+(isFav?' on':'')+'" data-fav="'+esc(st.id)+'">'+IC.heart+'</div></div></div>';
+    h += '<div class="fd-sd-meta"><div class="fd-store-tags">'+st.tags.map(function(t){ return '<span class="fd-tag">'+esc(t)+'</span>'; }).join('')+'<span class="fd-tag">起送 ¥'+Math.ceil(st.lo+6)+'</span><span class="fd-tag">配送 ¥'+st.fee+'</span><span class="fd-tag">打包 ¥'+st.pack+'</span></div>'+
+      '<div class="fd-sd-notice">菜品图片与菜名来自 TheMealDB 公开菜谱接口，点击菜品可查看真实做法。</div></div>';
+    var hot = cs.meals.slice().sort(function(a,b){ return b.sales-a.sales; }).slice(0,5);
+    var show = F.menuGroup==='hot' ? hot : cs.meals;
+    h += '<div class="fd-menu"><div class="fd-side">'+
+      '<div class="fd-side-i'+(F.menuGroup==='hot'?' on':'')+'" data-menugroup="hot">热销</div>'+
+      '<div class="fd-side-i'+(F.menuGroup==='all'?' on':'')+'" data-menugroup="all">全部菜品</div></div>'+
+      '<div class="fd-dishes"><div class="fd-dgroup">'+(F.menuGroup==='hot'?'热销榜 · 本店人气':'全部菜品 · 共 '+cs.meals.length+' 道')+'</div>';
+    show.forEach(function(m){ h += dishRowHtml(st, m); });
+    h += '</div></div>';
+    return h;
+  }
+  function cartBarHtml(){
+    var st = storeMeta(F.storeId); if(!st) return '';
+    var items = cartOf(F.storeId), cnt = cartCount(items), sub = cartSubtotal(items);
+    var total = cnt ? (sub + st.pack + st.fee) : 0;
+    return '<div class="fd-cartbar"><div class="fd-cart-ic" id="fdCartOpen">'+IC.cart+(cnt?'<span class="fd-cart-badge">'+cnt+'</span>':'')+'</div>'+
+      '<div class="fd-cart-tx">'+(cnt?'<div class="fd-cart-total">¥'+Math.round(sub*100)/100+'</div><div class="fd-cart-fee">另需打包 ¥'+st.pack+' · 配送 ¥'+st.fee+'</div>':'<div class="fd-cart-empty">购物车是空的</div><div class="fd-cart-fee">起送 ¥'+Math.ceil(st.lo+6)+'</div>')+'</div>'+
+      '<button class="fd-cart-go'+(cnt?'':' dis')+'" id="fdCheckoutBtn">'+(cnt?'去结算 ¥'+Math.round(total*100)/100:'去结算')+'</button></div>';
+  }
+
+  function addrOf(id){
+    var a = addrs();
+    for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i];
+    return a[0] || null;
+  }
+  function bodyCheckout(){
+    var st = storeMeta(F.storeId), items = cartOf(F.storeId);
+    if(!st || !items.length) return emptyHtml(IC.cart,'购物车是空的','先去店里选点吃的吧','fdGoHome','返回首页');
+    var ad = addrOf(F.addrId);
+    var sub = cartSubtotal(items), total = Math.round((sub + st.pack + st.fee)*100)/100;
+    var h = '<div class="fd-page">';
+    h += '<div class="fd-card"><div class="fd-addr-row" data-go="address"><span>'+IC.pinS+'</span><div class="fx1">'+(ad?'<div class="fd-addr-nm">'+esc(ad.name)+' · '+esc(ad.phone)+'</div><div class="fd-addr-tx">'+esc(ad.addr)+'</div>':'<div class="fd-addr-ph">请添加收货地址</div>')+'</div>'+IC.chev+'</div></div>';
+    h += '<div class="fd-card"><div class="fd-h">'+esc(st.name)+'</div>';
+    items.forEach(function(x){
+      h += '<div class="fd-co-item"><img src="'+esc(x.img)+'" alt=""><div class="nm"><b>'+esc(x.name)+'</b><span>'+esc(x.spec)+' × '+x.qty+'</span></div><span class="pr">¥'+(x.price*x.qty).toFixed(1)+'</span></div>';
+    });
+    h += '</div>';
+    h += '<div class="fd-card"><div class="fd-h">配送时间</div><div class="fd-chips">'+
+      '<span class="fd-chip'+(F.timeLabel==='立即配送'?' on':'')+'" data-time="立即配送">立即配送</span>'+
+      '<span class="fd-chip'+(F.timeLabel==='30分钟后'?' on':'')+'" data-time="30分钟后">30分钟后</span>'+
+      '<span class="fd-chip'+(F.timeLabel==='60分钟后'?' on':'')+'" data-time="60分钟后">60分钟后</span></div>'+
+      '<div style="height:12px"></div><input class="fd-in" id="fdNote" placeholder="备注：口味、忌口、放门口等" maxlength="60" value="'+esc(F.checkoutNote)+'" autocomplete="off"></div>';
+    h += '<div class="fd-card"><div class="fd-h">费用明细</div>'+
+      '<div class="fd-sum"><span>商品小计</span><span>¥'+sub.toFixed(1)+'</span></div>'+
+      '<div class="fd-sum"><span>打包费</span><span>¥'+st.pack.toFixed(1)+'</span></div>'+
+      '<div class="fd-sum"><span>配送费</span><span>¥'+st.fee.toFixed(1)+'</span></div>'+
+      '<div class="fd-sum total"><span>合计</span><b>¥'+total.toFixed(1)+'</b></div></div>';
+    h += '<button class="fd-btn'+(ad?'':' dis')+'" id="fdSubmitOrder">提交订单 ¥'+total.toFixed(1)+'</button>';
+    h += '<div class="fd-about">提交后将生成真实本地订单，可在「订单」中查看进度。</div></div>';
+    return h;
+  }
+  function bodyOrders(){
+    var os = orders();
+    if(!os.length) return emptyHtml(IC.order,'还没有订单','去首页点一份吧','fdGoHome','去点餐');
+    var h = '<div class="fd-page">';
+    os.forEach(function(o){
+      var stt = statusOf(o);
+      h += '<div class="fd-order" data-order="'+esc(o.id)+'"><div class="fd-order-top"><span class="fd-order-nm">'+esc(o.storeName)+'</span><span class="fd-order-st'+(stt.done?' done':'')+'">'+esc(stt.t)+'</span></div>'+
+        '<div class="fd-order-items"><img class="fd-order-thumb" src="'+esc(o.items[0]?o.items[0].img:'')+'" alt=""><div class="fd-order-sub">'+esc(o.items.map(function(x){ return x.name+' × '+x.qty; }).join('、'))+'<br>'+esc(dayName(o.ts)+' '+hm(o.ts))+'</div></div>'+
+        '<div class="fd-order-ft"><span>共 '+cartCount(o.items)+' 件</span><span class="fd-order-total">¥'+Number(o.total).toFixed(1)+'</span></div></div>';
+    });
+    return h + '</div>';
+  }
+  function bodyOrderDetail(){
+    var os = orders(), o = null;
+    for(var i=0;i<os.length;i++) if(os[i].id===F.orderId) o=os[i];
+    if(!o) return emptyHtml(IC.order,'订单不存在','返回订单列表看看','fdGoOrders','查看订单');
+    var st = storeMeta(o.storeId) || {mins:30, name:o.storeName};
+    var stt = statusOf(o);
+    var etaTs = o.ts + (st.mins||30)*60000;
+    var eta = (stt.done && o.receiveTs) ? '已于 '+hm(o.receiveTs)+' 送达' : ('预计 '+hm(etaTs)+' 送达');
+    var steps = [
+      ['订单已提交','订单信息已发送给商家'],
+      ['商家已接单','商家正在为你备餐'],
+      ['骑手取餐中 / 配送中','骑手正在取餐配送'],
+      ['已送达','感谢使用，请确认收货']
+    ];
+    var h = '<div class="fd-track">';
+    h += '<div class="fd-track-card"><div class="fd-track-st">'+esc(stt.t)+'</div><div class="fd-track-eta">'+esc(eta)+'</div><div class="fd-steps">';
+    steps.forEach(function(s, i){
+      h += '<div class="fd-step-row'+(i<=stt.step?' on':'')+'"><span class="fd-step-dot"></span><div><div class="fd-step-t">'+esc(s[0])+'</div><div class="fd-step-m">'+esc(s[1])+'</div></div></div>';
+    });
+    h += '</div></div>';
+    h += '<div class="fd-card"><div class="fd-addr-row" style="cursor:default"><span>'+IC.pinS+'</span><div class="fx1"><div class="fd-addr-nm">'+esc(o.addr.name)+' · '+esc(o.addr.phone)+'</div><div class="fd-addr-tx">'+esc(o.addr.addr)+'</div></div></div>'+(o.note?'<div class="fd-addr-tx" style="margin-top:8px">备注：'+esc(o.note)+'</div>':'')+'</div>';
+    h += '<div class="fd-card"><div class="fd-h">'+esc(o.storeName)+'</div>';
+    o.items.forEach(function(x){
+      h += '<div class="fd-co-item"><img src="'+esc(x.img)+'" alt=""><div class="nm"><b>'+esc(x.name)+'</b><span>'+esc(x.spec)+' × '+x.qty+'</span></div><span class="pr">¥'+(x.price*x.qty).toFixed(1)+'</span></div>';
+    });
+    h += '<div class="fd-sum" style="margin-top:6px"><span>打包费 + 配送费</span><span>¥'+(Number(o.pack)+Number(o.fee)).toFixed(1)+'</span></div>'+
+      '<div class="fd-sum total"><span>实付</span><b>¥'+Number(o.total).toFixed(1)+'</b></div></div>';
+    if(!o.done && stt.step >= 2) h += '<button class="fd-btn" id="fdConfirmReceipt" style="margin-bottom:10px">确认收货</button>';
+    if(o.done) h += '<button class="fd-btn dark" id="fdReorder" style="margin-bottom:10px">再来一单</button>';
+    h += '<div class="fd-about">订单编号：'+esc(o.id)+' · 下单时间：'+esc(dayName(o.ts)+' '+hm(o.ts))+'</div></div>';
+    return h;
+  }
+  function bodyMine(){
+    var me = {};
+    try { me = window.__meInfo ? (window.__meInfo() || {}) : {}; } catch(e){}
+    var nm = me.name || me.nick || '我';
+    var av = me.avatar || me.av || '';
+    var os = orders(), fs = favs(), ad = addrs();
+    var h = '<div class="fd-page">';
+    h += '<div class="fd-card" style="display:flex;align-items:center;gap:12px"><div style="width:52px;height:52px;border-radius:50%;background:#fff3cc center/cover no-repeat;display:grid;place-items:center;font-size:20px;font-weight:800;color:#a06b00;'+(av?'background-image:url(&quot;'+esc(av)+'&quot;)':'')+'">'+(av?'':esc(String(nm).charAt(0)))+'</div><div class="fx1"><div style="font-size:17px;font-weight:800">'+esc(nm)+'</div><div style="font-size:12.5px;color:#8a8f98;margin-top:3px">美团式外卖 · 点餐与订单</div></div></div>';
+    h += '<div class="fd-card" style="display:flex;text-align:center">'+
+      '<div class="fx1"><div style="font-size:19px;font-weight:800">'+os.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">订单</div></div>'+
+      '<div class="fx1"><div style="font-size:19px;font-weight:800">'+fs.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">收藏店铺</div></div>'+
+      '<div class="fx1"><div style="font-size:19px;font-weight:800">'+ad.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">收货地址</div></div></div>';
+    h += '<div class="fd-card" style="padding-top:4px;padding-bottom:4px">'+
+      '<div class="fd-li" data-go="address"><span>收货地址管理</span>'+IC.chev+'</div>'+
+      '<div class="fd-li" data-go="favs"><span>我的收藏</span><span class="fd-li-r">'+fs.length+' 家</span>'+IC.chev+'</div>'+
+      '<div class="fd-li" data-nav="orders"><span>全部订单</span><span class="fd-li-r">'+os.length+' 单</span>'+IC.chev+'</div></div>';
+    h += '<div class="fd-about">菜品名称、图片与做法来自 TheMealDB 公开菜谱接口（themealdb.com）；商家名称、评分、配送时长、价格等为点餐流程展示信息。收货地址、购物车、收藏与订单均保存在本机浏览器。</div></div>';
+    return h;
+  }
+  function bodyAddress(){
+    var list = addrs();
+    var h = '<div class="fd-page">';
+    if(F.addrEdit){
+      var ae = F.addrEdit;
+      h += '<div class="fd-card"><div class="fd-h">'+(ae.id?'编辑收货地址':'新增收货地址')+'</div>'+
+        '<input class="fd-in" id="fdAddrName" placeholder="收货人姓名" maxlength="20" value="'+esc(ae.name||'')+'" autocomplete="off">'+
+        '<input class="fd-in" id="fdAddrPhone" placeholder="手机号" maxlength="20" inputmode="tel" value="'+esc(ae.phone||'')+'" autocomplete="off">'+
+        '<textarea class="fd-ta" id="fdAddrText" placeholder="详细地址：小区、楼栋、门牌号">'+esc(ae.addr||'')+'</textarea>'+
+        '<div style="display:flex;gap:10px"><button class="fd-btn sm dark" id="fdAddrCancel" style="flex:1">取消</button><button class="fd-btn sm" id="fdAddrSave" style="flex:2">保存地址</button></div></div>';
+      return h + '</div>';
+    }
+    if(!list.length){
+      h += emptyHtml(IC.pinS,'还没有收货地址','添加一个地址，下单时就能直接使用');
+    } else {
+      h += '<div class="fd-card" style="padding-top:4px;padding-bottom:4px">';
+      list.forEach(function(a){
+        var sel = (addrOf(F.addrId) && addrOf(F.addrId).id === a.id);
+        h += '<div class="fd-addr-item" data-addr-pick="'+esc(a.id)+'"><div class="m"><b>'+esc(a.name)+' · '+esc(a.phone)+(sel?' <span style="font-size:10.5px;color:#b26b00;background:#fff4d6;border-radius:5px;padding:1px 5px;font-weight:600">默认</span>':'')+'</b><span>'+esc(a.addr)+'</span></div><div class="ops"><b data-addr-edit="'+esc(a.id)+'">编辑</b><b data-addr-del="'+esc(a.id)+'">删除</b></div></div>';
+      });
+      h += '</div>';
+    }
+    h += '<button class="fd-btn" id="fdAddrNew">＋ 新增收货地址</button></div>';
+    return h;
+  }
+  function bodyFavs(){
+    var list = STORES.filter(function(st){ return favs().indexOf(st.id) >= 0 && catalogStore(st.id); });
+    if(!list.length) return '<div class="fd-page">'+emptyHtml(IC.heart,'还没有收藏店铺','在店铺页点爱心就能收藏')+'</div>';
+    var h = '<div class="fd-page">';
+    list.forEach(function(st){ h += storeCardHtml(st); });
+    return h + '</div>';
+  }
+
+  function bodyHtml(){
+    switch(F.view){
+      case 'home': return bodyHome();
+      case 'search': return bodySearch();
+      case 'store': return bodyStore();
+      case 'checkout': return bodyCheckout();
+      case 'orders': return bodyOrders();
+      case 'orderDetail': return bodyOrderDetail();
+      case 'mine': return bodyMine();
+      case 'address': return bodyAddress();
+      case 'favs': return bodyFavs();
+      default: return bodyHome();
+    }
+  }
+  function renderFood(keepScroll){
+    var top = view.scrollTop;
+    view.innerHTML = headHtml() + bodyHtml();
+    cartHost.innerHTML = (F.view === 'store') ? cartBarHtml() : '';
+    tabHost.innerHTML = tabsHtml();
+    bindFood();
+    if(keepScroll) view.scrollTop = top; else view.scrollTop = 0;
+  }
+
+  /* ===== 弹层：规格 / 购物车 / 菜品详情 ===== */
+  var SIZES = [['标准份',0],['大份',4]];
+  var FLAVORS = ['不辣','微辣','中辣','麻辣'];
+  function openSheet(type, data){
+    F.sheet = {type:type};
+    if(data) for(var k in data) if(data.hasOwnProperty(k)) F.sheet[k] = data[k];
+    renderSheet();
+    mask.classList.add('on'); sheet.classList.add('on');
+  }
+  function closeSheet(){
+    F.sheet = null;
+    mask.classList.remove('on'); sheet.classList.remove('on');
+  }
+  function renderSheet(){
+    var sh = F.sheet; if(!sh) return;
+    if(sh.type === 'spec'){
+      var st = storeMeta(sh.storeId), dish = findDish(sh.storeId, sh.dishId);
+      if(!st || !dish){ closeSheet(); return; }
+      var size = F.spec.size, fl = F.spec.flavor;
+      var price = dish.price + SIZES[size][1];
+      var h = '<div class="fs-head"><img src="'+esc(dish.img)+'" alt=""><div class="t"><b>'+esc(dish.name)+'</b><span>'+esc(st.name)+' · 月售 '+dish.sales+'</span></div><div class="fs-close" data-sheet-close>×</div></div>';
+      h += '<div class="fs-body"><div class="fs-grp-lb">份量</div><div class="fd-chips">';
+      SIZES.forEach(function(s,i){ h += '<span class="fd-chip'+(size===i?' on':'')+'" data-spec-size="'+i+'">'+esc(s[0])+(s[1]?' +¥'+s[1]:'')+'</span>'; });
+      h += '</div><div class="fs-grp-lb">口味</div><div class="fd-chips">';
+      FLAVORS.forEach(function(f,i){ h += '<span class="fd-chip'+(fl===i?' on':'')+'" data-spec-flavor="'+i+'">'+esc(f)+'</span>'; });
+      h += '</div><div class="fs-grp-lb">已选：'+esc(SIZES[size][0]+' / '+FLAVORS[fl])+'</div></div>';
+      h += '<div class="fs-foot"><button class="fd-btn" id="fsAddCart">加入购物车 ¥'+price.toFixed(1)+'</button></div>';
+      sheet.innerHTML = h;
+    } else if(sh.type === 'cart'){
+      var sid = sh.storeId, stc = storeMeta(sid), items = cartOf(sid);
+      if(!items.length){ closeSheet(); return; }
+      var cnt = cartCount(items), sub = cartSubtotal(items);
+      var h = '<div class="fs-head" style="padding-bottom:4px"><div class="t"><b>购物车（'+cnt+'）</b><span>'+esc(stc.name)+'</span></div><span class="fs-clear" id="fsClearCart">清空</span></div><div class="fs-body">';
+      items.forEach(function(x){
+        h += '<div class="fs-line"><img src="'+esc(x.img)+'" alt=""><div class="m"><b>'+esc(x.name)+'</b><span>'+esc(x.spec)+'</span></div><span class="p">¥'+(x.price*x.qty).toFixed(1)+'</span>'+
+          '<div class="fd-step"><button class="minus" data-cart-dec="'+esc(x.key)+'">−</button><b>'+x.qty+'</b><button class="plus" data-cart-inc="'+esc(x.key)+'">+</button></div></div>';
+      });
+      h += '</div><div class="fs-foot"><div class="fd-cart-tx" style="color:#15161a;margin-bottom:8px;display:flex;align-items:baseline"><span style="font-size:13px;color:#5d626b">商品小计</span><b style="margin-left:auto;font-size:19px">¥'+sub.toFixed(1)+'</b></div><button class="fd-btn dark" id="fsCartCheckout">去结算</button></div>';
+      sheet.innerHTML = h;
+    } else if(sh.type === 'dishdetail'){
+      var dd = sh.detail;
+      if(!dd){ sheet.innerHTML = '<div class="fs-head" style="padding-bottom:4px"><div class="t"><b>菜品详情</b></div><div class="fs-close" data-sheet-close>×</div></div><div class="fs-body"><div class="fd-empty" style="padding:30px 0"><b>正在加载真实菜谱…</b></div></div>'; return; }
+      var h = '<div class="fs-head" style="padding-bottom:4px"><div class="t"><b>'+esc(dd.name)+'</b><span>'+esc([dd.cat, dd.area].filter(Boolean).join(' · '))+'</span></div><div class="fs-close" data-sheet-close>×</div></div><div class="fs-body">';
+      h += '<img src="'+esc(dd.img)+'" alt="" style="width:100%;max-height:190px;object-fit:cover;border-radius:14px;margin-top:6px;background:#eceef1">';
+      if(dd.ings && dd.ings.length) h += '<div class="fs-detail-lb">真实用料</div><div class="fs-detail-tx">'+esc(dd.ings.slice(0,14).join('、'))+'</div>';
+      if(dd.inst) h += '<div class="fs-detail-lb">做法</div><div class="fs-detail-tx">'+esc(dd.inst)+'</div>';
+      h += '</div><div class="fs-foot"><button class="fd-btn" id="fsToSpec">选规格购买</button></div>';
+      sheet.innerHTML = h;
+    }
+    bindSheet();
+  }
+  function openSpecSheet(storeId, dishId){
+    if(!storeMeta(storeId) || !findDish(storeId, dishId)) return;
+    F.spec = {size:0, flavor:1};
+    openSheet('spec', {storeId:storeId, dishId:dishId});
+  }
+  function openCartSheet(){
+    if(!cartCount(cartOf(F.storeId))){ toast('购物车是空的'); return; }
+    openSheet('cart', {storeId:F.storeId});
+  }
+  function openDishDetail(storeId, dishId){
+    var dish = findDish(storeId, dishId); if(!dish) return;
+    openSheet('dishdetail', {detail:null, storeId:storeId, dishId:dishId});
+    jget('https://www.themealdb.com/api/json/v1/1/lookup.php?i='+encodeURIComponent(dishId)).then(function(d){
+      var m = d && d.meals && d.meals[0]; if(!m) throw new Error('no');
+      var ings = [];
+      for(var i=1;i<=20;i++){ var ing = m['strIngredient'+i]; if(ing && String(ing).trim()) ings.push(((m['strMeasure'+i]||'').trim()+' '+String(ing).trim()).trim()); }
+      var dd = {name:m.strMeal||dish.name, img:m.strMealThumb||dish.img, cat:m.strCategory||'', area:m.strArea||'', ings:ings, inst:m.strInstructions||''};
+      if(F.sheet && F.sheet.type==='dishdetail' && F.sheet.dishId===dishId){ F.sheet.detail = dd; renderSheet(); }
+    }).catch(function(){
+      if(F.sheet && F.sheet.type==='dishdetail' && F.sheet.dishId===dishId){
+        sheet.innerHTML = '<div class="fs-head" style="padding-bottom:4px"><div class="t"><b>'+esc(dish.name)+'</b><span>菜品详情加载失败</span></div><div class="fs-close" data-sheet-close>×</div></div><div class="fs-body"><div class="fd-empty" style="padding:30px 0"><b>无法获取菜谱详情</b><span>请检查网络后重试</span></div></div><div class="fs-foot"><button class="fd-btn" id="fsToSpec">选规格购买</button></div>';
+        bindSheet();
+      }
+    });
+  }
+  function bindSheet(){
+    sheet.querySelectorAll('[data-sheet-close]').forEach(function(el){ el.onclick = closeSheet; });
+    sheet.querySelectorAll('[data-spec-size]').forEach(function(el){
+      el.onclick = function(){ F.spec.size = +el.getAttribute('data-spec-size'); renderSheet(); };
+    });
+    sheet.querySelectorAll('[data-spec-flavor]').forEach(function(el){
+      el.onclick = function(){ F.spec.flavor = +el.getAttribute('data-spec-flavor'); renderSheet(); };
+    });
+    var add = sheet.querySelector('#fsAddCart');
+    if(add) add.onclick = function(){
+      var sh = F.sheet; if(!sh || sh.type!=='spec') return;
+      var dish = findDish(sh.storeId, sh.dishId); if(!dish) return;
+      var size = F.spec.size, fl = F.spec.flavor;
+      var spec = SIZES[size][0] + ' / ' + FLAVORS[fl];
+      var price = dish.price + SIZES[size][1];
+      addToCart(sh.storeId, dish, spec, price, 1);
+      closeSheet(); renderFood(true); toast('已加入购物车');
+    };
+    var toSpec = sheet.querySelector('#fsToSpec');
+    if(toSpec) toSpec.onclick = function(){
+      var sh = F.sheet; if(!sh) return;
+      openSpecSheet(sh.storeId, sh.dishId);
+    };
+    var clr = sheet.querySelector('#fsClearCart');
+    if(clr) clr.onclick = function(){
+      var sh = F.sheet; if(!sh) return;
+      cartSet(sh.storeId, []); closeSheet(); renderFood(true); toast('购物车已清空');
+    };
+    sheet.querySelectorAll('[data-cart-dec]').forEach(function(el){
+      el.onclick = function(){
+        var sh = F.sheet; if(!sh || sh.type!=='cart') return;
+        var key = el.getAttribute('data-cart-dec'), items = cartOf(sh.storeId), q = 0;
+        items.forEach(function(x){ if(x.key===key) q=x.qty; });
+        setItemQty(sh.storeId, key, q-1);
+        renderFood(true);
+        if(cartCount(cartOf(sh.storeId))) renderSheet(); else closeSheet();
+      };
+    });
+    sheet.querySelectorAll('[data-cart-inc]').forEach(function(el){
+      el.onclick = function(){
+        var sh = F.sheet; if(!sh || sh.type!=='cart') return;
+        var key = el.getAttribute('data-cart-inc'), items = cartOf(sh.storeId), q = 0;
+        items.forEach(function(x){ if(x.key===key) q=x.qty; });
+        setItemQty(sh.storeId, key, q+1);
+        renderFood(true); renderSheet();
+      };
+    });
+    var co = sheet.querySelector('#fsCartCheckout');
+    if(co) co.onclick = function(){ closeSheet(); nav('checkout'); };
+  }
+
+  /* ===== 主视图事件绑定 ===== */
+  function bindFood(){
+    app.querySelectorAll('[data-fdclose]').forEach(function(el){ el.onclick = closeFood; });
+    app.querySelectorAll('[data-fdback]').forEach(function(el){ el.onclick = goBack; });
+    app.querySelectorAll('[data-nav]').forEach(function(el){ el.onclick = function(){ nav(el.getAttribute('data-nav')); }; });
+    var hs = view.querySelector('#fdHomeSearch');
+    if(hs) hs.onclick = function(){ nav('search', {searchResults:null, searchQ:''}); setTimeout(function(){ var i = view.querySelector('#fdSearchInput'); if(i){ try{i.focus({preventScroll:true});}catch(e){} } }, 60); };
+    var sg = view.querySelector('#fdSearchGo');
+    if(sg) sg.onclick = function(){ var i = view.querySelector('#fdSearchInput'); doSearch(i ? i.value : ''); };
+    var si = view.querySelector('#fdSearchInput');
+    if(si && !si._b){ si.onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); doSearch(si.value); } }; }
+    view.querySelectorAll('[data-sq]').forEach(function(el){ el.onclick = function(){ var q = el.getAttribute('data-sq'); F.searchQ = q; doSearch(q); }; });
+    view.querySelectorAll('[data-cat]').forEach(function(el){ el.onclick = function(){ F.cat = el.getAttribute('data-cat'); renderFood(true); }; });
+    view.querySelectorAll('[data-store]').forEach(function(el){
+      el.onclick = function(e){
+        if(e.target && e.target.closest && e.target.closest('[data-fav]')) return;
+        nav('store', {storeId:el.getAttribute('data-store'), menuGroup:'hot'});
+      };
+    });
+    view.querySelectorAll('[data-fav]').forEach(function(el){
+      el.onclick = function(e){
+        e.stopPropagation();
+        var id = el.getAttribute('data-fav');
+        toggleFav(id); renderFood(true);
+        toast(favs().indexOf(id) >= 0 ? '已收藏店铺' : '已取消收藏');
+      };
+    });
+    view.querySelectorAll('[data-menugroup]').forEach(function(el){ el.onclick = function(){ F.menuGroup = el.getAttribute('data-menugroup'); renderFood(true); }; });
+    view.querySelectorAll('[data-open-spec]').forEach(function(el){ el.onclick = function(e){ e.stopPropagation(); openSpecSheet(F.storeId, el.getAttribute('data-open-spec')); }; });
+    view.querySelectorAll('[data-dec]').forEach(function(el){ el.onclick = function(e){ e.stopPropagation(); decDish(F.storeId, el.getAttribute('data-dec')); renderFood(true); }; });
+    view.querySelectorAll('[data-inc]').forEach(function(el){ el.onclick = function(e){ e.stopPropagation(); incDish(F.storeId, el.getAttribute('data-inc')); renderFood(true); }; });
+    view.querySelectorAll('[data-dish-detail]').forEach(function(el){ el.onclick = function(){ openDishDetail(F.storeId, el.getAttribute('data-dish-detail')); }; });
+    var co = cartHost.querySelector('#fdCartOpen');
+    if(co) co.onclick = openCartSheet;
+    var cbtn = cartHost.querySelector('#fdCheckoutBtn');
+    if(cbtn) cbtn.onclick = function(){ if(cartCount(cartOf(F.storeId))) nav('checkout'); else toast('先选点吃的吧'); };
+    view.querySelectorAll('[data-dish-res]').forEach(function(el){
+      el.onclick = function(){
+        var p = el.getAttribute('data-dish-res').split('|');
+        nav('store', {storeId:p[0], menuGroup:'all'});
+      };
+    });
+    // 结算
+    view.querySelectorAll('[data-go]').forEach(function(el){
+      el.onclick = function(){
+        var g = el.getAttribute('data-go');
+        if(g==='address') nav('address', {addrEdit:null});
+        else if(g==='favs') nav('favs');
+      };
+    });
+    view.querySelectorAll('[data-time]').forEach(function(el){
+      el.onclick = function(){
+        var ni = view.querySelector('#fdNote'); if(ni) F.checkoutNote = ni.value || '';
+        F.timeLabel = el.getAttribute('data-time'); renderFood(true);
+      };
+    });
+    var subBtn = view.querySelector('#fdSubmitOrder');
+    if(subBtn) subBtn.onclick = function(){
+      var ad = addrOf(F.addrId);
+      if(!ad){ toast('请先添加收货地址'); nav('address', {addrEdit:{name:'',phone:'',addr:''}}); return; }
+      var st = storeMeta(F.storeId), items = cartOf(F.storeId);
+      if(!st || !items.length){ toast('购物车是空的'); return; }
+      var ni = view.querySelector('#fdNote'); if(ni) F.checkoutNote = ni.value || '';
+      var sub = cartSubtotal(items), total = Math.round((sub + st.pack + st.fee)*100)/100;
+      var order = {id:'FM'+Date.now(), storeId:st.id, storeName:st.name, items:items.map(function(x){ return {key:x.key,dishId:x.dishId,name:x.name,img:x.img,price:x.price,spec:x.spec,qty:x.qty}; }), addr:{name:ad.name, phone:ad.phone, addr:ad.addr}, timeLabel:F.timeLabel, note:F.checkoutNote, subtotal:sub, pack:st.pack, fee:st.fee, total:total, ts:Date.now(), done:false};
+      var os = orders(); os.unshift(order); save('orders', os);
+      cartSet(st.id, []); F.checkoutNote=''; F.timeLabel='立即配送';
+      updateFoodPreview();
+      F.orderId = order.id; nav('orderDetail', null, 'orders'); toast('下单成功');
+    };
+    // 订单
+    view.querySelectorAll('[data-order]').forEach(function(el){ el.onclick = function(){ nav('orderDetail', {orderId:el.getAttribute('data-order')}, 'orders'); }; });
+    var rc = view.querySelector('#fdConfirmReceipt');
+    if(rc) rc.onclick = function(){
+      var os = orders();
+      for(var i=0;i<os.length;i++) if(os[i].id===F.orderId){ os[i].done=true; os[i].receiveTs=Date.now(); }
+      save('orders', os); updateFoodPreview(); renderFood(true); toast('已确认收货');
+    };
+    var ro = view.querySelector('#fdReorder');
+    if(ro) ro.onclick = function(){
+      var os = orders(), o = null;
+      for(var i=0;i<os.length;i++) if(os[i].id===F.orderId) o=os[i];
+      if(!o) return;
+      cartSet(o.storeId, o.items.map(function(x){ return {key:x.key,dishId:x.dishId,name:x.name,img:x.img,price:x.price,spec:x.spec,qty:x.qty}; }));
+      nav('store', {storeId:o.storeId, menuGroup:'all'}, 'home'); toast('已加入购物车');
+    };
+    // 地址
+    var an = view.querySelector('#fdAddrNew');
+    if(an) an.onclick = function(){ F.addrEdit = {name:'', phone:'', addr:''}; renderFood(true); };
+    view.querySelectorAll('[data-addr-edit]').forEach(function(el){
+      el.onclick = function(e){
+        e.stopPropagation();
+        var id = el.getAttribute('data-addr-edit'), a = addrs();
+        for(var i=0;i<a.length;i++) if(a[i].id===id){ F.addrEdit = {id:a[i].id, name:a[i].name, phone:a[i].phone, addr:a[i].addr}; }
+        renderFood(true);
+      };
+    });
+    view.querySelectorAll('[data-addr-del]').forEach(function(el){
+      el.onclick = function(e){
+        e.stopPropagation();
+        var id = el.getAttribute('data-addr-del');
+        var a = addrs().filter(function(x){ return x.id !== id; });
+        save('addrs', a);
+        if(F.addrId === id) F.addrId = a.length ? a[0].id : null;
+        renderFood(true); toast('地址已删除');
+      };
+    });
+    view.querySelectorAll('[data-addr-pick]').forEach(function(el){
+      el.onclick = function(){
+        var id = el.getAttribute('data-addr-pick'); F.addrId = id;
+        var a = addrs(); a.sort(function(x,y){ return (x.id===id?-1:0) - (y.id===id?-1:0); }); save('addrs', a);
+        var back = (F.back === 'checkout') ? 'checkout' : 'home';
+        F.view = back; F.back = (back === 'checkout') ? 'store' : null;
+        renderFood(); view.scrollTop = 0;
+      };
+    });
+    var cancel = view.querySelector('#fdAddrCancel');
+    if(cancel) cancel.onclick = function(){ F.addrEdit = null; renderFood(true); };
+    var saveBtn = view.querySelector('#fdAddrSave');
+    if(saveBtn) saveBtn.onclick = function(){
+      var nm = (view.querySelector('#fdAddrName').value || '').trim();
+      var ph = (view.querySelector('#fdAddrPhone').value || '').trim();
+      var tx = (view.querySelector('#fdAddrText').value || '').trim();
+      if(!nm || !ph || !tx){ toast('请填写完整地址信息'); return; }
+      var a = addrs().slice();
+      var ae = F.addrEdit || {};
+      var rec = {id: ae.id || ('ad'+Date.now().toString(36)), name:nm, phone:ph, addr:tx};
+      if(ae.id){
+        for(var i=0;i<a.length;i++) if(a[i].id === ae.id){ a[i] = rec; break; }
+      } else a.push(rec);
+      save('addrs', a); F.addrId = rec.id; F.addrEdit = null; renderFood(true); toast('地址已保存');
+    };
+    var rt = view.querySelector('#fdRetry');
+    if(rt) rt.onclick = function(){ loadCatalog(true); };
+    var gh = view.querySelector('#fdGoHome'); if(gh) gh.onclick = function(){ nav('home'); };
+    var go = view.querySelector('#fdGoOrders'); if(go) go.onclick = function(){ nav('orders'); };
+  }
+
+  mask.addEventListener('click', closeSheet);
+  var entry = document.getElementById('cacFood');
+  if(entry) entry.addEventListener('click', function(){ window.__openFood(); });
+  window.__openFood = function(){
+    app.classList.add('open');
+    F.view = 'home'; F.back = null; F.sheet = null;
+    mask.classList.remove('on'); sheet.classList.remove('on');
+    updateFoodPreview();
+    renderFood();
+    loadCatalog(false);
+  };
+  window.__closeFood = closeFood;
+  updateFoodPreview();
+})();
+</script>
 </body>
 </html>
