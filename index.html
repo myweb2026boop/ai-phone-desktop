@@ -10327,6 +10327,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
     idx = Math.max(0, Math.min(1, n));
     track.style.transform = 'translateX(' + (idx * -50) + '%)';
   }
+  window.__goPage = go;
+  window.__homeIdx = function () { return idx; };
   phone.addEventListener('touchstart', function (e) {
     if ((settings && settings.classList.contains('open')) || (chatapp && chatapp.classList.contains('open'))) { dragging = false; return; }
     startX = e.touches[0].clientX;
@@ -10336,6 +10338,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   phone.addEventListener('touchend', function (e) {
     if (!dragging) return;
     dragging = false;
+    if (window.__homeDragLock) return;
     var dx = e.changedTouches[0].clientX - startX;
     var dy = e.changedTouches[0].clientY - startY;
     if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) go(idx + (dx < 0 ? 1 : -1));
@@ -18653,6 +18656,274 @@ You are a professional fiction writer and actor. You are currently playing a cha
   $('wallCharBtn').addEventListener('click',genCharWallPost);
   $('wallSend').addEventListener('click',sendWall);
   wallInput.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendWall(); } });
+})();
+</script>
+<style id="home-drag-css">
+/* ===== 桌面 App 图标自由拖动排序 ===== */
+.page .app,.page .dockapp{touch-action:none;-webkit-touch-callout:none}
+.hg-ph{visibility:hidden;pointer-events:none;flex:0 0 auto}
+.hg-drag{position:fixed!important;z-index:99990!important;pointer-events:none!important;margin:0!important;transition:none!important;will-change:transform;opacity:.96;filter:drop-shadow(0 12px 16px rgba(15,15,25,.22))}
+/* 图标跨容器时保持外形 */
+.dock .app{width:var(--icon);flex:0 0 auto}
+.dock .app .tile{width:100%!important}
+.dock .app .label{display:none!important}
+.side .dockapp .dock-label,.p2-side .dockapp .dock-label{display:block!important;margin-top:calc(var(--s) * 6);font-size:calc(var(--s) * var(--fs,1) * 12.5);font-weight:500;line-height:1.2;color:#7b7b83;white-space:nowrap}
+.side .dockapp,.p2-side .dockapp{width:100%}
+</style>
+<script>
+/* ===== 桌面 App 图标：长按/按住拖动，可自由换位、跨页、跨 Dock，FLIP 动画不卡顿 ===== */
+(function(){
+  var phone = document.getElementById('phone');
+  var track = document.querySelector('.track');
+  if (!phone || !track) return;
+  var pages = [].slice.call(track.querySelectorAll('.page'));
+  if (!pages.length) return;
+  var LKEY = 'home.layout';
+  var containers = [];
+  pages.forEach(function(pg, pi){
+    ['.side', '.p2-side', '.dock'].forEach(function(sel){
+      var c = pg.querySelector(sel);
+      if (c) containers.push({ el: c, key: 'p' + pi + '-' + (sel === '.dock' ? 'dock' : 'side'), page: pi, dock: sel === '.dock' });
+    });
+  });
+  function isIcon(x){ return x && x.nodeType === 1 && (x.classList.contains('app') || x.classList.contains('dockapp')); }
+  function iconsOf(c){ return [].slice.call(c.el.children).filter(isIcon); }
+
+  /* 给每个图标分配稳定唯一 id */
+  var used = {};
+  containers.forEach(function(c){
+    iconsOf(c).forEach(function(el, ii){
+      var base = el.getAttribute('data-hk') || ('ph-' + c.key + '-' + ii);
+      if (used[base]) base = base + '#' + c.key;
+      used[base] = 1;
+      el.setAttribute('data-did', base);
+    });
+  });
+
+  /* 恢复上次保存的位置（含跨容器） */
+  try {
+    var saved = JSON.parse(localStorage.getItem(LKEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      containers.forEach(function(c){
+        var arr = saved[c.key];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function(id){
+          var el = document.querySelector('[data-did="' + id + '"]');
+          if (el) c.el.appendChild(el);
+        });
+      });
+    }
+  } catch (e) {}
+
+  function saveLayout(){
+    var o = {};
+    containers.forEach(function(c){
+      o[c.key] = iconsOf(c).map(function(el){ return el.getAttribute('data-did'); });
+    });
+    try { localStorage.setItem(LKEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function curPage(){ try { return window.__homeIdx ? window.__homeIdx() : 0; } catch (e) { return 0; } }
+  function pageIcons(){
+    var out = [];
+    containers.forEach(function(c){
+      if (c.page !== curPage()) return;
+      iconsOf(c).forEach(function(el){ if (!drag || el !== drag.el) out.push(el); });
+    });
+    return out;
+  }
+  function flip(list, fn){
+    var first = list.map(function(el){ return el.getBoundingClientRect(); });
+    fn();
+    list.forEach(function(el, i){
+      var r = el.getBoundingClientRect();
+      var dx = first[i].left - r.left, dy = first[i].top - r.top;
+      if (!dx && !dy) return;
+      el.style.transition = 'none';
+      el.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)';
+      void el.offsetWidth;
+      el.style.transition = 'transform .18s cubic-bezier(.2,.75,.3,1)';
+      el.style.transform = '';
+      clearTimeout(el._hgT);
+      el._hgT = setTimeout(function(){ el.style.transition = ''; el.style.transform = ''; }, 230);
+    });
+  }
+
+  var drag = null, pending = null, suppressUntil = 0, edgeTimer = null, edgeDir = 0;
+
+  function clearEdge(){ if (edgeTimer) { clearTimeout(edgeTimer); edgeTimer = null; } edgeDir = 0; }
+
+  function beginDrag(p){
+    if (!p || !p.el || !p.el.isConnected || drag) { pending = null; return; }
+    pending = null;
+    var el = p.el;
+    var r = el.getBoundingClientRect();
+    var ph = document.createElement('div');
+    ph.className = 'hg-ph';
+    ph.style.width = r.width + 'px';
+    ph.style.height = r.height + 'px';
+    el.parentNode.insertBefore(ph, el);
+    var origStyle = el.getAttribute('style');
+    el.classList.add('hg-drag');
+    el.style.position = 'fixed';
+    el.style.left = r.left + 'px';
+    el.style.top = r.top + 'px';
+    el.style.width = r.width + 'px';
+    el.style.height = r.height + 'px';
+    el.style.margin = '0';
+    el.style.transform = 'translate3d(0,0,0) scale(1.06)';
+    document.body.appendChild(el);
+    window.__homeDragLock = true;
+    suppressUntil = Date.now() + 600;
+    drag = { el: el, ph: ph, pid: p.pid, sx: p.x, sy: p.y, cx: p.x, cy: p.y, raf: 0, origStyle: origStyle, switchAt: 0 };
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    clearEdge();
+  }
+
+  function onDown(e){
+    if (drag || pending) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var el = e.target && e.target.closest ? e.target.closest('.page .app, .page .dockapp') : null;
+    if (!el) return;
+    var touch = e.pointerType !== 'mouse';
+    pending = { el: el, x: e.clientX, y: e.clientY, pid: e.pointerId, touch: touch, timer: 0 };
+    pending.timer = setTimeout(function(){
+      if (pending) beginDrag(pending);
+    }, touch ? 190 : 100);
+  }
+
+  function onMove(e){
+    if (pending && !drag) {
+      if (e.pointerId !== pending.pid) return;
+      var mx = e.clientX - pending.x, my = e.clientY - pending.y;
+      var md = Math.sqrt(mx * mx + my * my);
+      if (md > 12) { clearTimeout(pending.timer); pending = null; }
+      else if (!pending.touch && md > 5) { clearTimeout(pending.timer); beginDrag(pending); }
+      return;
+    }
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (e.cancelable) e.preventDefault();
+    drag.cx = e.clientX;
+    drag.cy = e.clientY;
+    if (!drag.raf) drag.raf = requestAnimationFrame(moveFrame);
+  }
+
+  function moveFrame(){
+    if (!drag) return;
+    drag.raf = 0;
+    var dx = drag.cx - drag.sx, dy = drag.cy - drag.sy;
+    drag.el.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(1.06)';
+
+    /* 拖到屏幕左右边缘停一下就翻页 */
+    var W = phone.clientWidth;
+    var dir = drag.cx < 24 ? -1 : (drag.cx > W - 24 ? 1 : 0);
+    var np = curPage() + dir;
+    if (dir && np >= 0 && np < pages.length) {
+      if (edgeDir !== dir || !edgeTimer) {
+        clearEdge();
+        edgeDir = dir;
+        edgeTimer = setTimeout(function(){
+          edgeTimer = null; edgeDir = 0;
+          if (!drag) return;
+          if (window.__goPage) window.__goPage(curPage() + dir);
+          drag.switchAt = Date.now();
+          setTimeout(function(){
+            if (!drag) return;
+            var c = null;
+            for (var i = 0; i < containers.length; i++) if (containers[i].page === curPage()) { c = containers[i]; break; }
+            if (c && drag.ph.parentElement !== c.el) {
+              flip(pageIcons(), function(){ c.el.appendChild(drag.ph); });
+            }
+          }, 400);
+        }, 520);
+      }
+    } else clearEdge();
+
+    if (Date.now() - drag.switchAt < 460) return;
+
+    /* 找最近的目标图标 */
+    var best = null, bd = 1e9;
+    containers.forEach(function(c){
+      if (c.page !== curPage()) return;
+      iconsOf(c).forEach(function(ic){
+        if (ic === drag.el) return;
+        var r = ic.getBoundingClientRect();
+        if (r.bottom < -10 || r.top > (window.innerHeight || 800) + 10) return;
+        var nx = Math.max(r.left, Math.min(drag.cx, r.right));
+        var ny = Math.max(r.top, Math.min(drag.cy, r.bottom));
+        var d = Math.sqrt((drag.cx - nx) * (drag.cx - nx) + (drag.cy - ny) * (drag.cy - ny));
+        if (d < bd) { bd = d; best = { ic: ic, c: c, r: r }; }
+      });
+    });
+    if (!best || bd > 22) return;
+    var r = best.r, after;
+    if (best.c.dock) after = drag.cx > r.left + r.width / 2;
+    else {
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (drag.cy > cy + r.height * 0.22) after = true;
+      else if (drag.cy < cy - r.height * 0.22) after = false;
+      else after = drag.cx > cx;
+    }
+    var ref = after ? best.ic.nextSibling : best.ic;
+    if (ref === drag.ph) return;
+    var ph = drag.ph;
+    if (ph.parentElement === best.c.el) {
+      var nx1 = ph.nextElementSibling;
+      if ((!after && nx1 === best.ic) || (after && nx1 === best.ic.nextElementSibling)) return;
+    }
+    var list = pageIcons();
+    flip(list, function(){ best.c.el.insertBefore(ph, ref); });
+  }
+
+  function finishDrag(){
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    if (d.raf) cancelAnimationFrame(d.raf);
+    clearEdge();
+    var fr = d.el.getBoundingClientRect();
+    var ph = d.ph;
+    var parent = ph.parentElement;
+    if (!parent) { d.el.remove(); window.__homeDragLock = false; return; }
+    /* 先把真实图标放回占位位置再读取落点（此时仍带 fixed 样式） */
+    var fixedRect = fr;
+    parent.insertBefore(d.el, ph);
+    ph.parentNode.removeChild(ph);
+    d.el.classList.remove('hg-drag');
+    if (d.origStyle === null) d.el.removeAttribute('style');
+    else d.el.setAttribute('style', d.origStyle);
+    var tr = d.el.getBoundingClientRect();
+    var ax = fixedRect.left - tr.left, ay = fixedRect.top - tr.top;
+    if (Math.abs(ax) > 1 || Math.abs(ay) > 1) {
+      var sc = tr.width ? fixedRect.width / tr.width : 1;
+      d.el.style.transition = 'none';
+      d.el.style.transform = 'translate3d(' + ax + 'px,' + ay + 'px,0) scale(' + sc + ')';
+      void d.el.offsetWidth;
+      d.el.style.transition = 'transform .19s cubic-bezier(.2,.75,.3,1)';
+      d.el.style.transform = '';
+      setTimeout(function(){ d.el.style.transition = ''; d.el.style.transform = ''; }, 240);
+    }
+    suppressUntil = Date.now() + 380;
+    setTimeout(function(){ window.__homeDragLock = false; }, 360);
+    saveLayout();
+  }
+
+  function onUp(e){
+    if (pending && (!e || e.pointerId === pending.pid)) { clearTimeout(pending.timer); pending = null; }
+    if (drag && (!e || e.pointerId === drag.pid)) finishDrag();
+  }
+
+  phone.addEventListener('pointerdown', onDown, true);
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp, true);
+  window.addEventListener('pointercancel', onUp, true);
+  window.addEventListener('blur', function(){ onUp(null); });
+  document.addEventListener('click', function(e){
+    if (Date.now() < suppressUntil) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('contextmenu', function(e){
+    if (e.target && e.target.closest && e.target.closest('.page .app, .page .dockapp')) e.preventDefault();
+  });
+  window.__homeLayoutReset = function(){ try { localStorage.removeItem(LKEY); } catch (e) {} };
 })();
 </script>
 </body>
