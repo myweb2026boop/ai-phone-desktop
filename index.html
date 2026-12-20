@@ -6060,15 +6060,15 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-hero-tx{position:absolute;left:16px;top:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:center;color:#fff}
 .fd-hero-tx b{font-size:18px;font-weight:800;letter-spacing:.2px}
 .fd-hero-tx span{font-size:12px;opacity:.88;margin-top:6px}
-.fd-cats{display:flex;gap:2px;overflow-x:auto;padding:14px 8px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fd-cats{display:flex;gap:2px;overflow-x:auto;padding:16px 8px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fd-cats::-webkit-scrollbar{display:none}
-.fd-cat{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;padding:3px 0;border-radius:12px}
-.fd-cat-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 2px 7px rgba(30,30,50,.07);transition:transform .15s,box-shadow .15s}
+.fd-cat{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;padding:2px 0;border-radius:12px}
+.fd-cat-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(40,35,25,.035),0 1px 3px rgba(30,30,50,.035);transition:transform .15s,box-shadow .15s}
 .fd-cat:active .fd-cat-ic{transform:scale(.94)}
-.fd-cat-ic svg{width:22px;height:22px}
-.fd-cat-n{font-size:11.5px;color:#555a63;font-weight:500;white-space:nowrap}
+.fd-cat-ic svg{width:20px;height:20px;stroke-width:1.65}
+.fd-cat-n{font-size:11.5px;color:#666a73;font-weight:500;white-space:nowrap}
 .fd-cat.on .fd-cat-n{color:#15161a;font-weight:800}
-.fd-cat.on .fd-cat-ic{box-shadow:0 0 0 2px #15161a,inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px rgba(20,24,40,.12)}
+.fd-cat.on .fd-cat-ic{box-shadow:0 0 0 1.5px #15161a,0 2px 6px rgba(20,24,40,.08)}
 .fd-sec{display:flex;align-items:baseline;padding:12px 14px 8px}
 .fd-sec b{font-size:15.5px;font-weight:800}
 .fd-sec span{margin-left:auto;font-size:12px;color:#8a8f98}
@@ -6326,6 +6326,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-gline .m span{font-size:11px;color:#9a9da5}
 .fd-gline .p{font-size:13px;font-weight:800;color:#ff5a00}
 .fd-gadd{width:24px;height:24px;border-radius:50%;border:0;background:#ffd100;color:#15161a;font-size:16px;font-weight:800;line-height:22px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.fd-gstep{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.fd-gdec{width:24px;height:24px;border-radius:50%;border:1px solid #e2e4e8;background:#fff;color:#4b4f57;font-size:16px;font-weight:700;line-height:20px;display:grid;place-items:center;cursor:pointer;padding:0}
+.fd-gqty{min-width:12px;text-align:center;font-size:13px;font-weight:800;color:#15161a}
 .fd-radio-row{display:flex;gap:8px;flex-wrap:wrap}
 .fd-errand-tabs{display:flex;gap:8px;margin-bottom:4px}
 .fd-errand-tab{flex:1;text-align:center;padding:9px 0;border-radius:11px;background:#f5f6f8;font-size:13px;font-weight:700;color:#5d626b;cursor:pointer}
@@ -20409,14 +20412,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
   };
 
   var CATS = [
-    {id:'all', n:'全部', c:'#ffeec2', k:'#8a5a00', t:'全'},
-    {id:'rice', n:'盖浇饭', c:'#ffdcc7', k:'#b4552b', t:'饭'},
-    {id:'chicken', n:'炸鸡', c:'#ffe3a6', k:'#a36100', t:'鸡'},
-    {id:'dessert', n:'甜品', c:'#ffd1de', k:'#c2456e', t:'甜'},
-    {id:'veg', n:'轻食', c:'#cff0d5', k:'#2d8548', t:'轻'},
-    {id:'sea', n:'海鲜', c:'#cbe7ff', k:'#1f6fa8', t:'鲜'},
-    {id:'pasta', n:'面食', c:'#f0dcbc', k:'#8a5a2b', t:'面'},
-    {id:'break', n:'早餐', c:'#e0d9ff', k:'#6a55b8', t:'早'}
+    {id:'all', n:'全部', c:'#f2ede0', k:'#5d4b2a', t:'全'},
+    {id:'rice', n:'盖浇饭', c:'#f5e8dd', k:'#9a5a3d', t:'饭'},
+    {id:'chicken', n:'炸鸡', c:'#f5eedb', k:'#977226', t:'鸡'},
+    {id:'dessert', n:'甜品', c:'#f6e5ea', k:'#aa5c76', t:'甜'},
+    {id:'veg', n:'轻食', c:'#e5efe7', k:'#417a55', t:'轻'},
+    {id:'sea', n:'海鲜', c:'#e5eef4', k:'#447391', t:'鲜'},
+    {id:'pasta', n:'面食', c:'#f2eadf', k:'#846646', t:'面'},
+    {id:'break', n:'早餐', c:'#ebe8f1', k:'#6c6396', t:'早'}
   ];
   var SVGS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
   var CAT_IC = {
@@ -20595,6 +20598,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var g = {id:'GP'+Date.now(), storeId:F.storeId, storeName:st.name, owner:'我', members:['我'], shared:[], items:items.map(function(x){ return {key:x.key,dishId:x.dishId,name:x.name,img:x.img,price:x.price,spec:x.spec,qty:x.qty}; }), ts:Date.now(), status:'open'};
     var a = groups(); a.unshift(g); saveGroups(a);
     nav('group', {groupId:g.id}, 'checkout'); toast('已带上当前菜品发起拼单');
+  }
+  function decGroupDish(gid, dishId){
+    var a = groups(), g = null; for(var i=0;i<a.length;i++) if(a[i].id===gid) g=a[i];
+    if(!g) return;
+    for(var j=g.items.length-1;j>=0;j--) if(g.items[j].dishId===dishId){ if(g.items[j].qty>1) g.items[j].qty--; else g.items.splice(j,1); break; }
+    saveGroups(a); renderFood(true);
   }
   function addGroupDish(gid, dishId){
     var a = groups(), g = null; for(var i=0;i<a.length;i++) if(a[i].id===gid) g=a[i];
@@ -20817,17 +20826,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function bodyHome(){
     if(!F.catalog){
-      if(F.err) return '<div class="fd-page">'+quickHtml()+'<div class="fd-empty"><b>菜单加载失败</b><span>'+esc(F.err)+'</span><button class="fd-btn sm" id="fdRetry" style="max-width:150px;margin:12px auto 0">重新加载</button></div></div>';
-      return '<div class="fd-page">'+quickHtml()+'<div class="fd-empty"><b>正在加载商家菜单…</b><span>拼单、跑腿等服务可以先用</span></div></div>';
+      if(F.err) return '<div class="fd-page"><div class="fd-empty" style="padding-top:120px"><b>菜单加载失败</b><span>'+esc(F.err)+'</span><button class="fd-btn sm" id="fdRetry" style="max-width:150px;margin:12px auto 0">重新加载</button></div></div>';
+      return '<div class="fd-page"><div class="fd-empty" style="padding-top:120px"><b>正在加载商家菜单…</b><span>正在获取真实菜品数据</span></div></div>';
     }
     var h = '';
     var heroCs = catalogStore('st-chicken') || F.catalog.stores[0];
     var heroMeal = heroCs && heroCs.meals && heroCs.meals[0];
-    h += quickHtml();
-    h += '<div class="fd-hero-wrap"><div class="fd-hero">'+(heroMeal?'<img src="'+esc(heroMeal.img)+'" alt="">':'')+'<div class="fd-hero-tx"><b>今日推荐</b><span>'+esc(heroMeal ? heroMeal.name : '真实菜谱 · 现点现做')+'</span></div></div></div>';
+    h += '<div class="fd-hero-wrap" style="padding-top:12px"><div class="fd-hero">'+(heroMeal?'<img src="'+esc(heroMeal.img)+'" alt="">':'')+'<div class="fd-hero-tx"><b>今日推荐</b><span>'+esc(heroMeal ? heroMeal.name : '真实菜谱 · 现点现做')+'</span></div></div></div>';
     h += '<div class="fd-cats">';
     CATS.forEach(function(c){
-      h += '<div class="fd-cat'+(F.cat===c.id?' on':'')+'" data-cat="'+c.id+'"><div class="fd-cat-ic" style="background:radial-gradient(circle at 32% 24%, rgba(255,255,255,.88), rgba(255,255,255,0) 58%),'+c.c+';color:'+(c.k||'#3a3d45')+'">'+(CAT_IC[c.id]||'')+'</div><div class="fd-cat-n">'+esc(c.n)+'</div></div>';
+      h += '<div class="fd-cat'+(F.cat===c.id?' on':'')+'" data-cat="'+c.id+'"><div class="fd-cat-ic" style="background:'+c.c+';color:'+(c.k||'#3a3d45')+'">'+(CAT_IC[c.id]||'')+'</div><div class="fd-cat-n">'+esc(c.n)+'</div></div>';
     });
     h += '</div>';
     var pool = STORES.filter(function(st){ return F.cat==='all' || st.cat===F.cat; }).filter(function(st){ return !!catalogStore(st.id); });
@@ -20955,13 +20963,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
     h += '<div class="fd-card fd-svc-row" id="fdCheckoutGroup"><span class="fd-svc-ic g">'+Q_IC.group+'</span><div class="fx1"><b>拼单</b><span>带上当前菜品，叫上朋友一起选</span></div><span class="fd-svc-go">去拼单 ›</span></div>';
     var nowD = new Date(Date.now() + 5*60000), pad2 = function(n){ return n<10?'0'+n:''+n; };
     var minDT = nowD.getFullYear()+'-'+pad2(nowD.getMonth()+1)+'-'+pad2(nowD.getDate())+'T'+pad2(nowD.getHours())+':'+pad2(nowD.getMinutes());
-    var isReserve = (F.timeLabel === '预约配送');
     h += '<div class="fd-card"><div class="fd-h">配送时间</div><div class="fd-chips">'+
       '<span class="fd-chip'+(F.timeLabel==='立即配送'?' on':'')+'" data-time="立即配送">立即配送</span>'+
       '<span class="fd-chip'+(F.timeLabel==='30分钟后'?' on':'')+'" data-time="30分钟后">30分钟后</span>'+
       '<span class="fd-chip'+(F.timeLabel==='60分钟后'?' on':'')+'" data-time="60分钟后">60分钟后</span></div>'+
-      '<div class="fd-reserve-box'+(isReserve?' on':'')+'" id="fdReserveRow" style="'+(isReserve?'background:#fff8e3;box-shadow:inset 0 0 0 1.5px #ffd100':'')+'"><span class="fd-svc-ic r">'+Q_IC.reserve+'</span><div class="fx1"><b style="display:block;font-size:14px;font-weight:800;color:#15171b;line-height:1.3">预约配送</b><span style="display:block;font-size:11.5px;color:#8a8f98;margin-top:2px">选好送达日期和时间，按时送到</span></div><span class="fd-svc-go'+(isReserve?' on':'')+'">'+(isReserve?'已选 · 修改':'选择时间 ›')+'</span></div>'+
-      (isReserve ? '<div style="height:10px"></div><div class="fd-sd-notice" style="margin:2px 0 0;padding-top:0;border-top:0">选择希望送达的日期和时间</div><div style="height:8px"></div><input class="fd-in" type="datetime-local" id="fdReserveTime" min="'+minDT+'" value="'+esc(F.reserveVal||minDT)+'">' : '')+
       '<div style="height:12px"></div><input class="fd-in" id="fdNote" placeholder="备注：口味、忌口、放门口等" maxlength="60" value="'+esc(F.checkoutNote)+'" autocomplete="off">'+
       '<div class="fd-h" style="margin-top:14px">餐具份数</div><div class="fd-chips">'+['无需餐具','1份','2份','3份'].map(function(c){ return '<span class="fd-chip'+((F.cutlery||'1份')===c?' on':'')+'" data-cutlery="'+c+'">'+c+'</span>'; }).join('')+'</div></div>';
     h += '<div class="fd-card"><div class="fd-h">费用明细</div>'+
@@ -21163,11 +21168,13 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(cs){
       h += '<div class="fd-card"><div class="fd-h">继续加菜</div>';
       cs.meals.slice(0,8).forEach(function(m){
-        h += '<div class="fd-gline">'+(m.img?'<img src="'+esc(m.img)+'" alt="">':'<div class="fd-co-ph">菜</div>')+'<div class="m"><b>'+esc(m.name)+'</b><span>¥'+m.price.toFixed(1)+'</span></div><button class="fd-gadd" data-gadd="'+esc(m.id)+'">＋</button></div>';
+        var q = 0; g.items.forEach(function(x){ if(x.dishId===m.id) q += x.qty; });
+        h += '<div class="fd-gline">'+(m.img?'<img src="'+esc(m.img)+'" alt="">':'<div class="fd-co-ph">菜</div>')+'<div class="m"><b>'+esc(m.name)+'</b><span>¥'+m.price.toFixed(1)+'</span></div>'+
+          '<div class="fd-gstep">'+(q>0?'<button class="fd-gdec" data-gdec="'+esc(m.id)+'">−</button><span class="fd-gqty">'+q+'</span>':'')+'<button class="fd-gadd" data-gadd="'+esc(m.id)+'">＋</button></div></div>';
       });
       h += '</div>';
     }
-    h += '<button class="fd-btn dark" id="fdGroupShare" style="margin-bottom:10px">分享拼单给好友/角色</button>';
+    h += '<button class="fd-btn dark" id="fdGroupShare" style="margin-bottom:10px">分享拼单给好友</button>';
     h += '<button class="fd-btn'+(g.items.length?'':' dis')+'" id="fdGroupCheckout">去结算 ¥'+sub.toFixed(1)+'</button>';
     h += '<div class="fd-about">分享后会向对方的聊天发送一张拼单邀请卡片。</div></div>';
     return h;
@@ -21500,13 +21507,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(sge) sge.onclick = function(){ createGroup(F.storeId); };
     var cgr = view.querySelector('#fdCheckoutGroup');
     if(cgr) cgr.onclick = function(){ createGroupFromCheckout(); };
-    var rsv = view.querySelector('#fdReserveRow');
-    if(rsv) rsv.onclick = function(){
-      var ni = view.querySelector('#fdNote'); if(ni) F.checkoutNote = ni.value || '';
-      var rti = view.querySelector('#fdReserveTime'); if(rti) F.reserveVal = rti.value || '';
-      F.timeLabel = (F.timeLabel === '预约配送') ? '立即配送' : '预约配送';
-      renderFood(true);
-    };
+
     var lp = view.querySelector('#fdLocPick');
     if(lp) lp.onclick = function(){ openSheet('place'); };
     var hs = view.querySelector('#fdHomeSearch');
@@ -21718,6 +21719,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     };
     // 拼单
     view.querySelectorAll('[data-gadd]').forEach(function(el){ el.onclick = function(){ addGroupDish(F.groupId, el.getAttribute('data-gadd')); }; });
+    view.querySelectorAll('[data-gdec]').forEach(function(el){ el.onclick = function(){ decGroupDish(F.groupId, el.getAttribute('data-gdec')); }; });
     var gs = view.querySelector('#fdGroupShare');
     if(gs) gs.onclick = function(){ openSheet('groupShare', {groupId:F.groupId}); };
     var gc = view.querySelector('#fdGroupCheckout');
