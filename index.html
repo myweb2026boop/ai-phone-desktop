@@ -6053,20 +6053,22 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-searchbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:14px;color:#15161a;height:32px}
 .fd-searchbar input::placeholder{color:#a5a8b0}
 .fd-sbtn{flex:0 0 auto;height:30px;padding:0 14px;border:0;border-radius:15px;background:#15161a;color:#fff;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
-.fd-hero-wrap{padding:12px 12px 0}
+.fd-hero-wrap{padding:10px 12px 0}
 .fd-hero{border-radius:18px;overflow:hidden;position:relative;height:128px;background:#ffe9a6;box-shadow:0 6px 18px rgba(40,30,0,.1)}
 .fd-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fd-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,12,5,.68),rgba(15,12,5,.12))}
 .fd-hero-tx{position:absolute;left:16px;top:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:center;color:#fff}
 .fd-hero-tx b{font-size:18px;font-weight:800;letter-spacing:.2px}
 .fd-hero-tx span{font-size:12px;opacity:.88;margin-top:6px}
-.fd-cats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 0;padding:14px 8px 6px}
-.fd-cat{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:4px 0;border-radius:12px}
-.fd-cat-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:15px;font-weight:800}
-.fd-cat-ic svg{width:23px;height:23px}
-.fd-cat-n{font-size:12px;color:#4b4f57;font-weight:500}
-.fd-cat.on .fd-cat-n{color:#15161a;font-weight:700}
-.fd-cat.on .fd-cat-ic{box-shadow:inset 0 0 0 2px #15161a}
+.fd-cats{display:flex;gap:2px;overflow-x:auto;padding:14px 8px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fd-cats::-webkit-scrollbar{display:none}
+.fd-cat{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;padding:3px 0;border-radius:12px}
+.fd-cat-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 2px 7px rgba(30,30,50,.07);transition:transform .15s,box-shadow .15s}
+.fd-cat:active .fd-cat-ic{transform:scale(.94)}
+.fd-cat-ic svg{width:22px;height:22px}
+.fd-cat-n{font-size:11.5px;color:#555a63;font-weight:500;white-space:nowrap}
+.fd-cat.on .fd-cat-n{color:#15161a;font-weight:800}
+.fd-cat.on .fd-cat-ic{box-shadow:0 0 0 2px #15161a,inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px rgba(20,24,40,.12)}
 .fd-sec{display:flex;align-items:baseline;padding:12px 14px 8px}
 .fd-sec b{font-size:15.5px;font-weight:800}
 .fd-sec span{margin-left:auto;font-size:12px;color:#8a8f98}
@@ -6285,15 +6287,17 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-stars b{cursor:pointer;font-weight:400}
 .fd-stars b.on{color:#ffb000}
 .fd-review-tx{font-size:13px;color:#3e4148;line-height:1.6;margin-top:4px;white-space:pre-wrap}
-.fd-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 12px 0}
-.fd-qi{background:#fff;border-radius:14px;padding:10px 4px 9px;text-align:center;box-shadow:0 2px 8px rgba(20,24,40,.04);cursor:pointer}
-.fd-qi-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;margin:0 auto 6px;font-size:14px;font-weight:800}
-.fd-qi-ic.g{background:#fff3cc;color:#a06b00}
-.fd-qi-ic.e{background:#e3f2ff;color:#1f6fb2}
-.fd-qi-ic.r{background:#ffe8e8;color:#c94b4b}
-.fd-qi-ic.m{background:#e6f7ec;color:#1f8a52}
-.fd-qi b{display:block;font-size:12.5px;font-weight:800;color:#15161a;line-height:1.25}
-.fd-qi span{display:block;font-size:9.5px;color:#9a9da5;margin-top:2px;line-height:1.25}
+.fd-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:10px 12px 0;background:#fff;border-radius:18px;padding:13px 4px 12px;box-shadow:0 2px 10px rgba(20,24,40,.04)}
+.fd-quick.compact{margin:0;padding:10px 0 6px;background:transparent;box-shadow:none}
+.fd-qi{padding:2px 2px 1px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fd-qi:active{transform:scale(.96)}
+.fd-qi-ic{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;margin:0 auto 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 10px rgba(20,24,40,.08)}
+.fd-qi-ic svg{width:24px;height:24px}
+.fd-qi-ic.g{background:linear-gradient(150deg,#fff3c4,#ffdf80);color:#8a5a00;box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 10px rgba(255,198,43,.24)}
+.fd-qi-ic.e{background:linear-gradient(150deg,#d9efff,#b6dcff);color:#17629e;box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 10px rgba(70,150,220,.2)}
+.fd-qi-ic.r{background:linear-gradient(150deg,#ffe4df,#ffc4bd);color:#b54036;box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 10px rgba(230,110,100,.18)}
+.fd-qi-ic.m{background:linear-gradient(150deg,#d5f4df,#aee7c1);color:#147445;box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 10px rgba(50,170,110,.18)}
+.fd-qi b{display:block;font-size:12.5px;font-weight:700;color:#1b1d22;line-height:1.25;letter-spacing:.1px}
 /* 拼单 / 跑腿 / 骑手地图 */
 .fd-group-entry{display:flex;align-items:center;gap:9px;margin-top:11px;padding-top:11px;border-top:1px dashed #eceef1;cursor:pointer}
 .fd-group-ic{width:22px;height:22px;border-radius:7px;background:#e6f7ec;color:#1f8a52;font-size:11.5px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
@@ -20394,15 +20398,32 @@ You are a professional fiction writer and actor. You are currently playing a cha
   };
 
   var CATS = [
-    {id:'all', n:'全部', c:'#fff3cc', t:'全'},
-    {id:'rice', n:'盖浇饭', c:'#ffe2d1', t:'饭'},
-    {id:'chicken', n:'炸鸡', c:'#ffe9b8', t:'鸡'},
-    {id:'dessert', n:'甜品', c:'#ffd9e4', t:'甜'},
-    {id:'veg', n:'轻食', c:'#d9f2dd', t:'轻'},
-    {id:'sea', n:'海鲜', c:'#d6ecff', t:'鲜'},
-    {id:'pasta', n:'面食', c:'#f3e3c8', t:'面'},
-    {id:'break', n:'早餐', c:'#e8e4ff', t:'早'}
+    {id:'all', n:'全部', c:'#ffeec2', k:'#8a5a00', t:'全'},
+    {id:'rice', n:'盖浇饭', c:'#ffdcc7', k:'#b4552b', t:'饭'},
+    {id:'chicken', n:'炸鸡', c:'#ffe3a6', k:'#a36100', t:'鸡'},
+    {id:'dessert', n:'甜品', c:'#ffd1de', k:'#c2456e', t:'甜'},
+    {id:'veg', n:'轻食', c:'#cff0d5', k:'#2d8548', t:'轻'},
+    {id:'sea', n:'海鲜', c:'#cbe7ff', k:'#1f6fa8', t:'鲜'},
+    {id:'pasta', n:'面食', c:'#f0dcbc', k:'#8a5a2b', t:'面'},
+    {id:'break', n:'早餐', c:'#e0d9ff', k:'#6a55b8', t:'早'}
   ];
+  var SVGS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+  var CAT_IC = {
+    all: SVGS+'<rect x="4.6" y="4.6" width="6" height="6" rx="1.7"/><rect x="13.4" y="4.6" width="6" height="6" rx="1.7"/><rect x="4.6" y="13.4" width="6" height="6" rx="1.7"/><rect x="13.4" y="13.4" width="6" height="6" rx="1.7"/></svg>',
+    rice: SVGS+'<path d="M4.6 11.4h14.8a7.4 7.4 0 0 1-14.8 0z"/><path d="M8.2 19.6h7.6"/><path d="M9.2 8.2c0-1 .8-1.2.8-2.2M12.6 8.2c0-1 .8-1.2.8-2.2"/></svg>',
+    chicken: SVGS+'<path d="M15.6 5.3c2 1 3 3 2.2 5.1-.7 2-2.8 3-4.8 2.5l-4.6 4.5c-.9.9-2.4.9-3.3 0s-.9-2.4 0-3.3l4.5-4.6c-.5-2 .5-4.1 2.5-4.8 1.3-.5 2.5-.3 3.5.6z"/><circle cx="7.3" cy="16.7" r="1" fill="currentColor" stroke="none"/></svg>',
+    dessert: SVGS+'<circle cx="12" cy="7.7" r="2.5"/><path d="M6.6 10.4h10.8l-1.4 8.6H8L6.6 10.4z"/><path d="M9.6 13.6h4.8"/></svg>',
+    veg: SVGS+'<path d="M19 5c-7 .3-12 3.6-12 9 0 1.5.5 2.8 1.3 3.8C11.5 18 17 14 19 5z"/><path d="M6 19c2-5 5.5-8 10-10.5"/></svg>',
+    sea: SVGS+'<path d="M4.2 12c2.5-3.2 5.4-4.8 8.8-4.8 2.8 0 5.2 1.6 7.2 4.8-2 3.2-4.4 4.8-7.2 4.8-3.4 0-6.3-1.6-8.8-4.8z"/><circle cx="8.3" cy="11.4" r=".9" fill="currentColor" stroke="none"/><path d="M15.2 8.9l2.8-2.3M15.2 15.1l2.8 2.3"/></svg>',
+    pasta: SVGS+'<path d="M4.6 11.4h14.8a7.4 7.4 0 0 1-14.8 0z"/><path d="M8.2 19.6h7.6"/><path d="M8 8.2l7.5-4M10.2 9.2l7.5-4"/></svg>',
+    break: SVGS+'<circle cx="12" cy="12" r="4.1"/><path d="M12 3.8v2M12 18.2v2M3.8 12h2M18.2 12h2M6.2 6.2l1.4 1.4M16.4 16.4l1.4 1.4M17.8 6.2l-1.4 1.4M7.6 16.4l-1.4 1.4"/></svg>'
+  };
+  var Q_IC = {
+    group: SVGS+'<circle cx="9.2" cy="8.3" r="2.6"/><path d="M4.6 17.8c.3-2.7 2.1-4.3 4.6-4.3s4.3 1.6 4.6 4.3"/><circle cx="16.6" cy="9.6" r="2"/><path d="M15.9 13.8c2.3.2 3.7 1.6 4 3.8"/></svg>',
+    errand: SVGS+'<path d="M6 8.6h12l-1 10.4H7L6 8.6z"/><path d="M9 8.6V7a3 3 0 0 1 6 0v1.6"/><path d="M12.6 11.2l-2.1 3h2.6l-1.4 3.1"/></svg>',
+    reserve: SVGS+'<circle cx="12" cy="12.4" r="7.6"/><path d="M12 8.2v4.4l3 1.7"/><path d="M17.6 5.2l1.8 1.9M6.4 5.2L4.6 7.1"/></svg>',
+    map: SVGS+'<path d="M4.5 7.3l5-2 5 2 5-2v11.4l-5 2-5-2-5 2V7.3z"/><path d="M9.5 5.3v11.4M14.5 7.3v11.4"/><circle cx="12" cy="11.4" r="1.7" fill="currentColor" stroke="none"/></svg>'
+  };
   var STORES = [
     {id:'st-beef', name:'牛肉饭堂', cat:'rice', catLabel:'盖浇饭', q:'c=Beef', rating:'4.8', km:'0.8km', mins:28, fee:3, pack:1, lo:24.8, hi:36.8, tags:['现炒热卖','准时达']},
     {id:'st-chicken', name:'炸鸡便当局', cat:'chicken', catLabel:'炸鸡炸串', q:'c=Chicken', rating:'4.9', km:'1.2km', mins:32, fee:4, pack:1.5, lo:19.8, hi:34.8, tags:['回头客多','脆皮现炸']},
@@ -20725,7 +20746,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     F.back = (F.backStack && F.backStack.length) ? F.backStack.pop() : ((b === 'store') ? 'home' : null);
     renderFood(); view.scrollTop = 0;
   }
-  function closeFood(){ F.chatReturn = null; F.backStack = []; try { localStorage.removeItem(K + 'chatReturn'); } catch(e) {} app.classList.remove('open'); closeSheet(); updateFoodPreview(); }
+  function closeFood(){ if(F._mapTimer){ clearInterval(F._mapTimer); F._mapTimer = null; } F.chatReturn = null; F.backStack = []; try { localStorage.removeItem(K + 'chatReturn'); } catch(e) {} app.classList.remove('open'); closeSheet(); updateFoodPreview(); }
 
   function headHtml(){
     var v = F.view;
@@ -20772,11 +20793,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
 
   function quickHtml(compact){
-    return '<div class="fd-quick"'+(compact?' style="padding:4px 0 2px"':'')+'>'+
-      '<div class="fd-qi" data-quick="group"><span class="fd-qi-ic g">拼</span><b>拼单</b><span>一起点</span></div>'+
-      '<div class="fd-qi" data-quick="errand"><span class="fd-qi-ic e">跑</span><b>跑腿</b><span>帮买帮送</span></div>'+
-      '<div class="fd-qi" data-quick="reserve"><span class="fd-qi-ic r">约</span><b>预约配送</b><span>约时间送</span></div>'+
-      '<div class="fd-qi" data-quick="map"><span class="fd-qi-ic m">图</span><b>骑手地图</b><span>看配送</span></div></div>';
+    return '<div class="fd-quick'+(compact?' compact':'')+'">'+
+      '<div class="fd-qi" data-quick="group"><span class="fd-qi-ic g">'+Q_IC.group+'</span><b>拼单</b></div>'+
+      '<div class="fd-qi" data-quick="errand"><span class="fd-qi-ic e">'+Q_IC.errand+'</span><b>跑腿</b></div>'+
+      '<div class="fd-qi" data-quick="reserve"><span class="fd-qi-ic r">'+Q_IC.reserve+'</span><b>预约配送</b></div>'+
+      '<div class="fd-qi" data-quick="map"><span class="fd-qi-ic m">'+Q_IC.map+'</span><b>骑手地图</b></div></div>';
   }
   function bodyHome(){
     if(!F.catalog){
@@ -20786,11 +20807,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var h = '';
     var heroCs = catalogStore('st-chicken') || F.catalog.stores[0];
     var heroMeal = heroCs && heroCs.meals && heroCs.meals[0];
-    h += '<div class="fd-hero-wrap"><div class="fd-hero">'+(heroMeal?'<img src="'+esc(heroMeal.img)+'" alt="">':'')+'<div class="fd-hero-tx"><b>今日推荐</b><span>'+esc(heroMeal ? heroMeal.name : '真实菜谱 · 现点现做')+'</span></div></div></div>';
     h += quickHtml();
+    h += '<div class="fd-hero-wrap"><div class="fd-hero">'+(heroMeal?'<img src="'+esc(heroMeal.img)+'" alt="">':'')+'<div class="fd-hero-tx"><b>今日推荐</b><span>'+esc(heroMeal ? heroMeal.name : '真实菜谱 · 现点现做')+'</span></div></div></div>';
     h += '<div class="fd-cats">';
     CATS.forEach(function(c){
-      h += '<div class="fd-cat'+(F.cat===c.id?' on':'')+'" data-cat="'+c.id+'"><div class="fd-cat-ic" style="background:'+c.c+'">'+esc(c.t)+'</div><div class="fd-cat-n">'+esc(c.n)+'</div></div>';
+      h += '<div class="fd-cat'+(F.cat===c.id?' on':'')+'" data-cat="'+c.id+'"><div class="fd-cat-ic" style="background:radial-gradient(circle at 32% 24%, rgba(255,255,255,.88), rgba(255,255,255,0) 58%),'+c.c+';color:'+(c.k||'#3a3d45')+'">'+(CAT_IC[c.id]||'')+'</div><div class="fd-cat-n">'+esc(c.n)+'</div></div>';
     });
     h += '</div>';
     var pool = STORES.filter(function(st){ return F.cat==='all' || st.cat===F.cat; }).filter(function(st){ return !!catalogStore(st.id); });
@@ -21142,7 +21163,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var st = storeMeta(o.storeId) || {mins:30};
     var etaTs = o.ts + (st.mins || 30) * 60000;
     var left = Math.max(0, Math.ceil((etaTs - Date.now()) / 60000));
-    var stText = o.cancelled ? '订单已取消' : (stt.done ? '订单已送达' : (stt.waitingPay || stt.payFailed ? '等待支付后代付完成后配送' : (stt.step >= 1 ? '骑手正在为你配送' : '商家备餐中，骑手待分配')));
+    var stText = o.cancelled ? '订单已取消' : (stt.done ? '订单已送达' : (stt.waitingPay || stt.payFailed ? '等待支付后代付完成后配送' : (stt.step >= 2 ? '骑手正在为你配送' : (stt.step >= 1 ? '骑手已接单，正在前往商家' : '商家备餐中，骑手待分配'))));
     var eta = o.cancelled ? '—' : (stt.done ? hm(o.receiveTs || Date.now()) : hm(o.reserveTs || etaTs));
     var h = '<div class="fd-map-wrap"><div class="fd-map">'+
       '<div class="fd-map-rd" style="left:0;right:0;top:112px;height:26px"></div>'+
@@ -21154,12 +21175,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
       '<div class="fd-map-blk" style="left:20px;top:158px;width:90px;height:88px"></div>'+
       '<div class="fd-map-blk" style="left:176px;top:152px;width:106px;height:88px"></div>'+
       '<div class="fd-map-blk" style="left:24px;top:310px;width:130px;height:66px"></div>'+
-      '<svg class="fd-map-svg" viewBox="0 0 340 400" preserveAspectRatio="none"><path d="M48,72 C108,96 96,148 164,158 C228,168 236,246 286,322" fill="none" stroke="#ffd100" stroke-width="5" stroke-linecap="round" stroke-dasharray="9 8"/><path d="M48,72 C108,96 96,148 164,158 C228,168 236,246 286,322" fill="none" stroke="#22242a" stroke-width="1.5" stroke-dasharray="3 14" opacity=".35"/><circle r="7" fill="#ff5a00" stroke="#fff" stroke-width="2.5"><animateMotion dur="9s" repeatCount="indefinite" path="M48,72 C108,96 96,148 164,158 C228,168 236,246 286,322"/></circle></svg>'+
+      '<svg class="fd-map-svg" viewBox="0 0 340 400" preserveAspectRatio="none"><path d="M48,72 C108,96 96,148 164,158 C228,168 236,246 286,322" fill="none" stroke="#ffd100" stroke-width="5" stroke-linecap="round" stroke-dasharray="9 8"/><path d="M48,72 C108,96 96,148 164,158 C228,168 236,246 286,322" fill="none" stroke="#22242a" stroke-width="1.5" stroke-dasharray="3 14" opacity=".35"/><path id="fdMapPath" d="M48,72 C108,96 96,148 164,158 C228,168 236,246 286,322" fill="none" stroke="none"/><circle id="fdMapHalo" cx="48" cy="72" r="13" fill="#ff5a00" opacity=".14"/><circle id="fdMapRider" cx="48" cy="72" r="6.5" fill="#ff5a00" stroke="#fff" stroke-width="2.5"/></svg>'+
       '<div class="fd-map-pin store" style="left:14%;top:21%"><i>店</i><span>'+esc(o.storeName||'商家')+'</span></div>'+
       '<div class="fd-map-pin home" style="left:84%;top:83%"><i>家</i><span>收货地址</span></div>'+
       '</div>'+
-      '<div class="fd-map-card"><div class="fd-map-st">'+esc(stText)+'</div><div class="fd-map-eta">'+(o.cancelled?'订单已取消':(stt.done?'已送达 · '+hm(o.receiveTs||o.ts):'预计 '+esc(eta)+' 送达'+(left?' · 约 '+left+' 分钟':'')))+'</div>'+
-      '<div class="fd-map-row"><div class="fd-map-av">骑</div><div class="fx1"><b style="font-size:13.5px">'+(stt.done?'配送已完成':(stt.step>=1?'配送骑手正在路上':'等待骑手接单'))+'</b><div class="fd-map-eta" style="margin-top:2px">'+(o.reserveTs?'预约单 · '+dayName(o.reserveTs)+' '+hm(o.reserveTs)+' 送达':'实时更新配送进度')+'</div></div></div>'+
+      '<div class="fd-map-card"><div class="fd-map-st">'+esc(stText)+'</div><div class="fd-map-eta" id="fdMapEta">'+(o.cancelled?'订单已取消':(stt.done?'已送达 · '+hm(o.receiveTs||o.ts):'预计 '+esc(eta)+' 送达'+(left?' · 约 '+left+' 分钟':'')))+'</div>'+
+      '<div class="fd-map-row"><div class="fd-map-av">骑</div><div class="fx1"><b style="font-size:13.5px">'+(stt.done?'配送已完成':(stt.step>=2?'配送骑手正在路上':(stt.step>=1?'骑手已接单，正赶往商家':'等待骑手接单')))+'</b><div class="fd-map-eta" style="margin-top:2px">'+(o.reserveTs?'预约单 · '+dayName(o.reserveTs)+' '+hm(o.reserveTs)+' 送达':'位置随配送进度实时更新')+'</div></div></div>'+
       '<div class="fd-map-acts"><button class="fd-btn sm ghost" id="fdMapUrge" style="flex:1;margin:0">催一催</button><button class="fd-btn sm dark" id="fdMapCall" style="flex:1;margin:0">联系骑手</button></div></div>'+
       '<div class="fd-about">地图为配送进度示意，商家、收货地址与路线以订单信息生成。</div></div>';
     return h;
@@ -21210,12 +21231,48 @@ You are a professional fiction writer and actor. You are currently playing a cha
       default: return bodyHome();
     }
   }
+  function startRiderMapSim(){
+    if(F._mapTimer){ clearInterval(F._mapTimer); F._mapTimer = null; }
+    var os = orders(), o = null;
+    for(var i=0;i<os.length;i++) if(os[i].id === F.orderId) o = os[i];
+    if(!o) return;
+    var path = document.getElementById('fdMapPath'), rider = document.getElementById('fdMapRider'), halo = document.getElementById('fdMapHalo');
+    if(!path || !rider) return;
+    var len = 0; try { len = path.getTotalLength(); } catch(e) {}
+    if(!len) return;
+    var st = storeMeta(o.storeId) || {mins:30};
+    var total = Math.max(600000, (st.mins || 30) * 60000);
+    function progress(){
+      if(o.cancelled) return 0;
+      if(o.done) return 1;
+      if(o.payMode === 'daifu' && (o.payStatus === 'pending' || o.payStatus === 'rejected')) return 0;
+      var p = (Date.now() - o.ts) / total;
+      return Math.max(0, Math.min(1, p));
+    }
+    function draw(){
+      if(F.view !== 'riderMap' || !app.classList.contains('open')){ clearInterval(F._mapTimer); F._mapTimer = null; return; }
+      var pt = path.getPointAtLength(len * progress());
+      rider.setAttribute('cx', pt.x.toFixed(1)); rider.setAttribute('cy', pt.y.toFixed(1));
+      if(halo){ halo.setAttribute('cx', pt.x.toFixed(1)); halo.setAttribute('cy', pt.y.toFixed(1)); }
+      var etaEl = document.getElementById('fdMapEta'); 
+      if(etaEl && !o.cancelled && !o.done && !(o.payMode === 'daifu' && (o.payStatus === 'pending' || o.payStatus === 'rejected'))){
+        var left = Math.max(1, Math.ceil((o.ts + total - Date.now()) / 60000));
+        etaEl.textContent = (o.reserveTs ? ('预约 ' + dayName(o.reserveTs) + ' ' + hm(o.reserveTs) + ' 送达') : ('预计 ' + hm(o.ts + total) + ' 送达 · 约 ' + left + ' 分钟'));
+      }
+    }
+    draw();
+    rider.style.transition = 'cx .8s linear, cy .8s linear';
+    if(halo) halo.style.transition = 'cx .8s linear, cy .8s linear';
+    F._mapTimer = setInterval(draw, 3000);
+  }
   function renderFood(keepScroll){
+    if(F._mapTimer){ clearInterval(F._mapTimer); F._mapTimer = null; }
     var top = view.scrollTop;
     view.innerHTML = headHtml() + bodyHtml();
     cartHost.innerHTML = (F.view === 'store') ? cartBarHtml() : '';
     tabHost.innerHTML = tabsHtml();
     bindFood();
+    if(F.view === 'riderMap') startRiderMapSim();
     if(keepScroll) view.scrollTop = top; else view.scrollTop = 0;
   }
 
