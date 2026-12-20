@@ -6238,7 +6238,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-about{font-size:12px;color:#9a9da5;line-height:1.65;padding:6px 6px 0}
 .fd-refresh{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#8a6100;background:#ffe9a6;border-radius:10px;padding:3px 9px;cursor:pointer;vertical-align:1px}
 /* 聊天里的美团式代付卡片 */
-.mt-pay-card{width:236px;max-width:74vw;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #f0f1f4;box-shadow:0 2px 10px rgba(20,24,40,.08);cursor:pointer;font-family:inherit;text-align:left}
+.mt-pay-card{width:236px;max-width:74vw;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #f0f1f4;box-shadow:none;cursor:pointer;font-family:inherit;text-align:left}
 .mt-pay-head{background:#ffd100;padding:9px 12px;display:flex;align-items:center;justify-content:space-between}
 .mt-pay-brand{font-size:12px;font-weight:800;color:#15161a;letter-spacing:.2px}
 .mt-pay-st{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,.72);color:#8a6100}
@@ -9657,9 +9657,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           b.appendChild(phead); b.appendChild(pbody);
           (function (oid) {
             b.addEventListener('click', function () {
+              var roomName = cur;
               try { var cb = document.getElementById('crBack'); if (cb) cb.click(); } catch (e) {}
               try { var ca = document.getElementById('chatapp'); if (ca) ca.classList.remove('open'); } catch (e) {}
-              try { if (window.__openFoodOrder) window.__openFoodOrder(oid); } catch (e) {}
+              try { if (window.__openFoodOrder) window.__openFoodOrder(oid, roomName); } catch (e) {}
             });
           })(msg.payOrder);
         } else if (msg.kind === 'rec' && msg.rec) {
@@ -20577,6 +20578,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
   /* ===== 导航 / 渲染 ===== */
   function nav(v, data, backOverride){
+    F.chatReturn = null;
     if(['store','search','checkout','orderDetail','address','favs'].indexOf(v) >= 0) F.back = (backOverride != null ? backOverride : F.view);
     else F.back = null;
     F.view = v;
@@ -20585,13 +20587,21 @@ You are a professional fiction writer and actor. You are currently playing a cha
     view.scrollTop = 0;
   }
   function goBack(){
+    if(F.back === '__chat' && F.chatReturn){
+      var rn = F.chatReturn;
+      F.back = null; F.chatReturn = null;
+      app.classList.remove('open'); closeSheet(); updateFoodPreview();
+      var ca = document.getElementById('chatapp'); if(ca) ca.classList.add('open');
+      try { if(window.__openRoom) window.__openRoom(rn); } catch(e) {}
+      return;
+    }
     var b = F.back || 'home';
     var cur = F.view;
     F.view = b;
     F.back = (b === 'store') ? 'home' : null;
     renderFood(); view.scrollTop = 0;
   }
-  function closeFood(){ app.classList.remove('open'); closeSheet(); updateFoodPreview(); }
+  function closeFood(){ F.chatReturn = null; app.classList.remove('open'); closeSheet(); updateFoodPreview(); }
 
   function headHtml(){
     var v = F.view;
@@ -20942,9 +20952,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     return null;
   };
-  window.__openFoodOrder = function(id){
+  window.__openFoodOrder = function(id, chatName){
     app.classList.add('open');
-    F.orderId = id; F.view = 'orderDetail'; F.back = 'orders';
+    F.orderId = id; F.view = 'orderDetail';
+    if(chatName){ F.back = '__chat'; F.chatReturn = chatName; }
+    else { F.back = 'orders'; F.chatReturn = null; }
     renderFood(); view.scrollTop = 0;
   };
   function bodyHtml(){
