@@ -434,8 +434,10 @@
   .sr-ico{
     width:calc(var(--s) * 36);height:calc(var(--s) * 36);
     border-radius:calc(var(--s) * 11);
-    background:#ececee;flex:0 0 auto;
+    background:#f1f1f3;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;color:#3b3d42;
   }
+  .sr-ico svg{width:calc(var(--s) * 19);height:calc(var(--s) * 19);display:block}
   .sr-label{font-size:calc(var(--s) * var(--fs,1) * 15.5);color:#141416}
   .sr-arrow{
     margin-left:auto;
@@ -6284,6 +6286,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-btn.dark.mt10{margin-top:10px}
 .fd-urge{display:inline-block;margin-top:7px;font-size:11.5px;color:#b26b00;background:#fff4d6;border-radius:10px;padding:3px 10px;cursor:pointer}
 .fd-stars{display:flex;gap:8px;font-size:26px;color:#e3e5ea;line-height:1;margin:2px 0 12px}
+.fd-stars-hint{font-size:11.5px;color:#a0a3aa;margin:-6px 0 10px}
 .fd-stars b{cursor:pointer;font-weight:400}
 .fd-stars b.on{color:#ffb000}
 .fd-review-tx{font-size:13px;color:#3e4148;line-height:1.6;margin-top:4px;white-space:pre-wrap}
@@ -6350,6 +6353,24 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-map-row{display:flex;align-items:center;gap:10px;margin-top:12px}
 .fd-map-av{width:42px;height:42px;border-radius:50%;background:#e6f7ec;color:#1f8a52;display:grid;place-items:center;font-size:15px;font-weight:800;flex:0 0 auto}
 .fd-map-acts{display:flex;gap:8px;margin-top:12px}
+.fd-mine-av{width:52px;height:52px;border-radius:50%;background:#fff3cc center/cover no-repeat;display:grid;place-items:center;font-size:20px;font-weight:800;color:#a06b00;flex:0 0 auto}
+.fd-prof-edit{border:0;background:#f5f6f8;color:#4b4f57;font-family:inherit;font-size:12px;font-weight:700;border-radius:13px;padding:6px 12px;cursor:pointer;flex:0 0 auto}
+.fd-prof-edit:active{background:#eef0f3}
+.fd-prof-editbox{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.fd-prof-av{width:76px;height:76px;border-radius:50%;background:#fff3cc center/cover no-repeat;display:grid;place-items:center;font-size:28px;font-weight:800;color:#a06b00}
+.fd-prof-pick{border:0;background:#f5f6f8;color:#3e4148;font-family:inherit;font-size:12.5px;font-weight:700;border-radius:13px;padding:7px 14px;margin-top:10px;cursor:pointer}
+.fd-nrev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f4f5f7}
+.fd-nrev:last-of-type{border-bottom:0}
+.fd-nrev-av{width:32px;height:32px;border-radius:50%;background:#eef0f3;color:#5d626b;display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 auto}
+.fd-nrev-b{flex:1;min-width:0}
+.fd-nrev-top{display:flex;align-items:center;gap:6px}
+.fd-nrev-top b{font-size:12.5px;font-weight:700;color:#2f3238}
+.fd-nrev-tag{font-size:10px;color:#8a8f98;background:#f5f6f8;border-radius:7px;padding:1px 6px}
+.fd-nrev-st{margin-left:auto;font-size:11px;color:#ff9d00;letter-spacing:1px;flex:0 0 auto}
+.fd-nrev-tx{font-size:12.5px;color:#4b4f57;line-height:1.55;margin-top:4px;word-break:break-word}
+.fd-nrev-meta{font-size:10.5px;color:#a0a3aa;margin-top:10px;display:flex;align-items:center;gap:6px}
+.fd-nrev-refresh{margin-left:auto;color:#8a6100;background:#fff4d6;border-radius:10px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.fd-nrev-empty{font-size:12px;color:#8a8f98;line-height:1.55;padding:4px 0 10px}
 </style>
 </head>
 <body>
@@ -7330,11 +7351,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     </div>
 
     <div class="set-list">
-      <div class="set-row" id="rowApi"><span class="sr-ico"></span><span class="sr-label">API</span><span class="sr-arrow"></span></div>
-      <div class="set-row" id="rowImg"><span class="sr-ico"></span><span class="sr-label">生图</span><span class="sr-arrow"></span></div>
-      <div class="set-row" id="rowDisp"><span class="sr-ico"></span><span class="sr-label">显示</span><span class="sr-arrow"></span></div>
-      <div class="set-row" id="rowSys"><span class="sr-ico"></span><span class="sr-label">设置</span><span class="sr-arrow"></span></div>
-      <div class="set-row" id="rowAbout"><span class="sr-ico"></span><span class="sr-label">关于</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowApi"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.4" cy="8.6" r="3.7"/><path d="M12.8 11.2l-8 8"/><path d="M6.4 15.4l2.2 2.2M4.4 17.4l1.8 1.8"/></svg></span><span class="sr-label">API</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowImg"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.6"/><circle cx="9" cy="9.4" r="1.4"/><path d="M4.8 17.2l4.4-4 3.3 2.9 2.5-2.1 4.2 3.9"/></svg></span><span class="sr-label">生图</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowDisp"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2M6.1 6.1l1.4 1.4M16.5 16.5l1.4 1.4M17.9 6.1l-1.4 1.4M7.5 16.5l-1.4 1.4"/></svg></span><span class="sr-label">显示</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowSys"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.04.72.62 1.3 1.34 1.34H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg></span><span class="sr-label">设置</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowAbout"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></svg></span><span class="sr-label">关于</span><span class="sr-arrow"></span></div>
     </div>
 
     <div class="api" id="apiPage">
@@ -20570,6 +20591,46 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function favs(){ var a = load('favs', []); return Array.isArray(a) ? a : []; }
   function toggleFav(id){ var a = favs(); var i = a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id); save('favs', a); }
   function searches(){ var a = load('searches', []); return Array.isArray(a) ? a : []; }
+  function npcReviews(){ var m = load('npcReviews', {}); return (m && typeof m === 'object') ? m : {}; }
+  function myUserIdx(){ var i = parseInt(localStorage.getItem('me.idx') || '0', 10); return (isNaN(i) || i < 0) ? 0 : i; }
+  function myProfileRaw(){ try { var d = JSON.parse(localStorage.getItem('addr.data') || '{}'); var list = Array.isArray(d.user) ? d.user : []; return list[myUserIdx()] || {}; } catch(e){ return {}; } }
+  function saveMyProfile(name, avatar){
+    var d; try { d = JSON.parse(localStorage.getItem('addr.data') || '{}'); } catch(e){ d = {}; }
+    if(!Array.isArray(d.user)) d.user = [];
+    var i = myUserIdx(); while(d.user.length <= i) d.user.push({});
+    var u = d.user[i] || {}; u.name = name; u.nick = name; if(avatar) u.avatar = avatar; d.user[i] = u;
+    localStorage.setItem('addr.data', JSON.stringify(d));
+    try { localStorage.setItem('setcard.nick', name); if(avatar) localStorage.setItem('setcard.avatar', avatar); } catch(e){}
+    try { if(window.__addrReload) window.__addrReload(); } catch(e){}
+    try { if(window.__syncCaHead) window.__syncCaHead(); } catch(e){}
+  }
+  function generateNpcReviews(oid){
+    if(!window.CharAPI || !window.CharAPI.ready()){ toast('还没连 API，先去「设置 → API」里填写'); return; }
+    if(F.npcLoading) return;
+    var os = orders(), o = null;
+    for(var i=0;i<os.length;i++) if(os[i].id === oid) o = os[i];
+    if(!o){ toast('找不到订单'); return; }
+    F.npcLoading = oid; renderFood(true);
+    var cs = charList().slice(0,3);
+    var reviewers = cs.length ? cs.map(function(c){ return c.name + '（' + (c.role || '好友') + (c.info ? '；' + String(c.info).slice(0,70) : '') + '）'; }).join('；') : '3 位不同昵称的普通顾客（可包含回头客、上班族、学生等）';
+    var dishes = o.items.map(function(x){ return x.name + (x.spec ? '（' + x.spec + '）' : '') + ' ×' + x.qty; }).join('、');
+    var sys = '你是外卖平台评价区的 NPC 评价生成器。只输出一个严格合法的 JSON 数组，不要 Markdown 代码块，不要任何解释。根据订单信息写出自然、口语化、有具体细节的中文外卖评价。';
+    var uc = '店铺：' + o.storeName + '\n菜品：' + dishes + '\n用户本人评价：' + (o.review && o.review.text ? o.review.text : '暂无') + '\n请为以下 NPC 生成评价：' + reviewers + '\n要求：1) 恰好 3 条；2) 每条包含字段 name(评价者昵称)、tag(身份/标签，如“回头客”)、stars(1-5 的整数)、text(30-60 字中文评价，提到具体菜品或包装、配送体验)；3) 评价语气符合各自人设，不要重复；4) 仅输出数组：[{"name":"...","tag":"...","stars":4,"text":"..."}]';
+    window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:uc}], {temperature:0.9}, null).then(function(j){
+      var t = ''; try { t = j.choices[0].message.content || ''; } catch(e){}
+      t = String(t).replace(/```json|```/gi, '').trim();
+      var a = t.indexOf('['), b = t.lastIndexOf(']'); if(a >= 0 && b > a) t = t.slice(a, b + 1);
+      var arr = JSON.parse(t);
+      if(!Array.isArray(arr)) throw new Error('bad');
+      arr = arr.filter(function(x){ return x && x.text; }).slice(0,4).map(function(x, i){
+        var st = Math.round(Number(x.stars)); if(!(st >= 1 && st <= 5)) st = 4;
+        return {name:String(x.name || ('顾客' + (i + 1))).slice(0,16), tag:String(x.tag || '匿名用户').slice(0,10), stars:st, text:String(x.text).slice(0,120)};
+      });
+      if(!arr.length) throw new Error('empty');
+      var m = npcReviews(); m[oid] = {ts:Date.now(), items:arr}; save('npcReviews', m);
+      F.npcLoading = null; renderFood(true); toast('已生成其他 NPC 的评价');
+    }).catch(function(){ F.npcLoading = null; renderFood(true); toast('生成失败，请检查 API 配置后重试'); });
+  }
   function groups(){ var a = load('groups', []); return Array.isArray(a) ? a : []; }
   function saveGroups(a){ save('groups', a); }
   function findGroup(id){ var a = groups(); for(var i=0;i<a.length;i++) if(a[i].id === id) return a[i]; return null; }
@@ -21050,8 +21111,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     if(o.done && !o.cancelled){
       if(F.reviewing === o.id){
-        var stars = F.reviewStars || 5;
+        var stars = F.reviewStars || 0;
         h += '<div class="fd-card"><div class="fd-h">评价这次订单</div><div class="fd-stars" id="fdStars">'+[1,2,3,4,5].map(function(n){ return '<b data-star="'+n+'" class="'+(n<=stars?'on':'')+'">★</b>'; }).join('')+'</div>'+
+          '<div class="fd-stars-hint">'+(stars ? ('已选 '+stars+' 星') : '点击星星评分')+'</div>'+
           '<textarea class="fd-ta" id="fdReviewText" placeholder="说说菜品口味和配送体验…" maxlength="200">'+esc(F.reviewText||'')+'</textarea>'+
           '<div style="display:flex;gap:10px"><button class="fd-btn sm dark" id="fdReviewCancel" style="flex:1;margin:0">取消</button><button class="fd-btn sm" id="fdReviewSubmit" style="flex:2;margin:0">提交评价</button></div></div>';
       } else if(o.review){
@@ -21059,6 +21121,23 @@ You are a professional fiction writer and actor. You are currently playing a cha
       } else {
         h += '<button class="fd-btn dark" id="fdOpenReview" style="margin-bottom:10px">评价订单</button>';
       }
+    }
+    if(o.done && !o.cancelled){
+      var nrev = npcReviews()[o.id];
+      h += '<div class="fd-card"><div class="fd-h" style="display:flex;align-items:center">其他 NPC 的评价'+(nrev && nrev.ts ? '<span style="margin-left:auto;font-size:10.5px;color:#a0a3aa;font-weight:500">'+esc(dayName(nrev.ts)+' '+hm(nrev.ts))+'</span>' : '')+'</div>';
+      if(F.npcLoading === o.id){
+        h += '<div class="fd-nrev-empty">正在通过 API 生成其他 NPC 的评价…</div>';
+      } else if(nrev && nrev.items && nrev.items.length){
+        nrev.items.forEach(function(it){
+          var full = Math.max(1, Math.min(5, Math.round(Number(it.stars) || 4)));
+          h += '<div class="fd-nrev"><div class="fd-nrev-av">'+esc(String(it.name || '评').charAt(0))+'</div><div class="fd-nrev-b"><div class="fd-nrev-top"><b>'+esc(it.name || '匿名顾客')+'</b>'+(it.tag?'<span class="fd-nrev-tag">'+esc(it.tag)+'</span>':'')+'<span class="fd-nrev-st">'+'★'.repeat(full)+'<span style="color:#e3e5e9">'+'★'.repeat(5-full)+'</span></span></div><div class="fd-nrev-tx">'+esc(it.text || '')+'</div></div></div>';
+        });
+        h += '<div class="fd-nrev-meta">由 API 生成 · 仅供点餐氛围参考<span class="fd-nrev-refresh" id="fdNpcRefresh" data-oid="'+esc(o.id)+'">重新生成</span></div>';
+      } else {
+        h += '<div class="fd-nrev-empty">看看其他 NPC 对这家店和这单菜品的评价，由已连接的 API 实时生成。</div>'+
+          '<button class="fd-btn sm ghost" id="fdNpcGen" data-oid="'+esc(o.id)+'" style="width:100%;margin:0 0 4px">用 API 生成其他 NPC 的评价</button>';
+      }
+      h += '</div>';
     }
     if(o.done || o.cancelled) h += '<button class="fd-btn dark" id="fdReorder" style="margin-bottom:10px">再来一单</button>';
 
@@ -21072,13 +21151,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var av = me.avatar || me.av || '';
     var os = orders(), fs = favs(), ad = addrs(), cps = coupons();
     var h = '<div class="fd-page">';
-    h += '<div class="fd-card" style="display:flex;align-items:center;gap:12px"><div style="width:52px;height:52px;border-radius:50%;background:#fff3cc center/cover no-repeat;display:grid;place-items:center;font-size:20px;font-weight:800;color:#a06b00;'+(av?'background-image:url(&quot;'+esc(av)+'&quot;)':'')+'">'+(av?'':esc(String(nm).charAt(0)))+'</div><div class="fx1"><div style="font-size:17px;font-weight:800">'+esc(nm)+'</div><div style="font-size:12.5px;color:#8a8f98;margin-top:3px">美团式外卖 · 点餐与订单</div></div></div>';
+    h += '<div class="fd-card" style="display:flex;align-items:center;gap:12px"><div class="fd-mine-av" style="'+(av?'background-image:url(&quot;'+esc(av)+'&quot;)':'')+'">'+(av?'':esc(String(nm).charAt(0)))+'</div><div class="fx1"><div style="font-size:17px;font-weight:800">'+esc(nm)+'</div><div style="font-size:12.5px;color:#8a8f98;margin-top:3px">美团式外卖 · 点餐与订单</div></div><button class="fd-prof-edit" id="fdEditMy">编辑</button></div>';
     h += '<div class="fd-card" style="display:flex;text-align:center">'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+os.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">订单</div></div>'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+fs.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">收藏店铺</div></div>'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+cps.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">优惠券</div></div>'+
       '<div class="fx1"><div style="font-size:19px;font-weight:800">'+ad.length+'</div><div style="font-size:12px;color:#8a8f98;margin-top:2px">收货地址</div></div></div>';
-    h += '<div class="fd-card"><div class="fd-h">外卖服务</div>'+quickHtml(true)+'</div>';
     h += '<div class="fd-card" style="padding-top:4px;padding-bottom:4px">'+
       '<div class="fd-li" data-go="address"><span>收货地址管理</span>'+IC.chev+'</div>'+
       '<div class="fd-li" data-go="favs"><span>我的收藏</span><span class="fd-li-r">'+fs.length+' 家</span>'+IC.chev+'</div>'+
@@ -21321,6 +21399,17 @@ You are a professional fiction writer and actor. You are currently playing a cha
         '<div class="fs-foot" style="display:flex;gap:10px"><button class="fd-btn sm dark" id="fdPlaceReal" style="flex:1;margin:0">用真实定位</button><button class="fd-btn sm" id="fdPlaceSave" style="flex:1.4;margin:0">保存位置</button></div>';
       bindSheet(); return;
     }
+    if(sh.type === 'myProfile'){
+      var pf = myProfileRaw();
+      var curName = pf.name || ((window.__meInfo && window.__meInfo().name) || '我');
+      var curAv = (F.profDraftAvatar != null) ? F.profDraftAvatar : (pf.avatar || localStorage.getItem('setcard.avatar') || '');
+      var h = '<div class="fs-head"><div class="t"><b>编辑我的资料</b><span>修改名字和头像，会同步到小手机里的「我」</span></div><div class="fs-close" data-sheet-close>×</div></div>'+
+        '<div class="fs-body"><div class="fd-prof-editbox"><div class="fd-prof-av" id="fdProfAv" style="'+(curAv?'background-image:url(&quot;'+esc(curAv)+'&quot;)':'')+'">'+(curAv?'':esc(String(curName).charAt(0)))+'</div>'+
+        '<button class="fd-prof-pick" id="fdProfPick" type="button">更换头像</button><input type="file" id="fdProfFile" accept="image/*" style="display:none">'+
+        '<div style="width:100%;margin-top:16px"><div class="fd-h" style="margin-bottom:8px">我的名字</div><input class="fd-in" id="fdProfName" maxlength="16" value="'+esc(curName)+'" placeholder="输入名字" autocomplete="off"></div></div></div>'+
+        '<div class="fs-foot"><button class="fd-btn" id="fdProfSave">保存资料</button></div>';
+      sheet.innerHTML = h; bindSheet(); return;
+    }
     if(sh.type === 'groupPick'){
       var h = '<div class="fs-head"><div class="t"><b>选择拼单店铺</b><span>进来选一家店，再叫上朋友一起点</span></div><div class="fs-close" data-sheet-close>×</div></div><div class="fs-body">';
       var stores = STORES.filter(function(st){ return !!catalogStore(st.id) || !F.catalog; });
@@ -21404,6 +21493,37 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function bindSheet(){
     sheet.querySelectorAll('[data-sheet-close]').forEach(function(el){ el.onclick = closeSheet; });
+    var profPick = sheet.querySelector('#fdProfPick'), profFile = sheet.querySelector('#fdProfFile');
+    if(profPick && profFile) profPick.onclick = function(){ profFile.click(); };
+    if(profFile) profFile.onchange = function(){
+      var f = profFile.files && profFile.files[0]; if(!f) return;
+      var fr = new FileReader();
+      fr.onload = function(){
+        var img = new Image();
+        img.onload = function(){
+          var max = 320, w = img.width, hh = img.height;
+          if(w > hh && w > max){ hh = Math.round(hh * max / w); w = max; }
+          else if(hh >= w && hh > max){ w = Math.round(w * max / hh); hh = max; }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+          cv.getContext('2d').drawImage(img, 0, 0, w, hh);
+          F.profDraftAvatar = cv.toDataURL('image/jpeg', 0.88);
+          var avEl = sheet.querySelector('#fdProfAv');
+          if(avEl){ avEl.style.backgroundImage = 'url("' + F.profDraftAvatar + '")'; avEl.textContent = ''; }
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+      profFile.value = '';
+    };
+    var profSave = sheet.querySelector('#fdProfSave');
+    if(profSave) profSave.onclick = function(){
+      var inp = sheet.querySelector('#fdProfName'); var nm = inp ? inp.value.trim() : '';
+      if(!nm){ toast('输入一个名字'); return; }
+      var avNow = (F.profDraftAvatar != null) ? F.profDraftAvatar : (myProfileRaw().avatar || localStorage.getItem('setcard.avatar') || '');
+      saveMyProfile(nm, avNow);
+      F.profDraftAvatar = null;
+      closeSheet(); renderFood(true); toast('资料已更新');
+    };
     sheet.querySelectorAll('[data-gpick]').forEach(function(el){
       el.onclick = function(){ var sid = el.getAttribute('data-gpick'); closeSheet(); createGroup(sid); };
     });
@@ -21491,6 +21611,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
         }
       };
     });
+    var edm = view.querySelector('#fdEditMy');
+    if(edm) edm.onclick = function(){ F.profDraftAvatar = null; openSheet('myProfile'); };
     var sge = view.querySelector('#fdStartGroup');
     if(sge) sge.onclick = function(){ createGroup(F.storeId); };
     var cgr = view.querySelector('#fdCheckoutGroup');
@@ -21658,22 +21780,27 @@ You are a professional fiction writer and actor. You are currently playing a cha
     };
     // 评价订单
     var orv = view.querySelector('#fdOpenReview');
-    if(orv) orv.onclick = function(){ F.reviewing = F.orderId; F.reviewStars = 5; F.reviewText = ''; renderFood(true); };
+    if(orv) orv.onclick = function(){ F.reviewing = F.orderId; F.reviewStars = 0; F.reviewText = ''; renderFood(true); };
     view.querySelectorAll('[data-star]').forEach(function(el){
       el.onclick = function(){
         var ta = view.querySelector('#fdReviewText'); if(ta) F.reviewText = ta.value || '';
-        F.reviewStars = parseInt(el.getAttribute('data-star'), 10) || 5; renderFood(true);
+        F.reviewStars = parseInt(el.getAttribute('data-star'), 10) || 0; renderFood(true);
       };
     });
     var rvc = view.querySelector('#fdReviewCancel');
-    if(rvc) rvc.onclick = function(){ F.reviewing = null; F.reviewText = ''; renderFood(true); };
+    if(rvc) rvc.onclick = function(){ F.reviewing = null; F.reviewStars = 0; F.reviewText = ''; renderFood(true); };
     var rvs = view.querySelector('#fdReviewSubmit');
     if(rvs) rvs.onclick = function(){
+      if(!F.reviewStars){ toast('请先点击星星评分'); return; }
       var ta = view.querySelector('#fdReviewText'); var txt = ta ? ta.value.trim() : '';
       var os = orders();
-      for(var i=0;i<os.length;i++) if(os[i].id===F.orderId){ os[i].review = {stars:F.reviewStars||5, text:txt, ts:Date.now()}; }
-      save('orders', os); F.reviewing = null; F.reviewText = ''; renderFood(true); toast('评价已提交');
+      for(var i=0;i<os.length;i++) if(os[i].id===F.orderId){ os[i].review = {stars:F.reviewStars, text:txt, ts:Date.now()}; }
+      save('orders', os); F.reviewing = null; F.reviewStars = 0; F.reviewText = ''; renderFood(true); toast('评价已提交');
     };
+    var ngb = view.querySelector('#fdNpcGen');
+    if(ngb) ngb.onclick = function(){ generateNpcReviews(ngb.getAttribute('data-oid') || F.orderId); };
+    var nrb = view.querySelector('#fdNpcRefresh');
+    if(nrb) nrb.onclick = function(){ generateNpcReviews(nrb.getAttribute('data-oid') || F.orderId); };
     // 跑腿
     view.querySelectorAll('[data-etab]').forEach(function(el){
       el.onclick = function(){
