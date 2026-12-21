@@ -7768,10 +7768,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
       <div class="dp-sec">整个小手机 · 数据管理</div>
       <div class="dp-card st-tools">
-        <div class="dp-row tap danger" id="toolResetAll">
-          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 7.5h13M9.5 7.5V5.4h5v2.1M7 7.5l.8 11.1h8.4L17 7.5"/><path d="M10.2 11v4.4M13.8 11v4.4"/></svg></span>
-          <span class="dp-k">重置整个小手机</span>
-          <span class="dp-v">清空所有数据</span>
+        <div class="dp-row tap" id="toolClearCache">
+          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.4l5 5"/><path d="M13.2 6l4.8 4.8-5.9 5.9H5.5l2.1-6.6z"/><path d="M8.2 13.6l3 3"/></svg></span>
+          <span class="dp-k">清理缓存</span>
+          <span class="dp-v" id="toolCacheSize">检查中…</span>
           <i class="dp-chev"></i>
         </div>
       </div>
@@ -22490,19 +22490,78 @@ You are a professional fiction writer and actor. You are currently playing a cha
       if(bar) bar.style.width = total > 0 ? Math.max(totals[k] > 0 ? 2 : 0, totals[k] / total * 100).toFixed(1) + '%' : '0%';
     });
   }
-  function openTools(){ page.classList.add('open'); refresh(); }
+  /* —— 只清理可重新获取的临时缓存：图片离线缓存与浏览器 CacheStorage；绝不碰 localStorage 里的聊天、相册、订单、角色等已生成数据 —— */
+  function openStk(){
+    return new Promise(function(res){
+      if(!window.indexedDB) return res(null);
+      try {
+        var rq = indexedDB.open('stkdb', 1);
+        rq.onupgradeneeded = function(e){ try { if(!e.target.result.objectStoreNames.contains('img')) e.target.result.createObjectStore('img'); } catch(err){} };
+        rq.onsuccess = function(e){ res(e.target.result); };
+        rq.onerror = function(){ res(null); };
+      } catch(e){ res(null); }
+    });
+  }
+  function imgCacheSize(){
+    return openStk().then(function(db){
+      return new Promise(function(res){
+        if(!db) return res(0);
+        var total = 0;
+        try {
+          var rq = db.transaction('img', 'readonly').objectStore('img').openCursor();
+          rq.onsuccess = function(e){
+            var c = e.target.result;
+            if(!c){ try { db.close(); } catch(err){} return res(total); }
+            var v = c.value;
+            total += (typeof v === 'string' ? v.length * 2 : 0) + String(c.key || '').length * 2;
+            c.continue();
+          };
+          rq.onerror = function(){ try { db.close(); } catch(err){} res(total); };
+        } catch(e){ try { db.close(); } catch(err){} res(total); }
+      });
+    });
+  }
+  function refreshCache(){
+    var el = document.getElementById('toolCacheSize');
+    if(!el) return;
+    imgCacheSize().then(function(n){
+      el.textContent = n > 0 ? fmt(n) : '暂无缓存';
+    }).catch(function(){ el.textContent = '暂无缓存'; });
+  }
+  function clearCache(){
+    var btn = document.getElementById('toolClearCache');
+    if(btn) btn.style.pointerEvents = 'none';
+    imgCacheSize().then(function(n){
+      return openStk().then(function(db){
+        return new Promise(function(res){
+          if(!db) return res();
+          try {
+            var tx = db.transaction('img', 'readwrite');
+            tx.objectStore('img').clear();
+            tx.oncomplete = function(){ try { db.close(); } catch(e){} res(); };
+            tx.onerror = function(){ try { db.close(); } catch(e){} res(); };
+          } catch(e){ try { db.close(); } catch(err){} res(); }
+        });
+      }).then(function(){
+        var ps = [];
+        try { if(window.caches && caches.keys) ps.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); } catch(e){}
+        try { sessionStorage.clear(); } catch(e){}
+        return Promise.all(ps).then(function(){ return n; });
+      });
+    }).then(function(n){
+      if(btn) btn.style.pointerEvents = '';
+      refreshCache();
+      toast(n > 0 ? ('已清理 ' + fmt(n) + ' 缓存，所有数据均已保留') : '缓存已经是干净的，所有数据均已保留');
+    }).catch(function(){
+      if(btn) btn.style.pointerEvents = '';
+      toast('清理完成，所有数据均已保留');
+    });
+  }
+  function openTools(){ page.classList.add('open'); refresh(); refreshCache(); }
   if(row) row.addEventListener('click', openTools);
   if(back) back.addEventListener('click', function(){ page.classList.remove('open'); });
-
-  // 重置整个小手机
-  var ra = document.getElementById('toolResetAll');
-  if(ra) ra.addEventListener('click', function(){
-    if(!window.confirm('确定清空整个小手机的全部本地数据吗？聊天、相册、外卖、角色都会重置。')) return;
-    if(!window.confirm('此操作不可恢复，建议先导出备份。仍要继续吗？')) return;
-    try { localStorage.clear(); } catch(e){}
-    toast('已清空全部数据，即将刷新');
-    setTimeout(function(){ try { location.reload(); } catch(e){} }, 600);
-  });
+  var cc = document.getElementById('toolClearCache');
+  if(cc) cc.addEventListener('click', clearCache);
 })();
 </script>
 </body>
