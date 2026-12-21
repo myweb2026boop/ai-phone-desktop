@@ -7768,20 +7768,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
       <div class="dp-sec">整个小手机 · 数据管理</div>
       <div class="dp-card st-tools">
-        <div class="dp-row tap" id="toolExport">
-          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11.2l4 4 4-4"/><path d="M5 19.5h14"/></svg></span>
-          <span class="dp-k">导出全部数据</span>
-          <span class="dp-v" id="toolExportSize">—</span>
-          <i class="dp-chev"></i>
-        </div>
-        <div class="dp-line"></div>
-        <div class="dp-row tap" id="toolImport">
-          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4.5M8 8.3l4-4 4 4"/><path d="M5 19.5h14"/></svg></span>
-          <span class="dp-k">导入全部数据</span>
-          <span class="dp-v">选择备份文件</span>
-          <i class="dp-chev"></i>
-        </div>
-        <div class="dp-line"></div>
         <div class="dp-row tap danger" id="toolResetAll">
           <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 7.5h13M9.5 7.5V5.4h5v2.1M7 7.5l.8 11.1h8.4L17 7.5"/><path d="M10.2 11v4.4M13.8 11v4.4"/></svg></span>
           <span class="dp-k">重置整个小手机</span>
@@ -7790,8 +7776,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         </div>
       </div>
 
-      <div class="dp-note">这里作用于整个 HTML 小手机，不是单独某个 App。导出备份不包含 API 密钥；导入或重置会覆盖现有数据，建议先导出备份。</div>
-      <input type="file" id="toolImportFile" accept="application/json,.json" style="display:none">
       <div class="toast" id="toolsToast"></div>
     </div>
 
@@ -22517,57 +22501,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var bar = document.querySelector('#stBar i[data-st="'+k+'"]');
       if(bar) bar.style.width = total > 0 ? Math.max(totals[k] > 0 ? 2 : 0, totals[k] / total * 100).toFixed(1) + '%' : '0%';
     });
-    var es = document.getElementById('toolExportSize'); if(es) es.textContent = fmt(total) + ' JSON';
   }
   function openTools(){ page.classList.add('open'); refresh(); }
   if(row) row.addEventListener('click', openTools);
   if(back) back.addEventListener('click', function(){ page.classList.remove('open'); });
-
-  // 导出全部数据
-  var ex = document.getElementById('toolExport');
-  if(ex) ex.addEventListener('click', function(){
-    var data = {}, keys = backupKeys();
-    keys.forEach(function(k){ try { data[k] = localStorage.getItem(k); } catch(e){} });
-    var payload = {app:'ai-phone-html', version:1, exportedAt:new Date().toISOString(), note:'不包含 API 密钥', data:data};
-    var d = new Date(), p2 = function(n){ return n<10 ? '0'+n : ''+n; };
-    var fn = 'ai-phone-backup-' + d.getFullYear() + p2(d.getMonth()+1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json';
-    try {
-      var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = fn; a.style.display = 'none';
-      document.body.appendChild(a); a.click();
-      setTimeout(function(){ try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){} }, 800);
-      toast('已导出 ' + keys.length + ' 项数据');
-    } catch(e){ toast('导出失败，请重试'); }
-  });
-
-  // 导入全部数据
-  var im = document.getElementById('toolImport');
-  var imFile = document.getElementById('toolImportFile');
-  if(im && imFile){
-    im.addEventListener('click', function(){ imFile.click(); });
-    imFile.addEventListener('change', function(){
-      var f = imFile.files && imFile.files[0];
-      imFile.value = '';
-      if(!f) return;
-      var fr = new FileReader();
-      fr.onload = function(){
-        try {
-          var obj = JSON.parse(String(fr.result || ''));
-          var data = (obj && typeof obj === 'object' && obj.data && typeof obj.data === 'object') ? obj.data : obj;
-          if(!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('bad');
-          var keys = Object.keys(data).filter(function(k){ return typeof data[k] === 'string' && k !== 'api.cfg' && k !== 'api.presets'; });
-          if(!keys.length) throw new Error('empty');
-          if(!window.confirm('导入后将覆盖当前小手机的全部数据（不包含 API 设置），确定继续吗？')) return;
-          try { localStorage.clear(); } catch(e){}
-          keys.forEach(function(k){ try { localStorage.setItem(k, data[k]); } catch(e){} });
-          toast('导入完成，即将刷新');
-          setTimeout(function(){ try { location.reload(); } catch(e){} }, 600);
-        } catch(e){ toast('导入失败：文件不是有效的备份'); }
-      };
-      fr.readAsText(f);
-    });
-  }
 
   // 重置整个小手机
   var ra = document.getElementById('toolResetAll');
