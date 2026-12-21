@@ -6873,9 +6873,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .of-hl-tip{font-size:12px;color:#8a98a5;line-height:1.5;margin-top:9px;text-align:center}
 
   /* ---- 线下聊天（现实长文模式） ---- */
-  .of-chat-fab{position:absolute;right:16px;bottom:calc(54px + env(safe-area-inset-bottom, 0px) + 16px);z-index:30;display:flex;align-items:center;gap:7px;height:42px;padding:0 17px 0 14px;border:0;border-radius:999px;background:#0f1419;color:#fff;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.1px;box-shadow:0 7px 20px rgba(15,20,25,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .of-chat-fab svg{width:17px;height:17px;display:block}
-  .of-chat-fab:active{transform:scale(.96)}
   .of-chat{position:absolute;inset:0;z-index:74;background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,.61,.36,1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif;color:#0f1419;overflow:hidden}
   .of-chat.open{transform:translateX(0)}
   .of-chat-top{flex:0 0 auto;position:relative;display:flex;align-items:center;height:calc(env(safe-area-inset-top, 0px) + 54px);padding:env(safe-area-inset-top, 0px) 8px 0;box-sizing:border-box;border-bottom:1px solid #ecebe7;background:#fff}
@@ -6968,9 +6965,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .of-setup-save{position:relative;z-index:1;margin-left:auto;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#1478c8;font-family:inherit;font-size:14.5px;font-weight:700;padding:8px 10px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .of-setup-save:active{background:rgba(20,120,200,.08)}
   .of-setup-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px calc(env(safe-area-inset-bottom, 0px) + 108px);box-sizing:border-box}
-  .of-setup-foot{flex:0 0 auto;position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(env(safe-area-inset-bottom, 0px) + 10px);background:linear-gradient(180deg,rgba(245,245,247,0),rgba(245,245,247,.96) 28%);box-sizing:border-box;z-index:2}
-  .of-setup-enter{display:block;width:100%;height:48px;border:0;border-radius:14px;background:#141518;color:#fff;font-family:inherit;font-size:16px;font-weight:700;letter-spacing:.3px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.16)}
-  .of-setup-enter:active{transform:scale(.985)}
   .of-set-hero{padding:2px 4px 12px}
   .of-set-hero b{display:block;font-size:21px;font-weight:800;letter-spacing:.2px;color:#111214}
   .of-set-hero span{display:block;margin-top:4px;font-size:12px;color:#8a8a92;line-height:1.5}
@@ -7122,8 +7116,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofSetupView{background:#f5f5f7}
   #ofSetupView .of-vbar{background:rgba(245,245,247,.97);border-bottom-color:#e4e4e8}
   #ofSetupView .of-setup-body{flex:1 1 auto;min-height:0;padding:12px 14px 18px;overflow-y:auto}
-  #ofSetupView .of-setup-foot{position:static;left:auto;right:auto;bottom:auto;padding:9px 16px 11px;background:#f5f5f7;flex:0 0 auto;z-index:2}
-  #ofSetupView .of-setup-enter{height:46px}
   #ofMemView{background:#fff}
   #ofMemView .of-inview-scroll{padding:0}
   #ofMemView .of-mem-wrap{padding:4px 16px 30px}
@@ -7799,9 +7791,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         <button class="of-vsave" id="ofSetupSave" type="button">保存</button>
       </div>
       <div class="of-setup-body of-inview-scroll" id="ofSetupBody"></div>
-      <div class="of-setup-foot">
-        <button class="of-setup-enter" id="ofSetupEnter" type="button">进入线下</button>
-      </div>
     </div>
 
     <!-- 记忆存档：内嵌在同一界面 -->
@@ -7820,10 +7809,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <span class="of-tab" data-tab="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.3-6 4.3z"/></svg></span>
       <span class="of-tab" data-tab="like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.7 3.2 10.9A4.9 4.9 0 0 1 12 7.2a4.9 4.9 0 0 1 8.8 3.7C19.2 15.7 12 20.2 12 20.2z"/></svg></span>
     </div>
-    <button class="of-chat-fab" id="ofChatFab" type="button" aria-label="进入线下">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5c0 4.2-3.6 7.5-8 7.5-1.2 0-2.4-.2-3.4-.7L4 20l1.5-3.8C4.6 14.9 4 13.3 4 11.5 4 7.3 7.6 4 12 4s8 3.3 8 7.5z"/></svg>
-      <span>进入线下</span>
-    </button>
   </div>
 
   <!-- 线下共享弹层：账号/菜单面板、二级页、确认与归档 -->
@@ -8569,8 +8554,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.5</span><span class="log-d">2026-12-22</span></div>
-            <div class="log-li">删去主页上擅加的「线下」入口卡及账号菜单里的多余入口：个人主页恢复原样，只保留右下角「进入线下」按钮</div>
+            <div class="log-li">删去主页上擅加的「线下」入口卡及账号菜单里的多余入口：个人主页恢复原样</div>
             <div class="log-li">线下消息直接在 X 风格主页界面内发送并由 Char 在本界面回复；未要求的入口不再出现在主页</div>
+          </div>
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.6</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">移除主页及设定页的「进入线下」按钮，以及账号/菜单里的进入线下入口</div>
+            <div class="log-li">改为在聊天详情里点「线下」直接出现 X 风格线下界面，并默认进入线下、自动开启该 Char 的线下</div>
           </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.3</span><span class="log-d">2026-12-22</span></div>
@@ -14156,7 +14146,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var avStyle = st.avatar ? ' style="background-image:url(\'' + st.avatar + '\');background-size:cover;background-position:center;background-color:#d9d9dc"' : '';
     ofOpenSheet(
       '<div class="of-sh-head"><div class="of-list-av"' + avStyle + '></div><div><div class="of-sh-name">' + ofEsc(st.name) + '</div><div class="of-sh-sub">' + ofEsc(st.handle) + '</div></div><div class="of-sh-check">' + OF_IC.check + '</div></div>' +
-      '<div class="of-sh-row" data-act="chat">' + OF_IC.chat + '<span>进入线下</span></div>' +
       '<div class="of-sh-row" data-act="edit">' + OF_IC.edit + '<span>编辑资料</span></div>' +
       '<div class="of-sh-row" data-act="dashboard">' + OF_IC.chart + '<span>Professional dashboard</span></div>' +
       '<div class="of-sh-sep"></div>' +
@@ -14165,7 +14154,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function ofMenuSheet() {
     ofOpenSheet(
-      '<div class="of-sh-row" data-act="chat">' + OF_IC.chat + '<span>进入线下</span></div>' +
       '<div class="of-sh-row" data-act="edit">' + OF_IC.edit + '<span>编辑资料</span></div>' +
       '<div class="of-sh-row" data-act="dashboard">' + OF_IC.chart + '<span>Professional dashboard</span></div>' +
       '<div class="of-sh-row" data-act="share">' + OF_IC.share + '<span>分享主页</span></div>' +
@@ -14177,8 +14165,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   if (ofSheetBody) ofSheetBody.addEventListener('click', function (e) {
     var row = e.target && e.target.closest ? e.target.closest('[data-act]') : null; if (!row) return;
     var act = row.getAttribute('data-act');
-    if (act === 'chat') { ofCloseSheet(); ofProfileEnterStage(); }
-    else if (act === 'edit') { ofCloseSheet(); ofOpenEdit(); }
+    if (act === 'edit') { ofCloseSheet(); ofOpenEdit(); }
     else if (act === 'dashboard') { ofCloseSheet(); ofOpenDashboard(); }
     else if (act === 'share') {
       var st = ofLoad(); ofCloseSheet();
@@ -14774,7 +14761,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var el = document.getElementById(map[k]); if (el) el.classList.toggle('on', view === k);
     });
     var sc = document.getElementById('ofScroll'); if (sc) sc.style.display = (view === 'profile') ? '' : 'none';
-    var fab = document.getElementById('ofChatFab'); if (fab) fab.style.display = (view === 'profile') ? '' : 'none';
     if (view === 'profile') {
       try { ofRender(); } catch (e) {}
     } else if (view === 'stage') {
@@ -15271,22 +15257,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (ofSetupCollect({})) { try { toast('线下设定已保存'); } catch (e) {} }
     ofSetView(ofSetFrom === 'stage' ? 'stage' : 'profile');
   }
-  function ofSetupEnter() {
-    if (!ofSetupCollect({ strict: true })) return;
-    var cfg = ofCfgLoad();
-    if (!cfg.enabled) { try { toast('请先开启线下'); } catch (e) {} return; }
-    ofChatOpen();
-  }
-  function ofProfileEnterStage() {
-    ofOfflineMigrate();
-    var cfg = ofCfgLoad();
-    if (!cfg.enabled) {
-      ofOpenSetup(ofView === 'stage' ? 'stage' : 'profile');
-      try { toast('请先开启线下'); } catch (e) {}
-      return;
-    }
-    ofChatOpen();
-  }
 
   /* ---- 共享记忆存档（内嵌在同一界面）：查看 / 修改 / 删除 / 立即总结 / 手动新增 ---- */
   var ofMemNotice = null;
@@ -15418,7 +15388,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
     ofSetView('profile');
   }
   var sOfflineRow = document.getElementById('sOfflineRow');
-  if (sOfflineRow) sOfflineRow.addEventListener('click', function () { ofOpenSetup('profile'); });
+  if (sOfflineRow) sOfflineRow.addEventListener('click', function () {
+    ofOfflineMigrate();
+    var cfg = ofCfgLoad();
+    if (!cfg.enabled) { cfg.enabled = true; ofCfgSave(cfg); }
+    try { if (window.__chatRerender) window.__chatRerender(); } catch (e0) {}
+    try { if (window.__chatBgRefresh) window.__chatBgRefresh(); } catch (e1) {}
+    ofChatOpen();
+  });
   var sMemRow = document.getElementById('sMemRow');
   if (sMemRow) sMemRow.addEventListener('click', function () {
     if (!curName) curName = (typeof window.__curRoom === 'string' ? window.__curRoom : '') || curName;
@@ -15434,8 +15411,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       try { toast('线下设定已保存，立即生效'); } catch (e) {}
     }
   });
-  var ofSetupEnterBtn = document.getElementById('ofSetupEnter');
-  if (ofSetupEnterBtn) ofSetupEnterBtn.addEventListener('click', function () { ofSetupEnter(); });
   var ofMemBackBtn = document.getElementById('ofMemBack');
   if (ofMemBackBtn) ofMemBackBtn.addEventListener('click', function () {
     ofSetView(ofMemFrom === 'setup' ? 'setup' : (ofMemFrom === 'stage' ? 'stage' : 'profile'));
@@ -15480,8 +15455,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var i = parseInt(t.getAttribute('data-hli'), 10);
     if (!isNaN(i)) ofOpenHighlightEditor(i);
   });
-  var ofChatFab = document.getElementById('ofChatFab');
-  if (ofChatFab) ofChatFab.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofProfileEnterStage(); });
   /* 舞台 */
   var ofChatBackBtn = document.getElementById('ofChatBack');
   if (ofChatBackBtn) ofChatBackBtn.addEventListener('click', function () { ofStageBack(); });
