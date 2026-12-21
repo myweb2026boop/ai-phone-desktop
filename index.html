@@ -7175,6 +7175,23 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofSetupView .of-set-cardhead em{margin-top:2px;font-size:12px;line-height:1.45;color:#536471}
   #ofSetupView .of-set-empty{padding:20px 16px;font-size:12.5px;line-height:1.65;color:#536471}
 
+
+  /* ================= 线下 v2.8：消息流与输入框直接内嵌在 X 主页 ================= */
+  #ofScroll{position:relative;padding-bottom:calc(138px + env(safe-area-inset-bottom, 0px))}
+  .of-offline-stream{margin-top:16px;border-top:1px solid #eff1f3;min-height:250px}
+  #ofScroll .of-chat-body{flex:none;height:auto;min-height:250px;max-height:none;overflow:visible;background-color:transparent;background-size:cover;background-position:center;background-attachment:local;padding:4px 16px 10px;box-sizing:border-box;border-radius:0}
+  #ofScroll .of-stage-empty{padding:52px 24px 50px}
+  .of-inline-composer{position:absolute;left:0;right:0;bottom:calc(54px + env(safe-area-inset-bottom, 0px));z-index:24;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #eff1f3;padding:8px 12px 9px!important;box-sizing:border-box}
+  .of-inline-composer .of-chat-ta{background:#f7f9f9;border:1px solid #eff1f3;border-radius:16px;color:#0f1419;padding:10px 13px;font-size:14.5px;min-height:50px;max-height:110px}
+  .of-inline-composer .of-chat-ta::placeholder{color:#8a99a8}
+  .of-inline-composer .of-chat-ta:focus{border-color:#1d9bf0;background:#fff}
+  .of-inline-composer .of-chat-send{background:#1d9bf0;color:#fff;font-weight:700}
+  .of-inline-composer .of-chat-send:active{background:#1a8cd8}
+  .of-inline-composer .of-chat-reply{background:#0f1419;box-shadow:none}
+  .of-inline-composer .of-chat-reply:disabled{opacity:.45}
+  .of-inline-composer .of-chat-send:disabled,.of-inline-composer .of-chat-ta:disabled{opacity:.5}
+  .of-sh-row.of-sh-danger span,.of-sh-row.of-sh-danger svg{color:#e0245e}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -7805,31 +7822,23 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
       <div class="of-hls" id="ofHls"></div>
 
+      <!-- 线下对话：直接显示在 X 风格主页内 -->
+      <div class="of-offline-stream" id="ofOfflineStream">
+        <div class="of-chat-body" id="ofChatBody"></div>
+      </div>
+
       <div class="of-panel" id="ofPanel"></div>
       <div class="of-posts" id="ofPostsGrid"></div>
     </div>
 
-    <!-- 线下舞台：内嵌在同一界面 -->
-    <div class="of-inview" id="ofStageView">
-      <div class="of-vbar of-stage-bar">
-        <button class="of-vback" id="ofChatBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
-        <div class="of-vtt"><b id="ofChatTitle">线下</b><span id="ofChatSub">现实中</span></div>
-        <div class="of-vactions">
-          <button class="of-vic" id="ofChatSet" type="button" aria-label="线下设定" title="线下设定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 13.6a7.7 7.7 0 0 0 0-3.2l1.7-1.3-1.9-3.2-2 .8a7.7 7.7 0 0 0-2.7-1.6L14 3h-4l-.3 2.1a7.7 7.7 0 0 0-2.7 1.6l-2-.8-1.9 3.2 1.7 1.3a7.7 7.7 0 0 0 0 3.2l-1.7 1.3 1.9 3.2 2-.8a7.7 7.7 0 0 0 2.7 1.6L10 21h4l.3-2.1a7.7 7.7 0 0 0 2.7-1.6l2 .8 1.9-3.2z"/></svg></button>
-          <button class="of-vic" id="ofChatMem" type="button" aria-label="记忆存档" title="记忆存档"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 1-2z"/><path d="M8 4.5v15M11 9h5M11 13h5"/></svg></button>
-          <button class="of-vic" id="ofChatWall" type="button" aria-label="更换壁纸" title="更换壁纸"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3.2"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="M4.6 17l4.5-4.2 3.2 2.9 3.1-2.8 4 3.8"/></svg></button>
-          <button class="of-vend" id="ofChatEnd" type="button">结束线下</button>
-        </div>
-      </div>
-      <div class="of-chat-body" id="ofChatBody"></div>
-      <div class="of-chat-inputwrap">
+    <!-- 线下输入：固定在主页底部、底栏上方 -->
+      <div class="of-chat-inputwrap of-inline-composer" id="ofInlineComposer">
         <textarea class="of-chat-ta" id="ofChatInput" rows="2" maxlength="6000" placeholder="写下你的动作或对白…"></textarea>
         <div class="of-chat-actions">
           <button class="of-chat-send" id="ofChatSend" type="button">发送</button>
           <button class="of-chat-reply" id="ofChatReply" type="button"><span class="of-reply-av" id="ofReplyAv"></span><span>回复</span></button>
         </div>
       </div>
-    </div>
 
     <!-- 线下设定：内嵌在同一界面 -->
     <div class="of-inview of-setview" id="ofSetupView">
@@ -8595,6 +8604,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.8</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">点击聊天详情「线下」后直接出现 X 风格个人主页，不再出现独立的线下舞台页</div>
+            <div class="log-li">主页内直接显示线下对话流与输入框：可编辑发送线下内容，Char 就在同一主页内以小说排版回复；壁纸、记忆存档与结束线下收进右上角菜单</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.7</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">删除个人主页的 Professional dashboard 与 Edit profile，账号面板和菜单里的对应入口同步移除</div>
@@ -14204,8 +14218,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
     );
   }
   function ofMenuSheet() {
+    var icWall = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex:0 0 auto"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3.2"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="M4.6 17l4.5-4.2 3.2 2.9 3.1-2.8 4 3.8"/></svg>';
     ofOpenSheet(
+      '<div class="of-sh-row" data-act="wall">' + icWall + '<span>更换线下壁纸</span></div>' +
+      '<div class="of-sh-row" data-act="memory">' + OF_IC.save + '<span>记忆存档</span></div>' +
       '<div class="of-sh-row" data-act="share">' + OF_IC.share + '<span>分享主页</span></div>' +
+      '<div class="of-sh-row of-sh-danger" data-act="end">' + OF_IC.chat + '<span>结束线下</span></div>' +
       '<div class="of-sh-sep"></div>' +
       '<div class="of-sh-row" data-act="back">' + OF_IC.chat + '<span>返回聊天</span></div>'
     );
@@ -14217,6 +14235,21 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (act === 'share') {
       var st = ofLoad(); ofCloseSheet();
       ofCopy(st.name + ' ' + st.handle + '\n' + st.link, '主页信息已复制');
+    }
+    else if (act === 'wall') {
+      ofCloseSheet();
+      if (ofWallFile) { ofWallFile.value = ''; ofWallFile.click(); }
+    }
+    else if (act === 'memory') {
+      ofCloseSheet();
+      if (!curName) curName = (typeof window.__curRoom === 'string' ? window.__curRoom : '') || curName;
+      ofOpenMemoryArchive('profile');
+    }
+    else if (act === 'end') {
+      ofCloseSheet();
+      if (ofStageBusy) return;
+      var rnE = curName || '角色';
+      ofConfirmAsk('结束线下', '结束后会把这段经历总结成记忆，存进' + rnE + '的记忆里。', '结束并归档', function () { ofArchiveAndEnd(); });
     }
     else if (act === 'back') { ofCloseSheet(); closeOffline(); }
   });
@@ -14745,7 +14778,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var avHtml = av ? '<span class="of-novel-av" style="background-image:url(\'' + av + '\')"></span>' : '<span class="of-novel-av of-novel-av-fb">' + ofEsc(String(rn).slice(0, 1)) + '</span>';
     return '<div class="of-novel"><div class="of-novel-h">' + avHtml + '<b>' + ofEsc(rn) + '</b><i>' + ofChatTime(ts) + '</i></div><div class="of-novel-b">' + html + '</div></div>';
   }
-  function ofStageRender() {
+  function ofStageRender(scrollToEnd) {
     var body = document.getElementById('ofChatBody'); if (!body) return;
     var rn = curName || '角色';
     var st = ofStageLoad();
@@ -14775,7 +14808,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (send) send.disabled = !!ofStageBusy;
     ofStageUpdateReply();
     ofStageApplyWall();
-    if (st.msgs.length || ofStageBusy) { try { body.scrollTop = body.scrollHeight; } catch (e) {} }
+    if (scrollToEnd) {
+      try { body.scrollTop = body.scrollHeight; } catch (e) {}
+      try { var scEl = document.getElementById('ofScroll'); if (scEl) scEl.scrollTop = scEl.scrollHeight; } catch (e2) {}
+    }
   }
   function ofStageUpdateReply() {
     var btn = document.getElementById('ofChatReply'); if (!btn) return;
@@ -14793,24 +14829,21 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
   }
   function ofStageActivate() {
-    var rn = curName || '角色';
-    var title = document.getElementById('ofChatTitle'); if (title) title.textContent = '线下';
-    var sub = document.getElementById('ofChatSub'); if (sub) sub.textContent = '与 ' + rn + ' · 现实中';
     ofSetReplyAvatar();
     ofStageRender();
   }
   function ofSetView(view) {
     if (!offlinePage) return;
-    view = (view === 'stage' || view === 'setup' || view === 'memory') ? view : 'profile';
+    view = (view === 'setup' || view === 'memory') ? view : 'profile';
     ofView = view;
-    var map = { stage: 'ofStageView', setup: 'ofSetupView', memory: 'ofMemView' };
+    var map = { setup: 'ofSetupView', memory: 'ofMemView' };
     Object.keys(map).forEach(function (k) {
       var el = document.getElementById(map[k]); if (el) el.classList.toggle('on', view === k);
     });
     var sc = document.getElementById('ofScroll'); if (sc) sc.style.display = (view === 'profile') ? '' : 'none';
+    var comp = document.getElementById('ofInlineComposer'); if (comp) comp.style.display = (view === 'profile') ? '' : 'none';
     if (view === 'profile') {
       try { ofRender(); } catch (e) {}
-    } else if (view === 'stage') {
       ofStageActivate();
     } else if (view === 'setup') {
       ofSetupRender();
@@ -14825,11 +14858,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (ofSub) ofSub.classList.remove('open');
     var confirmEl = document.getElementById('ofConfirm'); if (confirmEl) confirmEl.classList.remove('on');
     ofStageErr = '';
-    ofSetView('stage');
+    ofSetView('profile');
+    var sc = document.getElementById('ofScroll'); if (sc) sc.scrollTop = 0;
   }
   function ofChatClose() {
     var confirmEl = document.getElementById('ofConfirm'); if (confirmEl) confirmEl.classList.remove('on');
-    if (ofView === 'stage') ofSetView('profile');
+    if (ofView !== 'profile') ofSetView('profile');
   }
   function ofStageSend() {
     if (ofStageBusy) return;
@@ -14842,7 +14876,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     input.value = '';
     try { input.style.height = ''; } catch (e) {}
     ofStageErr = '';
-    ofStageRender();
+    ofStageRender(true);
   }
   function ofStageReply() {
     if (ofStageBusy) return;
@@ -14851,12 +14885,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (!last || last.t !== 'u') { try { toast('等到你说完最后一句，再让 TA 接着写'); } catch (e) {} return; }
     if (!window.CharAPI || !window.CharAPI.ready()) {
       ofStageErr = '还没有接入 API，请先去「设置 → API」填写后再试。';
-      ofStageRender();
+      ofStageRender(true);
       return;
     }
     var rn = curName || '角色', cfg = ofCfgLoad();
     ofStageBusy = true; ofStageErr = '';
-    ofStageRender();
+    ofStageRender(true);
     var sys = ofBuildLongPrompt(cfg, rn);
     var ctx = st.msgs.filter(function (m) { return m.t === 'u' || m.t === 'c'; }).slice(-24);
     var apiMsgs = [{ role: 'system', content: sys }].concat(ctx.map(function (m) {
@@ -14873,11 +14907,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
       st2.msgs.push({ t: 'c', text: txt, ts: Date.now() });
       ofStageSave(st2);
       ofStageBusy = false; ofStageErr = '';
-      ofStageRender();
+      ofStageRender(true);
     }).catch(function () {
       ofStageBusy = false;
       ofStageErr = '回复失败，请检查 API 设置后再点一次「回复」。';
-      ofStageRender();
+      ofStageRender(true);
     });
   }
   function ofStageBack() {
@@ -15274,11 +15308,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function ofOpenSetup(from) {
     ofOfflineMigrate();
-    var prev = ofView;
-    if (from) ofSetFrom = from;
-    else if (prev === 'stage') ofSetFrom = 'stage';
-    else if (prev === 'setup') { /* keep existing from */ }
-    else ofSetFrom = 'profile';
+    ofSetFrom = 'profile';
     if (!offlinePage.classList.contains('open')) openOffline();
     if (ofCloseSheet) ofCloseSheet();
     if (ofSub) ofSub.classList.remove('open');
@@ -15291,7 +15321,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function ofSetupBack() {
     if (ofSetupCollect({})) { try { toast('线下设定已保存'); } catch (e) {} }
-    ofSetView(ofSetFrom === 'stage' ? 'stage' : 'profile');
+    ofSetView('profile');
   }
 
   /* ---- 共享记忆存档（内嵌在同一界面）：查看 / 修改 / 删除 / 立即总结 / 手动新增 ---- */
@@ -15300,7 +15330,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     ofOfflineMigrate();
     var prev = ofView;
     if (from) ofMemFrom = from;
-    else if (prev === 'setup' || prev === 'stage') ofMemFrom = prev;
+    else if (prev === 'setup') ofMemFrom = 'setup';
     else if (prev === 'memory') { /* keep existing from */ }
     else ofMemFrom = 'profile';
     if (!offlinePage.classList.contains('open')) openOffline();
@@ -15449,7 +15479,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   });
   var ofMemBackBtn = document.getElementById('ofMemBack');
   if (ofMemBackBtn) ofMemBackBtn.addEventListener('click', function () {
-    ofSetView(ofMemFrom === 'setup' ? 'setup' : (ofMemFrom === 'stage' ? 'stage' : 'profile'));
+    ofSetView(ofMemFrom === 'setup' ? 'setup' : 'profile');
   });
 
   /* 个人主页（原 X 风格页） */
@@ -15494,28 +15524,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var i = parseInt(t.getAttribute('data-hli'), 10);
     if (!isNaN(i)) ofOpenHighlightEditor(i);
   });
-  /* 舞台 */
-  var ofChatBackBtn = document.getElementById('ofChatBack');
-  if (ofChatBackBtn) ofChatBackBtn.addEventListener('click', function () { ofStageBack(); });
-  var ofChatSetBtn = document.getElementById('ofChatSet');
-  if (ofChatSetBtn) ofChatSetBtn.addEventListener('click', function () {
-    if (ofStageBusy) { try { toast('等 TA 写完再修改设定'); } catch (e) {} return; }
-    ofOpenSetup('stage');
-  });
-  var ofChatMemBtn = document.getElementById('ofChatMem');
-  if (ofChatMemBtn) ofChatMemBtn.addEventListener('click', function () {
-    ofOpenMemoryArchive('stage');
-  });
-  var ofChatEndBtn = document.getElementById('ofChatEnd');
-  if (ofChatEndBtn) ofChatEndBtn.addEventListener('click', function () {
-    if (ofStageBusy) return;
-    var rn = curName || '角色';
-    ofConfirmAsk('结束线下', '结束后会把这段经历总结成记忆，存进' + rn + '的记忆里。', '结束并归档', function () { ofArchiveAndEnd(); });
-  });
-  var ofChatWallBtn = document.getElementById('ofChatWall');
-  if (ofChatWallBtn) ofChatWallBtn.addEventListener('click', function () {
-    if (ofWallFile) { ofWallFile.value = ''; ofWallFile.click(); }
-  });
+  /* 线下输入栏 */
   var ofChatSendBtn = document.getElementById('ofChatSend');
   if (ofChatSendBtn) ofChatSendBtn.addEventListener('click', function () { ofStageSend(); });
   var ofChatReplyBtn = document.getElementById('ofChatReply');
@@ -15589,9 +15598,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (ofSheet && ofSheet.classList.contains('on')) { ofCloseSheet(); return; }
     if (ofSub && ofSub.classList.contains('open')) { ofSubClose(); return; }
     if (offlinePage && offlinePage.classList.contains('open')) {
-      if (ofView === 'memory') { ofSetView(ofMemFrom === 'setup' ? 'setup' : (ofMemFrom === 'stage' ? 'stage' : 'profile')); return; }
+      if (ofView === 'memory') { ofSetView(ofMemFrom === 'setup' ? 'setup' : 'profile'); return; }
       if (ofView === 'setup') { ofSetupBack(); return; }
-      if (ofView === 'stage') { ofStageBack(); return; }
       ofCloseProfile(); return;
     }
   });
