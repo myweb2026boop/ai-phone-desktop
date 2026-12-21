@@ -7084,6 +7084,66 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .of-mem-card-h button.of-mem-del{padding:5px 7px;border-radius:999px;background:#fbefec}
   .of-mem-empty{text-align:center;padding:28px 10px;font-size:12.5px;color:#a29a8e;line-height:1.7}
 
+
+  /* ================= 线下 v2.4：全部内嵌在 X 风格主页界面 ================= */
+  #offlinePage > .of-head{position:absolute;top:0;left:0;right:0;z-index:40;height:calc(env(safe-area-inset-top, 0px) + 54px);padding:calc(env(safe-area-inset-top, 0px) + 10px) 14px 0 16px;box-sizing:border-box;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  #offlinePage > .of-scroll{padding-top:calc(env(safe-area-inset-top, 0px) + 54px)}
+  #offlinePage > .of-tabs{position:relative;z-index:25;margin-top:auto}
+  .of-inview{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 54px);bottom:calc(54px + env(safe-area-inset-bottom, 0px));z-index:20;background:#fff;display:none;flex-direction:column;min-height:0;overflow:hidden}
+  .of-inview.on{display:flex;animation:ofViewIn .22s cubic-bezier(.22,.61,.36,1)}
+  @keyframes ofViewIn{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .of-vbar{flex:0 0 auto;display:flex;align-items:center;gap:4px;height:46px;padding:0 10px;box-sizing:border-box;border-bottom:1px solid #ececef;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:relative;z-index:2}
+  .of-vback{flex:0 0 auto;width:34px;height:34px;border:0;background:transparent;color:#111;display:flex;align-items:center;justify-content:center;border-radius:9px;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+  .of-vback svg{width:21px;height:21px;display:block}
+  .of-vback:active{background:#f1f1f4}
+  .of-vtt{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;max-width:52%;min-width:0}
+  .of-vtt b{font-size:15px;font-weight:700;color:#111214;line-height:1.2;white-space:nowrap}
+  .of-vtt span{font-size:10.5px;color:#8a8a92;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .of-vsave{position:relative;z-index:1;margin-left:auto;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#1478c8;font-family:inherit;font-size:14px;font-weight:700;padding:8px 10px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-vsave:active{background:rgba(20,120,200,.08)}
+  .of-vspacer{width:34px;height:34px;flex:0 0 auto;margin-left:auto}
+  .of-inview-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+  /* 主页里的线下入口卡 */
+  .of-offline-home{margin:18px 16px 0;padding:12px 14px 13px;box-sizing:border-box;background:#fff;border:1px solid #eceef0;border-radius:16px;box-shadow:0 2px 10px rgba(15,20,25,.035)}
+  .of-oh-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .of-oh-tt{display:flex;align-items:center;gap:7px;min-width:0}
+  .of-oh-tt b{font-size:15.5px;font-weight:800;color:#0f1419;letter-spacing:.1px}
+  .of-oh-state{font-size:10.5px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;background:#f0f1f3;color:#727780;letter-spacing:.2px}
+  .of-oh-state.on{background:#e8f7ec;color:#218741}
+  .of-oh-tag{flex:0 0 auto;font-size:10.5px;font-weight:600;color:#8d7554;background:#faf3e8;border-radius:6px;padding:4px 7px;line-height:1}
+  .of-oh-desc{margin-top:7px;font-size:12px;line-height:1.55;color:#7d838c}
+  .of-oh-acts{display:flex;gap:8px;margin-top:10px}
+  .of-oh-btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border:1px solid #e8eaee;border-radius:11px;background:#f8f9fa;color:#17191c;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 8px;-webkit-tap-highlight-color:transparent;box-sizing:border-box;white-space:nowrap}
+  .of-oh-btn svg{width:16px;height:16px;flex:0 0 auto;color:#4c5360}
+  .of-oh-btn:active{background:#eef0f3}
+  .of-oh-btn em{font-style:normal;font-size:10.5px;font-weight:700;color:#1478c8;background:#e9f3fa;border-radius:999px;padding:2px 6px;line-height:1;min-width:16px;text-align:center}
+
+  /* 舞台内嵌：顶栏工具 + 内容 + 输入 */
+  #ofStageView{background:#f7f5f0}
+  .of-stage-bar{background:rgba(255,255,255,.97)}
+  .of-stage-bar .of-vtt{position:static;transform:none;align-items:flex-start;flex:1 1 auto;min-width:0;margin-left:2px;max-width:none}
+  .of-stage-bar .of-vtt b{font-size:14px}
+  .of-vactions{flex:0 0 auto;display:flex;align-items:center;gap:2px;margin-left:auto}
+  .of-vic{width:32px;height:32px;border:0;background:transparent;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#141518;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-vic svg{width:19px;height:19px;display:block}
+  .of-vic:active{background:#f1f1f4}
+  .of-vend{appearance:none;-webkit-appearance:none;border:0;height:29px;padding:0 9px;margin-left:3px;border-radius:999px;background:#fff0ec;color:#bb3c2a;font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:.1px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .of-vend:active{background:#fbe2dc}
+  #ofStageView .of-chat-body{flex:1 1 auto;min-height:0}
+  #ofStageView .of-chat-inputwrap{padding:8px 12px 10px}
+
+  /* 设定与记忆内嵌：不再占据整屏，保留顶栏与底栏 */
+  #ofSetupView{background:#f5f5f7}
+  #ofSetupView .of-vbar{background:rgba(245,245,247,.97);border-bottom-color:#e4e4e8}
+  #ofSetupView .of-setup-body{flex:1 1 auto;min-height:0;padding:12px 14px 18px;overflow-y:auto}
+  #ofSetupView .of-setup-foot{position:static;left:auto;right:auto;bottom:auto;padding:9px 16px 11px;background:#f5f5f7;flex:0 0 auto;z-index:2}
+  #ofSetupView .of-setup-enter{height:46px}
+  #ofMemView{background:#fff}
+  #ofMemView .of-inview-scroll{padding:0}
+  #ofMemView .of-mem-wrap{padding:4px 16px 30px}
+  #ofMemView .of-mem-list{gap:10px}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -7682,33 +7742,20 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     <iframe id="cpHtmlFrame" title="情侣互动" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
   </div>
 
-  <!-- ================= 线下：专属设定 / 线下主页 / 线下舞台 ================= -->
-  <div class="of-setup" id="ofSetupPage">
-    <div class="of-setup-top">
-      <button class="of-sub-back" id="ofSetupBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
-      <div class="of-setup-tt"><b>线下</b><span id="ofSetupSub">专属设定</span></div>
-      <button class="of-setup-save" id="ofSetupSave" type="button">保存</button>
-    </div>
-    <div class="of-setup-body" id="ofSetupBody"></div>
-    <div class="of-setup-foot">
-      <button class="of-setup-enter" id="ofSetupEnter" type="button">进入线下</button>
-    </div>
-  </div>
-
-  <!-- X 风格个人主页（保留：从设定页的「线下主页」进入） -->
+  <!-- ================= 线下：全部内嵌在 X 风格主页界面内 ================= -->
   <div class="offline-page" id="offlinePage">
-    <div class="of-scroll" id="ofScroll">
-      <div class="of-head">
-        <div class="of-handle" id="ofBack" role="button" aria-label="账号">
-          <span id="ofHandleTxt">@No more tears</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>
-        </div>
-        <div class="of-head-acts">
-          <span class="of-ic" id="ofPlus" role="button" aria-label="发布"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.4"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>
-          <span class="of-ic" id="ofMenu" role="button" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6.4h16M4 12h16M4 17.6h16"/></svg></span>
-        </div>
+    <div class="of-head">
+      <div class="of-handle" id="ofBack" role="button" aria-label="账号">
+        <span id="ofHandleTxt">@No more tears</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>
       </div>
+      <div class="of-head-acts">
+        <span class="of-ic" id="ofPlus" role="button" aria-label="发布"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.4"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>
+        <span class="of-ic" id="ofMenu" role="button" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6.4h16M4 12h16M4 17.6h16"/></svg></span>
+      </div>
+    </div>
 
+    <div class="of-scroll" id="ofScroll">
       <div class="of-top">
         <div class="of-av"><div class="of-av-in" id="ofAvIn"></div></div>
         <div class="of-stats">
@@ -7732,9 +7779,68 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <button class="of-edit" id="ofEditBtn" type="button">Edit profile</button>
 
       <div class="of-hls" id="ofHls"></div>
+
+      <div class="of-offline-home" id="ofOfflineHome">
+        <div class="of-oh-h">
+          <div class="of-oh-tt"><b>线下</b><span class="of-oh-state" id="ofOhState">未开启</span></div>
+          <span class="of-oh-tag">现实长剧情</span>
+        </div>
+        <div class="of-oh-desc" id="ofOhDesc">开启后可解锁现实长剧情、专属世界书与文风。</div>
+        <div class="of-oh-acts">
+          <button class="of-oh-btn" id="ofOhSet" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 13.6a7.7 7.7 0 0 0 0-3.2l1.7-1.3-1.9-3.2-2 .8a7.7 7.7 0 0 0-2.7-1.6L14 3h-4l-.3 2.1a7.7 7.7 0 0 0-2.7 1.6l-2-.8-1.9 3.2 1.7 1.3a7.7 7.7 0 0 0 0 3.2l-1.7 1.3 1.9 3.2 2-.8a7.7 7.7 0 0 0 2.7 1.6L10 21h4l.3-2.1a7.7 7.7 0 0 0 2.7-1.6l2 .8 1.9-3.2z"/></svg><span>线下设定</span></button>
+          <button class="of-oh-btn" id="ofOhMem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 1-2z"/><path d="M8 4.5v15M11 9h5M11 13h5"/></svg><span>记忆存档</span><em id="ofOhMemN">0</em></button>
+        </div>
+      </div>
+
       <div class="of-panel" id="ofPanel"></div>
       <div class="of-posts" id="ofPostsGrid"></div>
     </div>
+
+    <!-- 线下舞台：内嵌在同一界面 -->
+    <div class="of-inview" id="ofStageView">
+      <div class="of-vbar of-stage-bar">
+        <button class="of-vback" id="ofChatBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+        <div class="of-vtt"><b id="ofChatTitle">线下</b><span id="ofChatSub">现实中</span></div>
+        <div class="of-vactions">
+          <button class="of-vic" id="ofChatSet" type="button" aria-label="线下设定" title="线下设定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 13.6a7.7 7.7 0 0 0 0-3.2l1.7-1.3-1.9-3.2-2 .8a7.7 7.7 0 0 0-2.7-1.6L14 3h-4l-.3 2.1a7.7 7.7 0 0 0-2.7 1.6l-2-.8-1.9 3.2 1.7 1.3a7.7 7.7 0 0 0 0 3.2l-1.7 1.3 1.9 3.2 2-.8a7.7 7.7 0 0 0 2.7 1.6L10 21h4l.3-2.1a7.7 7.7 0 0 0 2.7-1.6l2 .8 1.9-3.2z"/></svg></button>
+          <button class="of-vic" id="ofChatMem" type="button" aria-label="记忆存档" title="记忆存档"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 1-2z"/><path d="M8 4.5v15M11 9h5M11 13h5"/></svg></button>
+          <button class="of-vic" id="ofChatWall" type="button" aria-label="更换壁纸" title="更换壁纸"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3.2"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="M4.6 17l4.5-4.2 3.2 2.9 3.1-2.8 4 3.8"/></svg></button>
+          <button class="of-vend" id="ofChatEnd" type="button">结束线下</button>
+        </div>
+      </div>
+      <div class="of-chat-body" id="ofChatBody"></div>
+      <div class="of-chat-inputwrap">
+        <textarea class="of-chat-ta" id="ofChatInput" rows="2" maxlength="6000" placeholder="写下你的动作或对白…"></textarea>
+        <div class="of-chat-actions">
+          <button class="of-chat-send" id="ofChatSend" type="button">发送</button>
+          <button class="of-chat-reply" id="ofChatReply" type="button"><span class="of-reply-av" id="ofReplyAv"></span><span>回复</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 线下设定：内嵌在同一界面 -->
+    <div class="of-inview of-setview" id="ofSetupView">
+      <div class="of-vbar">
+        <button class="of-vback" id="ofSetupBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+        <div class="of-vtt"><b>线下设定</b><span id="ofSetupSub">专属设定</span></div>
+        <button class="of-vsave" id="ofSetupSave" type="button">保存</button>
+      </div>
+      <div class="of-setup-body of-inview-scroll" id="ofSetupBody"></div>
+      <div class="of-setup-foot">
+        <button class="of-setup-enter" id="ofSetupEnter" type="button">进入线下</button>
+      </div>
+    </div>
+
+    <!-- 记忆存档：内嵌在同一界面 -->
+    <div class="of-inview of-memview" id="ofMemView">
+      <div class="of-vbar">
+        <button class="of-vback" id="ofMemBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+        <div class="of-vtt"><b>记忆存档</b><span>线下与 Chat 共用同一份</span></div>
+        <span class="of-vspacer"></span>
+      </div>
+      <div class="of-inview-scroll" id="ofMemBody"></div>
+    </div>
+
     <div class="of-tabs" id="ofTabs">
       <span class="of-tab on" data-tab="grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.2"/><path d="M3.4 9.2h17.2M3.4 14.8h17.2M9.2 3.4v17.2M14.8 3.4v17.2"/></svg></span>
       <span class="of-tab" data-tab="follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.4" cy="8" r="3.6"/><path d="M3.4 20c0-3.2 2.7-5.5 6-5.5"/><path d="M18.4 8v6M15.4 11h6"/></svg></span>
@@ -7745,26 +7851,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5c0 4.2-3.6 7.5-8 7.5-1.2 0-2.4-.2-3.4-.7L4 20l1.5-3.8C4.6 14.9 4 13.3 4 11.5 4 7.3 7.6 4 12 4s8 3.3 8 7.5z"/></svg>
       <span>进入线下</span>
     </button>
-  </div>
-
-  <!-- 线下舞台 -->
-  <div class="of-chat" id="ofChatPage">
-    <div class="of-chat-top">
-      <button class="of-sub-back" id="ofChatBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
-      <div class="of-chat-tt"><b id="ofChatTitle">线下</b><span id="ofChatSub">现实中</span></div>
-      <div class="of-chat-hacts">
-        <button class="of-chat-hbtn" id="ofChatWall" type="button" aria-label="更换壁纸"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3.2"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="M4.6 17l4.5-4.2 3.2 2.9 3.1-2.8 4 3.8"/></svg></button>
-        <button class="of-chat-hbtn of-chat-end" id="ofChatEnd" type="button">结束线下</button>
-      </div>
-    </div>
-    <div class="of-chat-body" id="ofChatBody"></div>
-    <div class="of-chat-inputwrap">
-      <textarea class="of-chat-ta" id="ofChatInput" rows="2" maxlength="6000" placeholder="写下你的动作或对白…"></textarea>
-      <div class="of-chat-actions">
-        <button class="of-chat-send" id="ofChatSend" type="button">发送</button>
-        <button class="of-chat-reply" id="ofChatReply" type="button"><span class="of-reply-av" id="ofReplyAv"></span><span>回复</span></button>
-      </div>
-    </div>
   </div>
 
   <!-- 线下共享弹层：账号/菜单面板、二级页、确认与归档 -->
@@ -8503,6 +8589,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.4</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">线下全部收进 X 风格个人主页界面：顶部账号栏与底部四图标栏常驻，线下设定、线下舞台与记忆存档都在同一界面内切换，不再跳出整屏页面</div>
+            <div class="log-li">主页新增线下入口卡：显示当前 Char 的「已开启 / 未开启」状态、上次进度与记忆条数，可直接进入「线下设定」或「记忆存档」；右下角「进入线下」保留</div>
+            <div class="log-li">线下舞台顶栏新增设定、记忆、壁纸图标与「结束线下」；返回回到个人主页并提示「已返回，线下内容已保留」，底栏切页会先回到个人主页；编辑资料、精选、发布、链接等仍为独立二级页</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.3</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">线下升级为完整设定：每个 Char 独立「开启线下」；新增专属世界书多选（每本标注「全局 / 局部」，仅对该 Char 的线下生效）</div>
@@ -14088,20 +14180,24 @@ You are a professional fiction writer and actor. You are currently playing a cha
     ofOpenSheet(
       '<div class="of-sh-head"><div class="of-list-av"' + avStyle + '></div><div><div class="of-sh-name">' + ofEsc(st.name) + '</div><div class="of-sh-sub">' + ofEsc(st.handle) + '</div></div><div class="of-sh-check">' + OF_IC.check + '</div></div>' +
       '<div class="of-sh-row" data-act="chat">' + OF_IC.chat + '<span>进入线下</span></div>' +
+      '<div class="of-sh-row" data-act="setup">' + OF_IC.edit + '<span>线下设定</span></div>' +
+      '<div class="of-sh-row" data-act="memory">' + OF_IC.save + '<span>记忆存档</span></div>' +
       '<div class="of-sh-row" data-act="edit">' + OF_IC.edit + '<span>编辑资料</span></div>' +
       '<div class="of-sh-row" data-act="dashboard">' + OF_IC.chart + '<span>Professional dashboard</span></div>' +
       '<div class="of-sh-sep"></div>' +
-      '<div class="of-sh-row" data-act="back">' + OF_IC.chat + '<span>返回线下设定</span></div>'
+      '<div class="of-sh-row" data-act="back">' + OF_IC.chat + '<span>返回聊天</span></div>'
     );
   }
   function ofMenuSheet() {
     ofOpenSheet(
       '<div class="of-sh-row" data-act="chat">' + OF_IC.chat + '<span>进入线下</span></div>' +
+      '<div class="of-sh-row" data-act="setup">' + OF_IC.edit + '<span>线下设定</span></div>' +
+      '<div class="of-sh-row" data-act="memory">' + OF_IC.save + '<span>记忆存档</span></div>' +
       '<div class="of-sh-row" data-act="edit">' + OF_IC.edit + '<span>编辑资料</span></div>' +
       '<div class="of-sh-row" data-act="dashboard">' + OF_IC.chart + '<span>Professional dashboard</span></div>' +
       '<div class="of-sh-row" data-act="share">' + OF_IC.share + '<span>分享主页</span></div>' +
       '<div class="of-sh-sep"></div>' +
-      '<div class="of-sh-row" data-act="back">' + OF_IC.chat + '<span>返回线下设定</span></div>'
+      '<div class="of-sh-row" data-act="back">' + OF_IC.chat + '<span>返回聊天</span></div>'
     );
   }
   if (ofSheetMask) ofSheetMask.addEventListener('click', ofCloseSheet);
@@ -14109,13 +14205,15 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var row = e.target && e.target.closest ? e.target.closest('[data-act]') : null; if (!row) return;
     var act = row.getAttribute('data-act');
     if (act === 'chat') { ofCloseSheet(); ofProfileEnterStage(); }
+    else if (act === 'setup') { ofCloseSheet(); ofOpenSetup(); }
+    else if (act === 'memory') { ofCloseSheet(); ofOpenMemoryArchive(); }
     else if (act === 'edit') { ofCloseSheet(); ofOpenEdit(); }
     else if (act === 'dashboard') { ofCloseSheet(); ofOpenDashboard(); }
     else if (act === 'share') {
       var st = ofLoad(); ofCloseSheet();
       ofCopy(st.name + ' ' + st.handle + '\n' + st.link, '主页信息已复制');
     }
-    else if (act === 'back') { ofCloseSheet(); ofCloseProfile(); }
+    else if (act === 'back') { ofCloseSheet(); closeOffline(); }
   });
 
   /* ---- 二级页面 ---- */
@@ -14390,6 +14488,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var OF_CHAT_LEGACY_LS = 'chat.offlineChat';
   var OF_DEFAULT_STYLE = '细腻小说笔触，重动作、神态、环境与氛围，对白自然';
   var ofStageBusy = false, ofStageErr = '', ofStyleFileNameCur = '';
+  var ofView = 'profile', ofSetFrom = 'profile', ofMemFrom = 'profile';
   var ofConfirmCb = null;
 
   function ofPad2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -14688,23 +14787,57 @@ You are a professional fiction writer and actor. You are currently playing a cha
       avEl.textContent = av ? '' : String(rn).slice(0, 1);
     }
   }
-  function ofChatOpen() {
-    ofOfflineMigrate();
-    var page = document.getElementById('ofChatPage'); if (!page) return;
-    ofCloseSheet();
-    if (ofSub) ofSub.classList.remove('open');
-    var confirmEl = document.getElementById('ofConfirm'); if (confirmEl) confirmEl.classList.remove('on');
+  function ofStageActivate() {
     var rn = curName || '角色';
     var title = document.getElementById('ofChatTitle'); if (title) title.textContent = '线下';
     var sub = document.getElementById('ofChatSub'); if (sub) sub.textContent = '与 ' + rn + ' · 现实中';
-    ofStageBusy = false; ofStageErr = '';
     ofSetReplyAvatar();
     ofStageRender();
-    page.classList.add('open');
+  }
+  function ofRefreshHome() {
+    var rn = curName || '';
+    var cfg = ofCfgLoadFor(rn), st = ofStageLoadFor(rn), mem = ofArchiveLoad(rn).length;
+    var stateEl = document.getElementById('ofOhState');
+    if (stateEl) { stateEl.textContent = cfg.enabled ? '已开启' : '未开启'; stateEl.classList.toggle('on', !!cfg.enabled); }
+    var desc = document.getElementById('ofOhDesc');
+    if (desc) desc.textContent = cfg.enabled
+      ? (st.msgs.length ? '上次聊到一半，内容已保留，可继续进入。' : '开启中 · 进入现实长剧情，在现实中与 ' + (rn || 'TA') + ' 相处。')
+      : '开启后可解锁现实长剧情、专属世界书与文风。';
+    var mn = document.getElementById('ofOhMemN'); if (mn) mn.textContent = String(mem);
+  }
+  function ofSetView(view) {
+    if (!offlinePage) return;
+    view = (view === 'stage' || view === 'setup' || view === 'memory') ? view : 'profile';
+    ofView = view;
+    var map = { stage: 'ofStageView', setup: 'ofSetupView', memory: 'ofMemView' };
+    Object.keys(map).forEach(function (k) {
+      var el = document.getElementById(map[k]); if (el) el.classList.toggle('on', view === k);
+    });
+    var sc = document.getElementById('ofScroll'); if (sc) sc.style.display = (view === 'profile') ? '' : 'none';
+    var fab = document.getElementById('ofChatFab'); if (fab) fab.style.display = (view === 'profile') ? '' : 'none';
+    if (view === 'profile') {
+      try { ofRender(); } catch (e) {}
+      ofRefreshHome();
+    } else if (view === 'stage') {
+      ofStageActivate();
+    } else if (view === 'setup') {
+      ofSetupRender();
+    } else if (view === 'memory') {
+      ofMemRender();
+    }
+  }
+  function ofChatOpen() {
+    ofOfflineMigrate();
+    if (!offlinePage.classList.contains('open')) openOffline();
+    ofCloseSheet();
+    if (ofSub) ofSub.classList.remove('open');
+    var confirmEl = document.getElementById('ofConfirm'); if (confirmEl) confirmEl.classList.remove('on');
+    ofStageErr = '';
+    ofSetView('stage');
   }
   function ofChatClose() {
-    var page = document.getElementById('ofChatPage'); if (page) page.classList.remove('open');
     var confirmEl = document.getElementById('ofConfirm'); if (confirmEl) confirmEl.classList.remove('on');
+    if (ofView === 'stage') ofSetView('profile');
   }
   function ofStageSend() {
     if (ofStageBusy) return;
@@ -14756,9 +14889,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     });
   }
   function ofStageBack() {
-    ofChatClose();
-    if (ofSetupPage) ofSetupPage.classList.add('open');
-    try { ofSetupRender(); } catch (e) {}
+    ofSetView('profile');
     try { toast('已返回，线下内容已保留'); } catch (e2) {}
   }
   function ofStageWallPick(file) {
@@ -14908,9 +15039,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
       ofArchiveAdd(rn, { id: 'am' + Date.now(), text: entryText, ts: Date.now(), source: 'offline' });
       var st2 = ofStageLoad(); st2.msgs = []; ofStageSave(st2);
       ofArchHide();
-      ofChatClose();
-      if (ofSetupPage) ofSetupPage.classList.add('open');
-      try { ofSetupRender(); } catch (e) {}
+      if (!offlinePage.classList.contains('open')) offlinePage.classList.add('open');
+      ofSetView('profile');
       try { toast('线下记忆已存入 ' + rn + ' 的记忆'); } catch (e2) {}
       try { if (window.__chatRerender) window.__chatRerender(); } catch (e3) {}
     });
@@ -15035,8 +15165,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     fr3.readAsText(file, 'utf-8');
   }
 
-  /* ---- 线下设定页 ---- */
-  var ofSetupPage = document.getElementById('ofSetupPage');
+  /* ---- 线下设定（内嵌在同一界面） ---- */
   var ofSetupBody = document.getElementById('ofSetupBody');
   var OF_IC_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.5L19 7"/></svg>';
   function ofSetupRender(keepScroll) {
@@ -15099,9 +15228,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     html += '<div class="of-set-sec"><span>关联</span></div>';
     var memCount = ofArchiveLoad(rn).length;
     html += '<div class="of-set-card">' +
-      '<div class="of-set-row of-set-link" id="ofSetMemRow" role="button"><span class="of-set-link-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 1-2z"/><path d="M8 4.5v15M11 9h5M11 13h5"/></svg></span><div class="of-set-tx"><b>记忆存档</b><em id="ofSetMemCount">共 ' + memCount + ' 条 · 离线归档与 Chat 记忆是同一份</em></div><i class="of-set-chev"></i></div>' +
-      '<div class="of-set-line"></div>' +
-      '<div class="of-set-row of-set-link" id="ofSetProfileRow" role="button"><span class="of-set-link-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.8 20c0-3.5 3.1-6 7.2-6s7.2 2.5 7.2 6"/></svg></span><div class="of-set-tx"><b>线下主页</b><em>编辑资料、精选故事与动态</em></div><i class="of-set-chev"></i></div>' +
+      '<div class="of-set-row of-set-link" id="ofSetMemRow" role="button"><span class="of-set-link-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 1-2z"/><path d="M8 4.5v15M11 9h5M11 13h5"/></svg></span><div class="of-set-tx"><b>记忆存档</b><em id="ofSetMemCount">共 ' + memCount + ' 条 · 线下归档与 Chat 记忆是同一份</em></div><i class="of-set-chev"></i></div>' +
     '</div>';
 
     ofSetupBody.innerHTML = html;
@@ -15129,12 +15256,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var memRow = document.getElementById('ofSetMemRow');
     if (memRow) memRow.addEventListener('click', function () {
       if (!ofSetupCollect({})) return;
-      ofOpenMemoryArchive();
-    });
-    var profRow = document.getElementById('ofSetProfileRow');
-    if (profRow) profRow.addEventListener('click', function () {
-      if (!ofSetupCollect({})) return;
-      openOffline();
+      ofOpenMemoryArchive('setup');
     });
   }
   function ofSetupCollect(opts) {
@@ -15169,21 +15291,26 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var swEl = document.getElementById('ofSummaryWords'); if (swEl) swEl.value = cfg.summaryWords;
     return true;
   }
-  function ofOpenSetup() {
+  function ofOpenSetup(from) {
     ofOfflineMigrate();
+    var prev = ofView;
+    if (from) ofSetFrom = from;
+    else if (prev === 'stage') ofSetFrom = 'stage';
+    else if (prev === 'setup') { /* keep existing from */ }
+    else ofSetFrom = 'profile';
+    if (!offlinePage.classList.contains('open')) openOffline();
     if (ofCloseSheet) ofCloseSheet();
     if (ofSub) ofSub.classList.remove('open');
     var confirmEl = document.getElementById('ofConfirm'); if (confirmEl) confirmEl.classList.remove('on');
-    ofSetupRender();
-    if (ofSetupPage) ofSetupPage.classList.add('open');
+    ofSetView('setup');
   }
   function ofCloseProfile() {
+    if (ofView !== 'profile') { ofSetView('profile'); return; }
     if (offlinePage) offlinePage.classList.remove('open');
-    if (ofSetupPage) ofSetupPage.classList.add('open');
   }
   function ofSetupBack() {
     if (ofSetupCollect({})) { try { toast('线下设定已保存'); } catch (e) {} }
-    if (ofSetupPage) ofSetupPage.classList.remove('open');
+    ofSetView(ofSetFrom === 'stage' ? 'stage' : 'profile');
   }
   function ofSetupEnter() {
     if (!ofSetupCollect({ strict: true })) return;
@@ -15192,106 +15319,125 @@ You are a professional fiction writer and actor. You are currently playing a cha
     ofChatOpen();
   }
   function ofProfileEnterStage() {
-    if (offlinePage) offlinePage.classList.remove('open');
-    if (!ofSetupPage) return;
-    ofSetupRender(); ofSetupPage.classList.add('open');
+    ofOfflineMigrate();
     var cfg = ofCfgLoad();
-    if (cfg.enabled) ofChatOpen();
-    else { try { toast('请先开启线下'); } catch (e) {} }
+    if (!cfg.enabled) {
+      ofOpenSetup(ofView === 'stage' ? 'stage' : 'profile');
+      try { toast('请先开启线下'); } catch (e) {}
+      return;
+    }
+    ofChatOpen();
   }
 
-  /* ---- 共享记忆存档页：查看 / 修改 / 删除 / 立即总结 / 手动新增 ---- */
-  function ofOpenMemoryArchive() {
+  /* ---- 共享记忆存档（内嵌在同一界面）：查看 / 修改 / 删除 / 立即总结 / 手动新增 ---- */
+  var ofMemNotice = null;
+  function ofOpenMemoryArchive(from) {
+    ofOfflineMigrate();
+    var prev = ofView;
+    if (from) ofMemFrom = from;
+    else if (prev === 'setup' || prev === 'stage') ofMemFrom = prev;
+    else if (prev === 'memory') { /* keep existing from */ }
+    else ofMemFrom = 'profile';
+    if (!offlinePage.classList.contains('open')) openOffline();
+    if (ofCloseSheet) ofCloseSheet();
+    if (ofSub) ofSub.classList.remove('open');
+    var confirmEl = document.getElementById('ofConfirm'); if (confirmEl) confirmEl.classList.remove('on');
+    ofMemNotice = null;
+    ofSetView('memory');
+  }
+  function ofMemRender(keepScroll) {
     var rn = curName || '角色';
-    function bindAndOpen() {
-      var arr = ofArchiveLoad(rn);
-      var cards = arr.length ? arr.map(function (m, i) {
-        var tag = m.source === 'offline' ? '线下归档' : (m.source === 'chat' ? '聊天总结' : '手动');
-        return '<div class="of-mem-card" data-mi="' + i + '">' +
-          '<div class="of-mem-card-h"><span>' + ofEsc(ofMemDate(m.ts)) + ' · ' + tag + '</span><span><button type="button" class="of-mem-save" data-memsave="' + i + '">保存</button><button type="button" class="of-mem-del" data-memdel="' + i + '">删除</button></span></div>' +
-          '<textarea class="of-mem-ta" data-memta="' + i + '" spellcheck="false">' + ofEsc(m.text) + '</textarea></div>';
-      }).join('') : '<div class="of-mem-empty">还没有记忆。结束一次线下，或点上面的「立即总结最近聊天」，TA 就会记住你们之间发生的事。</div>';
-      var html = '<div class="of-mem-wrap">' +
-        '<div class="of-mem-intro">线下归档的记忆和 Chat 的记忆是同一份。这里的内容会作为真实经历同时用于线下长文与普通 Chat；可以直接修改或删除。</div>' +
-        '<button class="of-mem-btn" id="ofMemSumBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg><span>立即总结最近聊天</span></button>' +
-        '<div class="of-mem-status" id="ofMemStatus"></div>' +
-        '<div class="of-mem-add"><textarea id="ofMemManual" placeholder="手动添加一条记忆…"></textarea><button id="ofMemManualSave" type="button">保存为记忆</button></div>' +
-        '<div class="of-mem-list">' + cards + '</div></div>';
-      ofSubOpen('记忆存档', html, { onClose: function () { if (ofSetupPage && ofSetupPage.classList.contains('open')) { try { ofSetupRender(true); } catch (e) {} } } });
-      var tas = ofSubBody.querySelectorAll('.of-mem-ta');
-      function autoH(el) { try { el.style.height = 'auto'; el.style.height = Math.max(74, el.scrollHeight + 2) + 'px'; } catch (e) {} }
-      for (var ti = 0; ti < tas.length; ti++) {
-        (function (el) {
-          autoH(el);
-          el.addEventListener('input', function () { autoH(el); });
-        })(tas[ti]);
-      }
-      var sumBtn = document.getElementById('ofMemSumBtn');
-      if (sumBtn) sumBtn.addEventListener('click', function () {
-        var all = ofChatMsgs(rn).filter(function (m) { return m && (m.t === 'u' || m.t === 'c') && m.text; });
-        var status = document.getElementById('ofMemStatus');
-        if (!all.length) { if (status) { status.className = 'of-mem-status err'; status.textContent = '还没有 Chat 聊天记录可以总结。'; } return; }
-        sumBtn.disabled = true;
-        if (status) { status.className = 'of-mem-status'; status.textContent = '正在总结最近聊天…'; }
-        var cfg = ofCfgLoadFor(rn);
-        var sw = parseInt(cfg.summaryWords, 10); if (!isFinite(sw)) sw = 150; sw = Math.max(50, Math.min(4000, sw));
-        var msgs = all.slice(-40).map(function (m) { return { t: m.t === 'u' ? 'u' : 'c', text: m.text }; });
-        var txt = msgs.map(function (m) { return (m.t === 'u' ? '你：' : rn + '：') + String(m.text || '').trim(); }).join('\n');
-        var fallback = function () { return ofLocalSummary(msgs, sw, rn); };
-        var work;
-        if (!window.CharAPI || !window.CharAPI.ready()) work = Promise.resolve(fallback());
-        else work = ofCallAPI([{ role: 'system', content: ofArchiveSystem(cfg, sw) }, { role: 'user', content: '需要归档的聊天记录：\n\n' + txt }]).catch(function () { return fallback(); });
-        work.then(function (t) {
-          var clean = ofCleanSummary(t || fallback());
-          if (!clean) clean = fallback();
-          var d = ofMemDate(Date.now());
-          ofArchiveAdd(rn, { id: 'cm' + Date.now(), text: '【聊天记忆 · ' + d + '】\n' + clean, ts: Date.now(), source: 'chat' });
-          bindAndOpen();
-          setTimeout(function () { var st = document.getElementById('ofMemStatus'); if (st) { st.className = 'of-mem-status'; st.textContent = '已总结并存入记忆'; } }, 0);
-          try { if (window.__chatRerender) window.__chatRerender(); } catch (e) {}
-        }).catch(function () {
-          sumBtn.disabled = false;
-          if (status) { status.className = 'of-mem-status err'; status.textContent = '总结失败，请稍后再试。'; }
-        });
-      });
-      var manualSave = document.getElementById('ofMemManualSave');
-      if (manualSave) manualSave.addEventListener('click', function () {
-        var ta = document.getElementById('ofMemManual');
-        var v = ta ? String(ta.value || '').trim() : '';
-        if (!v) { try { toast('先写点要保存的记忆'); } catch (e) {} return; }
-        var d = ofMemDate(Date.now());
-        ofArchiveAdd(rn, { id: 'mm' + Date.now(), text: '【手动记忆 · ' + d + '】\n' + v, ts: Date.now(), source: 'manual' });
-        bindAndOpen();
-        try { toast('已保存为记忆'); } catch (e2) {}
-      });
-      var saves = ofSubBody.querySelectorAll('[data-memsave]');
-      for (var si = 0; si < saves.length; si++) (function (btn) {
-        btn.addEventListener('click', function () {
-          var i = parseInt(btn.getAttribute('data-memsave'), 10);
-          var ta = ofSubBody.querySelector('[data-memta="' + i + '"]');
-          var arr = ofArchiveLoad(rn);
-          if (!arr[i] || !ta) return;
-          var v = String(ta.value || '').trim();
-          if (!v) { try { toast('记忆内容不能为空'); } catch (e) {} return; }
-          arr[i].text = v; ofArchiveSaveAll(rn, arr);
-          try { toast('已保存修改'); } catch (e2) {}
-        });
-      })(saves[si]);
-      var dels = ofSubBody.querySelectorAll('[data-memdel]');
-      for (var di = 0; di < dels.length; di++) (function (btn) {
-        btn.addEventListener('click', function () {
-          var i = parseInt(btn.getAttribute('data-memdel'), 10);
-          ofConfirmAsk('删除记忆', '删除后不可恢复，确定删除这条记忆吗？', '删除', function () {
-            var arr = ofArchiveLoad(rn);
-            if (!arr[i]) return;
-            arr.splice(i, 1); ofArchiveSaveAll(rn, arr);
-            bindAndOpen();
-            try { toast('已删除这条记忆'); } catch (e) {}
-          });
-        });
-      })(dels[di]);
+    var wrap = document.getElementById('ofMemBody'); if (!wrap) return;
+    var oldTop = wrap.scrollTop || 0;
+    var arr = ofArchiveLoad(rn);
+    var cards = arr.length ? arr.map(function (m, i) {
+      var tag = m.source === 'offline' ? '线下归档' : (m.source === 'chat' ? '聊天总结' : '手动');
+      return '<div class="of-mem-card" data-mi="' + i + '">' +
+        '<div class="of-mem-card-h"><span>' + ofEsc(ofMemDate(m.ts)) + ' · ' + tag + '</span><span><button type="button" class="of-mem-save" data-memsave="' + i + '">保存</button><button type="button" class="of-mem-del" data-memdel="' + i + '">删除</button></span></div>' +
+        '<textarea class="of-mem-ta" data-memta="' + i + '" spellcheck="false">' + ofEsc(m.text) + '</textarea></div>';
+    }).join('') : '<div class="of-mem-empty">还没有记忆。结束一次线下，或点上面的「立即总结最近聊天」，TA 就会记住你们之间发生的事。</div>';
+    var notice = ofMemNotice ? '<div class="of-mem-status' + (ofMemNotice.err ? ' err' : '') + '" id="ofMemStatus">' + ofEsc(ofMemNotice.text) + '</div>' : '<div class="of-mem-status" id="ofMemStatus"></div>';
+    wrap.innerHTML = '<div class="of-mem-wrap">' +
+      '<div class="of-mem-intro">' + ofEsc(rn) + ' 的线下归档与 Chat 记忆是同一份。这里的内容会作为真实经历同时用于线下长文与普通 Chat；可以直接修改或删除。</div>' +
+      '<button class="of-mem-btn" id="ofMemSumBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg><span>立即总结最近聊天</span></button>' +
+      notice +
+      '<div class="of-mem-add"><textarea id="ofMemManual" placeholder="手动添加一条记忆…"></textarea><button id="ofMemManualSave" type="button">保存为记忆</button></div>' +
+      '<div class="of-mem-list">' + cards + '</div></div>';
+    wrap.scrollTop = keepScroll ? oldTop : 0;
+    var tas = wrap.querySelectorAll('.of-mem-ta');
+    function autoH(el) { try { el.style.height = 'auto'; el.style.height = Math.max(74, el.scrollHeight + 2) + 'px'; } catch (e) {} }
+    for (var ti = 0; ti < tas.length; ti++) {
+      (function (el) {
+        autoH(el);
+        el.addEventListener('input', function () { autoH(el); });
+      })(tas[ti]);
     }
-    bindAndOpen();
+    var sumBtn = document.getElementById('ofMemSumBtn');
+    if (sumBtn) sumBtn.addEventListener('click', function () {
+      var all = ofChatMsgs(rn).filter(function (m) { return m && (m.t === 'u' || m.t === 'c') && m.text; });
+      var status = document.getElementById('ofMemStatus');
+      if (!all.length) { if (status) { status.className = 'of-mem-status err'; status.textContent = '还没有 Chat 聊天记录可以总结。'; } return; }
+      sumBtn.disabled = true;
+      if (status) { status.className = 'of-mem-status'; status.textContent = '正在总结最近聊天…'; }
+      var cfg = ofCfgLoadFor(rn);
+      var sw = parseInt(cfg.summaryWords, 10); if (!isFinite(sw)) sw = 150; sw = Math.max(50, Math.min(4000, sw));
+      var msgs = all.slice(-40).map(function (m) { return { t: m.t === 'u' ? 'u' : 'c', text: m.text }; });
+      var txt = msgs.map(function (m) { return (m.t === 'u' ? '你：' : rn + '：') + String(m.text || '').trim(); }).join('\n');
+      var fallback = function () { return ofLocalSummary(msgs, sw, rn); };
+      var work;
+      if (!window.CharAPI || !window.CharAPI.ready()) work = Promise.resolve(fallback());
+      else work = ofCallAPI([{ role: 'system', content: ofArchiveSystem(cfg, sw) }, { role: 'user', content: '需要归档的聊天记录：\n\n' + txt }]).catch(function () { return fallback(); });
+      work.then(function (t) {
+        var clean = ofCleanSummary(t || fallback());
+        if (!clean) clean = fallback();
+        var d = ofMemDate(Date.now());
+        ofArchiveAdd(rn, { id: 'cm' + Date.now(), text: '【聊天记忆 · ' + d + '】\n' + clean, ts: Date.now(), source: 'chat' });
+        ofMemNotice = { text: '已总结并存入记忆', err: false };
+        ofMemRender(true);
+        try { if (window.__chatRerender) window.__chatRerender(); } catch (e) {}
+      }).catch(function () {
+        sumBtn.disabled = false;
+        if (status) { status.className = 'of-mem-status err'; status.textContent = '总结失败，请稍后再试。'; }
+      });
+    });
+    var manualSave = document.getElementById('ofMemManualSave');
+    if (manualSave) manualSave.addEventListener('click', function () {
+      var ta = document.getElementById('ofMemManual');
+      var v = ta ? String(ta.value || '').trim() : '';
+      if (!v) { try { toast('先写点要保存的记忆'); } catch (e) {} return; }
+      var d = ofMemDate(Date.now());
+      ofArchiveAdd(rn, { id: 'mm' + Date.now(), text: '【手动记忆 · ' + d + '】\n' + v, ts: Date.now(), source: 'manual' });
+      ofMemNotice = null;
+      ofMemRender(true);
+      try { toast('已保存为记忆'); } catch (e2) {}
+    });
+    var saves = wrap.querySelectorAll('[data-memsave]');
+    for (var si = 0; si < saves.length; si++) (function (btn) {
+      btn.addEventListener('click', function () {
+        var i = parseInt(btn.getAttribute('data-memsave'), 10);
+        var ta = wrap.querySelector('[data-memta="' + i + '"]');
+        var arr2 = ofArchiveLoad(rn);
+        if (!arr2[i] || !ta) return;
+        var v = String(ta.value || '').trim();
+        if (!v) { try { toast('记忆内容不能为空'); } catch (e) {} return; }
+        arr2[i].text = v; ofArchiveSaveAll(rn, arr2);
+        try { toast('已保存修改'); } catch (e2) {}
+      });
+    })(saves[si]);
+    var dels = wrap.querySelectorAll('[data-memdel]');
+    for (var di = 0; di < dels.length; di++) (function (btn) {
+      btn.addEventListener('click', function () {
+        var i = parseInt(btn.getAttribute('data-memdel'), 10);
+        ofConfirmAsk('删除记忆', '删除后不可恢复，确定删除这条记忆吗？', '删除', function () {
+          var arr3 = ofArchiveLoad(rn);
+          if (!arr3[i]) return;
+          arr3.splice(i, 1); ofArchiveSaveAll(rn, arr3);
+          ofMemNotice = null;
+          ofMemRender(true);
+          try { toast('已删除这条记忆'); } catch (e) {}
+        });
+      });
+    })(dels[di]);
   }
 
   /* ---- 事件绑定 ---- */
@@ -15300,24 +15446,24 @@ You are a professional fiction writer and actor. You are currently playing a cha
     ofCloseSheet();
     if (ofSub) ofSub.classList.remove('open');
     ofTab = 'grid';
-    ofRender();
     if (ofScroll) ofScroll.scrollTop = 0;
     offlinePage.classList.add('open');
+    ofSetView('profile');
+    if (ofScroll) ofScroll.scrollTop = 0;
   }
   function closeOffline() {
     ofCloseSheet();
     if (ofSub) ofSub.classList.remove('open');
-    ofChatClose();
-    if (offlinePage) offlinePage.classList.remove('open');
-    if (ofSetupPage) ofSetupPage.classList.remove('open');
     var confirmEl = document.getElementById('ofConfirm'); if (confirmEl) confirmEl.classList.remove('on');
+    if (offlinePage) offlinePage.classList.remove('open');
+    ofSetView('profile');
   }
   var sOfflineRow = document.getElementById('sOfflineRow');
-  if (sOfflineRow) sOfflineRow.addEventListener('click', function () { ofOpenSetup(); });
+  if (sOfflineRow) sOfflineRow.addEventListener('click', function () { ofOpenSetup('profile'); });
   var sMemRow = document.getElementById('sMemRow');
   if (sMemRow) sMemRow.addEventListener('click', function () {
     if (!curName) curName = (typeof window.__curRoom === 'string' ? window.__curRoom : '') || curName;
-    ofOpenMemoryArchive();
+    ofOpenMemoryArchive('profile');
   });
 
   /* 设定页 */
@@ -15331,6 +15477,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
   });
   var ofSetupEnterBtn = document.getElementById('ofSetupEnter');
   if (ofSetupEnterBtn) ofSetupEnterBtn.addEventListener('click', function () { ofSetupEnter(); });
+  var ofMemBackBtn = document.getElementById('ofMemBack');
+  if (ofMemBackBtn) ofMemBackBtn.addEventListener('click', function () {
+    ofSetView(ofMemFrom === 'setup' ? 'setup' : (ofMemFrom === 'stage' ? 'stage' : 'profile'));
+  });
 
   /* 个人主页（原 X 风格页） */
   var ofBack = document.getElementById('ofBack');
@@ -15361,6 +15511,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var ofTabsEl = document.getElementById('ofTabs');
   if (ofTabsEl) ofTabsEl.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('.of-tab') : null; if (!t) return;
+    if (ofView !== 'profile') { ofSetView('profile'); if (ofScroll) ofScroll.scrollTop = 0; }
     ofSetTab(t.getAttribute('data-tab'));
   });
   var ofHlsEl = document.getElementById('ofHls');
@@ -15372,10 +15523,23 @@ You are a professional fiction writer and actor. You are currently playing a cha
   });
   var ofChatFab = document.getElementById('ofChatFab');
   if (ofChatFab) ofChatFab.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofProfileEnterStage(); });
+  var ofOhSet = document.getElementById('ofOhSet');
+  if (ofOhSet) ofOhSet.addEventListener('click', function () { ofOpenSetup('profile'); });
+  var ofOhMem = document.getElementById('ofOhMem');
+  if (ofOhMem) ofOhMem.addEventListener('click', function () { ofOpenMemoryArchive('profile'); });
 
   /* 舞台 */
   var ofChatBackBtn = document.getElementById('ofChatBack');
   if (ofChatBackBtn) ofChatBackBtn.addEventListener('click', function () { ofStageBack(); });
+  var ofChatSetBtn = document.getElementById('ofChatSet');
+  if (ofChatSetBtn) ofChatSetBtn.addEventListener('click', function () {
+    if (ofStageBusy) { try { toast('等 TA 写完再修改设定'); } catch (e) {} return; }
+    ofOpenSetup('stage');
+  });
+  var ofChatMemBtn = document.getElementById('ofChatMem');
+  if (ofChatMemBtn) ofChatMemBtn.addEventListener('click', function () {
+    ofOpenMemoryArchive('stage');
+  });
   var ofChatEndBtn = document.getElementById('ofChatEnd');
   if (ofChatEndBtn) ofChatEndBtn.addEventListener('click', function () {
     if (ofStageBusy) return;
@@ -15458,15 +15622,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (confirmEl && confirmEl.classList.contains('on')) { ofConfirmClose(); return; }
     if (ofSheet && ofSheet.classList.contains('on')) { ofCloseSheet(); return; }
     if (ofSub && ofSub.classList.contains('open')) { ofSubClose(); return; }
-    var chatEl = document.getElementById('ofChatPage');
-    if (chatEl && chatEl.classList.contains('open')) { ofStageBack(); return; }
-    if (offlinePage && offlinePage.classList.contains('open')) { ofCloseProfile(); return; }
-    if (ofSetupPage && ofSetupPage.classList.contains('open')) { ofSetupBack(); return; }
+    if (offlinePage && offlinePage.classList.contains('open')) {
+      if (ofView === 'memory') { ofSetView(ofMemFrom === 'setup' ? 'setup' : (ofMemFrom === 'stage' ? 'stage' : 'profile')); return; }
+      if (ofView === 'setup') { ofSetupBack(); return; }
+      if (ofView === 'stage') { ofStageBack(); return; }
+      ofCloseProfile(); return;
+    }
   });
 
   window.__openOffline = openOffline;
   window.__openOfflineSetup = ofOpenSetup;
   window.__closeOffline = closeOffline;
+  window.__ofSetView = ofSetView;
+  window.__ofRefreshHome = ofRefreshHome;
   window.__ofState = ofLoad;
   window.__ofChatOpen = ofChatOpen;
   window.__ofChatClose = ofChatClose;
