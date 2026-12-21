@@ -6073,6 +6073,23 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .st-tool-ic svg{width:calc(var(--s) * 16);height:calc(var(--s) * 16)}
 .st-tools .dp-row{gap:calc(var(--s) * 8)}
 .st-tools .dp-k{font-weight:500}
+.st-tools .dp-row.danger .dp-k{color:#e5484d}
+.st-tools .dp-row.danger .dp-v{color:#e88a8f}
+.st-tools .dp-row.danger .st-tool-ic{background:#fff1f0;color:#e5484d}
+.call-pop{position:absolute;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(10,12,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.call-pop.on{display:flex;animation:callFade .18s ease}
+@keyframes callFade{from{opacity:0}to{opacity:1}}
+.call-pop-card{position:relative;width:100%;height:91%;display:flex;flex-direction:column;background:#121516;border-radius:28px 28px 0 0;overflow:hidden;box-shadow:0 -18px 50px rgba(0,0,0,.45);transform:translateY(100%);animation:callUp .32s cubic-bezier(.22,.72,.25,1) forwards}
+@keyframes callUp{to{transform:translateY(0)}}
+.call-pop-grab{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);z-index:2}
+.call-pop-card .life-call{flex:1;min-height:0;padding:calc(env(safe-area-inset-top,0px) + 26px) 24px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.call-pop-card .life-call-av{width:86px;height:86px;font-size:34px;margin-top:20px}
+.call-pop-card .life-call-name{font-size:23px;margin-top:16px}
+.call-pop-card .life-call-status{margin-top:14px}
+.call-pop-card .life-call-mid{padding:12px 0}
+.call-pop-card .life-call-acts{gap:40px}
+.call-pop-card .life-call-mini .cc{width:60px;height:60px}
+.call-pop-card .life-call-hang{width:68px;height:68px}
 </style>
 <style id="food-css">
 .av-food{background:#fff3cc;color:#c98a00}
@@ -7736,10 +7753,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         <span class="api-title">空间与工具</span>
       </div>
 
-      <div class="dp-sec">本地存储</div>
+      <div class="dp-sec">整个小手机 · 本地存储</div>
       <div class="st-hero">
         <div class="st-hero-top"><b id="stTotal">0 KB</b><span>已用空间</span></div>
-        <div class="st-hero-sub">数据只保存在这台设备的浏览器里</div>
+        <div class="st-hero-sub">整个 HTML 的所有数据都只保存在这台设备的浏览器里</div>
         <div class="st-bar" id="stBar"><i style="background:#7d98ff" data-st="chat"></i><i style="background:#ffcf4a" data-st="food"></i><i style="background:#74c69d" data-st="life"></i><i style="background:#d3d6dc" data-st="other"></i></div>
         <div class="st-break">
           <span><em style="background:#7d98ff"></em>聊天 <b id="stChat">0 KB</b></span>
@@ -7749,38 +7766,32 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         </div>
       </div>
 
-      <div class="dp-sec">快捷工具</div>
+      <div class="dp-sec">整个小手机 · 数据管理</div>
       <div class="dp-card st-tools">
-        <div class="dp-row tap" id="toolClearCatalog">
+        <div class="dp-row tap" id="toolExport">
+          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11.2l4 4 4-4"/><path d="M5 19.5h14"/></svg></span>
+          <span class="dp-k">导出全部数据</span>
+          <span class="dp-v" id="toolExportSize">—</span>
+          <i class="dp-chev"></i>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row tap" id="toolImport">
+          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4.5M8 8.3l4-4 4 4"/><path d="M5 19.5h14"/></svg></span>
+          <span class="dp-k">导入全部数据</span>
+          <span class="dp-v">选择备份文件</span>
+          <i class="dp-chev"></i>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row tap danger" id="toolResetAll">
           <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 7.5h13M9.5 7.5V5.4h5v2.1M7 7.5l.8 11.1h8.4L17 7.5"/><path d="M10.2 11v4.4M13.8 11v4.4"/></svg></span>
-          <span class="dp-k">清理菜谱缓存</span>
-          <span class="dp-v" id="toolCatalogSize">—</span>
-          <i class="dp-chev"></i>
-        </div>
-        <div class="dp-line"></div>
-        <div class="dp-row tap" id="toolClearHist">
-          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.8"/><path d="M12 7.8v4.5l3 1.8"/></svg></span>
-          <span class="dp-k">清空外卖搜索记录</span>
-          <span class="dp-v" id="toolHistCount">0 条</span>
-          <i class="dp-chev"></i>
-        </div>
-        <div class="dp-line"></div>
-        <div class="dp-row tap" id="toolResetPlace">
-          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s6-5.6 6-10.4A6 6 0 0 0 6 10.1c0 4.8 6 10.4 6 10.4z"/><circle cx="12" cy="10" r="2.1"/></svg></span>
-          <span class="dp-k">重置外卖配送位置</span>
-          <span class="dp-v" id="toolPlaceVal">当前位置</span>
-          <i class="dp-chev"></i>
-        </div>
-        <div class="dp-line"></div>
-        <div class="dp-row tap" id="toolResetHome">
-          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.4" height="6.4" rx="1.8"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.8"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.8"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.8"/></svg></span>
-          <span class="dp-k">恢复默认桌面布局</span>
-          <span class="dp-v">立即还原</span>
+          <span class="dp-k">重置整个小手机</span>
+          <span class="dp-v">清空所有数据</span>
           <i class="dp-chev"></i>
         </div>
       </div>
 
-      <div class="dp-note">只清理缓存与快捷设置，不会删除聊天记录、相册、订单或角色资料。</div>
+      <div class="dp-note">这里作用于整个 HTML 小手机，不是单独某个 App。导出备份不包含 API 密钥；导入或重置会覆盖现有数据，建议先导出备份。</div>
+      <input type="file" id="toolImportFile" accept="application/json,.json" style="display:none">
       <div class="toast" id="toolsToast"></div>
     </div>
 
@@ -8034,6 +8045,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     <div id="foodTabHost"></div>
     <div class="food-sheet-mask" id="foodSheetMask"></div>
     <div class="food-sheet" id="foodSheet"></div>
+    <div class="call-pop" id="callPop"></div>
   </div>
 
   <!-- ================= 美化 ================= -->
@@ -20666,6 +20678,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var tabHost = document.getElementById('foodTabHost');
   var mask = document.getElementById('foodSheetMask');
   var sheet = document.getElementById('foodSheet');
+  var callPop = document.getElementById('callPop');
   if(!app || !view) return;
   var K = 'food.v1.';
   var $ = function(s,r){ return (r||document).querySelector(s); };
@@ -20861,6 +20874,83 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function favs(){ var a = load('favs', []); return Array.isArray(a) ? a : []; }
   function toggleFav(id){ var a = favs(); var i = a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id); save('favs', a); }
   function searches(){ var a = load('searches', []); return Array.isArray(a) ? a : []; }
+  /* ===== 致电商家：直接覆盖在当前页上的通话弹窗 ===== */
+  var cpop = { data:null, timer:null, connT:null };
+  function cpopFmt(sec){
+    sec = Math.max(0, Math.floor(sec || 0));
+    return two(Math.floor(sec / 60)) + ':' + two(sec % 60);
+  }
+  function cpopClear(){
+    if(cpop.timer){ clearInterval(cpop.timer); cpop.timer = null; }
+    if(cpop.connT){ clearTimeout(cpop.connT); cpop.connT = null; }
+  }
+  function cpopRender(){
+    if(!callPop || !cpop.data) return;
+    var c = cpop.data, connected = c.status === 'connected';
+    var statusTxt = connected ? ('通话中 ' + cpopFmt(Math.floor((Date.now() - c.connectedAt) / 1000))) : '正在呼叫…';
+    var initial = String(c.name || '商').slice(0, 1);
+    callPop.innerHTML = '<div class="call-pop-card"><span class="call-pop-grab"></span>'+
+      '<div class="life-call">'+
+        '<div class="life-call-top">'+
+          '<span class="life-call-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.1 4.6l2.2-.6 1.5 3.5-1.6 1.4a11.4 11.4 0 0 0 5.9 5.9l1.4-1.6 3.5 1.5-.6 2.2a1.8 1.8 0 0 1-2 1.3C10.3 17.3 6.7 13.7 5.8 6.6a1.8 1.8 0 0 1 1.3-2z"/></svg>'+esc(c.from)+'</span>'+
+          '<div class="life-call-av">'+esc(initial)+'</div>'+
+          '<div class="life-call-name">'+esc(c.name)+'</div>'+
+          '<div class="life-call-num">'+esc(c.num)+'</div>'+
+          '<div class="life-call-status" id="callPopStatus"><span class="life-call-dot"></span><span id="callPopStatusTx">'+statusTxt+'</span></div>'+
+        '</div>'+
+        '<div class="life-call-mid"><div class="life-call-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/></svg><span>'+(connected ? '通话已接通，请说明您的问题' : '正在通过通话 App 呼叫商家')+'<br>挂断后会自动记入通话 App 的「通话」记录</span></div></div>'+
+        '<div class="life-call-acts">'+
+          '<div class="life-call-mini'+(c.muted?' on':'')+'" data-callptoggle="muted"><span class="cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4v3.1M8.8 20.5h6.4"/></svg></span><span>静音</span></div>'+
+          '<div class="life-call-hang" id="callPopHang"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.51-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></div>'+
+          '<div class="life-call-mini'+(c.speaker?' on':'')+'" data-callptoggle="speaker"><span class="cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/><path d="M15.3 9a4.2 4.2 0 0 1 0 6M17.9 6.5a7.8 7.8 0 0 1 0 11"/></svg></span><span>免提</span></div>'+
+        '</div>'+
+      '</div></div>';
+    var hg = callPop.querySelector('#callPopHang');
+    if(hg) hg.onclick = cpopHangup;
+    callPop.querySelectorAll('[data-callptoggle]').forEach(function(el){
+      el.onclick = function(){
+        if(!cpop.data) return;
+        var k = el.getAttribute('data-callptoggle');
+        cpop.data[k] = !cpop.data[k];
+        el.classList.toggle('on', !!cpop.data[k]);
+      };
+    });
+  }
+  function cpopOpen(info){
+    if(!callPop) return;
+    cpopClear();
+    cpop.data = {name:info.name || '商家', num:info.num || '', from:info.from || '商家专线', status:'calling', ts:Date.now(), connectedAt:0, muted:false, speaker:false};
+    callPop.classList.add('on');
+    cpopRender();
+    cpop.connT = setTimeout(function(){
+      if(!cpop.data || cpop.data.status !== 'calling') return;
+      cpop.data.status = 'connected'; cpop.data.connectedAt = Date.now(); cpopRender();
+    }, 1500);
+    cpop.timer = setInterval(function(){
+      if(!cpop.data) return;
+      var tx = document.getElementById('callPopStatusTx');
+      if(tx) tx.textContent = cpop.data.status === 'connected' ? ('通话中 ' + cpopFmt(Math.floor((Date.now() - cpop.data.connectedAt) / 1000))) : '正在呼叫…';
+    }, 1000);
+  }
+  function cpopSilentClose(){
+    cpopClear();
+    if(callPop){ callPop.classList.remove('on'); callPop.innerHTML = ''; }
+    cpop.data = null;
+  }
+  function cpopHangup(){
+    if(!cpop.data) return;
+    cpopClear();
+    var c = cpop.data, end = Date.now();
+    var dur = c.status === 'connected' ? Math.max(1, Math.round((end - c.connectedAt) / 1000)) : 0;
+    var calls = [];
+    try { calls = JSON.parse(localStorage.getItem('life.v2.calls') || '[]'); if(!Array.isArray(calls)) calls = []; } catch(e){ calls = []; }
+    calls.unshift({id:'c' + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36), name:c.name, num:c.num, type:'out', ts:c.ts, dur: dur ? cpopFmt(dur) : ''});
+    try { localStorage.setItem('life.v2.calls', JSON.stringify(calls)); } catch(e){}
+    if(callPop){ callPop.classList.remove('on'); callPop.innerHTML = ''; }
+    cpop.data = null;
+    toast(dur ? ('通话结束 · ' + cpopFmt(dur)) : '已取消呼叫');
+  }
+
   function storePhone(st){
     var sid = String((st && st.id) || 'store'), h = 0;
     for(var i=0;i<sid.length;i++) h = (h * 31 + sid.charCodeAt(i)) >>> 0;
@@ -21132,7 +21222,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     F.back = (F.backStack && F.backStack.length) ? F.backStack.pop() : ((b === 'store') ? 'home' : null);
     renderFood(); view.scrollTop = 0;
   }
-  function closeFood(){ if(F._mapTimer){ clearInterval(F._mapTimer); F._mapTimer = null; } F.chatReturn = null; F.backStack = []; try { localStorage.removeItem(K + 'chatReturn'); } catch(e) {} app.classList.remove('open'); closeSheet(); updateFoodPreview(); }
+  function closeFood(){ if(F._mapTimer){ clearInterval(F._mapTimer); F._mapTimer = null; } cpopSilentClose(); F.chatReturn = null; F.backStack = []; try { localStorage.removeItem(K + 'chatReturn'); } catch(e) {} app.classList.remove('open'); closeSheet(); updateFoodPreview(); }
 
   function headHtml(){
     var v = F.view;
@@ -21794,7 +21884,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         var amt = sh.amount || 5;
         th += '<div class="fs-body"><div class="fd-tip-hero"><div class="fd-tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.1S4.7 15.7 4.7 10.1A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.3 2.7c0 5.6-7.3 10-7.3 10z"/></svg></div><b>给骑手一点心意</b><span>风雨无阻把餐送到，打赏会直接记在本单骑手名下</span></div>'+
           '<div class="fd-tip-lb">选择打赏金额</div><div class="fd-tip-opts">'+[2,5,10,20].map(function(v){ return '<span class="fd-tip-opt'+(amt===v?' on':'')+'" data-tip-amt="'+v+'">¥'+v+'</span>'; }).join('')+'</div>'+
-          '<div class="fd-as-tip" style="text-align:center">打赏为本地演示记录，不会产生真实扣款。</div></div>'+
+          '</div>'+
           '<div class="fs-foot"><button class="fd-btn" id="fdTipSubmit">打赏骑手 ¥'+amt+'</button></div>';
       }
       sheet.innerHTML = th; bindSheet(); return;
@@ -22229,12 +22319,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       for(var i=0;i<os.length;i++) if(os[i].id === F.orderId) o = os[i];
       if(!o) return;
       var st = storeMeta(o.storeId) || {id:o.storeId, name:o.storeName};
-      var num = storePhone(st);
-      if(F._mapTimer){ clearInterval(F._mapTimer); F._mapTimer = null; }
-      app.classList.remove('open'); closeSheet(); updateFoodPreview();
-      if(typeof window.__phoneOutgoingCall === 'function'){
-        window.__phoneOutgoingCall({name:o.storeName, num:num, from:'美团外卖 · 商家专线'});
-      } else { toast('通话 App 暂不可用'); app.classList.add('open'); }
+      cpopOpen({name:o.storeName, num:storePhone(st), from:'美团外卖 · 商家专线'});
     };
     // 评价订单
     var orv = view.querySelector('#fdOpenReview');
@@ -22406,6 +22491,18 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(/^life\.|^x\.|^xdm\.|^voom\./.test(k)) return 'life';
     return 'other';
   }
+  function backupKeys(){
+    var out = [];
+    try {
+      for(var i=0; i<localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(!k) continue;
+        if(k === 'api.cfg' || k === 'api.presets') continue; // 不导出 API 密钥
+        out.push(k);
+      }
+    } catch(e){}
+    return out;
+  }
   function refresh(){
     var totals = {chat:0, food:0, life:0, other:0}, total = 0;
     try {
@@ -22420,38 +22517,66 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var bar = document.querySelector('#stBar i[data-st="'+k+'"]');
       if(bar) bar.style.width = total > 0 ? Math.max(totals[k] > 0 ? 2 : 0, totals[k] / total * 100).toFixed(1) + '%' : '0%';
     });
-    var cat = null; try { cat = localStorage.getItem('food.v1.catalog2'); } catch(e){}
-    var cs = document.getElementById('toolCatalogSize'); if(cs) cs.textContent = cat ? fmt((cat.length + 12) * 2) : '已为空';
-    var hs = []; try { hs = JSON.parse(localStorage.getItem('food.v1.searches') || '[]'); } catch(e){ hs = []; }
-    var hc = document.getElementById('toolHistCount'); if(hc) hc.textContent = (Array.isArray(hs) ? hs.length : 0) + ' 条';
-    var pv = ''; try { pv = localStorage.getItem('food.v1.place') || ''; } catch(e){}
-    var pe = document.getElementById('toolPlaceVal'); if(pe) pe.textContent = pv || '当前位置';
+    var es = document.getElementById('toolExportSize'); if(es) es.textContent = fmt(total) + ' JSON';
   }
   function openTools(){ page.classList.add('open'); refresh(); }
   if(row) row.addEventListener('click', openTools);
   if(back) back.addEventListener('click', function(){ page.classList.remove('open'); });
 
-  var cc = document.getElementById('toolClearCatalog');
-  if(cc) cc.addEventListener('click', function(){
-    var had = false; try { had = !!localStorage.getItem('food.v1.catalog2'); localStorage.removeItem('food.v1.catalog2'); } catch(e){}
-    refresh(); toast(had ? '菜谱缓存已清理' : '菜谱缓存已经是空的');
+  // 导出全部数据
+  var ex = document.getElementById('toolExport');
+  if(ex) ex.addEventListener('click', function(){
+    var data = {}, keys = backupKeys();
+    keys.forEach(function(k){ try { data[k] = localStorage.getItem(k); } catch(e){} });
+    var payload = {app:'ai-phone-html', version:1, exportedAt:new Date().toISOString(), note:'不包含 API 密钥', data:data};
+    var d = new Date(), p2 = function(n){ return n<10 ? '0'+n : ''+n; };
+    var fn = 'ai-phone-backup-' + d.getFullYear() + p2(d.getMonth()+1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json';
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = fn; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){} }, 800);
+      toast('已导出 ' + keys.length + ' 项数据');
+    } catch(e){ toast('导出失败，请重试'); }
   });
-  var ch = document.getElementById('toolClearHist');
-  if(ch) ch.addEventListener('click', function(){
-    var n = 0; try { var a = JSON.parse(localStorage.getItem('food.v1.searches') || '[]'); n = Array.isArray(a) ? a.length : 0; localStorage.removeItem('food.v1.searches'); } catch(e){}
-    refresh(); toast(n ? '已清空 ' + n + ' 条外卖搜索记录' : '还没有外卖搜索记录');
-  });
-  var rp = document.getElementById('toolResetPlace');
-  if(rp) rp.addEventListener('click', function(){
-    var had = false; try { had = !!localStorage.getItem('food.v1.place'); localStorage.removeItem('food.v1.place'); } catch(e){}
-    refresh(); toast(had ? '已重置为当前位置' : '当前已经是默认位置');
-  });
-  var rh = document.getElementById('toolResetHome');
-  if(rh) rh.addEventListener('click', function(){
-    if(!window.confirm('恢复默认桌面布局？当前桌面上的图标位置会被重置。')) return;
-    try { if(window.__homeLayoutReset) window.__homeLayoutReset(); else localStorage.removeItem('home.layout'); } catch(e){}
-    toast('已恢复默认桌面布局，即将刷新');
-    setTimeout(function(){ try { location.reload(); } catch(e){} }, 550);
+
+  // 导入全部数据
+  var im = document.getElementById('toolImport');
+  var imFile = document.getElementById('toolImportFile');
+  if(im && imFile){
+    im.addEventListener('click', function(){ imFile.click(); });
+    imFile.addEventListener('change', function(){
+      var f = imFile.files && imFile.files[0];
+      imFile.value = '';
+      if(!f) return;
+      var fr = new FileReader();
+      fr.onload = function(){
+        try {
+          var obj = JSON.parse(String(fr.result || ''));
+          var data = (obj && typeof obj === 'object' && obj.data && typeof obj.data === 'object') ? obj.data : obj;
+          if(!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('bad');
+          var keys = Object.keys(data).filter(function(k){ return typeof data[k] === 'string' && k !== 'api.cfg' && k !== 'api.presets'; });
+          if(!keys.length) throw new Error('empty');
+          if(!window.confirm('导入后将覆盖当前小手机的全部数据（不包含 API 设置），确定继续吗？')) return;
+          try { localStorage.clear(); } catch(e){}
+          keys.forEach(function(k){ try { localStorage.setItem(k, data[k]); } catch(e){} });
+          toast('导入完成，即将刷新');
+          setTimeout(function(){ try { location.reload(); } catch(e){} }, 600);
+        } catch(e){ toast('导入失败：文件不是有效的备份'); }
+      };
+      fr.readAsText(f);
+    });
+  }
+
+  // 重置整个小手机
+  var ra = document.getElementById('toolResetAll');
+  if(ra) ra.addEventListener('click', function(){
+    if(!window.confirm('确定清空整个小手机的全部本地数据吗？聊天、相册、外卖、角色都会重置。')) return;
+    if(!window.confirm('此操作不可恢复，建议先导出备份。仍要继续吗？')) return;
+    try { localStorage.clear(); } catch(e){}
+    toast('已清空全部数据，即将刷新');
+    setTimeout(function(){ try { location.reload(); } catch(e){} }, 600);
   });
 })();
 </script>
