@@ -7192,6 +7192,41 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .of-inline-composer .of-chat-send:disabled,.of-inline-composer .of-chat-ta:disabled{opacity:.5}
   .of-sh-row.of-sh-danger span,.of-sh-row.of-sh-danger svg{color:#e0245e}
 
+
+  /* ================= 线下 v2.9：紧凑主页头部与输入栏，释放对话空间 ================= */
+  #offlinePage > .of-head{height:calc(env(safe-area-inset-top, 0px) + 46px);padding:calc(env(safe-area-inset-top, 0px) + 4px) 14px 0 16px}
+  .of-handle{font-size:19px}
+  #offlinePage > .of-scroll{padding-top:calc(env(safe-area-inset-top, 0px) + 46px);padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px))}
+  .of-inview{top:calc(env(safe-area-inset-top, 0px) + 46px)}
+  .of-top{padding:6px 16px 0}
+  .of-av{width:72px;height:72px;border-width:2.5px;padding:2.5px}
+  .of-stats{margin-left:10px}
+  .of-stat b{font-size:16.5px}
+  .of-stat span{font-size:12.5px;margin-top:1px}
+  .of-name{margin-top:7px}
+  .of-name b,.of-name span{font-size:15px}
+  .of-bio{margin-top:4px;font-size:13.5px;line-height:1.48}
+  .of-links{margin-top:4px;gap:0}
+  .of-link{font-size:14px;line-height:1.25}
+  .of-link-web svg{width:15px;height:15px}
+  .of-hls{margin-top:9px;gap:8px}
+  .of-hl{width:54px}
+  .of-hl-plus,.of-hl-av{width:54px;height:54px}
+  .of-hl-plus{border-width:1.4px}
+  .of-hl-plus svg{width:22px;height:22px}
+  .of-hl-av{border-width:1.8px;padding:2px}
+  .of-hl span{margin-top:3px;font-size:12.5px;max-width:64px}
+  .of-offline-stream{margin-top:9px;min-height:190px}
+  #ofScroll .of-chat-body{min-height:190px;padding:2px 16px 8px}
+  #ofScroll .of-stage-empty{padding:34px 24px 34px}
+  #ofScroll .of-stage-empty:before{margin-bottom:10px}
+  .of-inline-composer{padding:6px 10px 7px!important}
+  .of-inline-composer .of-chat-ta{min-height:40px;max-height:92px;padding:8px 11px;font-size:14px;line-height:1.45;border-radius:15px}
+  .of-inline-composer .of-chat-actions{margin-top:5px;gap:7px}
+  .of-inline-composer .of-chat-send{height:34px;padding:0 16px;font-size:13px}
+  .of-inline-composer .of-chat-reply{height:34px;padding:0 15px 0 8px;font-size:13px;gap:5px}
+  .of-inline-composer .of-reply-av{width:24px;height:24px}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -7833,7 +7868,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
     <!-- 线下输入：固定在主页底部、底栏上方 -->
       <div class="of-chat-inputwrap of-inline-composer" id="ofInlineComposer">
-        <textarea class="of-chat-ta" id="ofChatInput" rows="2" maxlength="6000" placeholder="写下你的动作或对白…"></textarea>
+        <textarea class="of-chat-ta" id="ofChatInput" rows="1" maxlength="6000" placeholder="写下你的动作或对白…"></textarea>
         <div class="of-chat-actions">
           <button class="of-chat-send" id="ofChatSend" type="button">发送</button>
           <button class="of-chat-reply" id="ofChatReply" type="button"><span class="of-reply-av" id="ofReplyAv"></span><span>回复</span></button>
@@ -8604,6 +8639,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.9</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">压缩个人主页头部：顶栏、头像、简介、链接与精选的间距和尺寸收紧，减少占用高度</div>
+            <div class="log-li">压缩底部线下输入栏：输入框与发送/回复按钮更紧凑，为中间对话区留出更多空间</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.8</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">点击聊天详情「线下」后直接出现 X 风格个人主页，不再出现独立的线下舞台页</div>
