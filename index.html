@@ -6685,6 +6685,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .couple-wrapper{display:flex!important;justify-content:flex-end;align-items:flex-start;padding:calc(var(--s) * 4) calc(var(--s) * 8) calc(var(--s) * 4) calc(var(--s) * 48)!important;background:transparent!important;margin:0!important}
   #chatRoom #crBody .message-wrapper.couple-wrapper{margin:calc(var(--s) * 5) 0!important;padding:0 50px 0 calc(var(--s) * 34)!important;display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:flex-start!important;background:transparent!important}
   #chatRoom #crBody .message-wrapper.couple-wrapper + .message-wrapper.couple-wrapper{margin-top:calc(var(--s) * 5)!important}
+  #chatRoom #crBody .couple-wrapper > .ksel-dot{position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;z-index:3;pointer-events:none}
+  #chatRoom #crBody .couple-wrapper.ksel .cpl-card{box-shadow:0 2px 8px rgba(30,30,45,.055),0 1px 2px rgba(30,30,45,.035)}
   .couple-wrapper .cpl-card{
     --accent:#b85a6d;--soft:#f9ecf0;--line:#eee3e7;--tint:#fffdfd;
     position:relative;width:min(88%,calc(var(--s) * 268));max-width:calc(var(--s) * 268);cursor:default;
@@ -8011,6 +8013,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
             <div class="log-li">重做聊天内情侣互动卡片 UI：改为轻量的白底圆角小组件，六种互动各自配独立线性图标与低饱和强调色，统一标题/时间/正文/底部操作层级与卡片间距</div>
             <div class="log-li">情侣互动卡片继续支持轻触打开内置互动、长按弹出「删除」并删除卡片</div>
             <div class="log-li">修正情侣互动卡片对齐：卡片改为靠右排列，右边缘与普通发送气泡对齐并预留头像列位置，不再居中偏左</div>
+            <div class="log-li">情侣互动卡片支持多选删除：长按卡片可选择「多选」，进入多选模式后点击卡片即可勾选，再与其他消息一起批量删除</div>
           </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">1.8</span><span class="log-d">2026-12-21</span></div>
@@ -10164,6 +10167,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           var wrap = document.createElement('div');
           wrap.className = 'message-wrapper sent couple-wrapper';
           wrap.setAttribute('data-i', String(idx));
+          if (selMode) {
+            wrap.classList.toggle('ksel', !!selSet[idx]);
+            wrap.addEventListener('click', function (ev) {
+              ev.preventDefault(); ev.stopPropagation();
+              toggleSel(idx);
+            }, true);
+          }
           var cpIcons = {
             phone:'<rect x="7" y="3" width="10" height="18" rx="2.3"/><path d="M10.4 17.5h3.2"/>',
             xmas:'<path d="M4 9.5h16V20H4z"/><path d="M12 9.5V20M4 9.5v-3h16v3"/><path d="M12 6.5C10.6 4 8.2 4.4 8.2 6.5M12 6.5c1.4-2.5 3.8-2.1 3.8 0"/>',
@@ -10178,11 +10188,17 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
             '<div class="cpl-body">' + String(cp.text || msg.text || '').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>') + '</div>' +
             '<div class="cpl-foot"><span>' + (openKind ? '轻触打开' : '情侣互动') + '</span>' + (openKind ? '<span class="cpl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>' : '<span class="cpl-sub">长按删除</span>') + '</div>' +
             '</div>';
-          if (openKind) {
+          if (openKind && !selMode) {
             wrap.querySelector('.cpl-card').addEventListener('click', function(){
               if (Date.now() < suppressClickUntil) return;
+              if (selMode) return;
               if (window.__coupleOpenHtml) window.__coupleOpenHtml(openKind);
             });
+          }
+          if (selMode) {
+            var csdot = document.createElement('span');
+            csdot.className = 'ksel-dot';
+            wrap.appendChild(csdot);
           }
           body.appendChild(wrap);
           body.scrollTop = body.scrollHeight;
@@ -10992,11 +11008,13 @@ You are a professional fiction writer and actor. You are currently playing a cha
       closeMenu();
       menuIdx = idx;
       var cm0 = curList()[idx];
-      var onlyDel = !!(cm0 && cm0.kind === 'couple');
+      var isCplMenu = !!(cm0 && cm0.kind === 'couple');
       kmGrid.querySelectorAll('.km-it').forEach(function(b){
-        b.style.display = (!onlyDel || b.getAttribute('data-k') === 'del') ? '' : 'none';
+        var bk = b.getAttribute('data-k');
+        b.style.display = (!isCplMenu || bk === 'del' || bk === 'multi') ? '' : 'none';
       });
-      kmGrid.style.gridTemplateColumns = onlyDel ? '1fr' : '';
+      kmGrid.style.gridTemplateColumns = isCplMenu ? 'repeat(2,1fr)' : '';
+      menuEl.style.width = isCplMenu ? '168px' : '';
       menuMask.classList.add('on');
       menuEl.classList.add('on');
       var r = row.getBoundingClientRect();
