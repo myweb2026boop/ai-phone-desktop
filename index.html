@@ -6563,6 +6563,45 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .cp-burst span.puff{color:#b9c0c8}
   @keyframes cpFloat{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0deg)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--sc)) rotate(var(--rot))}}
 </style>
+<style id="couple-cards-css">
+  .cp-switches{padding:calc(var(--s) * 4) calc(var(--s) * 14)}
+  .cp-sw-row{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--s) * 12);padding:calc(var(--s) * 10) 0;border-top:1px solid #fff0f3}
+  .cp-sw-row:first-child{border-top:none}
+  .cp-sw-tx{min-width:0}
+  .cp-sw-tx b{display:block;font-size:calc(var(--s) * 13.5);color:#3b2b30;font-weight:600;line-height:1.35}
+  .cp-sw-tx em{display:block;font-size:calc(var(--s) * 11);color:#a99097;font-style:normal;margin-top:calc(var(--s) * 2);line-height:1.35}
+  .cp-sw-row .dp-switch{flex:0 0 auto}
+  .cp-book-send{appearance:none;width:100%;margin-top:calc(var(--s) * 10);height:calc(var(--s) * 38);border:1px solid #ffd3dc;border-radius:calc(var(--s) * 12);background:#fff5f7;color:#d46178;font-family:inherit;font-size:calc(var(--s) * 12.5);font-weight:600;cursor:pointer}
+  .cp-book-send:active{transform:scale(.98)}
+  .cpl-row{display:flex;justify-content:flex-end;padding:calc(var(--s) * 5) calc(var(--s) * 8) calc(var(--s) * 5) calc(var(--s) * 34)}
+  .cpl-card{position:relative;width:min(86%,calc(var(--s) * 292));border-radius:calc(var(--s) * 17);padding:calc(var(--s) * 12) calc(var(--s) * 14) calc(var(--s) * 11);border:1px solid #ffdbe3;background:linear-gradient(145deg,#fff7f8,#ffe9ee);color:#3b2b30;box-shadow:0 3px 12px rgba(180,80,100,.08);overflow:hidden}
+  .cpl-card::after{content:"";position:absolute;right:calc(var(--s) * -14);top:calc(var(--s) * -14);width:calc(var(--s) * 62);height:calc(var(--s) * 62);border-radius:50%;background:rgba(255,120,145,.10);pointer-events:none}
+  .cpl-top{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--s) * 8);margin-bottom:calc(var(--s) * 7);position:relative;z-index:1}
+  .cpl-tag{font-size:calc(var(--s) * 10.5);font-weight:700;letter-spacing:.04em;color:#d34c69;display:inline-flex;align-items:center;gap:calc(var(--s) * 4)}
+  .cpl-tag svg{width:calc(var(--s) * 12);height:calc(var(--s) * 12);display:block}
+  .cpl-time{font-size:calc(var(--s) * 10);color:#c4a0a9;font-variant-numeric:tabular-nums}
+  .cpl-body{position:relative;z-index:1;font-size:calc(var(--s) * 13.5);line-height:1.65;font-weight:500;word-break:break-word}
+  .cpl-foot{position:relative;z-index:1;margin-top:calc(var(--s) * 9);padding-top:calc(var(--s) * 8);border-top:1px solid rgba(200,100,120,.14);display:flex;align-items:center;gap:calc(var(--s) * 5);font-size:calc(var(--s) * 10);color:#bd9aa3}
+  .cpl-foot svg{width:calc(var(--s) * 11);height:calc(var(--s) * 11);display:block}
+  .cpl-card.cpl-truth{background:linear-gradient(145deg,#fffdf7,#fff4df);border-color:#f1dfbd;box-shadow:0 3px 12px rgba(150,110,50,.08)}
+  .cpl-card.cpl-truth .cpl-tag{color:#b1792b}
+  .cpl-card.cpl-truth .cpl-time,.cpl-card.cpl-truth .cpl-foot{color:#b9a17a}
+  .cpl-card.cpl-truth .cpl-foot{border-top-color:rgba(160,120,50,.14)}
+  .cpl-card.cpl-task{background:linear-gradient(145deg,#fbf8f4,#f1eae2);border-color:#e7dacd;box-shadow:0 3px 12px rgba(130,100,70,.08)}
+  .cpl-card.cpl-task .cpl-tag{color:#9b6a4f}
+  .cpl-card.cpl-task .cpl-time,.cpl-card.cpl-task .cpl-foot{color:#ad9786}
+  .cpl-card.cpl-task .cpl-foot{border-top-color:rgba(130,100,70,.14)}
+  .cpl-card.cpl-spicy{background:linear-gradient(145deg,#2a161c,#3a1d26);border-color:#4a2530;color:#fff2f5;box-shadow:0 5px 16px rgba(50,15,25,.24)}
+  .cpl-card.cpl-spicy::after{background:rgba(255,110,140,.12)}
+  .cpl-card.cpl-spicy .cpl-tag{color:#ff8fa5}
+  .cpl-card.cpl-spicy .cpl-time{color:#a97f8a}
+  .cpl-card.cpl-spicy .cpl-foot{color:#a97f8a;border-top-color:rgba(255,150,170,.16)}
+  .cpl-card.cpl-book{background:linear-gradient(145deg,#fafbfc,#eef0f4);border-color:#dfe3ea;box-shadow:0 3px 12px rgba(70,80,100,.08)}
+  .cpl-card.cpl-book .cpl-tag{color:#5f6978}
+  .cpl-card.cpl-book .cpl-time,.cpl-card.cpl-book .cpl-foot{color:#98a0ad}
+  .cpl-card.cpl-book .cpl-foot{border-top-color:rgba(90,100,120,.14)}
+  .cpl-card.cpl-book .cpl-body{white-space:pre-line}
+</style>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -7070,30 +7109,46 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     <div class="cp-wrap">
       <div class="cp-hero">
         <div class="cp-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.7 3.2 10.9A4.9 4.9 0 0 1 12 7.2a4.9 4.9 0 0 1 8.8 3.7C19.2 15.7 12 20.2 12 20.2z"/><path d="M8.3 11.8c.6.8 1.4 1.2 2.3 1.2"/></svg></div>
-        <div class="cp-hero-tx"><div class="cp-hero-t" id="coupleHeroT">和 TA 的小互动</div><div class="cp-hero-s">点一下就发进聊天，看看 TA 怎么接招</div></div>
+        <div class="cp-hero-tx"><div class="cp-hero-t" id="coupleHeroT">和 TA 的私密互动</div><div class="cp-hero-s">点一下会生成一张内置互动卡片发进聊天，可单独关闭</div></div>
       </div>
 
-      <div class="cp-sec">贴贴一下</div>
-      <div class="cp-touch">
-        <button class="cp-tbtn" data-cp-text="（凑过去亲了你一口，还故意发出了声音）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.7 3.2 10.9A4.9 4.9 0 0 1 12 7.2a4.9 4.9 0 0 1 8.8 3.7C19.2 15.7 12 20.2 12 20.2z"/></svg></i><b>亲一口</b><em>啵的一声</em></button>
-        <button class="cp-tbtn" data-cp-text="（一把抱住你不撒手，脸在你颈窝蹭了蹭）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.2c0-2.1 1.8-3.4 3.8-3.4 1.4 0 2.4.6 3.7 1.7 1.3-1.1 2.3-1.7 3.7-1.7 2 0 3.8 1.3 3.8 3.4 0 3.1-3.3 6.1-7.5 8.4-4.2-2.3-7.5-5.3-7.5-8.4z"/><path d="M7 8.5 5 6.8M17 8.5l2-1.7"/></svg></i><b>抱一下</b><em>不撒手</em></button>
-        <button class="cp-tbtn" data-cp-text="（路过时顺手拍了你屁股一下，还一脸理直气壮）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 12.2V6.4a1.4 1.4 0 0 1 2.8 0v4.4"/><path d="M12 10.8V5.5a1.4 1.4 0 0 1 2.8 0v5.3"/><path d="M14.8 11V7.1a1.4 1.4 0 0 1 2.8 0v6.1c0 3.2-2.3 5.6-5.4 5.6h-.8c-2 0-3.4-.9-4.5-2.6l-2.6-4.1a1.4 1.4 0 0 1 2.2-1.7l1.7 1.8"/></svg></i><b>拍屁股</b><em>手欠一下</em></button>
-        <button class="cp-tbtn" data-cp-text="（把你堵在墙角，凑得很近：“今天怎么这么好看。”）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V4.5h9.5V20"/><path d="M15.5 9.5H19V20"/><path d="M3.5 20h17"/><circle cx="12.6" cy="12.5" r="1"/><path d="M8 7h3"/></svg></i><b>壁咚</b><em>不给跑</em></button>
-        <button class="cp-tbtn" data-cp-text="（偷偷在你旁边放了个屁，然后一脸无辜地看着你）" data-cp-burst="puff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h8.5a2.5 2.5 0 1 0-2.3-3.5"/><path d="M4 13h12.5a2.7 2.7 0 1 1-2.5 3.8"/><path d="M4 17.5h6"/></svg></i><b>放个屁</b><em>恶俗但有用</em></button>
-        <button class="cp-tbtn" data-cp-text="（突然凑过来闻了闻你身上：“说吧，今天背着我去哪了？”）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.3"/><path d="m15.8 15.8 4 4"/><path d="M8.6 11h4.8"/></svg></i><b>突然查岗</b><em>闻出端倪</em></button>
+      <div class="cp-sec">内置互动开关<span class="cp-gcount">不想要的可以直接关掉</span></div>
+      <div class="cp-card cp-switches">
+        <div class="cp-sw-row"><div class="cp-sw-tx"><b>贴贴 / 撩一下</b><em>低语、拥抱、沙发、冰脚偷袭</em></div><span class="dp-switch on" data-cpcfg="touch"><i></i></span></div>
+        <div class="cp-sw-row"><div class="cp-sw-tx"><b>走心问答</b><em>更私密一点的问题卡片</em></div><span class="dp-switch on" data-cpcfg="truth"><i></i></span></div>
+        <div class="cp-sw-row"><div class="cp-sw-tx"><b>虎狼之词</b><em>暧昧、占有欲、成年人的情话</em></div><span class="dp-switch on" data-cpcfg="spicy"><i></i></span></div>
+        <div class="cp-sw-row"><div class="cp-sw-tx"><b>情侣任务</b><em>可以让 TA 接招的小挑战</em></div><span class="dp-switch on" data-cpcfg="task"><i></i></span></div>
+        <div class="cp-sw-row"><div class="cp-sw-tx"><b>恋爱小账本</b><em>记下 TA 欠你的，也能甩给 TA 看</em></div><span class="dp-switch on" data-cpcfg="book"><i></i></span></div>
       </div>
 
-      <div class="cp-sec">真心话 · 虎狼之词</div>
-      <div class="cp-card cp-quiz">
-        <div class="cp-qtabs"><span class="on" data-cpq="truth">真心话</span><span data-cpq="spicy">虎狼之词</span><span data-cpq="task">情侣任务</span></div>
-        <div class="cp-qtext" id="cpqText">……</div>
-        <div class="cp-qacts"><button class="cp-btn ghost" id="cpqNext">换一题</button><button class="cp-btn primary" id="cpqSend">发给 TA</button></div>
+      <div id="cpSecTouch">
+        <div class="cp-sec">贴贴 / 撩一下</div>
+        <div class="cp-touch">
+          <button class="cp-tbtn" data-cp-b="耳边低语" data-cp-tag="贴贴 · 耳边低语" data-cp-text="（凑到你耳边，声音压得很低：“再装冷淡试试，今晚别想早睡。”）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5a3 3 0 0 1 3-3h2.2l2.5-2.2v15.4l-2.5-2.2H8a3 3 0 0 1-3-3z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.6a7.8 7.8 0 0 1 0 10.8"/></svg></i><b>耳边低语</b><em>今晚别想早睡</em></button>
+          <button class="cp-tbtn" data-cp-b="按在沙发" data-cp-tag="贴贴 · 按在沙发" data-cp-text="（把你按在沙发上亲了一会儿，松开时还意犹未尽地咬了下唇）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8.8A2.8 2.8 0 0 1 7.8 6h8.4A2.8 2.8 0 0 1 19 8.8V11"/><path d="M3.8 11.5a1.8 1.8 0 0 1 3.4-.7V13h9.6v-2.2a1.8 1.8 0 0 1 3.4.7v4.8a2 2 0 0 1-2 2H5.8a2 2 0 0 1-2-2z"/></svg></i><b>按在沙发</b><em>亲到腿软</em></button>
+          <button class="cp-tbtn" data-cp-b="从背后抱" data-cp-tag="贴贴 · 从背后抱" data-cp-text="（从背后环住你的腰，下巴抵在肩上，声音低低的：“别动，让我抱一会儿。”）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.2" r="3"/><path d="M6.2 20.2v-4.4a5.8 5.8 0 0 1 11.6 0v4.4"/><path d="M4.8 14.4c2.1 1.9 4.5 2.9 7.2 2.9s5.1-1 7.2-2.9"/></svg></i><b>从背后抱</b><em>下巴抵着肩</em></button>
+          <button class="cp-tbtn" data-cp-b="挑起下巴" data-cp-tag="贴贴 · 挑起下巴" data-cp-text="（手指轻轻挑起你的下巴，目光落在唇上停了两秒才移开：“看什么，没亲过？”）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 4.2c1.8 6 1.8 9.8 0 15.6"/><path d="M12.2 4.2c1.8 6 1.8 9.8 0 15.6"/><path d="M17.2 4.2c1.8 6 1.8 9.8 0 15.6"/></svg></i><b>挑起下巴</b><em>看什么，没亲过</em></button>
+          <button class="cp-tbtn" data-cp-b="共用一杯" data-cp-tag="贴贴 · 共用一杯" data-cp-text="（抢过你手里的杯子，就着你喝过的位置喝了一口，还故意看着你）" data-cp-burst="heart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5h12l-1.2 12.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M7.5 12c1.5-.9 3-.9 4.5 0s3 .9 4.5 0"/><path d="M17.8 4.2c.6.8.6 1.8 0 2.6M14.6 3.6c.8 1 .8 2.4 0 3.4"/></svg></i><b>共用一杯</b><em>间接接吻</em></button>
+          <button class="cp-tbtn" data-cp-b="冰脚偷袭" data-cp-tag="贴贴 · 冰脚偷袭" data-cp-text="（钻进你的被窝，把冰凉的脚贴在你腿上，还一脸理直气壮：“帮我捂热。”）" data-cp-burst="puff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 4.5v8.2c0 1.6-.9 2.6-2.3 3.2-1.3.6-2 1.4-2 2.6 0 1 .8 1.7 2 1.7h8.2c1.6 0 2.6-.8 2.6-2.2V6.2a1.7 1.7 0 0 0-3.4 0v5.3"/><path d="M18.2 6.4c1.2 1.3 1.2 3.1 0 4.4"/></svg></i><b>冰脚偷袭</b><em>帮我捂热</em></button>
+        </div>
       </div>
 
-      <div class="cp-sec">恋爱记仇本 <span class="cp-gcount" id="cpGrudgeCount"></span></div>
-      <div class="cp-card cp-grudge">
-        <div class="cp-gadd"><input id="cpGrudgeInput" type="text" maxlength="60" placeholder="TA 干了什么好事…" autocomplete="off"><button id="cpGrudgeAdd">记一笔</button></div>
-        <div class="cp-gr-list" id="cpGrudgeList"></div>
+      <div id="cpSecQuiz">
+        <div class="cp-sec">今晚问点什么</div>
+        <div class="cp-card cp-quiz">
+          <div class="cp-qtabs"><span class="on" data-cpq="truth">走心问答</span><span data-cpq="spicy">虎狼之词</span><span data-cpq="task">情侣任务</span></div>
+          <div class="cp-qtext" id="cpqText">……</div>
+          <div class="cp-qacts"><button class="cp-btn ghost" id="cpqNext">换一题</button><button class="cp-btn primary" id="cpqSend">发成卡片给 TA</button></div>
+        </div>
+      </div>
+
+      <div id="cpSecBook">
+        <div class="cp-sec">恋爱小账本 <span class="cp-gcount" id="cpGrudgeCount"></span></div>
+        <div class="cp-card cp-grudge">
+          <div class="cp-gadd"><input id="cpGrudgeInput" type="text" maxlength="60" placeholder="TA 欠你什么，或者答应了什么…" autocomplete="off"><button id="cpGrudgeAdd">记上</button></div>
+          <div class="cp-gr-list" id="cpGrudgeList"></div>
+          <button class="cp-book-send" id="cpSendBook" style="display:none">把账本甩给 TA</button>
+        </div>
       </div>
     </div>
     <div class="toast" id="coupleToast"></div>
@@ -7805,6 +7860,15 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">1.6</span><span class="log-d">2026-12-21</span></div>
+            <div class="log-li">外卖订单详情新增操作栏：申请售后、打赏骑手、再来一单、评价、致电商家</div>
+            <div class="log-li">致电商家改为在当前订单页上方弹出通话弹窗，挂断自动记入通话 App 的通话记录；打赏弹层移除多余提示语</div>
+            <div class="log-li">外卖评价改为一次 API 生成多身份、不重复评价：普通顾客为主，角色评价少量且贴合人设</div>
+            <div class="log-li">设置页图标重做；「空间与工具」改为整机存储统计与安全清理缓存，只清临时图片缓存、不动已生成数据，并移除与「设置 · 数据」重复的导入导出</div>
+            <div class="log-li">角色聊天新增本地向量长期记忆：不额外消耗 API，自动检索早期聊天里相关的人、事、喜好与约定</div>
+            <div class="log-li">聊天新增「情侣互动」内置卡片：贴贴撩一下、走心问答、虎狼之词、情侣任务、恋爱小账本，每项都可在页面内单独关闭</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">1.5</span><span class="log-d">2026-12-14</span></div>
             <div class="log-li">新增「显示」：浅色 / 深色 / 跟随系统、文字大小 85%–135%、粗体文本、上传自定义字体</div>
@@ -9927,6 +9991,22 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       body.innerHTML = '';
       var prev = 0;
       m.forEach(function (msg, idx) {
+        if (msg.kind === 'couple') {
+          var cp = msg.cpl || {};
+          var ct = cp.type || 'touch';
+          var cTag = cp.tag || '情侣互动';
+          var cTs = msg.ts || Date.now();
+          var wrap = document.createElement('div');
+          wrap.className = 'cpl-row';
+          wrap.innerHTML = '<div class="cpl-card cpl-' + ct + '">' +
+            '<div class="cpl-top"><span class="cpl-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 14.4 9l5.9.6-4.4 4 1.3 5.8L12 16.5 6.8 19.4 8.1 13.6l-4.4-4L9.6 9z"/></svg>' + String(cTag).replace(/</g,'&lt;') + '</span><span class="cpl-time">' + clock(cTs) + '</span></div>' +
+            '<div class="cpl-body">' + String(cp.text || msg.text || '').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>') + '</div>' +
+            '<div class="cpl-foot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5S4.4 15.8 2.8 10.8A5.1 5.1 0 0 1 12 6.8a5.1 5.1 0 0 1 9.2 4C19.6 15.8 12 20.5 12 20.5z"/></svg>只属于你们的内置互动卡片</div>' +
+            '</div>';
+          body.appendChild(wrap);
+          body.scrollTop = body.scrollHeight;
+          return;
+        }
         if (msg.kind === 'recall') {
           var tipEl = document.createElement('div');
           tipEl.className = 'kr-tip';
@@ -11124,10 +11204,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     sendBtn.addEventListener('click', send);
 
     /* 情侣互动：把一句话直接发进当前聊天，并播放小动画 */
-    window.__coupleSend = function(text, burstKind){
+    window.__coupleSend = function(text, burstKind, card){
       try {
         if (!cur || !text) return false;
-        input.value = text;
         if (burstKind) {
           var layer = document.createElement('div');
           layer.className = 'cp-burst';
@@ -11147,7 +11226,13 @@ You are a professional fiction writer and actor. You are currently playing a cha
           room.appendChild(layer);
           setTimeout(function(){ try { room.removeChild(layer); } catch (e) {} }, 1400);
         }
-        send();
+        if (card) {
+          var cpMsg = { t: 'u', text: text, ts: Date.now(), kind: 'couple', cpl: card };
+          push(cpMsg);
+        } else {
+          input.value = text;
+          send();
+        }
         return true;
       } catch (e) { return false; }
     };
@@ -22821,53 +22906,72 @@ You are a professional fiction writer and actor. You are currently playing a cha
     return { all: all, d: all[curName] };
   }
 
-  /* ===== 真心话 / 虎狼之词 / 情侣任务 ===== */
+  /* ===== 内置互动开关（存在本地，可随时关掉任何一项） ===== */
+  var CFG_KEY = 'chat.coupleCfg';
+  var CFG_NAME = { touch: '贴贴 / 撩一下', truth: '走心问答', spicy: '虎狼之词', task: '情侣任务', book: '恋爱小账本' };
+  function loadCfg(){
+    var c = { touch: true, truth: true, spicy: true, task: true, book: true };
+    try {
+      var o = JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {};
+      for (var k in c) if (typeof o[k] === 'boolean') c[k] = o[k];
+    } catch(e){}
+    return c;
+  }
+  function saveCfg(c){ try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch(e){} }
+  var curCfg = loadCfg();
+
+  /* ===== 走心问答 / 虎狼之词 / 情侣任务 ===== */
   var POOLS = {
     truth: [
-      '你手机相册里，藏了我几张丑照？老实交代。',
-      '我们吵架的时候，你哪一秒最想笑？',
-      '我睡着以后，你偷偷对我做过什么？',
-      '如果我变成了一只蟑螂，你还会亲我吗？',
-      '你第一次见我，心里偷偷给我打了几分？',
-      '你有没有偷偷翻过我的手机？看到了什么？',
-      '我身上最让你受不了的一个小毛病是什么？',
-      '如果我们掉进水里，你先救我还是先救你手机？',
-      '你上一次在心里骂我，是因为什么事？',
-      '如果现在让你删掉一个异性联系人，你会删谁？',
-      '你觉得我最欠揍的一个习惯是什么？',
-      '你有没有在别人面前偷偷吐槽过我？原话是什么？'
+      '你对我有过哪一瞬间的失控？说具体点。',
+      '我们之间，你最不敢让我知道的小心思是什么？',
+      '你最喜欢我身上的哪个地方？不许说“全部”。',
+      '你第一次想亲我，是在什么场景？',
+      '我做什么动作的时候，你最没抵抗力？',
+      '如果吵架了，你更想被我怎么哄？',
+      '你藏在心里一直没说出口的那句骚话是什么？',
+      '你能忍多久不碰我？认真回答。',
+      '哪一次你觉得我特别钓你？',
+      '如果今晚只能做一件事，你选什么？'
     ],
     spicy: [
-      '宝贝，我怀疑你是个惯犯，不然怎么每次都把我撩得睡不着。',
-      '你嘴巴看起来有点干，要不要我帮你润一下？',
-      '今晚别锁门，我带着我的不要脸来投奔你了。',
-      '我本来想当个正经人，直到你坐我旁边，我脑子里全是乱七八糟的。',
-      '你身上是不是装了磁铁，不然我怎么老想往你怀里倒。',
-      '我这人没什么优点，就是特别擅长想你，尤其是晚上。',
-      '你再对我笑一下试试，我保证当场亲得你说不出话。',
-      '别人问我喜欢什么类型，我说你这样的；再问具体点，我说嘴硬心软还特别气人。',
-      '我今天走路一直低头，你猜为什么？怕一抬头就忍不住想你。',
-      '你最好别离我太近，我这人自制力一般，尤其是对你。'
+      '别用那种眼神看我，我会当真的。',
+      '门已经锁了，你现在说后悔还来得及。',
+      '你嘴上说不要，倒是别往我怀里靠啊。',
+      '今晚不想讲道理，只想抱着你——手也别乱放。',
+      '你知不知道你认真的时候，特别让人想亲。',
+      '我忍你很久了。再不过来，我就过去。',
+      '你身上的味道我太熟了，一靠近就有点不清醒。',
+      '别撩了，再撩今晚真不让你睡。',
+      '我本来挺正经的，直到你开始对我耍流氓。',
+      '乖一点，我还能考虑温柔点。'
     ],
     task: [
-      '今天必须当面夸 TA 三次，少一次罚亲一下。',
-      '抢 TA 一口吃的，然后认真地说“我尝尝有没有毒”。',
-      '趁 TA 不注意，把 TA 的手机壁纸偷偷换成你的丑照。',
-      '给 TA 发一条 60 秒的语音：前 59 秒沉默，最后一句“想你了”。',
-      '今天出门必须牵手，谁先松开谁洗碗。',
-      '翻出你们的一张合照，配文“就这？还挺配”。',
-      '今晚睡前必须互相说一件对方今天最可爱的事，不许敷衍。',
-      '今天不许说“随便”，谁说自己请喝奶茶。'
+      '今天找一个没人的地方，亲 TA 至少十秒。',
+      '让 TA 靠在你肩上闭眼三分钟，一句话都不许说。',
+      '发一张你现在的自拍给 TA，配文“突然有点想你”。',
+      '今晚睡前，用一句话把 TA 撩到脸红，做不到就欠一顿宵夜。',
+      '和 TA 互换一个只有你们知道的小秘密。',
+      '让 TA 选：抱五分钟，还是亲一下，不许反悔。',
+      '今晚关灯以后，先说一句最想让对方听到的话。',
+      '趁 TA 不注意从背后抱住，三秒内不许松手。'
     ]
   };
+  var POOL_TAG = { truth: '走心问答', spicy: '虎狼之词', task: '情侣任务' };
   var curPool = 'truth', curIdx = 0;
   var qText = document.getElementById('cpqText');
+  function enabledPools(){
+    var out = [];
+    if (curCfg.truth) out.push('truth');
+    if (curCfg.spicy) out.push('spicy');
+    if (curCfg.task) out.push('task');
+    return out;
+  }
   function renderQ(){
-    var pool = POOLS[curPool] || POOLS.truth;
-    if (!pool.length) return;
-    qText.textContent = pool[curIdx % pool.length];
     var tabs = page.querySelectorAll('.cp-qtabs span');
-    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-cpq') === curPool);
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-cpq') === curPool && !!curCfg[curPool]);
+    var pool = POOLS[curPool] || POOLS.truth;
+    if (qText) qText.textContent = pool[curIdx % pool.length];
   }
   function nextQ(){
     var pool = POOLS[curPool] || POOLS.truth;
@@ -22877,10 +22981,35 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (curIdx >= old) curIdx++;
     renderQ();
   }
+  function pickFirstPool(){
+    var ep = enabledPools();
+    if (ep.length && ep.indexOf(curPool) < 0) { curPool = ep[0]; curIdx = Math.floor(Math.random() * POOLS[curPool].length); }
+  }
+  function applyCfg(){
+    var st = document.getElementById('cpSecTouch'); if (st) st.style.display = curCfg.touch ? '' : 'none';
+    var sq = document.getElementById('cpSecQuiz'); if (sq) sq.style.display = enabledPools().length ? '' : 'none';
+    var sb = document.getElementById('cpSecBook'); if (sb) sb.style.display = curCfg.book ? '' : 'none';
+    page.querySelectorAll('.cp-qtabs span').forEach(function(t){
+      var k = t.getAttribute('data-cpq'); t.style.display = curCfg[k] ? '' : 'none';
+    });
+    page.querySelectorAll('.dp-switch[data-cpcfg]').forEach(function(sw){
+      var k = sw.getAttribute('data-cpcfg'); sw.classList.toggle('on', !!curCfg[k]);
+    });
+    pickFirstPool(); renderQ();
+  }
+  page.querySelectorAll('.dp-switch[data-cpcfg]').forEach(function(sw){
+    sw.addEventListener('click', function(){
+      var k = sw.getAttribute('data-cpcfg');
+      curCfg[k] = !curCfg[k];
+      if (k === 'truth' || k === 'spicy' || k === 'task') pickFirstPool();
+      saveCfg(curCfg); applyCfg();
+      toast((curCfg[k] ? '已开启「' : '已关闭「') + (CFG_NAME[k] || k) + '」');
+    });
+  });
   page.querySelectorAll('.cp-qtabs span').forEach(function(el){
     el.addEventListener('click', function(){
       var k = el.getAttribute('data-cpq');
-      if (!POOLS[k]) return;
+      if (!POOLS[k] || !curCfg[k]) return;
       curPool = k; curIdx = Math.floor(Math.random() * POOLS[k].length); renderQ();
     });
   });
@@ -22889,33 +23018,38 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var sendQ = document.getElementById('cpqSend');
   if (sendQ) sendQ.addEventListener('click', function(){
     var t = qText ? qText.textContent : '';
-    if (!t) return;
-    closeAndSend(t, curPool === 'truth' ? null : 'heart');
+    if (!t || !curCfg[curPool]) return;
+    var tag = POOL_TAG[curPool] || '情侣互动';
+    closeAndSend(t, curPool === 'spicy' ? 'heart' : null, { type: curPool, tag: tag, text: t });
   });
 
-  /* ===== 贴贴一下 ===== */
+  /* ===== 贴贴 / 撩一下 ===== */
   page.querySelectorAll('.cp-tbtn').forEach(function(btn){
     btn.addEventListener('click', function(){
+      if (!curCfg.touch) return;
       var t = btn.getAttribute('data-cp-text') || '';
       if (!t) return;
-      closeAndSend(t, btn.getAttribute('data-cp-burst') || 'heart');
+      var b = btn.getAttribute('data-cp-b') || '贴贴';
+      var tag = btn.getAttribute('data-cp-tag') || ('贴贴 · ' + b);
+      closeAndSend(t, btn.getAttribute('data-cp-burst') || 'heart', { type: 'touch', tag: tag, title: b, text: t });
     });
   });
-  function closeAndSend(text, burst){
+  function closeAndSend(text, burst, card){
     page.classList.remove('open');
     if (setPage) setPage.classList.remove('open');
     setTimeout(function(){
       var ok = false;
-      try { ok = window.__coupleSend ? window.__coupleSend(text, burst) : false; } catch(e){}
+      try { ok = window.__coupleSend ? window.__coupleSend(text, burst, card) : false; } catch(e){}
       if (!ok) toast('当前不在聊天里，没发出去');
     }, 80);
   }
 
-  /* ===== 恋爱记仇本 ===== */
+  /* ===== 恋爱小账本 ===== */
   var listEl = document.getElementById('cpGrudgeList');
   var countEl = document.getElementById('cpGrudgeCount');
   var inputEl = document.getElementById('cpGrudgeInput');
   var addBtn = document.getElementById('cpGrudgeAdd');
+  var sendBook = document.getElementById('cpSendBook');
   function fmtDay(ts){
     var d = new Date(ts), p2 = function(n){ return n < 10 ? '0' + n : '' + n; };
     return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
@@ -22925,45 +23059,49 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (!listEl) return;
     var m = myData(); var gs = m.d.grudges.slice().sort(function(a,b){ return (b.ts || 0) - (a.ts || 0); });
     if (countEl) countEl.textContent = gs.length ? ('记了 ' + gs.length + ' 笔') : '';
+    if (sendBook) sendBook.style.display = gs.length ? '' : 'none';
     if (!gs.length) {
-      listEl.innerHTML = '<div class="cp-gr-empty">还没有仇，看来 TA 最近很乖<br>不爽就记一笔，别憋着</div>';
+      listEl.innerHTML = '<div class="cp-gr-empty">账本还是空的<br>TA 欠你的、答应你还没做的，都可以记在这里</div>';
       return;
     }
     listEl.innerHTML = gs.map(function(g){
-      return '<div class="cp-gr-item" data-id="'+esc(g.id || '')+'"><span class="cp-gr-dot"></span><div class="cp-gr-tx"><div class="cp-gr-t">'+esc(g.text || '')+'</div><div class="cp-gr-d">'+esc(fmtDay(g.ts || Date.now()))+'</div></div><button class="cp-gr-forgive" data-forgive="'+esc(g.id || '')+'">原谅了</button></div>';
+      return '<div class="cp-gr-item" data-id="'+esc(g.id || '')+'"><span class="cp-gr-dot"></span><div class="cp-gr-tx"><div class="cp-gr-t">'+esc(g.text || '')+'</div><div class="cp-gr-d">'+esc(fmtDay(g.ts || Date.now()))+'</div></div><button class="cp-gr-forgive" data-forgive="'+esc(g.id || '')+'">一笔勾销</button></div>';
     }).join('');
     listEl.querySelectorAll('[data-forgive]').forEach(function(b){
       b.addEventListener('click', function(){
         var id = b.getAttribute('data-forgive');
         var mm = myData();
         mm.d.grudges = mm.d.grudges.filter(function(x){ return String(x.id) !== String(id); });
-        saveCouple(mm.all); renderGrudges(); toast('行吧，这笔先翻篇');
+        saveCouple(mm.all); renderGrudges(); toast('行，这笔先勾销');
       });
     });
   }
   function addGrudge(){
     if (!inputEl) return;
     var t = (inputEl.value || '').trim();
-    if (!t) { toast('好歹写清楚 TA 干了什么'); inputEl.focus(); return; }
+    if (!t) { toast('写清楚 TA 欠了什么'); inputEl.focus(); return; }
     var m = myData();
     m.d.grudges.push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), text: t.slice(0, 80), ts: Date.now() });
-    saveCouple(m.all); inputEl.value = ''; renderGrudges(); toast('记下了，这笔先欠着');
+    saveCouple(m.all); inputEl.value = ''; renderGrudges(); toast('记上了，TA 欠你一笔');
   }
   if (addBtn) addBtn.addEventListener('click', addGrudge);
   if (inputEl) inputEl.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addGrudge(); } });
+  if (sendBook) sendBook.addEventListener('click', function(){
+    if (!curCfg.book) return;
+    var gs = myData().d.grudges.slice().sort(function(a,b){ return (a.ts || 0) - (b.ts || 0); });
+    if (!gs.length) { toast('账本还是空的'); return; }
+    var lines = gs.map(function(g, i){ return (i + 1) + '. ' + (g.text || ''); });
+    var txt = '（把恋爱小账本甩给你看：\n' + lines.join('\n') + '\n这些都还欠着我，打算怎么还？）';
+    var cardTxt = '你欠我的：\n' + lines.join('\n') + '\n打算怎么还？';
+    closeAndSend(txt, null, { type: 'book', tag: '恋爱小账本', text: cardTxt });
+  });
 
   /* ===== 打开 / 关闭 ===== */
   openRow.addEventListener('click', function(){
     curName = window.__curRoom || '';
     var hero = document.getElementById('coupleHeroT');
-    var c = null;
-    try {
-      var d = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
-      var cs = Array.isArray(d.char) ? d.char : [];
-      for (var i = 0; i < cs.length; i++) if (cs[i].name === curName) c = cs[i];
-    } catch(e){}
-    if (hero) hero.textContent = curName ? ('和 ' + curName + ' 的小互动') : '和 TA 的小互动';
-    renderQ(); renderGrudges();
+    if (hero) hero.textContent = curName ? ('和 ' + curName + ' 的私密互动') : '和 TA 的私密互动';
+    curCfg = loadCfg(); applyCfg(); renderGrudges();
     page.classList.add('open');
   });
   if (back) back.addEventListener('click', function(){ page.classList.remove('open'); });
