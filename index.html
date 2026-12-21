@@ -20595,14 +20595,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function myUserIdx(){ var i = parseInt(localStorage.getItem('me.idx') || '0', 10); return (isNaN(i) || i < 0) ? 0 : i; }
   function myProfileRaw(){ try { var d = JSON.parse(localStorage.getItem('addr.data') || '{}'); var list = Array.isArray(d.user) ? d.user : []; return list[myUserIdx()] || {}; } catch(e){ return {}; } }
   function saveMyProfile(name, avatar){
-    var d; try { d = JSON.parse(localStorage.getItem('addr.data') || '{}'); } catch(e){ d = {}; }
-    if(!Array.isArray(d.user)) d.user = [];
-    var i = myUserIdx(); while(d.user.length <= i) d.user.push({});
-    var u = d.user[i] || {}; u.name = name; u.nick = name; if(avatar) u.avatar = avatar; d.user[i] = u;
-    localStorage.setItem('addr.data', JSON.stringify(d));
-    try { localStorage.setItem('setcard.nick', name); if(avatar) localStorage.setItem('setcard.avatar', avatar); } catch(e){}
-    try { if(window.__addrReload) window.__addrReload(); } catch(e){}
-    try { if(window.__syncCaHead) window.__syncCaHead(); } catch(e){}
+    save('profile', {name:name, avatar:avatar || '', ts:Date.now()});
   }
   function generateNpcReviews(oid){
     if(!window.CharAPI || !window.CharAPI.ready()){ toast('还没连 API，先去「设置 → API」里填写'); return; }
@@ -21145,8 +21138,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
     return h;
   }
   function bodyMine(){
+    var fp = load('profile', null);
     var me = {};
-    try { me = window.__meInfo ? (window.__meInfo() || {}) : {}; } catch(e){}
+    if(fp && (fp.name || fp.avatar)){ me = {name: fp.name || '', avatar: fp.avatar || ''}; }
+    else { try { me = window.__meInfo ? (window.__meInfo() || {}) : {}; } catch(e){} }
     var nm = me.name || me.nick || '我';
     var av = me.avatar || me.av || '';
     var os = orders(), fs = favs(), ad = addrs(), cps = coupons();
@@ -21400,10 +21395,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
       bindSheet(); return;
     }
     if(sh.type === 'myProfile'){
-      var pf = myProfileRaw();
-      var curName = pf.name || ((window.__meInfo && window.__meInfo().name) || '我');
-      var curAv = (F.profDraftAvatar != null) ? F.profDraftAvatar : (pf.avatar || localStorage.getItem('setcard.avatar') || '');
-      var h = '<div class="fs-head"><div class="t"><b>编辑我的资料</b><span>修改名字和头像，会同步到小手机里的「我」</span></div><div class="fs-close" data-sheet-close>×</div></div>'+
+      var fp0 = load('profile', null), baseMe = {};
+      try { baseMe = window.__meInfo ? (window.__meInfo() || {}) : {}; } catch(e){}
+      var curName = (fp0 && fp0.name) || baseMe.name || baseMe.nick || '我';
+      var curAv = (F.profDraftAvatar != null) ? F.profDraftAvatar : ((fp0 && fp0.avatar != null) ? fp0.avatar : (baseMe.avatar || ''));
+      var h = '<div class="fs-head"><div class="t"><b>编辑我的资料</b><span>仅修改外卖里的名字和头像，不影响其他 App</span></div><div class="fs-close" data-sheet-close>×</div></div>'+
         '<div class="fs-body"><div class="fd-prof-editbox"><div class="fd-prof-av" id="fdProfAv" style="'+(curAv?'background-image:url(&quot;'+esc(curAv)+'&quot;)':'')+'">'+(curAv?'':esc(String(curName).charAt(0)))+'</div>'+
         '<button class="fd-prof-pick" id="fdProfPick" type="button">更换头像</button><input type="file" id="fdProfFile" accept="image/*" style="display:none">'+
         '<div style="width:100%;margin-top:16px"><div class="fd-h" style="margin-bottom:8px">我的名字</div><input class="fd-in" id="fdProfName" maxlength="16" value="'+esc(curName)+'" placeholder="输入名字" autocomplete="off"></div></div></div>'+
@@ -21519,7 +21515,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(profSave) profSave.onclick = function(){
       var inp = sheet.querySelector('#fdProfName'); var nm = inp ? inp.value.trim() : '';
       if(!nm){ toast('输入一个名字'); return; }
-      var avNow = (F.profDraftAvatar != null) ? F.profDraftAvatar : (myProfileRaw().avatar || localStorage.getItem('setcard.avatar') || '');
+      var fpNow = load('profile', null), bmNow = {};
+      try { bmNow = window.__meInfo ? (window.__meInfo() || {}) : {}; } catch(e){}
+      var avNow = (F.profDraftAvatar != null) ? F.profDraftAvatar : ((fpNow && fpNow.avatar != null) ? fpNow.avatar : (bmNow.avatar || ''));
       saveMyProfile(nm, avNow);
       F.profDraftAvatar = null;
       closeSheet(); renderFood(true); toast('资料已更新');
