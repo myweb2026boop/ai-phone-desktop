@@ -20815,6 +20815,41 @@ You are a professional fiction writer and actor. You are currently playing a cha
       return {name:String(x.name || ('顾客' + (i + 1))).slice(0,16), tag:String(x.tag || '外卖顾客').slice(0,10), stars:st, text:String(x.text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim().slice(0,150)};
     });
   }
+  function npcReviewCjk(v){ return String(v || '').replace(/[^\u4e00-\u9fa5]/g, ''); }
+  function npcReviewsDiverse(arr, charNames){
+    if(!Array.isArray(arr) || arr.length < 10) return false;
+    var cn = {}; (charNames || []).forEach(function(n){ cn[n] = 1; });
+    var cnt = {}, texts = [];
+    for(var i=0;i<arr.length;i++){
+      var x = arr[i], nm = String(x.name || '').trim();
+      if(!nm) return false;
+      cnt[nm] = (cnt[nm] || 0) + 1;
+      if(cnt[nm] > (cn[nm] ? 2 : 1)) return false;
+      var cj = npcReviewCjk(x.text);
+      if(cj.length < 12) return false;
+      texts.push(cj);
+    }
+    if(Object.keys(cnt).length < 6) return false;
+    function grams(s, n){
+      var o = {}; for(var i=0; i + n <= s.length; i++) o[s.substr(i, n)] = 1; return o;
+    }
+    for(var a=0;a<texts.length;a++){
+      for(var b=a+1;b<texts.length;b++){
+        var x = texts[a], y = texts[b];
+        if(x === y) return false;
+        if(x.slice(0, 6) === y.slice(0, 6) || x.slice(-6) === y.slice(-6)) return false;
+        var g7 = grams(x, 7), hit7 = false;
+        for(var k=0; k + 7 <= y.length; k++){ if(g7[y.substr(k, 7)]){ hit7 = true; break; } }
+        if(hit7) return false; // 任意两条出现连续 7 个相同汉字即视为语言重合
+        var g4x = grams(x, 4), g4y = grams(y, 4), inter = 0, cx = 0, cy = 0;
+        for(var kx in g4x){ cx++; if(g4y[kx]) inter++; }
+        for(var ky in g4y) cy++;
+        var jac = inter / Math.max(1, cx + cy - inter);
+        if(jac > 0.32) return false;
+      }
+    }
+    return true;
+  }
   function generateNpcReviews(oid){
     if(F.npcLoading) return;
     if(!window.CharAPI || !window.CharAPI.ready()){ toast('还没连 API，先去「设置 → API」里填写'); return; }
@@ -20823,29 +20858,48 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(!o){ toast('找不到订单'); return; }
     var storeId = o.storeId || o.id;
     F.npcLoading = oid; renderFood(true);
-    var cs = charList().slice(0, 10);
+    var cs = charList().slice(0, 15);
+    var charNames = cs.map(function(c){ return c.name; });
     var charTxt = cs.length ? cs.map(function(c, i){
-      var info = c.info || c.desc || c.persona || c.setting || c.personality || '';
-      return (i+1) + '. ' + c.name + (c.role ? '（' + c.role + '）' : '') + (info ? '：' + String(info).replace(/\s+/g, ' ').slice(0, 180) : '：人设未提供更多细节');
-    }).join('\n') : '（没有已设置的人设角色，全部生成普通顾客）';
+      var info = c.info || c.desc || c.persona || c.setting || c.personality || c.background || '';
+      return (i+1) + '. ' + c.name + (c.role ? '（' + c.role + '）' : '') + (info ? '：' + String(info).replace(/\s+/g, ' ').slice(0, 220) : '：人设未提供更多细节');
+    }).join('\n') : '（当前没有已设置的人设角色，全部用不同年龄、职业、生活状态的普通顾客来写）';
     var dishes = o.items.map(function(x){ return x.name + (x.spec ? '（' + x.spec + '）' : '') + ' ×' + x.qty; }).join('、');
-    var sys = '你是美团外卖店铺评价区的真实顾客评价生成器。只输出严格合法的 JSON 数组，不要 Markdown 代码块，不要任何解释。评价要像真实顾客随手写的：自然、口语化、有具体细节，不浮夸、不使用 emoji。';
-    var base = '店铺：' + o.storeName + '\n本次订单菜品：' + dishes + '\n用户本人评价：' + (o.review && o.review.text ? o.review.text : '暂无') +
-      '\n已有人设角色（可能不全都适合评价）：\n' + charTxt +
-      '\n\n规则：\n1) 先逐个对照人设筛选：只有平时会点外卖、且可能在这家店/点这类餐食的角色，才可以让 TA 在这家店留下评价。若人设明确从不点外卖、不吃外卖、只自己做饭、无法使用手机、或明显不会消费这类餐食，必须排除，绝不能让 TA 出现；宁缺毋滥，不要为了凑数硬写。\n2) 符合条件的角色以本名各写最多 1 条评价，tag 写符合其身份/人设的简短标签（如“常客”“加班族”）。\n3) 其余名额由普通顾客补齐。最终必须至少 10 条、最多 12 条评价，评价者名字不要重复，内容不要雷同。\n4) 每条包含字段：name（评价者昵称）、tag（身份标签，10 字内）、stars（1-5 的整数，按真实体验给分，可有差评）、text（35-70 字中文评价，提到具体菜品、口味、包装或配送）。\n5) 只输出 JSON 数组，例如：[{"name":"...","tag":"...","stars":4,"text":"..."}]';
+    var stInfo = storeMeta(o.storeId) || {};
+    var csData = catalogStore(o.storeId);
+    if(!csData){ var cc = load('catalog2', null); if(cc && Array.isArray(cc.stores)){ for(var ci=0; ci<cc.stores.length; ci++) if(cc.stores[ci].id === o.storeId){ csData = cc.stores[ci]; break; } } }
+    var menuNames = [];
+    if(csData && Array.isArray(csData.meals)) csData.meals.forEach(function(m){ if(m && m.name && menuNames.indexOf(m.name) < 0) menuNames.push(m.name); });
+    var menuTxt = menuNames.slice(0, 12).join('、') || dishes;
+    var sys = '你是外卖平台店铺评价区的内容创作者，擅长写像真人随手留下的多元顾客评价。只输出严格合法的 JSON 数组，不要 Markdown 代码块，不要任何解释。不要使用 emoji。';
+    var base = '店铺：' + o.storeName + (stInfo.catLabel ? '（' + stInfo.catLabel + '）' : '') + (stInfo.rating ? '，店铺评分 ' + stInfo.rating : '') +
+      '\n本次订单菜品：' + dishes +
+      '\n店铺菜单参考（可选用不同菜品来写，不必每条都提同一道）：' + menuTxt +
+      '\n用户本人评价：' + (o.review && o.review.text ? o.review.text : '暂无') +
+      '\n\n已有人设角色（NPC）：\n' + charTxt +
+      '\n\n任务与规则：\n' +
+      '1) 评价以「人设角色 NPC」为主角：逐个对照人设判断 TA 会不会点外卖、会不会消费这家店。只有平时会点外卖、且可能吃这类餐食的角色才能出现；若明确从不点外卖、不做外卖消费、只自己做饭、无法使用手机或明显不会消费这类餐食，必须排除，宁缺毋滥。\n' +
+      '2) 符合条件的人设角色每人以本名写 1–2 条（可设定成不同时间、不同订单或不同心情下的评价，体现各自说话风格）；尽量让角色评价占多数（至少一半以上，角色够多时尽量 8 条以上来自角色）。名额不足 10 条时，再用不同姓名、不同生活状态的普通顾客补齐。角色与普通顾客合计生成 10–12 条。\n' +
+      '3) 核心要求：语言绝对不能重合！任意两条评价不得出现连续 7 个相同汉字，开头 6 字和结尾 6 字不得相同，不得复用同一句式或同一套夸奖模板。像“外皮很酥”“甜度刚好”“送到还是温热的”“包装没有洒”“下次还会再点”这类套话，整组里最多只能出现一次，能用别的说法就换掉。\n' +
+      '4) 表达要多元化：每条的句长、语气、称呼、标点、切入角度都不同——有的只写一句短评，有的碎碎念，有的像食堂点评，有的像夜宵日记；可聊口味、份量、温度、包装、配送速度、价格、备注、服务、和谁一起吃、吃剩了怎么加热等不同维度。不要每条都先报菜名。\n' +
+      '5) 评价要贴合各自人设，名字不重复堆砌（同一角色最多 2 条）；star 为 1–5 的整数，要有真实的分布（包含 2–5 星，可吐槽可夸，但不骂人、不编造食品安全事故）。\n' +
+      '6) 每条字段：name（评价者名字）、tag（身份/特点标签，10 字内）、stars（1–5 整数）、text（25–90 字中文评价，有细节、不空泛）。\n' +
+      '7) 只输出 JSON 数组，例如：[{"name":"...","tag":"...","stars":4,"text":"..."}]';
     function tryOnce(attempt){
-      var uc = base + (attempt ? '\n\n注意：上一次输出不足 10 条或格式有误。这次务必严格输出至少 10 条完整评价的合法 JSON 数组。' : '');
-      return window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:uc}], {temperature:0.9}, null).then(function(j){
+      var uc = base + (attempt ? '\n\n注意：上一次输出条数不足、格式有误，或出现语言重复（相同短语/开头/结尾/句式）。这次务必输出至少 10 条合法 JSON 数据，并逐条检查：不能有任何连续 7 个相同汉字、不能有相同开头或结尾，句子结构必须各不相同。' : '');
+      return window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:uc}], {temperature:1.0}, null).then(function(j){
         var t = ''; try { t = j.choices[0].message.content || ''; } catch(e){}
         var arr = parseNpcReviewArr(t);
         if(arr.length < 10) throw new Error('few');
-        return arr.slice(0, 12);
+        arr = arr.slice(0, 12);
+        if(!npcReviewsDiverse(arr, charNames)) throw new Error('dup');
+        return arr;
       });
     }
     tryOnce(0).catch(function(){ return tryOnce(1); }).then(function(arr){
       var m = npcReviews(); m[storeId] = {ts:Date.now(), items:arr}; save('npcReviews', m);
-      F.npcLoading = null; renderFood(true); toast('已生成 ' + arr.length + ' 条评价');
-    }).catch(function(){ F.npcLoading = null; renderFood(true); toast('生成失败或不足 10 条，请检查 API 后重试'); });
+      F.npcLoading = null; renderFood(true); toast('已生成 ' + arr.length + ' 条不重复评价');
+    }).catch(function(){ F.npcLoading = null; renderFood(true); toast('生成失败或评价重复，请检查 API 后重试'); });
   }
   function groups(){ var a = load('groups', []); return Array.isArray(a) ? a : []; }
   function saveGroups(a){ save('groups', a); }
@@ -21382,7 +21436,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     // 其他顾客评价
     h += '<div class="fd-card"><div class="fd-rv-sec"><div class="fd-h" style="margin:0">其他顾客评价'+(items.length ? '<span style="font-size:11px;font-weight:500;color:#a0a3aa;margin-left:6px">'+items.length+' 条</span>' : '')+'</div></div>';
     if(F.npcLoading === o.id){
-      h += '<div class="fd-rv-loading"><span class="fd-rv-spin"></span><span>正在生成至少 10 条评价…</span></div>';
+      h += '<div class="fd-rv-loading"><span class="fd-rv-spin"></span><span>正在生成至少 10 条不重复评价…</span></div>';
     } else if(items.length){
       items.forEach(function(it){
         var full = Math.max(1, Math.min(5, Math.round(Number(it.stars) || 4)));
@@ -21391,7 +21445,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       h += '<div class="fd-rv-meta">'+(nrev && nrev.ts ? esc(dayName(nrev.ts)+' '+hm(nrev.ts))+' 生成 · ' : '')+'由已连接的 API 根据角色人设生成</div>';
       h += '<div class="fd-rv-foot"><button class="fd-rv-refresh" id="fdNpcRefresh" data-oid="'+esc(o.id)+'">重新生成其他顾客评价</button></div>';
     } else {
-      h += '<div class="fd-rv-empty"><b>还没有其他顾客的评价</b><span>点击下方按钮后才会调用 API，<br>按角色人设生成至少 10 条评价</span>'+
+      h += '<div class="fd-rv-empty"><b>还没有其他顾客的评价</b><span>点击下方按钮后才会调用 API，<br>按角色人设生成至少 10 条不重复评价</span>'+
         '<button class="fd-rv-gen" id="fdNpcGen" data-oid="'+esc(o.id)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8l1.5 4.4 4.4 1.5-4.4 1.5L12 15.6l-1.5-4.4-4.4-1.5 4.4-1.5z"/><path d="M18.4 15.2l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>生成其他顾客评价</button></div>';
     }
     h += '</div></div>';
