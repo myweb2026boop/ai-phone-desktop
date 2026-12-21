@@ -22475,18 +22475,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(/^life\.|^x\.|^xdm\.|^voom\./.test(k)) return 'life';
     return 'other';
   }
-  function backupKeys(){
-    var out = [];
-    try {
-      for(var i=0; i<localStorage.length; i++){
-        var k = localStorage.key(i);
-        if(!k) continue;
-        if(k === 'api.cfg' || k === 'api.presets') continue; // 不导出 API 密钥
-        out.push(k);
-      }
-    } catch(e){}
-    return out;
-  }
   function refresh(){
     var totals = {chat:0, food:0, life:0, other:0}, total = 0;
     try {
