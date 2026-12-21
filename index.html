@@ -6762,6 +6762,110 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .of-tab{display:flex;align-items:center;justify-content:center;height:44px;color:#8b98a5;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .of-tab svg{width:26px;height:26px;display:block}
   .of-tab.on{color:#0f1419}
+
+  /* ---- 线下页交互层 ---- */
+  .of-stat{appearance:none;-webkit-appearance:none;border:0;background:transparent;padding:0;margin:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-stat:active{opacity:.6}
+  .of-link{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-link:active{opacity:.6}
+  .of-dash{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-dash:active{background:#e3e4e6}
+  .of-ic:active,.of-tab:active{opacity:.55}
+  .of-hls{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:16px!important;box-sizing:border-box}
+  .of-hls::-webkit-scrollbar{display:none}
+  .of-hl{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-hl:active{opacity:.75}
+  .of-posts{display:none;grid-template-columns:repeat(3,1fr);gap:2px;padding:0 0 24px}
+  .of-posts.on{display:grid}
+  .of-post-tile{aspect-ratio:1/1;background:#f1f2f4;padding:10px 9px;font-size:12px;line-height:1.38;color:#2f3336;overflow:hidden;position:relative;word-break:break-word;box-sizing:border-box}
+  .of-panel{display:none;border-top:1px solid #eff1f3;margin-top:16px;padding-bottom:22px}
+  .of-panel.on{display:block}
+  .of-panel-h{font-size:15px;font-weight:700;padding:14px 16px 6px;color:#0f1419}
+  .of-list-row{display:flex;align-items:center;gap:11px;padding:10px 16px}
+  .of-list-av{width:42px;height:42px;border-radius:50%;flex:0 0 auto;border:1.5px solid #e7e7e9;box-sizing:border-box;background:#cfd0d3 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='16.3' r='7.1' fill='%23f2f2f2'/><circle cx='20' cy='43.1' r='17.4' fill='%23f2f2f2'/></svg>") center center / 100% 100% no-repeat}
+  .of-list-m{flex:1 1 auto;min-width:0}
+  .of-list-n{font-size:15px;font-weight:600;line-height:1.3;color:#0f1419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .of-list-h{font-size:13px;color:#536471;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .of-follow-btn{flex:0 0 auto;border:0;background:#0f1419;color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-follow-btn.on{background:#eff1f3;color:#0f1419}
+  .of-empty{display:flex;flex-direction:column;align-items:center;padding:44px 24px 34px;text-align:center;color:#536471;font-size:14px;line-height:1.6}
+  .of-empty svg{width:38px;height:38px;color:#c9ced4;margin-bottom:10px}
+
+  .of-sheet-mask{position:absolute;inset:0;z-index:80;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .of-sheet-mask.on{opacity:1;pointer-events:auto}
+  .of-sheet{position:absolute;left:0;right:0;bottom:0;z-index:81;background:#fff;border-radius:18px 18px 0 0;padding:8px 0 calc(env(safe-area-inset-bottom, 0px) + 10px);transform:translateY(105%);transition:transform .28s cubic-bezier(.22,.61,.36,1);box-shadow:0 -10px 34px rgba(0,0,0,.15);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif}
+  .of-sheet.on{transform:translateY(0)}
+  .of-sheet-bar{width:36px;height:4px;border-radius:2px;background:#d9d9dd;margin:2px auto 8px}
+  .of-sh-head{display:flex;align-items:center;gap:12px;padding:8px 18px 14px;border-bottom:1px solid #eff1f3;margin-bottom:4px}
+  .of-sh-head .of-list-av{width:46px;height:46px}
+  .of-sh-name{font-size:15.5px;font-weight:700;line-height:1.25;color:#0f1419}
+  .of-sh-sub{font-size:13px;color:#536471;margin-top:2px;line-height:1.25}
+  .of-sh-check{margin-left:auto;color:#0f1419;display:flex}
+  .of-sh-check svg{width:22px;height:22px}
+  .of-sh-row{display:flex;align-items:center;gap:13px;padding:14px 18px;font-size:15.5px;font-weight:500;color:#0f1419;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.25}
+  .of-sh-row:active{background:#f5f5f7}
+  .of-sh-row svg{width:21px;height:21px;flex:0 0 auto;display:block}
+  .of-sh-row.danger{color:#e0331f}
+  .of-sh-sep{height:1px;background:#eff1f3;margin:4px 0}
+
+  .of-sub{position:absolute;inset:0;z-index:76;background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,.61,.36,1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif;color:#0f1419}
+  .of-sub.open{transform:translateX(0)}
+  .of-sub-top{flex:0 0 auto;position:relative;display:flex;align-items:center;height:calc(env(safe-area-inset-top, 0px) + 50px);padding:env(safe-area-inset-top, 0px) 8px 0;box-sizing:border-box;border-bottom:1px solid #eff1f3;background:#fff}
+  .of-sub-back{width:40px;height:40px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:#0f1419;cursor:pointer}
+  .of-sub-back svg{width:22px;height:22px;display:block}
+  .of-sub-title{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;color:#0f1419;max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .of-sub-act{margin-left:auto;border:0;background:none;color:#1c6d92;font-family:inherit;font-size:15px;font-weight:700;padding:8px 10px;cursor:pointer;opacity:0;pointer-events:none;-webkit-tap-highlight-color:transparent}
+  .of-sub-act.show{opacity:1;pointer-events:auto}
+  .of-sub-act:disabled{opacity:.35}
+  .of-sub-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff}
+
+  .of-form{padding:4px 16px calc(env(safe-area-inset-bottom, 0px) + 30px)}
+  .of-av-edit{display:flex;align-items:center;gap:13px;padding:12px 0 6px}
+  .of-av-prev{width:70px;height:70px;border-radius:50%;border:2.5px solid #ececee;padding:2.5px;box-sizing:border-box;background:#fff;flex:0 0 auto}
+  .of-av-prev .of-av-in{width:100%;height:100%}
+  .of-btn-row{display:flex;flex-wrap:wrap;gap:8px}
+  .of-btn{appearance:none;-webkit-appearance:none;border:0;background:#eff1f3;color:#0f1419;font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.2;padding:8px 13px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-btn:active{opacity:.65}
+  .of-btn.blue{background:#e8f3f7;color:#1c6d92}
+  .of-field{margin-top:13px}
+  .of-field label{display:block;font-size:12.5px;font-weight:500;color:#536471;margin:0 2px 5px}
+  .of-field input,.of-field textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #e1e4e8;border-radius:10px;background:#fff;padding:11px 12px;font-family:inherit;font-size:15px;line-height:1.4;color:#0f1419;outline:none;-webkit-appearance:none;appearance:none}
+  .of-field textarea{resize:none;min-height:96px;line-height:1.55}
+  .of-field input:focus,.of-field textarea:focus{border-color:#1c6d92;box-shadow:0 0 0 3px rgba(28,109,146,.09)}
+  .of-field-hint{font-size:12px;color:#8a98a5;margin-top:5px;line-height:1.45}
+  .of-compose-ta{width:100%;box-sizing:border-box;border:0;outline:none;resize:none;padding:16px 16px 8px;font-family:inherit;font-size:16.5px;line-height:1.55;color:#0f1419;min-height:170px;background:#fff}
+  .of-compose-ta::placeholder{color:#8a98a5}
+
+  .of-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px 0}
+  .of-metric{background:#f1f2f4;border-radius:12px;padding:12px 8px;text-align:center}
+  .of-metric b{display:block;font-size:20px;font-weight:700;line-height:1.2;color:#0f1419}
+  .of-metric span{display:block;font-size:12px;color:#536471;margin-top:2px}
+  .of-chart{margin:14px 16px 0;border:1px solid #eceef0;border-radius:12px;padding:14px 14px 10px}
+  .of-chart-h{font-size:14.5px;font-weight:700;color:#0f1419}
+  .of-chart-s{font-size:12.5px;color:#536471;margin-top:2px}
+  .of-bars{display:flex;align-items:flex-end;gap:8px;height:104px;margin-top:16px}
+  .of-bar{flex:1 1 0;background:#dfe4e8;border-radius:4px 4px 0 0;min-height:8px}
+  .of-bar.hot{background:#1c6d92}
+  .of-chart-x{display:flex;gap:8px;margin-top:6px}
+  .of-chart-x span{flex:1 1 0;text-align:center;font-size:11px;color:#8a98a5}
+
+  .of-story-body{display:flex;flex-direction:column;align-items:center;padding:26px 22px calc(env(safe-area-inset-bottom, 0px) + 30px);text-align:center}
+  .of-story-cover{width:150px;height:150px;border-radius:50%;border:2.5px solid #e7e7e9;padding:4px;box-sizing:border-box;background:#fff}
+  .of-story-cover .of-hl-in{width:100%;height:100%}
+  .of-story-name{font-size:19px;font-weight:700;margin-top:16px;color:#0f1419;line-height:1.3;max-width:100%;word-break:break-word}
+  .of-story-sub{font-size:13.5px;color:#536471;margin-top:5px}
+  .of-story-note{font-size:14px;color:#536471;line-height:1.6;margin-top:18px}
+  .of-story-actions{margin-top:20px;display:flex;flex-direction:column;gap:9px;width:min(260px,100%)}
+  .of-story-actions .of-btn{padding:11px 14px;font-size:14.5px}
+
+  .of-linkcard{margin:16px;border:1px solid #eceef0;border-radius:14px;overflow:hidden}
+  .of-linkcard-top{display:flex;align-items:center;gap:10px;padding:14px;background:#f7f8f9;border-bottom:1px solid #eceef0}
+  .of-linkcard-ic{width:36px;height:36px;border-radius:10px;background:#e8f3f7;color:#1c6d92;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .of-linkcard-ic svg{width:19px;height:19px}
+  .of-linkcard-u{font-size:15px;font-weight:600;color:#0f1419;line-height:1.3;word-break:break-all}
+  .of-linkcard-d{font-size:12.5px;color:#536471;margin-top:2px}
+  .of-linkcard-b{padding:16px 14px;font-size:14.5px;line-height:1.65;color:#2f3336}
+  .of-linkcard-btns{padding:0 16px 16px;display:flex;gap:8px}
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -7358,63 +7462,60 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   <div class="offline-page" id="offlinePage">
     <div class="of-scroll" id="ofScroll">
       <div class="of-head">
-        <div class="of-handle" id="ofBack" role="button" aria-label="返回">
-          <span>@No more tears</span>
+        <div class="of-handle" id="ofBack" role="button" aria-label="账号">
+          <span id="ofHandleTxt">@No more tears</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>
         </div>
         <div class="of-head-acts">
-          <span class="of-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.4"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>
-          <span class="of-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6.4h16M4 12h16M4 17.6h16"/></svg></span>
+          <span class="of-ic" id="ofPlus" role="button" aria-label="发布"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.4"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>
+          <span class="of-ic" id="ofMenu" role="button" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6.4h16M4 12h16M4 17.6h16"/></svg></span>
         </div>
       </div>
 
       <div class="of-top">
-        <div class="of-av"><div class="of-av-in"></div></div>
+        <div class="of-av"><div class="of-av-in" id="ofAvIn"></div></div>
         <div class="of-stats">
-          <div class="of-stat"><b>608</b><span>Posts</span></div>
-          <div class="of-stat"><b>11.6K</b><span>Followers</span></div>
-          <div class="of-stat"><b>68</b><span>Following</span></div>
+          <button class="of-stat" type="button" data-stat="posts"><b id="ofPosts">608</b><span>Posts</span></button>
+          <button class="of-stat" type="button" data-stat="followers"><b id="ofFollowers">11.6K</b><span>Followers</span></button>
+          <button class="of-stat" type="button" data-stat="following"><b id="ofFollowing">68</b><span>Following</span></button>
         </div>
       </div>
 
-      <div class="of-name"><b>Non</b><span>she/her</span></div>
-      <div class="of-bio">我总是会想。我们离那么远，你有没有好好吃饭呀，你不要生病，不要伤心，不要流泪呀，我们离得那么远，你哭的话我心疼也没办法给你擦呀。</div>
+      <div class="of-name"><b id="ofName">Non</b><span id="ofPronouns">she/her</span></div>
+      <div class="of-bio" id="ofBio">我总是会想。我们离那么远，你有没有好好吃饭呀，你不要生病，不要伤心，不要流泪呀，我们离得那么远，你哭的话我心疼也没办法给你擦呀。</div>
       <div class="of-links">
-        <div class="of-link">@つω&lt;。</div>
-        <div class="of-link of-link-web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.3 4.3 0 0 0 6.1 0l2.7-2.7a4.3 4.3 0 0 0-6.1-6.1l-1.2 1.2"/><path d="M13.8 10.2a4.3 4.3 0 0 0-6.1 0l-2.7 2.7a4.3 4.3 0 0 0 6.1 6.1l1.2-1.2"/></svg><span>u are all i need.page</span></div>
+        <div class="of-link" id="ofMention" role="button">@つω&lt;。</div>
+        <div class="of-link of-link-web" id="ofLink" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.3 4.3 0 0 0 6.1 0l2.7-2.7a4.3 4.3 0 0 0-6.1-6.1l-1.2 1.2"/><path d="M13.8 10.2a4.3 4.3 0 0 0-6.1 0l-2.7 2.7a4.3 4.3 0 0 0 6.1 6.1l1.2-1.2"/></svg><span id="ofLinkTxt">u are all i need.page</span></div>
       </div>
 
-      <div class="of-dash">
+      <div class="of-dash" id="ofDash" role="button">
         <div class="of-dash-t">Professional dashboard</div>
-        <div class="of-dash-s">8K accounts reached in the last 30 days.</div>
+        <div class="of-dash-s" id="ofDashS">8K accounts reached in the last 30 days.</div>
       </div>
-      <button class="of-edit" type="button">Edit profile</button>
+      <button class="of-edit" id="ofEditBtn" type="button">Edit profile</button>
 
-      <div class="of-hls">
-        <div class="of-hl">
-          <div class="of-hl-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
-          <span>New</span>
-        </div>
-        <div class="of-hl">
-          <div class="of-hl-av"><div class="of-hl-in"></div></div>
-          <span>⸝⸝ • - • ⸝⸝</span>
-        </div>
-        <div class="of-hl">
-          <div class="of-hl-av"><div class="of-hl-in"></div></div>
-          <span>⑉°∿°⑉</span>
-        </div>
-        <div class="of-hl">
-          <div class="of-hl-av"><div class="of-hl-in"></div></div>
-          <span>5av1y0u</span>
-        </div>
+      <div class="of-hls" id="ofHls"></div>
+      <div class="of-panel" id="ofPanel"></div>
+      <div class="of-posts" id="ofPostsGrid"></div>
+    </div>
+    <div class="of-tabs" id="ofTabs">
+      <span class="of-tab on" data-tab="grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.2"/><path d="M3.4 9.2h17.2M3.4 14.8h17.2M9.2 3.4v17.2M14.8 3.4v17.2"/></svg></span>
+      <span class="of-tab" data-tab="follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.4" cy="8" r="3.6"/><path d="M3.4 20c0-3.2 2.7-5.5 6-5.5"/><path d="M18.4 8v6M15.4 11h6"/></svg></span>
+      <span class="of-tab" data-tab="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.3-6 4.3z"/></svg></span>
+      <span class="of-tab" data-tab="like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.7 3.2 10.9A4.9 4.9 0 0 1 12 7.2a4.9 4.9 0 0 1 8.8 3.7C19.2 15.7 12 20.2 12 20.2z"/></svg></span>
+    </div>
+
+    <div class="of-sheet-mask" id="ofSheetMask"></div>
+    <div class="of-sheet" id="ofSheet"><div class="of-sheet-bar"></div><div id="ofSheetBody"></div></div>
+    <div class="of-sub" id="ofSub">
+      <div class="of-sub-top">
+        <button class="of-sub-back" id="ofSubBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+        <div class="of-sub-title" id="ofSubTitle"></div>
+        <button class="of-sub-act" id="ofSubAct" type="button"></button>
       </div>
+      <div class="of-sub-body" id="ofSubBody"></div>
     </div>
-    <div class="of-tabs">
-      <span class="of-tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.2"/><path d="M3.4 9.2h17.2M3.4 14.8h17.2M9.2 3.4v17.2M14.8 3.4v17.2"/></svg></span>
-      <span class="of-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.4" cy="8" r="3.6"/><path d="M3.4 20c0-3.2 2.7-5.5 6-5.5"/><path d="M18.4 8v6M15.4 11h6"/></svg></span>
-      <span class="of-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.3-6 4.3z"/></svg></span>
-      <span class="of-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.7 3.2 10.9A4.9 4.9 0 0 1 12 7.2a4.9 4.9 0 0 1 8.8 3.7C19.2 15.7 12 20.2 12 20.2z"/></svg></span>
-    </div>
+    <input type="file" id="ofFile" accept="image/*" style="display:none">
   </div>
 
   <!-- ================= 查找聊天记录 ================= -->
@@ -8123,6 +8224,14 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.1</span><span class="log-d">2026-12-21</span></div>
+            <div class="log-li">线下页「Edit profile」按键设为编辑资料：可修改显示名称、用户名、代词、简介、提及账号与链接，支持更换头像或恢复默认灰色，并按角色保存在本机浏览器</div>
+            <div class="log-li">右上角「＋」可发布动态，发布后 Posts 数量加一并显示在底部网格；「≡」菜单与左上角账号下拉可用：编辑资料、Professional dashboard、分享主页、返回聊天</div>
+            <div class="log-li">Professional dashboard 可点开查看 Posts / Followers / Following 数据与每周触达柱状图；Posts、Followers、Following 三个数据也可点击进入对应内容</div>
+            <div class="log-li">链接可点开并复制链接或简介，提及账号点击即复制；「New」可新建精选故事（默认灰色封面），点击已有精选可查看并添加动态</div>
+            <div class="log-li">底部四枚图标全部可用：帖子网格、推荐关注（关注/取消会同步更新 Following 数量）、书签、喜欢；线下页仍可通过左边缘右滑或菜单「返回聊天」退出</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.0</span><span class="log-d">2026-12-21</span></div>
             <div class="log-li">聊天设置里的「分组」入口移除，替换为「线下」入口；「他的线索」里也不再显示分组</div>
@@ -13417,21 +13526,563 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var cluePage = document.getElementById('cluePage');
   var offlinePage = document.getElementById('offlinePage');
   var ofScroll = document.getElementById('ofScroll');
+  var OFFLINE_LS = 'chat.offline';
+  var OF_DEFAULT = {
+    handle: '@No more tears', name: 'Non', pronouns: 'she/her',
+    bio: '我总是会想。我们离那么远，你有没有好好吃饭呀，你不要生病，不要伤心，不要流泪呀，我们离得那么远，你哭的话我心疼也没办法给你擦呀。',
+    mention: '@つω<。', link: 'u are all i need.page',
+    reach: '8K accounts reached in the last 30 days.',
+    posts: '608', followers: '11.6K', following: '68',
+    avatar: '',
+    highlights: [
+      { id: 'h1', name: '⸝⸝ • - • ⸝⸝', cover: '', stories: [] },
+      { id: 'h2', name: '⑉°∿°⑉', cover: '', stories: [] },
+      { id: 'h3', name: '5av1y0u', cover: '', stories: [] }
+    ],
+    postsList: [], followingUsers: []
+  };
+  var ofSt = null, ofTab = 'grid', ofSubActFn = null, ofSubCloseFn = null;
+  var ofPendingAvatar = null, ofPendingCover = '', ofFileCb = null;
+  var ofSheet = document.getElementById('ofSheet');
+  var ofSheetMask = document.getElementById('ofSheetMask');
+  var ofSheetBody = document.getElementById('ofSheetBody');
+  var ofSub = document.getElementById('ofSub');
+  var ofSubTitle = document.getElementById('ofSubTitle');
+  var ofSubAct = document.getElementById('ofSubAct');
+  var ofSubBody = document.getElementById('ofSubBody');
+  var ofFile = document.getElementById('ofFile');
+  var OF_IC = {
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4L16.3 4.7a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8.5 18.5z"/><path d="M14.8 6.2l3 3"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.3"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/><path d="M8 10.9l7.7-4.4M8 13.1l7.7 4.4"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5c0 4.2-3.6 7.5-8 7.5-1.2 0-2.4-.2-3.4-.7L4 20l1.5-3.8C4.6 14.9 4 13.3 4 11.5 4 7.3 7.6 4 12 4s8 3.3 8 7.5z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.5L19 7"/></svg>',
+    chain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.3 4.3 0 0 0 6.1 0l2.7-2.7a4.3 4.3 0 0 0-6.1-6.1l-1.2 1.2"/><path d="M13.8 10.2a4.3 4.3 0 0 0-6.1 0l-2.7 2.7a4.3 4.3 0 0 0 6.1 6.1l1.2-1.2"/></svg>',
+    save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.3-6 4.3z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.7 3.2 10.9A4.9 4.9 0 0 1 12 7.2a4.9 4.9 0 0 1 8.8 3.7C19.2 15.7 12 20.2 12 20.2z"/></svg>'
+  };
+  function ofClone(o) { return JSON.parse(JSON.stringify(o)); }
+  function ofEsc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function ofLoad() {
+    var st = ofClone(OF_DEFAULT);
+    try {
+      var all = JSON.parse(localStorage.getItem(OFFLINE_LS) || '{}') || {};
+      var raw = all[curName];
+      if (raw && typeof raw === 'object') {
+        ['handle','name','pronouns','bio','mention','link','reach','posts','followers','following','avatar'].forEach(function (k) {
+          if (typeof raw[k] === 'string') st[k] = raw[k];
+        });
+        if (Array.isArray(raw.highlights)) {
+          st.highlights = raw.highlights.map(function (h, i) {
+            return { id: (h && h.id) || ('h' + i), name: (h && h.name) || '精选', cover: (h && h.cover) || '', stories: (h && Array.isArray(h.stories)) ? h.stories : [] };
+          });
+        }
+        if (Array.isArray(raw.postsList)) st.postsList = raw.postsList;
+        if (Array.isArray(raw.followingUsers)) st.followingUsers = raw.followingUsers;
+      }
+    } catch (e) {}
+    return st;
+  }
+  function ofSave() {
+    try {
+      var all = JSON.parse(localStorage.getItem(OFFLINE_LS) || '{}') || {};
+      all[curName] = ofSt;
+      localStorage.setItem(OFFLINE_LS, JSON.stringify(all));
+    } catch (e) {}
+  }
+  function ofAvatarStyle(el, url) {
+    if (!el) return;
+    if (url) {
+      el.style.backgroundImage = 'url("' + url + '")';
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
+      el.style.backgroundColor = '#d9d9dc';
+    } else {
+      el.style.backgroundImage = '';
+      el.style.backgroundSize = '';
+      el.style.backgroundPosition = '';
+      el.style.backgroundColor = '';
+    }
+  }
+  function ofNumShift(v, d) {
+    var m = /^(\d+)([KkMm]?)$/.exec(String(v || '').trim());
+    if (!m) return v;
+    if (!m[2]) return String(Math.max(0, parseInt(m[1], 10) + d));
+    var num = parseFloat(m[1]) + (d > 0 ? 0.1 : -0.1);
+    return (Math.round(num * 10) / 10) + m[2].toUpperCase();
+  }
+  function ofCopy(txt, msg) {
+    var t = String(txt == null ? '' : txt);
+    function done() { try { toast(msg || '已复制'); } catch (e) {} }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(done, function () { ofCopyFallback(t); done(); });
+        return;
+      }
+    } catch (e) {}
+    ofCopyFallback(t); done();
+  }
+  function ofCopyFallback(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); } catch (e1) {}
+      document.body.removeChild(ta);
+    } catch (e2) {}
+  }
+  function ofReadImage(file, max, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.width, h = img.height, sc = Math.min(1, max / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          cb(c.toDataURL('image/jpeg', 0.86));
+        } catch (e1) { cb(reader.result); }
+      };
+      img.onerror = function () { cb(reader.result); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  if (ofFile) ofFile.addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var cb = ofFileCb; this.value = '';
+    ofReadImage(f, 420, function (data) { if (cb) cb(data); });
+  });
+
+  /* ---- 主页面渲染 ---- */
+  function ofRender() {
+    if (!offlinePage) return;
+    ofSt = ofLoad();
+    var st = ofSt;
+    var setT = function (id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
+    setT('ofHandleTxt', st.handle);
+    setT('ofName', st.name);
+    setT('ofPronouns', st.pronouns);
+    setT('ofBio', st.bio);
+    setT('ofMention', st.mention);
+    setT('ofLinkTxt', st.link);
+    setT('ofDashS', st.reach);
+    setT('ofPosts', st.posts);
+    setT('ofFollowers', st.followers);
+    setT('ofFollowing', st.following);
+    ofAvatarStyle(document.getElementById('ofAvIn'), st.avatar);
+    ofRenderHighlights();
+    ofRenderTabs();
+    ofRenderPanel();
+    ofRenderPosts();
+  }
+  function ofRenderHighlights() {
+    var host = document.getElementById('ofHls'); if (!host) return;
+    var st = ofSt || ofLoad();
+    var plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    var h = '<div class="of-hl" data-hlnew="1"><div class="of-hl-plus">' + plus + '</div><span>New</span></div>';
+    st.highlights.forEach(function (it, i) {
+      var bg = it.cover ? (' style="background-image:url(\'' + it.cover + '\');background-size:cover;background-position:center;background-color:#d9d9dc"') : '';
+      h += '<div class="of-hl" data-hli="' + i + '"><div class="of-hl-av"><div class="of-hl-in"' + bg + '></div></div><span>' + ofEsc(it.name) + '</span></div>';
+    });
+    host.innerHTML = h;
+  }
+  function ofRenderTabs() {
+    var tabs = document.querySelectorAll('#ofTabs .of-tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === ofTab);
+  }
+  function ofChars() {
+    try {
+      var d = JSON.parse(localStorage.getItem('addr.data') || 'null');
+      return (d && Array.isArray(d.char)) ? d.char.filter(function (c) { return c && c.name; }) : [];
+    } catch (e) { return []; }
+  }
+  function ofEmptyHtml(icon, text) {
+    return '<div class="of-empty">' + icon + '<div>' + text + '</div></div>';
+  }
+  function ofRenderPanel() {
+    var panel = document.getElementById('ofPanel'); if (!panel) return;
+    if (ofTab === 'grid' || ofTab === 'follow') {
+      if (ofTab === 'grid') { panel.classList.remove('on'); panel.innerHTML = ''; return; }
+    }
+    var st = ofSt || ofLoad();
+    if (ofTab === 'follow') {
+      var cs = ofChars();
+      if (!cs.length) {
+        panel.innerHTML = '<div class="of-panel-h">推荐关注</div>' + ofEmptyHtml(OF_IC.chart, '还没有可以推荐的账号。<br>去添加联系人后再来看看吧。');
+      } else {
+        var html = '<div class="of-panel-h">推荐关注</div>';
+        cs.forEach(function (c) {
+          var on = (st.followingUsers || []).indexOf(c.name) > -1;
+          html += '<div class="of-list-row"><div class="of-list-av"></div><div class="of-list-m"><div class="of-list-n">' + ofEsc(c.name) + '</div><div class="of-list-h">@' + ofEsc(c.name) + '</div></div><button type="button" class="of-follow-btn' + (on ? ' on' : '') + '" data-follow="' + ofEsc(c.name) + '">' + (on ? '已关注' : '关注') + '</button></div>';
+        });
+        panel.innerHTML = html;
+      }
+    } else if (ofTab === 'save') {
+      panel.innerHTML = '<div class="of-panel-h">书签</div>' + ofEmptyHtml(OF_IC.save, '还没有书签。<br>收藏的帖子会显示在这里。');
+    } else if (ofTab === 'like') {
+      panel.innerHTML = '<div class="of-panel-h">喜欢</div>' + ofEmptyHtml(OF_IC.heart, '还没有喜欢的内容。<br>点过赞的帖子会出现在这里。');
+    }
+    panel.classList.toggle('on', !!panel.innerHTML);
+  }
+  function ofRenderPosts() {
+    var grid = document.getElementById('ofPostsGrid'); if (!grid) return;
+    var st = ofSt || ofLoad();
+    var list = st.postsList || [];
+    if (ofTab !== 'grid' || !list.length) { grid.classList.remove('on'); grid.innerHTML = ''; return; }
+    var h = '';
+    list.forEach(function (p) { h += '<div class="of-post-tile">' + ofEsc(p.text || '') + '</div>'; });
+    grid.innerHTML = h; grid.classList.add('on');
+  }
+  function ofSetTab(tab) {
+    ofTab = tab;
+    ofRenderTabs(); ofRenderPanel(); ofRenderPosts();
+    if (tab !== 'grid') {
+      var panel = document.getElementById('ofPanel');
+      setTimeout(function () { try { if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 40);
+    }
+  }
+  function ofToggleFollow(nm, btn) {
+    var st = ofLoad();
+    var arr = st.followingUsers || [];
+    var i = arr.indexOf(nm), was = i > -1;
+    if (was) { arr.splice(i, 1); st.following = ofNumShift(st.following, -1); }
+    else { arr.push(nm); st.following = ofNumShift(st.following, 1); }
+    st.followingUsers = arr; ofSt = st; ofSave();
+    if (btn) { btn.classList.toggle('on', !was); btn.textContent = was ? '关注' : '已关注'; }
+    ofRender();
+    try { toast(was ? '已取消关注' : '已关注 ' + nm); } catch (e) {}
+  }
+
+  /* ---- 底部面板 ---- */
+  function ofOpenSheet(html) {
+    if (!ofSheet) return;
+    ofSheetBody.innerHTML = html;
+    ofSheetMask.classList.add('on'); ofSheet.classList.add('on');
+  }
+  function ofCloseSheet() {
+    if (ofSheet) ofSheet.classList.remove('on');
+    if (ofSheetMask) ofSheetMask.classList.remove('on');
+  }
+  function ofAccountSheet() {
+    var st = ofLoad();
+    var avStyle = st.avatar ? ' style="background-image:url(\'' + st.avatar + '\');background-size:cover;background-position:center;background-color:#d9d9dc"' : '';
+    ofOpenSheet(
+      '<div class="of-sh-head"><div class="of-list-av"' + avStyle + '></div><div><div class="of-sh-name">' + ofEsc(st.name) + '</div><div class="of-sh-sub">' + ofEsc(st.handle) + '</div></div><div class="of-sh-check">' + OF_IC.check + '</div></div>' +
+      '<div class="of-sh-row" data-act="edit">' + OF_IC.edit + '<span>编辑资料</span></div>' +
+      '<div class="of-sh-row" data-act="dashboard">' + OF_IC.chart + '<span>Professional dashboard</span></div>' +
+      '<div class="of-sh-sep"></div>' +
+      '<div class="of-sh-row" data-act="back">' + OF_IC.chat + '<span>返回聊天</span></div>'
+    );
+  }
+  function ofMenuSheet() {
+    ofOpenSheet(
+      '<div class="of-sh-row" data-act="edit">' + OF_IC.edit + '<span>编辑资料</span></div>' +
+      '<div class="of-sh-row" data-act="dashboard">' + OF_IC.chart + '<span>Professional dashboard</span></div>' +
+      '<div class="of-sh-row" data-act="share">' + OF_IC.share + '<span>分享主页</span></div>' +
+      '<div class="of-sh-sep"></div>' +
+      '<div class="of-sh-row" data-act="back">' + OF_IC.chat + '<span>返回聊天</span></div>'
+    );
+  }
+  if (ofSheetMask) ofSheetMask.addEventListener('click', ofCloseSheet);
+  if (ofSheetBody) ofSheetBody.addEventListener('click', function (e) {
+    var row = e.target && e.target.closest ? e.target.closest('[data-act]') : null; if (!row) return;
+    var act = row.getAttribute('data-act');
+    if (act === 'edit') { ofCloseSheet(); ofOpenEdit(); }
+    else if (act === 'dashboard') { ofCloseSheet(); ofOpenDashboard(); }
+    else if (act === 'share') {
+      var st = ofLoad(); ofCloseSheet();
+      ofCopy(st.name + ' ' + st.handle + '\n' + st.link, '主页信息已复制');
+    }
+    else if (act === 'back') { ofCloseSheet(); closeOffline(); }
+  });
+
+  /* ---- 二级页面 ---- */
+  function ofSubOpen(title, bodyHtml, opts) {
+    opts = opts || {};
+    if (!ofSub) return;
+    ofSubTitle.textContent = title || '';
+    ofSubBody.innerHTML = bodyHtml || '';
+    ofSubBody.scrollTop = 0;
+    if (opts.actionText) {
+      ofSubAct.textContent = opts.actionText;
+      ofSubAct.classList.add('show'); ofSubAct.disabled = false;
+      ofSubActFn = opts.onAction || null;
+    } else {
+      ofSubAct.classList.remove('show'); ofSubActFn = null;
+    }
+    ofSubCloseFn = opts.onClose || null;
+    ofSub.classList.add('open');
+  }
+  function ofSubClose() {
+    if (!ofSub) return;
+    ofSub.classList.remove('open');
+    ofSubActFn = null;
+    var fn = ofSubCloseFn; ofSubCloseFn = null;
+    if (fn) { try { fn(); } catch (e) {} }
+  }
+  var ofSubBackBtn = document.getElementById('ofSubBack');
+  if (ofSubBackBtn) ofSubBackBtn.addEventListener('click', function () { ofSubClose(); });
+  if (ofSubAct) ofSubAct.addEventListener('click', function () {
+    if (!ofSubActFn) return;
+    try { ofSubActFn(); } catch (e) {}
+  });
+  if (ofSubBody) ofSubBody.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-follow]') : null;
+    if (b) { e.preventDefault(); ofToggleFollow(b.getAttribute('data-follow'), b); }
+  });
+
+  function ofField(id, label, val, multi, max) {
+    var v = ofEsc(val);
+    var ctl = multi
+      ? '<textarea id="' + id + '" maxlength="' + (max || 220) + '">' + v + '</textarea>'
+      : '<input id="' + id + '" type="text" maxlength="' + (max || 60) + '" value="' + v + '" autocomplete="off">';
+    return '<div class="of-field"><label for="' + id + '">' + label + '</label>' + ctl + '</div>';
+  }
+  function ofOpenEdit() {
+    var st = ofLoad(); ofSt = st; ofPendingAvatar = null;
+    var html = '<div class="of-form">' +
+      '<div class="of-av-edit"><div class="of-av-prev"><div class="of-av-in" id="ofEditAv"></div></div><div class="of-btn-row"><button type="button" class="of-btn blue" id="ofPickAv">更换头像</button><button type="button" class="of-btn" id="ofResetAv">恢复默认灰色</button></div></div>' +
+      ofField('ofEFName', '显示名称', st.name, false, 30) +
+      ofField('ofEFHandle', '用户名', st.handle, false, 30) +
+      ofField('ofEFPro', '代词', st.pronouns, false, 20) +
+      ofField('ofEFBio', '简介', st.bio, true, 220) +
+      ofField('ofEFMention', '提及账号', st.mention, false, 30) +
+      ofField('ofEFLink', '链接', st.link, false, 80) +
+      '<div class="of-field-hint">头像默认使用与其他 App 一致的灰色人形占位；更换后的头像只保存在本机浏览器中。</div>' +
+      '</div>';
+    ofSubOpen('编辑资料', html, { actionText: '保存', onAction: ofSaveEdit, onClose: function () { ofPendingAvatar = null; } });
+    ofAvatarStyle(document.getElementById('ofEditAv'), st.avatar);
+    var pick = document.getElementById('ofPickAv');
+    if (pick) pick.addEventListener('click', function () {
+      ofFileCb = function (data) {
+        ofPendingAvatar = data;
+        ofAvatarStyle(document.getElementById('ofEditAv'), data);
+      };
+      if (ofFile) ofFile.click();
+    });
+    var rst = document.getElementById('ofResetAv');
+    if (rst) rst.addEventListener('click', function () {
+      ofPendingAvatar = '';
+      ofAvatarStyle(document.getElementById('ofEditAv'), '');
+    });
+  }
+  function ofVal(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
+  function ofSaveEdit() {
+    var name = ofVal('ofEFName');
+    if (!name) { try { toast('显示名称不能为空'); } catch (e) {} return; }
+    var handle = ofVal('ofEFHandle') || '@No more tears';
+    if (handle.charAt(0) !== '@') handle = '@' + handle;
+    var st = ofLoad();
+    st.name = name;
+    st.handle = handle;
+    st.pronouns = ofVal('ofEFPro');
+    st.bio = ofVal('ofEFBio');
+    st.mention = ofVal('ofEFMention');
+    st.link = ofVal('ofEFLink');
+    if (ofPendingAvatar !== null) st.avatar = ofPendingAvatar;
+    ofSt = st; ofSave(); ofRender(); ofSubClose();
+    try { toast('资料已保存'); } catch (e) {}
+  }
+
+  function ofOpenCompose() {
+    ofSubOpen('发布动态', '<textarea class="of-compose-ta" id="ofComposeTa" maxlength="280" placeholder="有什么新鲜事？"></textarea>', {
+      actionText: '发布',
+      onAction: function () {
+        var ta = document.getElementById('ofComposeTa');
+        var v = ta ? String(ta.value || '').trim() : '';
+        if (!v) { try { toast('写点什么再发布吧'); } catch (e) {} return; }
+        var st = ofLoad();
+        st.postsList = st.postsList || [];
+        st.postsList.unshift({ text: v, ts: Date.now() });
+        st.posts = ofNumShift(st.posts, 1);
+        ofSt = st; ofSave(); ofRender(); ofSubClose(); ofSetTab('grid');
+        try { toast('已发布'); } catch (e) {}
+      }
+    });
+    setTimeout(function () { var t = document.getElementById('ofComposeTa'); if (t) { try { t.focus(); } catch (e) {} } }, 220);
+  }
+
+  function ofOpenDashboard() {
+    var st = ofLoad();
+    var bars = [38, 56, 48, 72, 60, 88, 76];
+    var days = ['一', '二', '三', '四', '五', '六', '日'];
+    var bh = '', dx = '';
+    bars.forEach(function (n, i) { bh += '<span class="of-bar' + (n >= 88 ? ' hot' : '') + '" style="height:' + n + '%"></span>'; dx += '<span>' + days[i] + '</span>'; });
+    var html = '<div class="of-metrics">' +
+      '<div class="of-metric"><b>' + ofEsc(st.posts) + '</b><span>Posts</span></div>' +
+      '<div class="of-metric"><b>' + ofEsc(st.followers) + '</b><span>Followers</span></div>' +
+      '<div class="of-metric"><b>' + ofEsc(st.following) + '</b><span>Following</span></div>' +
+      '</div>' +
+      '<div class="of-chart"><div class="of-chart-h">触达账号</div><div class="of-chart-s">' + ofEsc(st.reach) + '</div><div class="of-bars">' + bh + '</div><div class="of-chart-x">' + dx + '</div></div>' +
+      '<div class="of-form" style="padding-top:0"><div class="of-field-hint">每周一至周日的主页触达趋势概览。</div></div>';
+    ofSubOpen('Professional dashboard', html, {});
+  }
+
+  function ofFollowRows(chars, withBtn) {
+    var st = ofLoad();
+    var h = '';
+    chars.forEach(function (c) {
+      var on = (st.followingUsers || []).indexOf(c.name) > -1;
+      h += '<div class="of-list-row"><div class="of-list-av"></div><div class="of-list-m"><div class="of-list-n">' + ofEsc(c.name) + '</div><div class="of-list-h">@' + ofEsc(c.name) + '</div></div>' +
+        (withBtn ? '<button type="button" class="of-follow-btn' + (on ? ' on' : '') + '" data-follow="' + ofEsc(c.name) + '">' + (on ? '已关注' : '关注') + '</button>' : '') + '</div>';
+    });
+    return h;
+  }
+  function ofOpenFollowList(type) {
+    var chars = ofChars();
+    if (type === 'followers') {
+      var html = chars.length ? ofFollowRows(chars, false) : ofEmptyHtml(OF_IC.chart, '还没有关注者。<br>有人关注你之后会显示在这里。');
+      ofSubOpen('Followers', html, {});
+    } else {
+      var html2 = chars.length ? ofFollowRows(chars, true) : ofEmptyHtml(OF_IC.chart, '还没有关注的账号。<br>关掉之后会显示在这里。');
+      ofSubOpen('Following', html2, {});
+    }
+  }
+
+  function ofOpenLink() {
+    var st = ofLoad();
+    var html = '<div class="of-linkcard"><div class="of-linkcard-top"><div class="of-linkcard-ic">' + OF_IC.chain + '</div><div><div class="of-linkcard-u">' + ofEsc(st.link) + '</div><div class="of-linkcard-d">个人主页链接</div></div></div><div class="of-linkcard-b">' + ofEsc(st.bio) + '</div></div>' +
+      '<div class="of-linkcard-btns"><button type="button" class="of-btn blue" id="ofCopyLink">复制链接</button><button type="button" class="of-btn" id="ofCopyBio">复制简介</button></div>';
+    ofSubOpen('链接', html, {});
+    var cl = document.getElementById('ofCopyLink'); if (cl) cl.addEventListener('click', function () { ofCopy(ofLoad().link, '链接已复制'); });
+    var cb = document.getElementById('ofCopyBio'); if (cb) cb.addEventListener('click', function () { ofCopy(ofLoad().bio, '简介已复制'); });
+  }
+
+  function ofOpenNewHighlight() {
+    ofPendingCover = '';
+    var html = '<div class="of-form">' +
+      '<div class="of-story-body" style="padding:8px 0 2px"><div class="of-story-cover"><div class="of-hl-in" id="ofHlPrev"></div></div><div class="of-btn-row" style="margin-top:14px;justify-content:center"><button type="button" class="of-btn blue" id="ofPickCover">更换封面</button><button type="button" class="of-btn" id="ofResetCover">恢复默认灰色</button></div></div>' +
+      ofField('ofHlName', '精选名称', '', false, 24) +
+      '<div class="of-field-hint">封面默认使用与其他 App 一致的灰色占位；创建后会出现在主页的精选故事一行。</div>' +
+      '</div>';
+    ofSubOpen('新建精选', html, {
+      actionText: '创建',
+      onAction: function () {
+        var nm = ofVal('ofHlName') || '精选';
+        var st = ofLoad();
+        st.highlights.push({ id: 'h' + Date.now(), name: nm, cover: ofPendingCover || '', stories: [] });
+        ofSt = st; ofSave(); ofRender(); ofSubClose();
+        try { toast('精选已创建'); } catch (e) {}
+      }
+    });
+    ofAvatarStyle(document.getElementById('ofHlPrev'), '');
+    var pick = document.getElementById('ofPickCover');
+    if (pick) pick.addEventListener('click', function () {
+      ofFileCb = function (data) {
+        ofPendingCover = data;
+        ofAvatarStyle(document.getElementById('ofHlPrev'), data);
+      };
+      if (ofFile) ofFile.click();
+    });
+    var rst = document.getElementById('ofResetCover');
+    if (rst) rst.addEventListener('click', function () {
+      ofPendingCover = '';
+      ofAvatarStyle(document.getElementById('ofHlPrev'), '');
+    });
+  }
+
+  function ofOpenHighlightViewer(i) {
+    var st = ofLoad();
+    var h = st.highlights[i]; if (!h) return;
+    var stories = h.stories || [];
+    var html = '<div class="of-story-body"><div class="of-story-cover"><div class="of-hl-in" id="ofStoryCover"></div></div>' +
+      '<div class="of-story-name">' + ofEsc(h.name) + '</div>' +
+      '<div class="of-story-sub">精选故事 · ' + stories.length + ' 条动态</div>';
+    if (stories.length) {
+      html += '<div class="of-story-list">';
+      stories.forEach(function (tx) { html += '<div class="of-story-card">' + ofEsc(tx) + '</div>'; });
+      html += '</div>';
+    } else {
+      html += '<div class="of-story-note">这个精选里还没有故事。<br>添加动态后会出现在这里。</div>';
+    }
+    html += '<div class="of-story-actions"><button type="button" class="of-btn blue" id="ofAddStory">' + (stories.length ? '继续添加动态' : '添加第一条动态') + '</button></div></div>';
+    ofSubOpen(h.name || '精选', html, {});
+    ofAvatarStyle(document.getElementById('ofStoryCover'), h.cover || '');
+    var add = document.getElementById('ofAddStory');
+    if (add) add.addEventListener('click', function () {
+      ofSubOpen('添加动态', '<textarea class="of-compose-ta" id="ofStoryTa" maxlength="280" placeholder="写点什么放进这个精选？"></textarea>', {
+        actionText: '发布',
+        onAction: function () {
+          var ta = document.getElementById('ofStoryTa');
+          var v = ta ? String(ta.value || '').trim() : '';
+          if (!v) { try { toast('写点什么再添加吧'); } catch (e) {} return; }
+          var s2 = ofLoad(); var hh = s2.highlights[i]; if (!hh) { ofSubClose(); return; }
+          hh.stories = hh.stories || []; hh.stories.unshift(v);
+          ofSt = s2; ofSave(); ofRender();
+          ofOpenHighlightViewer(i);
+          try { toast('动态已添加'); } catch (e) {}
+        }
+      });
+      setTimeout(function () { var t = document.getElementById('ofStoryTa'); if (t) { try { t.focus(); } catch (e) {} } }, 220);
+    });
+  }
+
+  /* ---- 事件绑定 ---- */
   function openOffline() {
     if (!offlinePage) return;
+    ofCloseSheet();
+    if (ofSub) ofSub.classList.remove('open');
+    ofTab = 'grid';
+    ofRender();
     if (ofScroll) ofScroll.scrollTop = 0;
     offlinePage.classList.add('open');
   }
   function closeOffline() {
-    if (offlinePage) offlinePage.classList.remove('open');
+    if (!offlinePage) return;
+    ofCloseSheet();
+    if (ofSub) ofSub.classList.remove('open');
+    offlinePage.classList.remove('open');
   }
   var sOfflineRow = document.getElementById('sOfflineRow');
   if (sOfflineRow) sOfflineRow.addEventListener('click', function () { openOffline(); });
   var ofBack = document.getElementById('ofBack');
-  if (ofBack) ofBack.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeOffline(); });
+  if (ofBack) ofBack.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofAccountSheet(); });
+  var ofPlus = document.getElementById('ofPlus');
+  if (ofPlus) ofPlus.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofOpenCompose(); });
+  var ofMenu = document.getElementById('ofMenu');
+  if (ofMenu) ofMenu.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofMenuSheet(); });
+  var ofEditBtn = document.getElementById('ofEditBtn');
+  if (ofEditBtn) ofEditBtn.addEventListener('click', function () { ofOpenEdit(); });
+  var ofDash = document.getElementById('ofDash');
+  if (ofDash) ofDash.addEventListener('click', function () { ofOpenDashboard(); });
+  var ofMention = document.getElementById('ofMention');
+  if (ofMention) ofMention.addEventListener('click', function () { ofCopy(ofLoad().mention, '账号已复制'); });
+  var ofLink = document.getElementById('ofLink');
+  if (ofLink) ofLink.addEventListener('click', function () { ofOpenLink(); });
+  var ofStatEls = document.querySelectorAll('#offlinePage .of-stat');
+  for (var oi = 0; oi < ofStatEls.length; oi++) {
+    (function (el) {
+      el.addEventListener('click', function () {
+        var k = el.getAttribute('data-stat');
+        if (k === 'posts') { ofSetTab('grid'); if (ofScroll) ofScroll.scrollTop = 0; }
+        else if (k === 'followers') ofOpenFollowList('followers');
+        else if (k === 'following') ofOpenFollowList('following');
+      });
+    })(ofStatEls[oi]);
+  }
+  var ofTabsEl = document.getElementById('ofTabs');
+  if (ofTabsEl) ofTabsEl.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.of-tab') : null; if (!t) return;
+    ofSetTab(t.getAttribute('data-tab'));
+  });
+  var ofHlsEl = document.getElementById('ofHls');
+  if (ofHlsEl) ofHlsEl.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.of-hl') : null; if (!t) return;
+    if (t.getAttribute('data-hlnew') === '1') { ofOpenNewHighlight(); return; }
+    var i = parseInt(t.getAttribute('data-hli'), 10);
+    if (!isNaN(i)) ofOpenHighlightViewer(i);
+  });
+  var ofPanelEl = document.getElementById('ofPanel');
+  if (ofPanelEl) ofPanelEl.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-follow]') : null;
+    if (b) { e.preventDefault(); ofToggleFollow(b.getAttribute('data-follow'), b); }
+  });
   if (offlinePage) {
     var ofEdgeX0 = null, ofEdgeY0 = 0;
     offlinePage.addEventListener('touchstart', function (e) {
+      if (ofSub && ofSub.classList.contains('open')) { ofEdgeX0 = null; return; }
       if (!e.touches || !e.touches.length) return;
       var t = e.touches[0];
       if (t.clientX <= 26) { ofEdgeX0 = t.clientX; ofEdgeY0 = t.clientY; } else { ofEdgeX0 = null; }
@@ -13446,10 +14097,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }, { passive: true });
     offlinePage.addEventListener('touchend', function () { ofEdgeX0 = null; }, { passive: true });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && offlinePage.classList.contains('open')) closeOffline();
+      if (e.key !== 'Escape') return;
+      if (ofSheet && ofSheet.classList.contains('on')) { ofCloseSheet(); return; }
+      if (ofSub && ofSub.classList.contains('open')) { ofSubClose(); return; }
+      if (offlinePage.classList.contains('open')) closeOffline();
     });
     window.__openOffline = openOffline;
     window.__closeOffline = closeOffline;
+    window.__ofState = ofLoad;
   }
   var clueTitle = document.getElementById('clueTitle');
   var clueBody = document.getElementById('clueBody');
