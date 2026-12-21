@@ -6719,6 +6719,60 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .couple-wrapper .cpl-go svg{width:calc(var(--s) * 12);height:calc(var(--s) * 12);display:block}
   .couple-wrapper .cpl-sub{color:#a8a8b0}
 </style>
+<style id="offline-css">
+  .offline-page{position:absolute;inset:0;z-index:66;background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.22,.61,.36,1);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif;color:#0f1419}
+  .offline-page.open{transform:translateX(0)}
+  .of-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:calc(env(safe-area-inset-top, 0px) + 10px);box-sizing:border-box}
+  .of-head{display:flex;align-items:center;height:44px;padding:0 14px 0 16px;box-sizing:border-box}
+  .of-handle{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;letter-spacing:-.4px;line-height:1;color:#0f1419;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-handle svg{width:13px;height:13px;display:block;margin-top:2px}
+  .of-head-acts{margin-left:auto;display:flex;align-items:center;gap:20px;padding-right:2px}
+  .of-ic{display:flex;align-items:center;justify-content:center;width:26px;height:26px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-ic svg{width:25px;height:25px;display:block}
+  .of-top{display:flex;align-items:center;padding:12px 16px 0;box-sizing:border-box}
+  .of-av{flex:0 0 auto;width:92px;height:92px;border-radius:50%;border:3px solid #ececee;padding:3px;box-sizing:border-box;background:#fff}
+  .of-av-in{width:100%;height:100%;border-radius:50%;background:#c9cacd url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='16.3' r='7.1' fill='%23f2f2f2'/><circle cx='20' cy='43.1' r='17.4' fill='%23f2f2f2'/></svg>") center center / 100% 100% no-repeat}
+  .of-stats{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);margin-left:12px}
+  .of-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+  .of-stat b{font-size:18px;font-weight:700;line-height:1.15;color:#0f1419;letter-spacing:-.15px;white-space:nowrap}
+  .of-stat span{font-size:13.5px;font-weight:500;line-height:1.2;color:#0f1419;margin-top:3px;white-space:nowrap}
+  .of-name{display:flex;align-items:baseline;gap:6px;padding:0 16px;margin-top:12px;line-height:1.3}
+  .of-name b{font-size:15.5px;font-weight:700;color:#0f1419}
+  .of-name span{font-size:15.5px;font-weight:400;color:#536471}
+  .of-bio{padding:0 16px;margin-top:7px;font-size:14px;line-height:1.62;color:#0f1419;letter-spacing:0;text-align:left}
+  .of-links{padding:0 16px;margin-top:7px;display:flex;flex-direction:column;gap:2px}
+  .of-link{font-size:15px;line-height:1.3;font-weight:500;color:#1c6d92;letter-spacing:.03px}
+  .of-link-web{display:flex;align-items:center;gap:5px}
+  .of-link-web svg{width:16px;height:16px;display:block;flex:0 0 auto;stroke-width:2.2}
+  .of-dash{margin:11px 16px 0;background:#ececed;border-radius:8px;padding:10px 14px 11px;box-sizing:border-box}
+  .of-dash-t{font-size:15.5px;font-weight:700;line-height:1.3;color:#0f1419}
+  .of-dash-s{font-size:13.5px;font-weight:400;line-height:1.35;color:#536471;margin-top:2px}
+  .of-edit{display:flex;align-items:center;justify-content:center;width:calc(100% - 32px);height:34px;margin:10px 16px 0;border:0;outline:none;border-radius:8px;background:#ececed;color:#0f1419;font-size:15.5px;font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-edit:active{background:#e2e2e4}
+  .of-hls{display:flex;align-items:flex-start;gap:10px;padding:0 16px;margin-top:18px}
+  .of-hl{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;min-width:0}
+  .of-hl-plus,.of-hl-av{width:64px;height:64px;border-radius:50%;box-sizing:border-box;background:#fff;flex:0 0 auto}
+  .of-hl-plus{border:1.6px solid #d6d6d8;display:flex;align-items:center;justify-content:center;color:#0f1419}
+  .of-hl-plus svg{width:26px;height:26px;display:block}
+  .of-hl-av{border:2px solid #e7e7e9;padding:2px}
+  .of-hl-in{width:100%;height:100%;border-radius:50%;background:#cfd0d3 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='16.3' r='7.1' fill='%23f2f2f2'/><circle cx='20' cy='43.1' r='17.4' fill='%23f2f2f2'/></svg>") center center / 100% 100% no-repeat}
+  .of-hl span{margin-top:5px;font-size:13.5px;line-height:1.2;color:#0f1419;font-weight:500;white-space:nowrap;max-width:76px;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .of-hl:first-child span{font-weight:500}
+  .of-tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:calc(54px + env(safe-area-inset-bottom, 0px));padding:0 20px env(safe-area-inset-bottom, 0px);box-sizing:border-box;border-top:1px solid #eff1f3;background:#fff}
+  .of-tab{display:flex;align-items:center;justify-content:center;height:44px;color:#8b98a5;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .of-tab svg{width:26px;height:26px;display:block}
+  .of-tab.on{color:#0f1419}
+  @media (max-width:350px){
+    .of-handle{font-size:21px}
+    .of-av{width:84px;height:84px}
+    .of-stat b{font-size:20px}
+    .of-stat span{font-size:13.5px}
+    .of-bio{font-size:15.5px}
+    .of-hls{gap:7px}
+    .of-hl,.of-hl-plus,.of-hl-av{width:58px}
+    .of-hl-plus,.of-hl-av{height:58px}
+  }
+</style>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -7024,9 +7078,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           <i class="dp-chev"></i>
         </div>
         <div class="cset-line"></div>
-        <div class="cset-row tap" id="sGroupRow">
-          <span class="cset-name">分组</span>
-          <span class="cset-val" id="sGroupVal">我的好友</span>
+        <div class="cset-row tap" id="sOfflineRow">
+          <span class="cset-name">线下</span>
           <i class="dp-chev"></i>
         </div>
       </div>
@@ -7299,6 +7352,69 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <button class="cp-html-send" id="cpHtmlSend">发到聊天</button>
     </div>
     <iframe id="cpHtmlFrame" title="情侣互动" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
+  </div>
+
+  <!-- ================= 线下（X 个人主页 1:1） ================= -->
+  <div class="offline-page" id="offlinePage">
+    <div class="of-scroll" id="ofScroll">
+      <div class="of-head">
+        <div class="of-handle" id="ofBack" role="button" aria-label="返回">
+          <span>@No more tears</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>
+        </div>
+        <div class="of-head-acts">
+          <span class="of-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.4"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>
+          <span class="of-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6.4h16M4 12h16M4 17.6h16"/></svg></span>
+        </div>
+      </div>
+
+      <div class="of-top">
+        <div class="of-av"><div class="of-av-in"></div></div>
+        <div class="of-stats">
+          <div class="of-stat"><b>608</b><span>Posts</span></div>
+          <div class="of-stat"><b>11.6K</b><span>Followers</span></div>
+          <div class="of-stat"><b>68</b><span>Following</span></div>
+        </div>
+      </div>
+
+      <div class="of-name"><b>Non</b><span>she/her</span></div>
+      <div class="of-bio">我总是会想。我们离那么远，你有没有好好吃饭呀，你不要生病，不要伤心，不要流泪呀，我们离得那么远，你哭的话我心疼也没办法给你擦呀。</div>
+      <div class="of-links">
+        <div class="of-link">@つω&lt;。</div>
+        <div class="of-link of-link-web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.3 4.3 0 0 0 6.1 0l2.7-2.7a4.3 4.3 0 0 0-6.1-6.1l-1.2 1.2"/><path d="M13.8 10.2a4.3 4.3 0 0 0-6.1 0l-2.7 2.7a4.3 4.3 0 0 0 6.1 6.1l1.2-1.2"/></svg><span>u are all i need.page</span></div>
+      </div>
+
+      <div class="of-dash">
+        <div class="of-dash-t">Professional dashboard</div>
+        <div class="of-dash-s">8K accounts reached in the last 30 days.</div>
+      </div>
+      <button class="of-edit" type="button">Edit profile</button>
+
+      <div class="of-hls">
+        <div class="of-hl">
+          <div class="of-hl-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+          <span>New</span>
+        </div>
+        <div class="of-hl">
+          <div class="of-hl-av"><div class="of-hl-in"></div></div>
+          <span>⸝⸝ • - • ⸝⸝</span>
+        </div>
+        <div class="of-hl">
+          <div class="of-hl-av"><div class="of-hl-in"></div></div>
+          <span>⑉°∿°⑉</span>
+        </div>
+        <div class="of-hl">
+          <div class="of-hl-av"><div class="of-hl-in"></div></div>
+          <span>5av1y0u</span>
+        </div>
+      </div>
+    </div>
+    <div class="of-tabs">
+      <span class="of-tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.2"/><path d="M3.4 9.2h17.2M3.4 14.8h17.2M9.2 3.4v17.2M14.8 3.4v17.2"/></svg></span>
+      <span class="of-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.4" cy="8" r="3.6"/><path d="M3.4 20c0-3.2 2.7-5.5 6-5.5"/><path d="M18.4 8v6M15.4 11h6"/></svg></span>
+      <span class="of-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.3-6 4.3z"/></svg></span>
+      <span class="of-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.7 3.2 10.9A4.9 4.9 0 0 1 12 7.2a4.9 4.9 0 0 1 8.8 3.7C19.2 15.7 12 20.2 12 20.2z"/></svg></span>
+    </div>
   </div>
 
   <!-- ================= 查找聊天记录 ================= -->
@@ -8007,6 +8123,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.0</span><span class="log-d">2026-12-21</span></div>
+            <div class="log-li">聊天设置里的「分组」入口移除，替换为「线下」入口；「他的线索」里也不再显示分组</div>
+            <div class="log-li">新增「线下」个人主页：按参考图 1:1 复刻 X 风格个人主页版式，包含顶部账号栏、头像与 Posts / Followers / Following 数据、简介、链接、Professional dashboard、Edit profile、精选故事与底部四枚图标</div>
+            <div class="log-li">线下页的头像与精选故事默认使用和其他 App 一致的灰色初始占位，不预置真实图片；点击左上角昵称或从左边缘右滑可返回</div>
+            <div class="log-li">情侣互动卡片保持居中版式不变</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">1.9</span><span class="log-d">2026-12-21</span></div>
             <div class="log-li">修复聊天室顶栏：白色顶栏改为从屏幕最顶部开始覆盖并延伸到安全区，滚动聊天内容不再从状态栏区域透出，返回键、标题、搜索与菜单按钮随安全区同步下移</div>
@@ -13084,8 +13207,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
   /* ================= 单聊：备注 / 分组 / 推荐 / 权限 / 线索 / 黑名单 / 删除好友 ================= */
   var sNoteRow = document.getElementById('sNoteRow');
   var sNoteVal = document.getElementById('sNoteVal');
-  var sGroupRow = document.getElementById('sGroupRow');
-  var sGroupVal = document.getElementById('sGroupVal');
   var sRecRow = document.getElementById('sRecRow');
   var sPrivRow = document.getElementById('sPrivRow');
   var sClueRow = document.getElementById('sClueRow');
@@ -13101,7 +13222,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       r = rowOf(curName) || r;
     }
     if (sNoteVal) sNoteVal.textContent = r.note || '';
-    if (sGroupVal) sGroupVal.textContent = r.grp || '我的好友';
     if (sBlock) sBlock.classList.toggle('on', !!r.blocked);
     try { paintPriv(); } catch (e) {}
   }
@@ -13114,15 +13234,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       if (window.__chatListRefresh) window.__chatListRefresh();
       if (window.__chatSyncName) window.__chatSyncName(curName);
       toast(v ? '备注已保存' : '已清除备注');
-    });
-  });
-
-  if (sGroupRow) sGroupRow.addEventListener('click', function () {
-    var r = rowOf(curName) || {};
-    editText('分组', r.grp || '我的好友', false, function (v) {
-      updateRow(function (x) { if (v) x.grp = v; else delete x.grp; });
-      renderSolo();
-      toast('分组已保存');
     });
   });
 
@@ -13304,6 +13415,42 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
   /* ---------- 她的/他的线索：QQ 版式整页 ---------- */
   var cluePage = document.getElementById('cluePage');
+  var offlinePage = document.getElementById('offlinePage');
+  var ofScroll = document.getElementById('ofScroll');
+  function openOffline() {
+    if (!offlinePage) return;
+    if (ofScroll) ofScroll.scrollTop = 0;
+    offlinePage.classList.add('open');
+  }
+  function closeOffline() {
+    if (offlinePage) offlinePage.classList.remove('open');
+  }
+  var sOfflineRow = document.getElementById('sOfflineRow');
+  if (sOfflineRow) sOfflineRow.addEventListener('click', function () { openOffline(); });
+  var ofBack = document.getElementById('ofBack');
+  if (ofBack) ofBack.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeOffline(); });
+  if (offlinePage) {
+    var ofEdgeX0 = null, ofEdgeY0 = 0;
+    offlinePage.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches.length) return;
+      var t = e.touches[0];
+      if (t.clientX <= 26) { ofEdgeX0 = t.clientX; ofEdgeY0 = t.clientY; } else { ofEdgeX0 = null; }
+    }, { passive: true });
+    offlinePage.addEventListener('touchmove', function (e) {
+      if (ofEdgeX0 == null || !e.touches || !e.touches.length) return;
+      var t = e.touches[0];
+      if (t.clientX - ofEdgeX0 > 64 && Math.abs(t.clientY - ofEdgeY0) < 70) {
+        ofEdgeX0 = null;
+        closeOffline();
+      }
+    }, { passive: true });
+    offlinePage.addEventListener('touchend', function () { ofEdgeX0 = null; }, { passive: true });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && offlinePage.classList.contains('open')) closeOffline();
+    });
+    window.__openOffline = openOffline;
+    window.__closeOffline = closeOffline;
+  }
   var clueTitle = document.getElementById('clueTitle');
   var clueBody = document.getElementById('clueBody');
   var clueBack = document.getElementById('clueBack');
@@ -13366,15 +13513,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if (window.__chatSyncName) window.__chatSyncName(curName);
         renderClue();
         toast(v ? '备注已保存' : '已清除备注');
-      });
-    }));
-    clueSep(c1);
-    c1.appendChild(clueRow('分组', r.grp || '我的好友', function () {
-      editText('分组', r.grp || '我的好友', false, function (v) {
-        updateRow(function (x) { if (v) x.grp = v; else delete x.grp; });
-        renderSolo();
-        renderClue();
-        toast('分组已保存');
       });
     }));
     clueSep(c1);
