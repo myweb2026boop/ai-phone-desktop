@@ -432,9 +432,9 @@
     padding:calc(var(--s) * 13) 0;
   }
   .sr-ico{
-    width:calc(var(--s) * 22);height:calc(var(--s) * 22);
+    width:calc(var(--s) * 24);height:calc(var(--s) * 24);
     background:transparent;box-shadow:none;border-radius:0;flex:0 0 auto;
-    display:flex;align-items:center;justify-content:center;color:#494c53;
+    display:flex;align-items:center;justify-content:center;color:#44474e;
   }
   .sr-ico svg{width:100%;height:100%;display:block}
   .sr-label{font-size:calc(var(--s) * var(--fs,1) * 15.5);color:#141416}
@@ -6056,6 +6056,24 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .life-call-hang svg{width:30px;height:30px;color:#fff}
 </style>
 
+<style id="tools-css">
+#toolsPage{background:#f2f2f3}
+.st-hero{margin:0 calc(var(--s) * 16);background:#fff;border-radius:calc(var(--s) * 14);padding:calc(var(--s) * 16)}
+.st-hero-top{display:flex;align-items:baseline;gap:calc(var(--s) * 6)}
+.st-hero-top b{font-size:calc(var(--s) * var(--fs,1) * 25);font-weight:700;color:#15161a;letter-spacing:-.4px}
+.st-hero-top span{font-size:calc(var(--s) * var(--fs,1) * 12);color:#8e8e93}
+.st-hero-sub{font-size:calc(var(--s) * var(--fs,1) * 11.5);color:#a0a2a9;margin-top:calc(var(--s) * 4)}
+.st-bar{display:flex;height:calc(var(--s) * 7);border-radius:99px;background:#eff0f3;overflow:hidden;margin:calc(var(--s) * 13) 0 calc(var(--s) * 10)}
+.st-bar i{display:block;height:100%;min-width:2px}
+.st-break{display:flex;flex-wrap:wrap;gap:calc(var(--s) * 6) calc(var(--s) * 13);font-size:calc(var(--s) * var(--fs,1) * 11.5);color:#74777f}
+.st-break span{display:inline-flex;align-items:center;gap:calc(var(--s) * 5)}
+.st-break em{display:inline-block;width:calc(var(--s) * 7);height:calc(var(--s) * 7);border-radius:2px;font-style:normal}
+.st-break b{font-weight:600;color:#4d5057}
+.st-tool-ic{width:calc(var(--s) * 30);height:calc(var(--s) * 30);border-radius:calc(var(--s) * 9);background:#f5f5f7;display:grid;place-items:center;color:#555961;flex:0 0 auto;margin-right:calc(var(--s) * 2)}
+.st-tool-ic svg{width:calc(var(--s) * 16);height:calc(var(--s) * 16)}
+.st-tools .dp-row{gap:calc(var(--s) * 8)}
+.st-tools .dp-k{font-weight:500}
+</style>
 <style id="food-css">
 .av-food{background:#fff3cc;color:#c98a00}
 .food-app{position:absolute;inset:0;z-index:75;background:#f5f6f8;transform:translateY(100%);transition:transform .32s cubic-bezier(.22,.61,.36,1);display:flex;flex-direction:column;overflow:hidden;font-family:inherit;color:#15161a}
@@ -7458,10 +7476,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     </div>
 
     <div class="set-list">
-      <div class="set-row" id="rowApi"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.6" cy="8.4" r="3.6"/><path d="M13 11l-8.4 8.4"/><path d="M7.2 16.8l2 2M5.1 18.9l1.5 1.5"/></svg></span><span class="sr-label">API</span><span class="sr-arrow"></span></div>
-      <div class="set-row" id="rowImg"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.6"/><circle cx="8.8" cy="9.3" r="1.3"/><path d="M4.8 17.3l4.5-4.1 3.2 2.8 2.5-2.1 4.2 3.9"/></svg></span><span class="sr-label">生图</span><span class="sr-arrow"></span></div>
-      <div class="set-row" id="rowDisp"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.9"/><path d="M12 3.8v2M12 18.2v2M3.8 12h2M18.2 12h2M6.2 6.2l1.4 1.4M16.4 16.4l1.4 1.4M17.8 6.2l-1.4 1.4M7.6 16.4l-1.4 1.4"/></svg></span><span class="sr-label">显示</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowApi"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.3" cy="12" r="3.4"/><path d="M10.7 12H21"/><path d="M17.4 12v3M14.2 12v2.3"/><circle cx="7.3" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="sr-label">API</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowImg"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="4.2"/><path d="M4.8 17l4-3.8 3 2.6"/><path d="M17.6 7.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="sr-label">生图</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowDisp"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/><path d="M12 2.9v2.3M12 18.8v2.3M2.9 12h2.3M18.8 12h2.3M5.6 5.6l1.65 1.65M16.75 16.75l1.65 1.65M18.4 5.6l-1.65 1.65M7.25 16.75l-1.65 1.65"/></svg></span><span class="sr-label">显示</span><span class="sr-arrow"></span></div>
       <div class="set-row" id="rowSys"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.9"/><path d="M19.3 14.9a1.6 1.6 0 0 0 .32 1.76l.06.06a1.9 1.9 0 1 1-2.69 2.69l-.06-.06a1.6 1.6 0 0 0-1.76-.32 1.6 1.6 0 0 0-.97 1.47v.17a1.9 1.9 0 1 1-3.8 0v-.09a1.6 1.6 0 0 0-1.04-1.46 1.6 1.6 0 0 0-1.76.32l-.06.06a1.9 1.9 0 1 1-2.69-2.69l.06-.06a1.6 1.6 0 0 0 .32-1.76 1.6 1.6 0 0 0-1.47-.97h-.17a1.9 1.9 0 1 1 0-3.8h.09a1.6 1.6 0 0 0 1.46-1.04 1.6 1.6 0 0 0-.32-1.76l-.06-.06a1.9 1.9 0 1 1 2.69-2.69l.06.06a1.6 1.6 0 0 0 1.76.32h.08a1.6 1.6 0 0 0 .96-1.47v-.17a1.9 1.9 0 1 1 3.8 0v.09a1.6 1.6 0 0 0 .97 1.46 1.6 1.6 0 0 0 1.76-.32l.06-.06a1.9 1.9 0 1 1 2.69 2.69l-.06.06a1.6 1.6 0 0 0-.32 1.76v.08a1.6 1.6 0 0 0 1.47.96h.17a1.9 1.9 0 1 1 0 3.8h-.09a1.6 1.6 0 0 0-1.43.98z"/></svg></span><span class="sr-label">设置</span><span class="sr-arrow"></span></div>
+      <div class="set-row" id="rowTools"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l8 4.1-8 4.1-8-4.1z"/><path d="M4 12l8 4.1 8-4.1"/><path d="M4 16.1l8 4.1 8-4.1"/></svg></span><span class="sr-label">空间与工具</span><span class="sr-arrow"></span></div>
       <div class="set-row" id="rowAbout"><span class="sr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.3"/><path d="M12 7.6h.01"/></svg></span><span class="sr-label">关于</span><span class="sr-arrow"></span></div>
     </div>
 
@@ -7708,6 +7727,61 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- ================= 空间与工具 ================= -->
+    <div class="api" id="toolsPage">
+      <div class="api-top">
+        <i class="api-back" id="toolsBack"></i>
+        <span class="api-title">空间与工具</span>
+      </div>
+
+      <div class="dp-sec">本地存储</div>
+      <div class="st-hero">
+        <div class="st-hero-top"><b id="stTotal">0 KB</b><span>已用空间</span></div>
+        <div class="st-hero-sub">数据只保存在这台设备的浏览器里</div>
+        <div class="st-bar" id="stBar"><i style="background:#7d98ff" data-st="chat"></i><i style="background:#ffcf4a" data-st="food"></i><i style="background:#74c69d" data-st="life"></i><i style="background:#d3d6dc" data-st="other"></i></div>
+        <div class="st-break">
+          <span><em style="background:#7d98ff"></em>聊天 <b id="stChat">0 KB</b></span>
+          <span><em style="background:#ffcf4a"></em>外卖 <b id="stFood">0 KB</b></span>
+          <span><em style="background:#74c69d"></em>生活 <b id="stLife">0 KB</b></span>
+          <span><em style="background:#d3d6dc"></em>其他 <b id="stOther">0 KB</b></span>
+        </div>
+      </div>
+
+      <div class="dp-sec">快捷工具</div>
+      <div class="dp-card st-tools">
+        <div class="dp-row tap" id="toolClearCatalog">
+          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 7.5h13M9.5 7.5V5.4h5v2.1M7 7.5l.8 11.1h8.4L17 7.5"/><path d="M10.2 11v4.4M13.8 11v4.4"/></svg></span>
+          <span class="dp-k">清理菜谱缓存</span>
+          <span class="dp-v" id="toolCatalogSize">—</span>
+          <i class="dp-chev"></i>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row tap" id="toolClearHist">
+          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.8"/><path d="M12 7.8v4.5l3 1.8"/></svg></span>
+          <span class="dp-k">清空外卖搜索记录</span>
+          <span class="dp-v" id="toolHistCount">0 条</span>
+          <i class="dp-chev"></i>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row tap" id="toolResetPlace">
+          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s6-5.6 6-10.4A6 6 0 0 0 6 10.1c0 4.8 6 10.4 6 10.4z"/><circle cx="12" cy="10" r="2.1"/></svg></span>
+          <span class="dp-k">重置外卖配送位置</span>
+          <span class="dp-v" id="toolPlaceVal">当前位置</span>
+          <i class="dp-chev"></i>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row tap" id="toolResetHome">
+          <span class="st-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.4" height="6.4" rx="1.8"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.8"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.8"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.8"/></svg></span>
+          <span class="dp-k">恢复默认桌面布局</span>
+          <span class="dp-v">立即还原</span>
+          <i class="dp-chev"></i>
+        </div>
+      </div>
+
+      <div class="dp-note">只清理缓存与快捷设置，不会删除聊天记录、相册、订单或角色资料。</div>
+      <div class="toast" id="toolsToast"></div>
     </div>
 
     <!-- ================= 显示 App ================= -->
@@ -20815,41 +20889,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       return {name:String(x.name || ('顾客' + (i + 1))).slice(0,16), tag:String(x.tag || '外卖顾客').slice(0,10), stars:st, text:String(x.text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim().slice(0,150)};
     });
   }
-  function npcReviewCjk(v){ return String(v || '').replace(/[^\u4e00-\u9fa5]/g, ''); }
-  function npcReviewsDiverse(arr, charNames){
-    if(!Array.isArray(arr) || arr.length < 10) return false;
-    var cn = {}; (charNames || []).forEach(function(n){ cn[n] = 1; });
-    var cnt = {}, texts = [];
-    for(var i=0;i<arr.length;i++){
-      var x = arr[i], nm = String(x.name || '').trim();
-      if(!nm) return false;
-      cnt[nm] = (cnt[nm] || 0) + 1;
-      if(cnt[nm] > (cn[nm] ? 2 : 1)) return false;
-      var cj = npcReviewCjk(x.text);
-      if(cj.length < 12) return false;
-      texts.push(cj);
-    }
-    if(Object.keys(cnt).length < 6) return false;
-    function grams(s, n){
-      var o = {}; for(var i=0; i + n <= s.length; i++) o[s.substr(i, n)] = 1; return o;
-    }
-    for(var a=0;a<texts.length;a++){
-      for(var b=a+1;b<texts.length;b++){
-        var x = texts[a], y = texts[b];
-        if(x === y) return false;
-        if(x.slice(0, 6) === y.slice(0, 6) || x.slice(-6) === y.slice(-6)) return false;
-        var g7 = grams(x, 7), hit7 = false;
-        for(var k=0; k + 7 <= y.length; k++){ if(g7[y.substr(k, 7)]){ hit7 = true; break; } }
-        if(hit7) return false; // 任意两条出现连续 7 个相同汉字即视为语言重合
-        var g4x = grams(x, 4), g4y = grams(y, 4), inter = 0, cx = 0, cy = 0;
-        for(var kx in g4x){ cx++; if(g4y[kx]) inter++; }
-        for(var ky in g4y) cy++;
-        var jac = inter / Math.max(1, cx + cy - inter);
-        if(jac > 0.32) return false;
-      }
-    }
-    return true;
-  }
   function generateNpcReviews(oid){
     if(F.npcLoading) return;
     if(!window.CharAPI || !window.CharAPI.ready()){ toast('还没连 API，先去「设置 → API」里填写'); return; }
@@ -20858,12 +20897,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(!o){ toast('找不到订单'); return; }
     var storeId = o.storeId || o.id;
     F.npcLoading = oid; renderFood(true);
-    var cs = charList().slice(0, 15);
-    var charNames = cs.map(function(c){ return c.name; });
+    var cs = charList().slice(0, 12);
     var charTxt = cs.length ? cs.map(function(c, i){
       var info = c.info || c.desc || c.persona || c.setting || c.personality || c.background || '';
-      return (i+1) + '. ' + c.name + (c.role ? '（' + c.role + '）' : '') + (info ? '：' + String(info).replace(/\s+/g, ' ').slice(0, 220) : '：人设未提供更多细节');
-    }).join('\n') : '（当前没有已设置的人设角色，全部用不同年龄、职业、生活状态的普通顾客来写）';
+      return (i+1) + '. ' + c.name + (c.role ? '（' + c.role + '）' : '') + (info ? '：' + String(info).replace(/\s+/g, ' ').slice(0, 160) : '：人设未提供更多细节');
+    }).join('\n') : '（当前没有已设置的人设角色，全部写普通顾客即可）';
     var dishes = o.items.map(function(x){ return x.name + (x.spec ? '（' + x.spec + '）' : '') + ' ×' + x.qty; }).join('、');
     var stInfo = storeMeta(o.storeId) || {};
     var csData = catalogStore(o.storeId);
@@ -20871,35 +20909,37 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var menuNames = [];
     if(csData && Array.isArray(csData.meals)) csData.meals.forEach(function(m){ if(m && m.name && menuNames.indexOf(m.name) < 0) menuNames.push(m.name); });
     var menuTxt = menuNames.slice(0, 12).join('、') || dishes;
-    var sys = '你是外卖平台店铺评价区的内容创作者，擅长写像真人随手留下的多元顾客评价。只输出严格合法的 JSON 数组，不要 Markdown 代码块，不要任何解释。不要使用 emoji。';
-    var base = '店铺：' + o.storeName + (stInfo.catLabel ? '（' + stInfo.catLabel + '）' : '') + (stInfo.rating ? '，店铺评分 ' + stInfo.rating : '') +
+    var sys = '你是外卖平台评价区的内容创作者，擅长一次写出像不同真人随手留下的、语言互不重复的顾客评价。只输出严格合法的 JSON 数组，不要 Markdown 代码块，不要任何解释，不要使用 emoji。';
+    var uc = '店铺：' + o.storeName + (stInfo.catLabel ? '（' + stInfo.catLabel + '）' : '') + (stInfo.rating ? '，店铺评分 ' + stInfo.rating : '') +
       '\n本次订单菜品：' + dishes +
-      '\n店铺菜单参考（可选用不同菜品来写，不必每条都提同一道）：' + menuTxt +
+      '\n店铺菜单参考（可选用不同菜品来写，不必每条都提同一道，但不要编造菜单里没有的菜）：' + menuTxt +
       '\n用户本人评价：' + (o.review && o.review.text ? o.review.text : '暂无') +
-      '\n\n已有人设角色（NPC）：\n' + charTxt +
-      '\n\n任务与规则：\n' +
-      '1) 评价以「人设角色 NPC」为主角：逐个对照人设判断 TA 会不会点外卖、会不会消费这家店。只有平时会点外卖、且可能吃这类餐食的角色才能出现；若明确从不点外卖、不做外卖消费、只自己做饭、无法使用手机或明显不会消费这类餐食，必须排除，宁缺毋滥。\n' +
-      '2) 符合条件的人设角色每人以本名写 1–2 条（可设定成不同时间、不同订单或不同心情下的评价，体现各自说话风格）；尽量让角色评价占多数（至少一半以上，角色够多时尽量 8 条以上来自角色）。名额不足 10 条时，再用不同姓名、不同生活状态的普通顾客补齐。角色与普通顾客合计生成 10–12 条。\n' +
-      '3) 核心要求：语言绝对不能重合！任意两条评价不得出现连续 7 个相同汉字，开头 6 字和结尾 6 字不得相同，不得复用同一句式或同一套夸奖模板。像“外皮很酥”“甜度刚好”“送到还是温热的”“包装没有洒”“下次还会再点”这类套话，整组里最多只能出现一次，能用别的说法就换掉。\n' +
-      '4) 表达要多元化：每条的句长、语气、称呼、标点、切入角度都不同——有的只写一句短评，有的碎碎念，有的像食堂点评，有的像夜宵日记；可聊口味、份量、温度、包装、配送速度、价格、备注、服务、和谁一起吃、吃剩了怎么加热等不同维度。不要每条都先报菜名。\n' +
-      '5) 评价要贴合各自人设，名字不重复堆砌（同一角色最多 2 条）；star 为 1–5 的整数，要有真实的分布（包含 2–5 星，可吐槽可夸，但不骂人、不编造食品安全事故）。\n' +
-      '6) 每条字段：name（评价者名字）、tag（身份/特点标签，10 字内）、stars（1–5 整数）、text（25–90 字中文评价，有细节、不空泛）。\n' +
-      '7) 只输出 JSON 数组，例如：[{"name":"...","tag":"...","stars":4,"text":"..."}]';
-    function tryOnce(attempt){
-      var uc = base + (attempt ? '\n\n注意：上一次输出条数不足、格式有误，或出现语言重复（相同短语/开头/结尾/句式）。这次务必输出至少 10 条合法 JSON 数据，并逐条检查：不能有任何连续 7 个相同汉字、不能有相同开头或结尾，句子结构必须各不相同。' : '');
-      return window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:uc}], {temperature:1.0}, null).then(function(j){
-        var t = ''; try { t = j.choices[0].message.content || ''; } catch(e){}
-        var arr = parseNpcReviewArr(t);
-        if(arr.length < 10) throw new Error('few');
-        arr = arr.slice(0, 12);
-        if(!npcReviewsDiverse(arr, charNames)) throw new Error('dup');
-        return arr;
+      '\n\n已有人设角色（仅作筛选参考）：\n' + charTxt +
+      '\n\n请一次输出恰好 12 条评价，并严格满足：\n' +
+      '1) 普通顾客是绝对主力：至少 9 条来自不同的普通顾客；角色评价只是少数点缀，最多 3 条、且每个符合条件的角色最多 1 条。\n' +
+      '2) 人设角色必须逐个筛选：只有平时会点外卖、且可能消费这家店餐食的角色才允许出现；若人设明确从不点外卖、不做外卖消费、只自己做饭、无法使用手机或不会吃这类食物，必须完全排除，绝不可为凑数写入。\n' +
+      '3) 12 条评价者身份必须各不相同：普通顾客要覆盖不同年龄、职业和生活场景（例如带娃妈妈、夜班司机、退休老师、高中生、独居老人、程序员、外卖常客、游客、健身党、楼下邻居、护士、自由插画师等），每人的 tag、称呼、语气、年龄感都要不同，名字不能重复。\n' +
+      '4) 语言绝对不能重合：任意两条不得出现连续 7 个相同汉字；开头前 6 字不得相同，结尾后 6 字不得相同；句长、标点、句式和切入角度都要错开。整组里像“外皮很酥”“甜度刚好”“送到还是温热的”“包装没有洒”“下次还会再点”这类套话，每一种最多出现一次，能换说法就换。\n' +
+      '5) 内容要有差异：有的只写一句短评（约 20–35 字），有的碎碎念（60–90 字）；分别从口味、份量、温度、包装、配送速度、价格、备注、服务、天气、和谁一起吃、吃剩怎么加热等不同角度写，不要每条都先报菜名。\n' +
+      '6) stars 为 1–5 的整数，按真实体验分布（包含 2 星、3 星、4 星和 5 星，允许吐槽但不要骂人、不要编造食品安全事故）。\n' +
+      '7) 每条字段：name（评价者名字）、tag（身份标签，10 字内）、stars（整数）、text（中文评价）。\n' +
+      '8) 只输出 JSON 数组，例如：[{"name":"...","tag":"...","stars":4,"text":"..."}]';
+    window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:uc}], {temperature:1.0}, null).then(function(j){
+      var t = ''; try { t = j.choices[0].message.content || ''; } catch(e){}
+      var arr = parseNpcReviewArr(t);
+      if(arr.length < 10) throw new Error('few');
+      var seen = {}, uniq = [];
+      arr.forEach(function(x){
+        var key = x.name + '|' + x.text;
+        if(seen[key]) return; seen[key] = 1;
+        if(x.text.length >= 8 && uniq.some(function(y){ return y.text === x.text; })) return;
+        uniq.push(x);
       });
-    }
-    tryOnce(0).catch(function(){ return tryOnce(1); }).then(function(arr){
+      arr = uniq.slice(0, 12);
+      if(arr.length < 10) throw new Error('few');
       var m = npcReviews(); m[storeId] = {ts:Date.now(), items:arr}; save('npcReviews', m);
-      F.npcLoading = null; renderFood(true); toast('已生成 ' + arr.length + ' 条不重复评价');
-    }).catch(function(){ F.npcLoading = null; renderFood(true); toast('生成失败或评价重复，请检查 API 后重试'); });
+      F.npcLoading = null; renderFood(true); toast('已生成 ' + arr.length + ' 条多元评价');
+    }).catch(function(){ F.npcLoading = null; renderFood(true); toast('生成失败，请检查 API 后重新点击生成'); });
   }
   function groups(){ var a = load('groups', []); return Array.isArray(a) ? a : []; }
   function saveGroups(a){ save('groups', a); }
@@ -22336,6 +22376,83 @@ You are a professional fiction writer and actor. You are currently playing a cha
   };
   window.__closeFood = closeFood;
   updateFoodPreview();
+})();
+</script>
+
+<script id="tools-page-js">
+(function(){
+  var page = document.getElementById('toolsPage');
+  var row = document.getElementById('rowTools');
+  var back = document.getElementById('toolsBack');
+  var toastEl = document.getElementById('toolsToast');
+  if(!page || !row) return;
+  var tTimer = null;
+  function toast(t){
+    if(!toastEl) return;
+    toastEl.textContent = t; toastEl.classList.add('on');
+    clearTimeout(tTimer); tTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 1900);
+  }
+  function bytesOfKey(k){
+    try { var v = localStorage.getItem(k) || ''; return (v.length + k.length) * 2; } catch(e){ return 0; }
+  }
+  function fmt(b){
+    if(b < 1024) return Math.max(0, Math.round(b)) + ' B';
+    if(b < 1048576) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  }
+  function bucket(k){
+    if(/^chat\.|^addr\.data$|^me\.|^setcard\.|^wall|^box\.|^mom\./.test(k)) return 'chat';
+    if(/^food\./.test(k)) return 'food';
+    if(/^life\.|^x\.|^xdm\.|^voom\./.test(k)) return 'life';
+    return 'other';
+  }
+  function refresh(){
+    var totals = {chat:0, food:0, life:0, other:0}, total = 0;
+    try {
+      for(var i=0; i<localStorage.length; i++){
+        var k = localStorage.key(i); if(!k) continue;
+        var b = bytesOfKey(k); totals[bucket(k)] += b; total += b;
+      }
+    } catch(e){}
+    var elT = document.getElementById('stTotal'); if(elT) elT.textContent = fmt(total);
+    ['chat','food','life','other'].forEach(function(k){
+      var el = document.getElementById('st' + k.charAt(0).toUpperCase() + k.slice(1)); if(el) el.textContent = fmt(totals[k]);
+      var bar = document.querySelector('#stBar i[data-st="'+k+'"]');
+      if(bar) bar.style.width = total > 0 ? Math.max(totals[k] > 0 ? 2 : 0, totals[k] / total * 100).toFixed(1) + '%' : '0%';
+    });
+    var cat = null; try { cat = localStorage.getItem('food.v1.catalog2'); } catch(e){}
+    var cs = document.getElementById('toolCatalogSize'); if(cs) cs.textContent = cat ? fmt((cat.length + 12) * 2) : '已为空';
+    var hs = []; try { hs = JSON.parse(localStorage.getItem('food.v1.searches') || '[]'); } catch(e){ hs = []; }
+    var hc = document.getElementById('toolHistCount'); if(hc) hc.textContent = (Array.isArray(hs) ? hs.length : 0) + ' 条';
+    var pv = ''; try { pv = localStorage.getItem('food.v1.place') || ''; } catch(e){}
+    var pe = document.getElementById('toolPlaceVal'); if(pe) pe.textContent = pv || '当前位置';
+  }
+  function openTools(){ page.classList.add('open'); refresh(); }
+  if(row) row.addEventListener('click', openTools);
+  if(back) back.addEventListener('click', function(){ page.classList.remove('open'); });
+
+  var cc = document.getElementById('toolClearCatalog');
+  if(cc) cc.addEventListener('click', function(){
+    var had = false; try { had = !!localStorage.getItem('food.v1.catalog2'); localStorage.removeItem('food.v1.catalog2'); } catch(e){}
+    refresh(); toast(had ? '菜谱缓存已清理' : '菜谱缓存已经是空的');
+  });
+  var ch = document.getElementById('toolClearHist');
+  if(ch) ch.addEventListener('click', function(){
+    var n = 0; try { var a = JSON.parse(localStorage.getItem('food.v1.searches') || '[]'); n = Array.isArray(a) ? a.length : 0; localStorage.removeItem('food.v1.searches'); } catch(e){}
+    refresh(); toast(n ? '已清空 ' + n + ' 条外卖搜索记录' : '还没有外卖搜索记录');
+  });
+  var rp = document.getElementById('toolResetPlace');
+  if(rp) rp.addEventListener('click', function(){
+    var had = false; try { had = !!localStorage.getItem('food.v1.place'); localStorage.removeItem('food.v1.place'); } catch(e){}
+    refresh(); toast(had ? '已重置为当前位置' : '当前已经是默认位置');
+  });
+  var rh = document.getElementById('toolResetHome');
+  if(rh) rh.addEventListener('click', function(){
+    if(!window.confirm('恢复默认桌面布局？当前桌面上的图标位置会被重置。')) return;
+    try { if(window.__homeLayoutReset) window.__homeLayoutReset(); else localStorage.removeItem('home.layout'); } catch(e){}
+    toast('已恢复默认桌面布局，即将刷新');
+    setTimeout(function(){ try { location.reload(); } catch(e){} }, 550);
+  });
 })();
 </script>
 </body>
