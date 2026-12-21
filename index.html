@@ -6027,6 +6027,33 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .life-w-hero .life-w-city span:last-child{font-size:11.5px;opacity:.78}
 .life-fld-lb{font-size:12px;color:#8a8f98;margin:0 0 5px 2px}
 .life-inp,.life-ta,.life-comp-in,#brInput,#noteTitle,#noteBody,#calTitle,#calDate,#shopShop,#shopItems,#shopPrice,#fpTitle,#fpBody{-webkit-user-select:text;user-select:text}
+
+/* 通话 App · 进行中通话界面 */
+#lifeApp.calling{background:#121516}
+#lifeApp.calling .fapp-top{display:none}
+.life-body.calling-body{padding:0;overflow:hidden;background:#121516}
+.life-call{position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:radial-gradient(120% 55% at 50% 0%,#333a34 0%,#1d2220 46%,#111415 100%);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 54px) 24px calc(env(safe-area-inset-bottom,0px) + 34px)}
+.life-call-top{display:flex;flex-direction:column;align-items:center;text-align:center}
+.life-call-tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#ffd966;background:rgba(255,209,0,.12);border:1px solid rgba(255,209,0,.16);border-radius:20px;padding:5px 12px;letter-spacing:.3px}
+.life-call-tag svg{width:12px;height:12px}
+.life-call-av{width:94px;height:94px;border-radius:50%;margin-top:26px;background:linear-gradient(150deg,#ffe07a,#ffbe16);color:#3b2800;display:grid;place-items:center;font-size:37px;font-weight:800;box-shadow:0 0 0 8px rgba(255,209,0,.09),0 14px 34px rgba(0,0,0,.35)}
+.life-call-name{font-size:25px;font-weight:700;letter-spacing:.3px;margin-top:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.life-call-num{font-size:13px;color:rgba(255,255,255,.52);margin-top:7px;letter-spacing:1.1px}
+.life-call-status{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#ffd966;font-weight:600;margin-top:18px;min-height:20px;letter-spacing:.3px}
+.life-call-dot{width:7px;height:7px;border-radius:50%;background:#ffd966;box-shadow:0 0 0 4px rgba(255,209,0,.14);animation:callPulse 1.35s ease-in-out infinite}
+@keyframes callPulse{0%,100%{opacity:.35;transform:scale(.86)}50%{opacity:1;transform:scale(1)}}
+.life-call-mid{flex:1;display:flex;align-items:center;justify-content:center;padding:22px 0}
+.life-call-note{display:flex;align-items:center;gap:8px;font-size:11.5px;color:rgba(255,255,255,.44);background:rgba(255,255,255,.055);border-radius:16px;padding:9px 14px;line-height:1.5;max-width:100%}
+.life-call-note svg{width:15px;height:15px;flex:0 0 auto;color:rgba(255,255,255,.55)}
+.life-call-acts{display:flex;align-items:flex-start;justify-content:center;gap:44px}
+.life-call-mini{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:11.5px;color:rgba(255,255,255,.62);cursor:pointer;-webkit-user-select:none;user-select:none}
+.life-call-mini .cc{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;color:#fff;transition:background .16s,color .16s}
+.life-call-mini .cc svg{width:25px;height:25px}
+.life-call-mini.on .cc{background:#fff;color:#15181a}
+.life-call-mini.on{color:#fff}
+.life-call-hang{width:72px;height:72px;border-radius:50%;background:#ff453a;display:grid;place-items:center;box-shadow:0 10px 26px rgba(255,69,58,.32);cursor:pointer;transition:transform .12s}
+.life-call-hang:active{transform:scale(.94)}
+.life-call-hang svg{width:30px;height:30px;color:#fff}
 </style>
 
 <style id="food-css">
@@ -6405,6 +6432,52 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .fd-rv-refresh{border:0;background:#fff7df;color:#8a6100;border-radius:13px;padding:8px 16px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .fd-rv-refresh:active{background:#ffefc2}
 .fd-rv-meta{font-size:10.5px;color:#a0a3aa;margin-top:10px;text-align:center;line-height:1.5}
+.fd-meact-dot{position:absolute;top:-2px;right:calc(50% - 17px);width:6px;height:6px;border-radius:50%;background:#ff5a00}
+.fd-meact .icwrap{position:relative;display:flex}
+.fd-meact.done svg{color:#c18a00}
+.fd-ostatus{padding:1px 14px;margin-bottom:12px}
+.fd-os-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f4f5f7;cursor:pointer}
+.fd-os-row:last-child{border-bottom:0;cursor:default}
+.fd-os-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.fd-os-ic svg{width:16px;height:16px}
+.fd-os-ic.as{background:#fff1e8;color:#e07a2a}
+.fd-os-ic.tip{background:#fff7df;color:#b17d00}
+.fd-os-tx{flex:1;min-width:0}
+.fd-os-tx b{display:block;font-size:12.5px;font-weight:700;color:#2f3238}
+.fd-os-tx span{display:block;font-size:11.5px;color:#8f939b;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-os-go{font-size:11px;color:#a0a4ac;flex:0 0 auto}
+.fd-as-reasons{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 15px}
+.fd-as-chip{border:1px solid #eceef1;background:#fff;border-radius:12px;padding:8px 13px;font-size:13px;color:#4a4d54;cursor:pointer;-webkit-user-select:none;user-select:none}
+.fd-as-chip.on{border-color:#ffd100;background:#fff8dc;color:#15161a;font-weight:700}
+.fd-as-amount{display:flex;align-items:center;justify-content:space-between;background:#fafafa;border-radius:13px;padding:11px 13px;margin:2px 0 12px;font-size:13px;color:#5d626b}
+.fd-as-amount b{font-size:20px;color:#ff5a00;font-weight:800}
+.fd-as-tip{font-size:11.5px;color:#a0a3aa;line-height:1.6;margin-top:2px}
+.fd-as-done{display:flex;flex-direction:column;align-items:center;padding:10px 0 16px;text-align:center}
+.fd-as-done-ic{width:58px;height:58px;border-radius:50%;background:#eef8f1;color:#25a35a;display:grid;place-items:center;margin-bottom:10px}
+.fd-as-done-ic svg{width:27px;height:27px}
+.fd-as-done b{font-size:16px;color:#1d1f24;font-weight:800}
+.fd-as-done span{font-size:12px;color:#8a8f98;margin-top:4px}
+.fd-as-info{background:#fafafa;border-radius:14px;padding:3px 13px;margin-bottom:8px}
+.fd-as-line{display:flex;align-items:flex-start;gap:12px;padding:11px 0;font-size:12.5px;color:#5d626b;border-bottom:1px solid #f0f1f3}
+.fd-as-line:last-child{border-bottom:0}
+.fd-as-line span{flex:0 0 68px;color:#989ca4}
+.fd-as-line b{flex:1;text-align:right;font-weight:600;color:#2f3238;line-height:1.5;word-break:break-word}
+.fd-as-line .orange{color:#ff5a00;font-size:17px;font-weight:800}
+.fd-as-meta{font-size:11px;color:#a0a4ac;text-align:center;line-height:1.6;margin:8px 0 4px}
+.fd-tip-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 10px 12px}
+.fd-tip-ic{width:62px;height:62px;border-radius:50%;background:#fff5d9;color:#b37e00;display:grid;place-items:center;margin-bottom:10px}
+.fd-tip-ic svg{width:28px;height:28px}
+.fd-tip-hero b{font-size:15.5px;font-weight:800;color:#1d1f24}
+.fd-tip-hero span{font-size:12px;color:#8a8f98;line-height:1.6;margin-top:5px}
+.fd-tip-lb{font-size:12px;color:#8a8f98;margin:2px 0 7px 2px}
+.fd-tip-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.fd-tip-opt{border:1px solid #eceef1;border-radius:13px;background:#fff;padding:13px 0;text-align:center;cursor:pointer;font-weight:800;font-size:15px;color:#3c3f45;-webkit-user-select:none;user-select:none}
+.fd-tip-opt.on{border-color:#ffd100;background:#fff8dc;color:#15161a}
+.fd-tip-done{display:flex;flex-direction:column;align-items:center;padding:6px 0 8px;text-align:center}
+.fd-tip-done .fd-tip-ic{background:#fff5d9;color:#b37e00;margin-bottom:8px}
+.fd-tip-done b{font-size:26px;font-weight:800;color:#1d1f24;letter-spacing:-.5px}
+.fd-tip-done span{font-size:12.5px;color:#8a8f98;margin-top:5px}
+.fd-tip-done em{font-style:normal;font-size:11.5px;color:#b9b4a3;margin-top:8px}
 </style>
 </head>
 <body>
@@ -19948,9 +20021,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
     journal:[['notes','备忘录'],['browser','浏览'],['forum','树洞']],
     life:[['weather','天气'],['cal','日历']]
   };
-  var state = { app:'', tabs:{phone:'sms', journal:'notes', life:'weather'}, thread:null, note:null, noteNew:false, q:null, post:null, newPost:false, board:'全部', calM:0, selDay:null, calAdd:false, shopNew:false };
+  var state = { app:'', tabs:{phone:'sms', journal:'notes', life:'weather'}, thread:null, note:null, noteNew:false, q:null, post:null, newPost:false, board:'全部', calM:0, selDay:null, calAdd:false, shopNew:false, call:null };
 
   function isSub(){
+    if(state.call) return true;
     if(state.app==='phone') return state.thread != null;
     if(state.app==='journal'){
       var t = state.tabs.journal;
@@ -19967,6 +20041,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     return h + '</div></div>';
   }
   function setHeader(){
+    if(state.call){
+      titleEl.textContent = '通话中'; actEl.textContent = ''; actEl.style.display = 'none'; actEl.onclick = null; return;
+    }
     var app = state.app, tab = state.tabs[app];
     var title = TITLES[app] || '', act = '', fn = null;
     if(app==='phone' && state.thread != null){
@@ -20237,6 +20314,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
 
   function contentHtml(){
+    if(state.call) return renderCall();
     var app = state.app, tab = state.tabs[app];
     if(app==='phone') return tab==='sms' ? renderSms() : renderCalls();
     if(app==='journal'){
@@ -20260,7 +20338,75 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function repaint(keepScroll){ paint(keepScroll); }
 
+  /* ============ 通话中界面（由外卖「致电商家」等入口唤起） ============ */
+  var callTimer = null, callConnT = null;
+  function clearCallTimers(){
+    if(callTimer){ clearInterval(callTimer); callTimer = null; }
+    if(callConnT){ clearTimeout(callConnT); callConnT = null; }
+  }
+  function fmtCallDur(sec){
+    sec = Math.max(0, Math.floor(sec || 0));
+    return two(Math.floor(sec / 60)) + ':' + two(sec % 60);
+  }
+  function renderCall(){
+    var c = state.call;
+    var connected = c.status === 'connected';
+    var statusTxt = connected ? ('通话中 ' + fmtCallDur(Math.floor((Date.now() - c.connectedAt) / 1000))) : '正在呼叫…';
+    var initial = String(c.name || '商').slice(0, 1);
+    var h = '<div class="life-call">';
+    h += '<div class="life-call-top">'+
+      '<span class="life-call-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.1 4.6l2.2-.6 1.5 3.5-1.6 1.4a11.4 11.4 0 0 0 5.9 5.9l1.4-1.6 3.5 1.5-.6 2.2a1.8 1.8 0 0 1-2 1.3C10.3 17.3 6.7 13.7 5.8 6.6a1.8 1.8 0 0 1 1.3-2z"/></svg>'+E(c.from || '商家专线')+'</span>'+
+      '<div class="life-call-av">'+E(initial)+'</div>'+
+      '<div class="life-call-name">'+E(c.name || '商家')+'</div>'+
+      '<div class="life-call-num">'+E(c.num || '')+'</div>'+
+      '<div class="life-call-status" id="callStatus"><span class="life-call-dot"></span><span id="callStatusTx">'+statusTxt+'</span></div>'+
+    '</div>';
+    h += '<div class="life-call-mid"><div class="life-call-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8 9 3.2l1.8 4.2-2 1.6a12.4 12.4 0 0 0 6.2 6.2l1.6-2 4.2 1.8-.6 2.8a2 2 0 0 1-2.1 1.5C10.6 18.6 5.4 13.4 4.7 5.9a2 2 0 0 1 1.5-2.1z"/></svg><span>'+(connected ? '通话已接通，请说明您的问题' : '正在通过本机通话 App 呼叫商家')+'<br>挂断后会自动记入「通话」记录</span></div></div>';
+    h += '<div class="life-call-acts">'+
+      '<div class="life-call-mini'+(c.muted?' on':'')+'" data-call-toggle="muted"><span class="cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4v3.1M8.8 20.5h6.4"/></svg></span><span>静音</span></div>'+
+      '<div class="life-call-hang" id="callHangup"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.51-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></div>'+
+      '<div class="life-call-mini'+(c.speaker?' on':'')+'" data-call-toggle="speaker"><span class="cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/><path d="M15.3 9a4.2 4.2 0 0 1 0 6M17.9 6.5a7.8 7.8 0 0 1 0 11"/></svg></span><span>免提</span></div>'+
+    '</div>';
+    h += '</div>';
+    return h;
+  }
+  function startOutgoingCall(info){
+    info = info || {};
+    clearCallTimers();
+    appEl.classList.remove('calling'); body.classList.remove('calling-body');
+    state.call = null;
+    openLife('phone');
+    state.tabs.phone = 'calls'; state.thread = null;
+    state.call = {name: info.name || '商家', num: info.num || '', from: info.from || '商家专线', status: 'calling', ts: Date.now(), connectedAt: 0, muted: false, speaker: false};
+    appEl.classList.add('calling'); body.classList.add('calling-body');
+    callConnT = setTimeout(function(){
+      if(!state.call || state.call.status !== 'calling') return;
+      state.call.status = 'connected'; state.call.connectedAt = Date.now(); paint();
+    }, 1600);
+    callTimer = setInterval(function(){
+      if(!state.call) return;
+      var tx = document.getElementById('callStatusTx');
+      if(tx) tx.textContent = state.call.status === 'connected' ? ('通话中 ' + fmtCallDur(Math.floor((Date.now() - state.call.connectedAt) / 1000))) : '正在呼叫…';
+    }, 1000);
+    paint();
+  }
+  function hangUpCall(){
+    if(!state.call) return;
+    clearCallTimers();
+    var c = state.call, end = Date.now();
+    var dur = c.status === 'connected' ? Math.max(1, Math.round((end - c.connectedAt) / 1000)) : 0;
+    var calls = ensureCalls();
+    calls.unshift({id: uid('c'), name: c.name, num: c.num, type: 'out', ts: c.ts, dur: dur ? fmtCallDur(dur) : ''});
+    save('calls', calls);
+    state.call = null;
+    appEl.classList.remove('calling'); body.classList.remove('calling-body');
+    paint();
+    toast(dur ? ('通话结束 · ' + fmtCallDur(dur)) : '已取消呼叫');
+  }
+  window.__phoneOutgoingCall = startOutgoingCall;
+
   function openLife(app){
+    if(state.call){ clearCallTimers(); state.call = null; appEl.classList.remove('calling'); body.classList.remove('calling-body'); }
     state.app = app;
     state.thread = null; state.note = null; state.noteNew = false; state.q = null; state.post = null; state.newPost = false;
     state.calM = 0; state.selDay = null; state.calAdd = false; state.shopNew = false; state.board = '全部';
@@ -20268,7 +20414,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
     paint();
     if(app==='life' && state.tabs.life==='weather') weatherEnsure(false);
   }
-  function closeLife(){ appEl.classList.remove('open'); state.app = ''; }
+  function closeLife(){
+    if(state.call){ clearCallTimers(); state.call = null; }
+    appEl.classList.remove('open'); appEl.classList.remove('calling'); body.classList.remove('calling-body'); state.app = '';
+  }
   window.__openLife = openLife;
 
   function bind(root){
@@ -20281,6 +20430,18 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if(state.app==='life'){ state.calAdd = false; state.shopNew = false; }
         paint();
         if(state.app==='life' && k==='weather') weatherEnsure(false);
+      };
+    });
+
+    /* 通话中界面控制 */
+    var hangBtn = root.querySelector('#callHangup');
+    if(hangBtn) hangBtn.onclick = hangUpCall;
+    root.querySelectorAll('[data-call-toggle]').forEach(function(el){
+      el.onclick = function(){
+        if(!state.call) return;
+        var k = el.getAttribute('data-call-toggle');
+        state.call[k] = !state.call[k];
+        el.classList.toggle('on', !!state.call[k]);
       };
     });
 
@@ -20397,6 +20558,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
   /* 返回键：子视图 → 返回上一级；表单 → 收起；否则关闭 App */
   backEl.onclick = function(){
+    if(state.call){ hangUpCall(); return; }
     if(state.app==='phone' && state.thread != null){ state.thread = null; paint(); return; }
     if(state.app==='journal'){
       var t = state.tabs.journal;
@@ -20625,6 +20787,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function favs(){ var a = load('favs', []); return Array.isArray(a) ? a : []; }
   function toggleFav(id){ var a = favs(); var i = a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id); save('favs', a); }
   function searches(){ var a = load('searches', []); return Array.isArray(a) ? a : []; }
+  function storePhone(st){
+    var sid = String((st && st.id) || 'store'), h = 0;
+    for(var i=0;i<sid.length;i++) h = (h * 31 + sid.charCodeAt(i)) >>> 0;
+    var mid = 100 + (h % 900), tail = 1000 + ((h >>> 7) % 9000);
+    return '400-' + mid + '-' + tail;
+  }
   function npcReviews(){ var m = load('npcReviews', {}); return (m && typeof m === 'object') ? m : {}; }
   function npcStoreReviews(o){
     if(!o) return null;
@@ -21132,13 +21300,24 @@ You are a professional fiction writer and actor. You are currently playing a cha
     });
     h += '</div></div>';
     if(o.done && !o.cancelled && o.kind !== 'errand'){
+      var asRec = (o.afterSale && o.afterSale.status === 'processing') ? o.afterSale : null;
       h += '<div class="fd-card fd-meacts">'+
-        '<div class="fd-meact" id="fdAfterSale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1a7.5 7.5 0 0 1 15 0v1"/><rect x="3.4" y="12.6" width="3.6" height="6" rx="1.6"/><rect x="17" y="12.6" width="3.6" height="6" rx="1.6"/><path d="M19 18.6c0 1.7-1.5 2.4-4.2 2.4"/></svg><span>申请售后</span></div>'+
-        '<div class="fd-meact" id="fdTipRider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9 7.9l3 3.6 3-3.6M12 11.5v5M9.2 12.7h5.6M9.2 15.1h5.6"/></svg><span>打赏骑手</span></div>'+
-        '<div class="fd-meact" id="fdReorder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1"/><path d="M19.4 4.6v4.2h-4.2"/></svg><span>再来一单</span></div>'+
-        '<div class="fd-meact" id="fdOpenShopReviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h10.8A2.6 2.6 0 0 1 20 6.6v6.8a2.6 2.6 0 0 1-2.6 2.6H10l-4.2 3.3V16A2.6 2.6 0 0 1 4 13.4z"/><path d="M12 6.9l1.05 2.13 2.35.34-1.7 1.66.4 2.34L12 12.27l-2.1 1.1.4-2.34-1.7-1.66 2.35-.34z"/></svg><span>评价</span></div>'+
-        '<div class="fd-meact" id="fdCallShop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.1 4.6l2.2-.6 1.5 3.5-1.6 1.4a11.4 11.4 0 0 0 5.9 5.9l1.4-1.6 3.5 1.5-.6 2.2a1.8 1.8 0 0 1-2 1.3C10.3 17.3 6.7 13.7 5.8 6.6a1.8 1.8 0 0 1 1.3-2z"/></svg><span>致电商家</span></div>'+
+        '<div class="fd-meact'+(asRec?' done':'')+'" id="fdAfterSale"><span class="icwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1a7.5 7.5 0 0 1 15 0v1"/><rect x="3.4" y="12.6" width="3.6" height="6" rx="1.6"/><rect x="17" y="12.6" width="3.6" height="6" rx="1.6"/><path d="M19 18.6c0 1.7-1.5 2.4-4.2 2.4"/></svg>'+(asRec?'<i class="fd-meact-dot"></i>':'')+'</span><span>'+(asRec?'售后处理中':'申请售后')+'</span></div>'+
+        '<div class="fd-meact'+(o.tip?' done':'')+'" id="fdTipRider"><span class="icwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9 7.9l3 3.6 3-3.6M12 11.5v5M9.2 12.7h5.6M9.2 15.1h5.6"/></svg>'+(o.tip?'<i class="fd-meact-dot"></i>':'')+'</span><span>'+(o.tip?'已打赏':'打赏骑手')+'</span></div>'+
+        '<div class="fd-meact" id="fdReorder"><span class="icwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1"/><path d="M19.4 4.6v4.2h-4.2"/></svg></span><span>再来一单</span></div>'+
+        '<div class="fd-meact" id="fdOpenShopReviews"><span class="icwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h10.8A2.6 2.6 0 0 1 20 6.6v6.8a2.6 2.6 0 0 1-2.6 2.6H10l-4.2 3.3V16A2.6 2.6 0 0 1 4 13.4z"/><path d="M12 6.9l1.05 2.13 2.35.34-1.7 1.66.4 2.34L12 12.27l-2.1 1.1.4-2.34-1.7-1.66 2.35-.34z"/></svg></span><span>评价</span></div>'+
+        '<div class="fd-meact" id="fdCallShop"><span class="icwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.1 4.6l2.2-.6 1.5 3.5-1.6 1.4a11.4 11.4 0 0 0 5.9 5.9l1.4-1.6 3.5 1.5-.6 2.2a1.8 1.8 0 0 1-2 1.3C10.3 17.3 6.7 13.7 5.8 6.6a1.8 1.8 0 0 1 1.3-2z"/></svg></span><span>致电商家</span></div>'+
       '</div>';
+      if(asRec || o.tip){
+        h += '<div class="fd-card fd-ostatus">';
+        if(asRec){
+          h += '<div class="fd-os-row" id="fdViewAfterSale"><div class="fd-os-ic as"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1a7.5 7.5 0 0 1 15 0v1"/><rect x="3.4" y="12.6" width="3.6" height="6" rx="1.6"/><rect x="17" y="12.6" width="3.6" height="6" rx="1.6"/><path d="M19 18.6c0 1.7-1.5 2.4-4.2 2.4"/></svg></div><div class="fd-os-tx"><b>售后处理中</b><span>'+esc(asRec.reason)+' · 申请退款 ¥'+Number(asRec.amount||o.total).toFixed(1)+'</span></div><span class="fd-os-go">查看 ›</span></div>';
+        }
+        if(o.tip){
+          h += '<div class="fd-os-row"><div class="fd-os-ic tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.1S4.7 15.7 4.7 10.1A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.3 2.7c0 5.6-7.3 10-7.3 10z"/></svg></div><div class="fd-os-tx"><b>已打赏骑手 ¥'+Number(o.tip.amount).toFixed(0)+'</b><span>感谢骑手辛苦配送</span></div></div>';
+        }
+        h += '</div>';
+      }
     }
     h += '<div class="fd-card"><div class="fd-addr-row" style="cursor:default"><span>'+IC.pinS+'</span><div class="fx1"><div class="fd-addr-nm">'+esc(o.addr.name)+' · '+esc(o.addr.phone)+'</div><div class="fd-addr-tx">'+esc(o.addr.addr)+'</div></div></div>'+(o.note?'<div class="fd-addr-tx" style="margin-top:8px">备注：'+esc(o.note)+'</div>':'')+(o.cutlery?'<div class="fd-addr-tx" style="margin-top:6px">餐具：'+esc(o.cutlery)+'</div>':'')+'</div>';
 
@@ -21488,6 +21667,44 @@ You are a professional fiction writer and actor. You are currently playing a cha
         '<div class="fs-foot"><button class="fd-btn" id="fdProfSave">保存资料</button></div>';
       sheet.innerHTML = h; bindSheet(); return;
     }
+    if(sh.type === 'aftersale'){
+      var ao = null, aos = orders();
+      for(var ai=0;ai<aos.length;ai++) if(aos[ai].id === sh.orderId) ao = aos[ai];
+      if(!ao){ closeSheet(); return; }
+      var ah = '<div class="fs-head"><div class="t"><b>申请售后</b><span>'+esc(ao.storeName)+' · 订单 '+esc(ao.id)+'</span></div><div class="fs-close" data-sheet-close>×</div></div>';
+      if(ao.afterSale && ao.afterSale.status === 'processing'){
+        ah += '<div class="fs-body"><div class="fd-as-done"><div class="fd-as-done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.4 4.4L19 7.4"/></svg></div><b>售后申请已提交</b><span>商家正在处理，请留意订单详情</span></div>'+
+          '<div class="fd-as-info"><div class="fd-as-line"><span>问题类型</span><b>'+esc(ao.afterSale.reason)+'</b></div>'+(ao.afterSale.note?'<div class="fd-as-line"><span>补充说明</span><b>'+esc(ao.afterSale.note)+'</b></div>':'')+'<div class="fd-as-line"><span>申请退款</span><b class="orange">¥'+Number(ao.afterSale.amount||ao.total).toFixed(1)+'</b></div><div class="fd-as-line"><span>提交时间</span><b>'+esc(dayName(ao.afterSale.ts)+' '+hm(ao.afterSale.ts))+'</b></div></div>'+
+          '<div class="fd-as-meta">申请编号 '+esc(ao.afterSale.id)+'</div></div>'+
+          '<div class="fs-foot"><button class="fd-btn sm ghost" id="fdAsCancel" style="margin:0">撤销申请</button></div>';
+      } else {
+        var pre = (ao.afterSale && ao.afterSale.status === 'cancelled') ? '<div class="fd-as-tip" style="margin:0 0 10px">上次售后申请已撤销，可以重新提交。</div>' : '';
+        ah += '<div class="fs-body">'+pre+'<div class="fs-grp-lb">遇到的问题</div><div class="fd-as-reasons">'+
+          ['菜品撒漏','少送 / 漏送','菜品凉了','错送 / 与描述不符','其他问题'].map(function(r){ return '<span class="fd-as-chip'+(sh.reason===r?' on':'')+'" data-as-reason="'+esc(r)+'">'+esc(r)+'</span>'; }).join('')+'</div>'+
+          '<div class="fs-grp-lb">补充说明（选填）</div><textarea class="fd-ta" id="fdAsNote" maxlength="120" placeholder="补充具体情况，方便商家处理…" style="min-height:92px">'+esc(sh.note||'')+'</textarea>'+
+          '<div class="fd-as-amount"><span>申请退款金额</span><b>¥'+Number(ao.total).toFixed(1)+'</b></div>'+
+          '<div class="fd-as-tip">提交后商家会收到售后申请，处理进度会显示在订单详情。</div></div>'+
+          '<div class="fs-foot"><button class="fd-btn" id="fdAsSubmit">提交售后申请</button></div>';
+      }
+      sheet.innerHTML = ah; bindSheet(); return;
+    }
+    if(sh.type === 'tip'){
+      var to = null, tos = orders();
+      for(var ti=0;ti<tos.length;ti++) if(tos[ti].id === sh.orderId) to = tos[ti];
+      if(!to){ closeSheet(); return; }
+      var th = '<div class="fs-head"><div class="t"><b>打赏骑手</b><span>'+esc(to.storeName)+' · 感谢骑手一路辛苦</span></div><div class="fs-close" data-sheet-close>×</div></div>';
+      if(to.tip){
+        th += '<div class="fs-body"><div class="fd-tip-done"><div class="fd-tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.1S4.7 15.7 4.7 10.1A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.3 2.7c0 5.6-7.3 10-7.3 10z"/></svg></div><b>¥'+Number(to.tip.amount).toFixed(0)+'</b><span>心意已送达本单骑手</span><em>'+esc(dayName(to.tip.ts)+' '+hm(to.tip.ts))+' 打赏</em></div></div>'+
+          '<div class="fs-foot"><button class="fd-btn" data-sheet-close>完成</button></div>';
+      } else {
+        var amt = sh.amount || 5;
+        th += '<div class="fs-body"><div class="fd-tip-hero"><div class="fd-tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.1S4.7 15.7 4.7 10.1A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.3 2.7c0 5.6-7.3 10-7.3 10z"/></svg></div><b>给骑手一点心意</b><span>风雨无阻把餐送到，打赏会直接记在本单骑手名下</span></div>'+
+          '<div class="fd-tip-lb">选择打赏金额</div><div class="fd-tip-opts">'+[2,5,10,20].map(function(v){ return '<span class="fd-tip-opt'+(amt===v?' on':'')+'" data-tip-amt="'+v+'">¥'+v+'</span>'; }).join('')+'</div>'+
+          '<div class="fd-as-tip" style="text-align:center">打赏为本地演示记录，不会产生真实扣款。</div></div>'+
+          '<div class="fs-foot"><button class="fd-btn" id="fdTipSubmit">打赏骑手 ¥'+amt+'</button></div>';
+      }
+      sheet.innerHTML = th; bindSheet(); return;
+    }
     if(sh.type === 'groupPick'){
       var h = '<div class="fs-head"><div class="t"><b>选择拼单店铺</b><span>进来选一家店，再叫上朋友一起点</span></div><div class="fs-close" data-sheet-close>×</div></div><div class="fs-body">';
       var stores = STORES.filter(function(st){ return !!catalogStore(st.id) || !F.catalog; });
@@ -21603,6 +21820,51 @@ You are a professional fiction writer and actor. You are currently playing a cha
       saveMyProfile(nm, avNow);
       F.profDraftAvatar = null;
       closeSheet(); renderFood(true); toast('资料已更新');
+    };
+    // 申请售后
+    sheet.querySelectorAll('[data-as-reason]').forEach(function(el){
+      el.onclick = function(){
+        if(!F.sheet || F.sheet.type !== 'aftersale') return;
+        F.sheet.reason = el.getAttribute('data-as-reason');
+        sheet.querySelectorAll('[data-as-reason]').forEach(function(x){ x.classList.toggle('on', x === el); });
+      };
+    });
+    var asSubmit = sheet.querySelector('#fdAsSubmit');
+    if(asSubmit) asSubmit.onclick = function(){
+      var sh = F.sheet; if(!sh || sh.type !== 'aftersale') return;
+      if(!sh.reason){ toast('先选择遇到的问题'); return; }
+      var noteEl = sheet.querySelector('#fdAsNote'); var note = noteEl ? noteEl.value.trim() : '';
+      var os = orders(), o = null;
+      for(var i=0;i<os.length;i++) if(os[i].id === sh.orderId) o = os[i];
+      if(!o){ closeSheet(); return; }
+      o.afterSale = {id:'AS'+Date.now(), reason:sh.reason, note:note, amount:Number(o.total), ts:Date.now(), status:'processing'};
+      save('orders', os); closeSheet(); renderFood(true); toast('售后申请已提交，商家正在处理');
+    };
+    var asCancel = sheet.querySelector('#fdAsCancel');
+    if(asCancel) asCancel.onclick = function(){
+      var sh = F.sheet; if(!sh || sh.type !== 'aftersale') return;
+      var os = orders();
+      for(var i=0;i<os.length;i++) if(os[i].id === sh.orderId && os[i].afterSale){ os[i].afterSale.status = 'cancelled'; os[i].afterSale.cancelTs = Date.now(); }
+      save('orders', os); closeSheet(); renderFood(true); toast('售后申请已撤销');
+    };
+    // 打赏骑手
+    sheet.querySelectorAll('[data-tip-amt]').forEach(function(el){
+      el.onclick = function(){
+        if(!F.sheet || F.sheet.type !== 'tip') return;
+        F.sheet.amount = parseInt(el.getAttribute('data-tip-amt'), 10) || 5;
+        sheet.querySelectorAll('[data-tip-amt]').forEach(function(x){ x.classList.toggle('on', x === el); });
+        var sb = sheet.querySelector('#fdTipSubmit'); if(sb) sb.textContent = '打赏骑手 ¥' + F.sheet.amount;
+      };
+    });
+    var tipSubmit = sheet.querySelector('#fdTipSubmit');
+    if(tipSubmit) tipSubmit.onclick = function(){
+      var sh = F.sheet; if(!sh || sh.type !== 'tip') return;
+      var amt = sh.amount || 5;
+      var os = orders(), o = null;
+      for(var i=0;i<os.length;i++) if(os[i].id === sh.orderId) o = os[i];
+      if(!o){ closeSheet(); return; }
+      o.tip = {amount:amt, ts:Date.now()};
+      save('orders', os); closeSheet(); renderFood(true); toast('已打赏骑手 ¥' + amt);
     };
     sheet.querySelectorAll('[data-gpick]').forEach(function(el){
       el.onclick = function(){ var sid = el.getAttribute('data-gpick'); closeSheet(); createGroup(sid); };
@@ -21862,11 +22124,24 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var rvOpen = view.querySelector('#fdOpenShopReviews');
     if(rvOpen) rvOpen.onclick = function(){ nav('reviews', {orderId:F.orderId}, 'orderDetail'); };
     var af = view.querySelector('#fdAfterSale');
-    if(af) af.onclick = function(){ toast('已送达订单，如有问题请联系商家处理'); };
+    if(af) af.onclick = function(){ openSheet('aftersale', {orderId:F.orderId, reason:'', note:''}); };
+    var va = view.querySelector('#fdViewAfterSale');
+    if(va) va.onclick = function(){ openSheet('aftersale', {orderId:F.orderId, reason:'', note:''}); };
     var tr = view.querySelector('#fdTipRider');
-    if(tr) tr.onclick = function(){ toast('感谢你的心意，本演示暂不支持打赏'); };
+    if(tr) tr.onclick = function(){ openSheet('tip', {orderId:F.orderId, amount:5}); };
     var cl = view.querySelector('#fdCallShop');
-    if(cl) cl.onclick = function(){ toast('本演示暂不支持拨打电话'); };
+    if(cl) cl.onclick = function(){
+      var os = orders(), o = null;
+      for(var i=0;i<os.length;i++) if(os[i].id === F.orderId) o = os[i];
+      if(!o) return;
+      var st = storeMeta(o.storeId) || {id:o.storeId, name:o.storeName};
+      var num = storePhone(st);
+      if(F._mapTimer){ clearInterval(F._mapTimer); F._mapTimer = null; }
+      app.classList.remove('open'); closeSheet(); updateFoodPreview();
+      if(typeof window.__phoneOutgoingCall === 'function'){
+        window.__phoneOutgoingCall({name:o.storeName, num:num, from:'美团外卖 · 商家专线'});
+      } else { toast('通话 App 暂不可用'); app.classList.add('open'); }
+    };
     // 评价订单
     var orv = view.querySelector('#fdOpenReview');
     if(orv) orv.onclick = function(){ F.reviewing = F.orderId; F.reviewStars = 0; F.reviewText = ''; renderFood(true); };
