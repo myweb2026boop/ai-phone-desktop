@@ -11129,6 +11129,16 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       var d = new Date(ts), h = d.getHours(), mi = d.getMinutes();
       return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
     }
+    function stampLabel(ts) {
+      var d = new Date(ts), n = new Date();
+      var hm = clock(ts);
+      var sameDay = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+      if (sameDay) return hm;
+      var yd = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+      if (d.getFullYear() === yd.getFullYear() && d.getMonth() === yd.getMonth() && d.getDate() === yd.getDate()) return '昨天 ' + hm;
+      if (d.getFullYear() === n.getFullYear()) return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+      return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+    }
 
     function chatBgOf(name) {
       try {
@@ -11216,7 +11226,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           blk.className = 'message-timestamp-block';
           var tm = document.createElement('span');
           tm.className = 'chat-timestamp';
-          tm.textContent = clock(ts);
+          tm.textContent = stampLabel(ts);
           blk.appendChild(tm);
           body.appendChild(blk);
         }
@@ -11846,18 +11856,27 @@ You are a professional fiction writer and actor. You are currently playing a cha
           var period = hhNow < 5 ? '凌晨' : (hhNow < 8 ? '清晨' : (hhNow < 11 ? '上午' : (hhNow < 13 ? '中午' : (hhNow < 18 ? '下午' : (hhNow < 23 ? '晚上' : '深夜')))));
           var nowStr = dnow.getFullYear() + '年' + (dnow.getMonth() + 1) + '月' + dnow.getDate() + '日 ' + wkNames[dnow.getDay()] + ' ' + pad2(hhNow) + ':' + pad2(mmNow) + '（' + period + '）';
           var gapTxt = '没有可参考的上一条消息，按当下话题自然接话。';
+          function fmtGap(mins) {
+            if (mins < 1) return '不到 1 分钟';
+            if (mins < 60) return mins + ' 分钟';
+            if (mins < 1440) { var gh = Math.floor(mins / 60), gm = mins % 60; return gh + ' 小时' + (gm ? ' ' + gm + ' 分钟' : ''); }
+            var gd = Math.floor(mins / 1440), grem = mins % 1440; var grh = Math.floor(grem / 60);
+            return gd + ' 天' + (grh ? ' ' + grh + ' 小时' : '');
+          }
           for (var ti = m.length - 1; ti >= 0; ti--) {
             var tm0 = m[ti];
-            if (tm0 && tm0.t === 'u' && tm0.ts) {
-              var gapMin = Math.max(0, Math.floor((dnow.getTime() - tm0.ts) / 60000));
-              if (gapMin < 5) gapTxt = '距离对方上一条约 ' + Math.max(1, gapMin) + ' 分钟内，是紧接着聊的语气，延续刚才的话题，不要假装隔了很久。';
-              else if (gapMin < 60) gapTxt = '距离对方上一条约 ' + gapMin + ' 分钟，是几十分钟内的间隔，自然衔接，不夸张。';
-              else if (gapMin < 240) gapTxt = '距离对方上一条约 ' + Math.round(gapMin / 60) + ' 小时，可以带一点等待或刚忙完的感觉。';
-              else if (gapMin < 1440) gapTxt = '距离对方上一条约 ' + Math.round(gapMin / 60) + ' 小时，有半天没聊，语气可以体现重新联系。';
-              else if (gapMin < 2880) gapTxt = '距离对方上一条约 ' + Math.round(gapMin / 60) + ' 小时，隔天了，可以提到昨天或重新开口。';
-              else gapTxt = '距离对方上一条约 ' + Math.round(gapMin / 1440) + ' 天，隔了多天，要有久未联系的分寸感，不要装作刚聊过。';
-              break;
+            if (!tm0 || tm0.kind === 'recall' || !tm0.ts) continue;
+            var gapMin = Math.max(0, Math.floor((dnow.getTime() - tm0.ts) / 60000));
+            var gapLabel = fmtGap(gapMin);
+            var lastCharMsg = '';
+            if (tm0.t === 'u') {
+              gapTxt = '距离 user 上一条消息约 ' + gapLabel + '。这是 user 隔了一段时间才发来消息，请自然接住，不要假装一直在秒回。';
+            } else {
+              var ltxt = String(tm0.text || tm0.transcript || '').replace(/\s+/g, ' ').trim();
+              if (ltxt) lastCharMsg = '你上一条发出的内容是「' + ltxt.slice(0, 40) + (ltxt.length > 40 ? '…' : '') + '」。';
+              gapTxt = 'user 已经约 ' + gapLabel + ' 没有回复你的消息了。' + lastCharMsg + '你要清楚感知到这段被冷落/等待的时间，并对此作出反应。';
             }
+            break;
           }
           var periodTxt = period === '凌晨' ? '凌晨时分，对方大概率在熬夜或失眠，语气轻、别吵闹。' :
             (period === '清晨' ? '清晨，刚醒来或准备开始一天，节奏偏慢。' :
@@ -11909,11 +11928,13 @@ You are a professional fiction writer and actor. You are currently playing a cha
               }
             }
           } catch (eterm) {}
+          var reactTxt = '结合你的角色人设、当前聊天上下文、已绑定的世界书、系统内置提示词和你们已有记忆，判断以你的性格、关系与经历此刻会怎么反应：可以撒娇、委屈、生气、担心、调侃、假装不在意、追问、分享近况或自然找话题，具体情绪和说法完全服从人设，不要套固定模板。需要时可以自然提一下等了多久，但不要机械报时、不要每次重复，也不要编造设定和记忆里没有的共同经历。';
           timeBlock = '【时间感知】你现在能感知真实时间：现在是 ' + nowStr + '。把这个时间当作你此刻真实所处的时间，自然影响作息、问候、节日与生活细节；不要主动报出精确时间或提及系统提示，除非聊天内容需要。\n' +
             (dayNote ? '【节日与节气】' + dayNote.trim() + '\n' : '') +
             '【间隔阶梯】' + gapTxt + '\n' +
+            '【沉默反应】' + reactTxt + '\n' +
             '【时段常识】' + periodTxt + '\n' +
-            '【自检】回复前检查：称呼、问候、作息和节日说法是否与当前时段/间隔冲突，有冲突就先改自然。\n' +
+            '【自检】回复前检查：称呼、问候、作息、间隔和节日说法是否与当前时段/间隔冲突，有冲突就先改自然，并确认反应符合人设、上下文、世界书、内置提示词与记忆。\n' +
             '【此刻锚点 · 最高优先级】' + anchorTxt;
         }
       } catch (etm) {}
@@ -27487,6 +27508,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
 .ci-num-unit{flex:0 0 auto;font-size:calc(var(--s) * var(--fs,1) * 14);color:#8b8b93}
 .ci-num-hint{font-size:calc(var(--s) * var(--fs,1) * 12);color:#9a9aa2;padding-top:calc(var(--s) * 8);line-height:1.4}
 .ci-num-hint.err{color:#e5484d}
+</style>
+<style id="chat-timestamp-visible-style">
+#chat-room-screen #crBody .message-timestamp-block{display:flex !important;visibility:visible !important;opacity:1 !important;width:100% !important;justify-content:center !important;align-items:center !important;margin-top:calc(var(--s) * 12) !important;margin-bottom:calc(var(--s) * 6) !important;padding:0 !important;background:transparent !important;border:none !important;box-shadow:none !important}
+#chat-room-screen #crBody .message-timestamp-block .chat-timestamp{display:inline-flex !important;font-size:calc(var(--s) * var(--fs,1) * 11.5) !important;color:#9b9ba3 !important;line-height:1.2 !important;padding:0 !important;background:transparent !important;border:none !important}
 </style>
 </body>
 </html>
