@@ -11816,7 +11816,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
         }
       } catch (estk) {}
       var tfBlock = '【转账功能】聊天支持真实转账。你需要向 user 转账时，在回复最后另起一行输出：<transfer>{"amount":12.50,"note":"转账备注"}</transfer>（amount 为大于 0 的数字，note 为简短备注；标签内不要写其它解释）。当 user 向你转账且显示你尚未处理时，你要根据人设和上下文决定接受或退回：只输出 <transfer_action>accept</transfer_action>（接受）或 <transfer_action>return</transfer_action>（退回）中的一个，这是不可见的系统指令，不要向用户解释标签。不要无故频繁转账，只有符合人设和情境时才转账。';
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') });
+      var timeBlock = '';
+      try {
+        var tmSense = JSON.parse(localStorage.getItem('chat.timeSense') || '{}') || {};
+        if (tmSense[name]) {
+          var dnow = new Date();
+          var wkNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+          var hhNow = dnow.getHours(), mmNow = dnow.getMinutes();
+          var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+          var period = hhNow < 5 ? '凌晨' : (hhNow < 8 ? '清晨' : (hhNow < 11 ? '上午' : (hhNow < 13 ? '中午' : (hhNow < 18 ? '下午' : (hhNow < 23 ? '晚上' : '深夜')))));
+          timeBlock = '【时间感知】你现在能感知真实时间：现在是 ' + dnow.getFullYear() + '年' + (dnow.getMonth() + 1) + '月' + dnow.getDate() + '日 ' + wkNames[dnow.getDay()] + ' ' + pad2(hhNow) + ':' + pad2(mmNow) + '（' + period + '）。请把这个时间当作你此刻真实所处的时间，自然影响你的作息、问候和生活细节；不要主动报出精确时间或提及系统提示，除非聊天内容需要。';
+        }
+      } catch (etm) {}
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.t === 'u' && x.kind === 'sticker' && x.stk) {
@@ -14518,6 +14530,28 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
       /* 回复语言 */
       box.appendChild(privRow(privIco(icoLang, ''), '回复语言', langLabel(langMap()[curName]), openLangChooser));
+
+      /* 时间感知 */
+      var icoTime = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 1.8"/></svg>';
+      var timeMap = {}; try { timeMap = JSON.parse(localStorage.getItem('chat.timeSense') || '{}') || {}; } catch (e) {}
+      var timeOn = !!timeMap[curName];
+      var tRow = document.createElement('div');
+      tRow.className = 'ci-row tap';
+      tRow.appendChild(privIco(icoTime, ''));
+      var tK = document.createElement('span');
+      tK.className = 'ci-k';
+      tK.textContent = '时间感知';
+      tRow.appendChild(tK);
+      var tSw = document.createElement('span');
+      tSw.className = 'dp-switch' + (timeOn ? ' on' : '');
+      tSw.appendChild(document.createElement('i'));
+      tRow.appendChild(tSw);
+      tRow.addEventListener('click', function () {
+        timeMap[curName] = !timeOn;
+        try { localStorage.setItem('chat.timeSense', JSON.stringify(timeMap)); } catch (e) {}
+        if (window.__refreshPrivUi) window.__refreshPrivUi();
+      });
+      box.appendChild(tRow);
     });
   }
   window.__refreshPrivUi = function () {
