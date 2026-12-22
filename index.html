@@ -28157,32 +28157,39 @@ You are a professional fiction writer and actor. You are currently playing a cha
 <style id="voice-transfer-fix-style">
 /* 转账备注：去掉多余且会残缺的外链小图案，只保留标题前的 ¥ 图标 */
 #chat-room-screen .transfer-card .transfer-note::before{content:none !important;display:none !important;background:none !important}
-/* 语音气泡：本地绘制白底描边气泡，不再用外链窄九切片，避免图案被裁切变形 */
+/* 气泡行占满宽度：原美化的 72% 最大宽度需要完整父容器，否则会缩成很窄导致汉字被挤到下一行 */
+#crBody .message-wrapper .message-bubble-row{width:100% !important;max-width:100% !important}
+/* 语音气泡：按原美化一比一复刻——同一张九切片点九图，首条/连续消息翻转规则保持一致；只清掉旧主题残留的 20px 尺寸与旧播放底图 */
 #chat-room-screen .message-wrapper.sent .voice-bubble,
 #chat-room-screen .message-wrapper.received .voice-bubble{
-  background:#fff !important;border:1.2px solid #3a3a3c !important;border-radius:18px !important;
-  padding:6px 14px !important;min-width:78px !important;min-height:30px !important;height:auto !important;
-  box-shadow:0 1px 2px rgba(0,0,0,.05) !important;overflow:visible !important;
+  position:relative !important;z-index:1 !important;display:inline-flex !important;
+  align-items:center !important;justify-content:space-between !important;gap:8px !important;
+  width:max-content !important;min-width:76px !important;max-width:var(--voice-max-width) !important;min-height:28px !important;height:auto !important;
+  padding:6px 14px !important;margin:0 6px !important;
+  background:transparent !important;background-color:transparent !important;
+  border:none !important;border-radius:0 !important;box-shadow:none !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  color:#222 !important;overflow:visible !important;
 }
-#chat-room-screen .voice-bubble::before{
-  content:"" !important;display:block !important;position:absolute !important;inset:auto !important;
-  width:10px !important;height:10px !important;border:0 !important;border-radius:2px !important;
-  background:#fff !important;background-image:none !important;border-image:none !important;
-  box-sizing:border-box !important;pointer-events:none !important;z-index:-1 !important;
-}
-#chat-room-screen .message-wrapper.received .voice-bubble::before{
-  left:9px !important;right:auto !important;bottom:-5px !important;top:auto !important;
-  border-left:1.2px solid #3a3a3c !important;border-bottom:1.2px solid #3a3a3c !important;
-  transform:rotate(45deg) !important;
-}
+#chat-room-screen .message-wrapper.received .voice-bubble::before,
 #chat-room-screen .message-wrapper.sent .voice-bubble::before{
-  right:9px !important;left:auto !important;bottom:-5px !important;top:auto !important;
-  border-right:1.2px solid #3a3a3c !important;border-bottom:1.2px solid #3a3a3c !important;
-  transform:rotate(-45deg) !important;
+  content:"" !important;display:block !important;position:absolute !important;
+  top:0 !important;left:0 !important;right:0 !important;bottom:0 !important;inset:0 !important;
+  width:auto !important;height:auto !important;min-width:0 !important;min-height:0 !important;
+  flex:none !important;order:0 !important;margin:0 !important;
+  z-index:-1 !important;pointer-events:none !important;
+  background:none !important;background-image:none !important;background-color:transparent !important;
+  border-style:solid !important;border-color:transparent !important;border-width:12px 15px !important;
+  border-image-source:url("https://i.postimg.cc/NFL6sF4c/IMG-9103.png") !important;
+  border-image-slice:42 52 42 52 fill !important;border-image-width:12px 15px !important;border-image-repeat:stretch !important;
+  box-sizing:border-box !important;border-radius:0 !important;box-shadow:none !important;
 }
-#chat-room-screen .message-wrapper.received + .message-wrapper.received .voice-bubble::before,
-#chat-room-screen .message-wrapper.sent + .message-wrapper.sent .voice-bubble::before{content:none !important;display:none !important}
+#chat-room-screen .message-wrapper.received .voice-bubble::before{transform:scaleY(-1) !important}
+#chat-room-screen .message-wrapper.sent .voice-bubble::before{transform:scale(-1,-1) !important}
+#chat-room-screen .message-wrapper.received + .message-wrapper.received .voice-bubble::before{transform:none !important}
+#chat-room-screen .message-wrapper.sent + .message-wrapper.sent .voice-bubble::before{transform:scaleX(-1) !important}
 #chat-room-screen .message-wrapper.sent .voice-bubble::after{content:none !important;display:none !important;background:none !important}
+#chat-room-screen .message-wrapper.received .voice-bubble::after{width:auto !important;height:auto !important;right:auto !important;bottom:auto !important;background-image:none !important;background-color:transparent !important;border:none !important;-webkit-mask-image:none !important;mask-image:none !important;transform:none !important}
 </style>
 </body>
 </html>
