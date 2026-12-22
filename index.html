@@ -5974,8 +5974,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .life-rep-t{font-size:14px;color:#2a2b30;line-height:1.55;margin-top:3px;white-space:pre-wrap}
 /* 相册详情信息 */
 #alViewMeta{font-size:12.5px;color:#8a8f98;text-align:center}
-.al-info-sheet{position:fixed;left:0;right:0;bottom:0;z-index:120;background:#fff;border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.16);transform:translateY(105%);transition:transform .25s ease;font-family:inherit}
-.al-info-sheet.on{transform:translateY(0)}
+.al-info-sheet{position:fixed;left:0;right:0;bottom:0;z-index:120;background:#fff;border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:none;transform:translateY(105%);transition:transform .25s ease;font-family:inherit}
+.al-info-sheet.on{transform:translateY(0);box-shadow:0 -8px 30px rgba(0,0,0,.16)}
 .al-info-mask{position:fixed;inset:0;z-index:119;background:rgba(0,0,0,.25);display:none}
 .al-info-mask.on{display:block}
 .al-info-t{font-size:16px;font-weight:700;color:#15161a;text-align:center;margin-bottom:12px}
@@ -6793,8 +6793,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
   .of-sheet-mask{position:absolute;inset:0;z-index:80;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .2s ease}
   .of-sheet-mask.on{opacity:1;pointer-events:auto}
-  .of-sheet{position:absolute;left:0;right:0;bottom:0;z-index:81;background:#fff;border-radius:18px 18px 0 0;padding:8px 0 calc(env(safe-area-inset-bottom, 0px) + 10px);transform:translateY(105%);transition:transform .28s cubic-bezier(.22,.61,.36,1);box-shadow:0 -10px 34px rgba(0,0,0,.15);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif}
-  .of-sheet.on{transform:translateY(0)}
+  .of-sheet{position:absolute;left:0;right:0;bottom:0;z-index:81;background:#fff;border-radius:18px 18px 0 0;padding:8px 0 calc(env(safe-area-inset-bottom, 0px) + 10px);transform:translateY(105%);transition:transform .28s cubic-bezier(.22,.61,.36,1);box-shadow:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif}
+  .of-sheet.on{transform:translateY(0);box-shadow:0 -10px 34px rgba(0,0,0,.15)}
   .of-sheet-bar{width:36px;height:4px;border-radius:2px;background:#d9d9dd;margin:2px auto 8px}
   .of-sh-head{display:flex;align-items:center;gap:12px;padding:8px 18px 14px;border-bottom:1px solid #eff1f3;margin-bottom:4px}
   .of-sh-head .of-list-av{width:46px;height:46px}
