@@ -11383,15 +11383,34 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
             rowExtra = vt;
           }
         } else if (msg.kind === 'transfer') {
+          var tfStatus = msg.status || 'pending';
           b = document.createElement('div');
-          b.className = 'transfer-card';
+          b.className = 'transfer-card' + (tfStatus === 'accepted' ? ' tf-accepted' : '') + (tfStatus === 'returned' ? ' tf-returned' : '');
           var tt = document.createElement('div');
           tt.className = 'transfer-title';
-          tt.textContent = msg.title || '转账';
+          tt.textContent = msg.title || ('转账 ¥' + Number(msg.amount || 0).toFixed(2));
           var tn = document.createElement('div');
           tn.className = 'transfer-note';
-          tn.textContent = msg.text || '';
+          tn.textContent = msg.note || msg.text || '微信转账';
           b.appendChild(tt); b.appendChild(tn);
+          var tff = document.createElement('div');
+          tff.className = 'tf-foot';
+          if (msg.t === 'c' && tfStatus === 'pending') {
+            var tfa = document.createElement('div');
+            tfa.className = 'tf-acts';
+            var tfOk = document.createElement('button');
+            tfOk.type = 'button'; tfOk.className = 'tf-btn ok'; tfOk.setAttribute('data-tf', 'accept'); tfOk.setAttribute('data-tf-i', String(idx)); tfOk.textContent = '接受';
+            var tfNo = document.createElement('button');
+            tfNo.type = 'button'; tfNo.className = 'tf-btn back'; tfNo.setAttribute('data-tf', 'return'); tfNo.setAttribute('data-tf-i', String(idx)); tfNo.textContent = '退回';
+            tfa.appendChild(tfOk); tfa.appendChild(tfNo); tff.appendChild(tfa);
+          } else {
+            var tfs = document.createElement('span');
+            tfs.className = 'tf-status';
+            if (msg.t === 'u') tfs.textContent = tfStatus === 'accepted' ? '对方已收款' : (tfStatus === 'returned' ? '对方已退回' : '待对方接收');
+            else tfs.textContent = tfStatus === 'accepted' ? '已收款' : (tfStatus === 'returned' ? '已退回' : '待接收');
+            tff.appendChild(tfs);
+          }
+          b.appendChild(tff);
         } else if (msg.kind === 'pv') {
           b = document.createElement('div');
           b.className = 'pv-card';
@@ -11791,7 +11810,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
           stkBlock = '【表情包限制】你没有绑定任何专属表情包，不能使用、发送或假装发送任何表情包/贴图，也不要输出 [[stk:...]]。user 使用表情包不受限制。';
         }
       } catch (estk) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') });
+      var tfBlock = '【转账功能】聊天支持真实转账。你需要向 user 转账时，在回复最后另起一行输出：<transfer>{"amount":12.50,"note":"转账备注"}</transfer>（amount 为大于 0 的数字，note 为简短备注；标签内不要写其它解释）。当 user 向你转账且显示你尚未处理时，你要根据人设和上下文决定接受或退回：只输出 <transfer_action>accept</transfer_action>（接受）或 <transfer_action>return</transfer_action>（退回）中的一个，这是不可见的系统指令，不要向用户解释标签。不要无故频繁转账，只有符合人设和情境时才转账。';
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.t === 'u' && x.kind === 'sticker' && x.stk) {
@@ -11807,8 +11827,17 @@ You are a professional fiction writer and actor. You are currently playing a cha
           msgs.push({ role: 'user', content: itx });
           return;
         }
-        if (x.t === 'u' && x.kind === 'transfer') {
-          msgs.push({ role: 'user', content: '[用户向你转账了 ¥' + Number(x.amount || 0).toFixed(2) + (x.note ? '，转账说明：' + x.note : '') + ']' });
+        if (x.kind === 'transfer') {
+          var tfAmt = Number(x.amount || 0).toFixed(2);
+          var tfNote = x.note || (x.text && x.text !== '微信转账' ? x.text : '');
+          var tfSt = x.status || 'pending';
+          if (x.t === 'u') {
+            var tfStateU = tfSt === 'accepted' ? '你已经接受了这笔转账' : (tfSt === 'returned' ? '你已经退回了这笔转账' : '你尚未处理这笔转账，可以接受或退回');
+            msgs.push({ role: 'user', content: '[用户向你转账了 ¥' + tfAmt + (tfNote ? '，转账说明：' + tfNote : '') + '（' + tfStateU + '）]' });
+          } else {
+            var tfStateC = tfSt === 'accepted' ? '用户已接受' : (tfSt === 'returned' ? '用户已退回' : '等待用户接受或退回');
+            msgs.push({ role: 'assistant', content: '[你向用户转账了 ¥' + tfAmt + (tfNote ? '，转账说明：' + tfNote : '') + '（' + tfStateC + '）]' });
+          }
           return;
         }
         msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: x.text || '' });
@@ -11847,7 +11876,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         var txt = '';
         try { txt = j.choices[0].message.content || ''; } catch (e) {}
         txt = String(txt).trim();
-        if (!txt) return { text: '', zh: '' };
+        if (!txt) return { text: '', zh: '', payIntent: '', tfTransfers: [], tfAction: '' };
         var zh = '';
         var mt = /<zh>([\s\S]*?)<\/zh>/i.exec(txt);
         if (mt) {
@@ -11860,15 +11889,87 @@ You are a professional fiction writer and actor. You are currently playing a cha
           payIntent = String(pm[1]).toLowerCase();
           txt = txt.replace(pm[0], '').replace(/^\s+|\s+$/g, '');
         }
-        return { text: txt, zh: zh, payIntent: payIntent };
+        var tfTransfers = [];
+        var tfAction = '';
+        function addTfFromText(attrs, inner) {
+          var s = String(inner == null ? '' : inner).trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/i, '').trim();
+          var attr = String(attrs || '');
+          var obj = null;
+          if (s.charAt(0) === '{') { try { obj = JSON.parse(s); } catch (e0) {} }
+          if (!obj) {
+            var am = null, nt = '';
+            var ma = /(?:amount|money|金额)\s*=\s*["']?\s*([0-9]+(?:\.[0-9]+)?)/i.exec(attr);
+            if (ma) am = parseFloat(ma[1]);
+            var mn = /(?:note|remark|memo|备注)\s*=\s*["']([^"']*)["']/i.exec(attr);
+            if (mn) nt = mn[1];
+            if (am == null) {
+              var mb = /(?:¥|￥)?\s*([0-9]+(?:\.[0-9]+)?)/.exec(s);
+              if (mb) am = parseFloat(mb[1]);
+            }
+            if (!nt) {
+              var rest = s.replace(/^[¥￥]?\s*[0-9]+(?:\.[0-9]+)?/, '').replace(/^[\s|｜,，:：\-]+/, '').trim();
+              rest = rest.replace(/^["']|["']$/g, '');
+              nt = rest;
+            }
+            obj = { amount: am, note: nt };
+          }
+          var amtRaw = obj.amount != null ? obj.amount : (obj.money != null ? obj.money : '');
+          var amt = parseFloat(String(amtRaw).replace(/[^0-9.]/g, ''));
+          var note = obj.note != null ? obj.note : (obj.remark != null ? obj.remark : (obj.memo != null ? obj.memo : ''));
+          note = String(note || '').trim();
+          if (isFinite(amt) && amt > 0) {
+            amt = Math.min(999999, Math.round(amt * 100) / 100);
+            tfTransfers.push({ amount: amt, note: note });
+          }
+        }
+        txt = txt.replace(/<\s*transfer(\s[^>]*)?>([\s\S]*?)<\s*\/\s*transfer\s*>/gi, function (all, attrs, inner) {
+          addTfFromText(attrs, inner);
+          return '';
+        });
+        function applyTfAction(v) {
+          var q = String(v || '').trim().toLowerCase();
+          if (!q) return;
+          if (/accept|yes|ok|agree|接受|收下|收款|同意/.test(q)) tfAction = 'accepted';
+          else if (/return|refuse|reject|decline|退回|退还|拒绝|不收|不要/.test(q)) tfAction = 'returned';
+        }
+        txt = txt.replace(/<\s*transfer[_-]?action\s*>([\s\S]*?)<\s*\/\s*transfer[_-]?action\s*>/gi, function (all, v) {
+          applyTfAction(v); return '';
+        });
+        txt = txt.replace(/<\s*transfer[_-]?action\s+([^>]*?)\/?>/gi, function (all, attrs) {
+          var mv = /(?:value|action|result)\s*=\s*["']([^"']+)["']/i.exec(String(attrs || ''));
+          if (mv) applyTfAction(mv[1]);
+          return '';
+        });
+        txt = txt.replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
+        return { text: txt, zh: zh, payIntent: payIntent, tfTransfers: tfTransfers, tfAction: tfAction };
       }).then(function (o) {
         var final = (o && o.text) || '';
+        if (o && o.tfAction) {
+          var mmA = allMsgs();
+          var arrA = mmA[name] || [];
+          for (var ai = arrA.length - 1; ai >= 0; ai--) {
+            var amsg = arrA[ai];
+            if (amsg && amsg.t === 'u' && amsg.kind === 'transfer' && (!amsg.status || amsg.status === 'pending')) {
+              amsg.status = o.tfAction;
+              saveMsgs(mmA);
+              break;
+            }
+          }
+        }
         if (final) {
           var msg = { t: 'c', text: final, ts: Date.now() };
           if (o.zh) msg.zh = o.zh;
           if (o.payIntent) msg.payIntent = o.payIntent;
           pushTo(name, msg);
         }
+        var tfsArr = (o && o.tfTransfers) || [];
+        tfsArr.forEach(function (tf, ti) {
+          var note = tf.note || '';
+          pushTo(name, { t: 'c', kind: 'transfer', title: '转账 ¥' + Number(tf.amount).toFixed(2), text: note || '微信转账', amount: tf.amount, note: note, status: 'pending', ts: Date.now() + ti + 1 });
+        });
+        if (final) return final;
+        if (tfsArr.length) return '已转账';
+        if (o && o.tfAction) return '已处理转账';
         return final;
       });
     }
@@ -12118,12 +12219,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
       menuIdx = idx;
       var cm0 = curList()[idx];
       var isCplMenu = !!(cm0 && cm0.kind === 'couple');
+      var isTransferMenu = !!(cm0 && cm0.kind === 'transfer');
       kmGrid.querySelectorAll('.km-it').forEach(function(b){
         var bk = b.getAttribute('data-k');
-        b.style.display = (!isCplMenu || bk === 'del' || bk === 'multi') ? '' : 'none';
+        var show = isTransferMenu ? (bk === 'del') : (!isCplMenu || bk === 'del' || bk === 'multi');
+        b.style.display = show ? '' : 'none';
       });
-      kmGrid.style.gridTemplateColumns = isCplMenu ? 'repeat(2,1fr)' : '';
-      menuEl.style.width = isCplMenu ? '168px' : '';
+      kmGrid.style.gridTemplateColumns = isTransferMenu ? '1fr' : (isCplMenu ? 'repeat(2,1fr)' : '');
+      menuEl.style.width = isTransferMenu ? '98px' : (isCplMenu ? '168px' : '');
       menuMask.classList.add('on');
       menuEl.classList.add('on');
       var r = row.getBoundingClientRect();
@@ -12368,7 +12471,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     var lpTimer = null, lpStart = null, suppressClickUntil = 0;
     /* 只有按在气泡/头像/卡片这些实体上才算长按消息；按在行内空白、列表空白一律不响应 */
-    var HIT_SEL = '.message-bubble,.message-avatar,.rec-card,.gift-card,.message-image,.img-bubble,.cpl-card,img,video,audio';
+    var HIT_SEL = '.message-bubble,.message-avatar,.rec-card,.gift-card,.transfer-card,.message-image,.img-bubble,.cpl-card,img,video,audio';
     function hitFromEvent(target) {
       var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
       var hit = null;
@@ -26604,6 +26707,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
     background:#f0f0f2 !important;background-image:none !important;color:#141416 !important;
     font-size:12px !important;font-weight:700 !important;line-height:1 !important;top:0 !important;
   }
+  /* 转账状态与收款操作 */
+  #chat-room-screen .transfer-card .tf-foot{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;margin-top:9px !important;padding-top:8px !important;border-top:1px solid #f0f0f2 !important;position:relative !important;z-index:3 !important}
+  #chat-room-screen .transfer-card .tf-status{display:block !important;font-size:11.5px !important;font-weight:400 !important;color:#9898a0 !important;line-height:1.2 !important;white-space:nowrap !important;margin-right:auto !important}
+  #chat-room-screen .transfer-card .tf-acts{display:flex !important;align-items:center !important;gap:7px !important;margin-left:auto !important}
+  #chat-room-screen .transfer-card .tf-btn{display:inline-flex !important;align-items:center !important;justify-content:center !important;height:26px !important;min-width:46px !important;padding:0 11px !important;border-radius:13px !important;font-family:inherit !important;font-size:12px !important;font-weight:600 !important;line-height:1 !important;cursor:pointer !important;-webkit-tap-highlight-color:transparent !important;box-sizing:border-box !important}
+  #chat-room-screen .transfer-card .tf-btn.ok{background:#17181b !important;border:1px solid #17181b !important;color:#fff !important}
+  #chat-room-screen .transfer-card .tf-btn.back{background:#f4f4f6 !important;border:1px solid #ececef !important;color:#666 !important}
+  #chat-room-screen .transfer-card.tf-returned{opacity:.62 !important}
 
   /* 权限设置弹层：整体统一为圆角白卡 + 图标行 + 黑色主按钮 */
   #csetInfo .cset-pbox{border-radius:24px;padding:20px 18px 16px}
@@ -26761,9 +26872,24 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(!isFinite(a)||a<=0){ if(payAmt){payAmt.focus();} return; }
     a=Math.round(a*100)/100;
     var nt=String((payNote&&payNote.value)||'').trim();
-    window.__chatPush(cur,{t:'u',kind:'transfer',title:'转账 ¥'+a.toFixed(2),text:nt||'微信转账',amount:a,note:nt,ts:Date.now()});
+    window.__chatPush(cur,{t:'u',kind:'transfer',title:'转账 ¥'+a.toFixed(2),text:nt||'微信转账',amount:a,note:nt,status:'pending',ts:Date.now()});
     if(payAmt) payAmt.value=''; if(payNote) payNote.value='';
     panel.classList.remove('on');
+  });
+  var crBodyTf=document.getElementById('crBody');
+  if(crBodyTf) crBodyTf.addEventListener('click',function(e){
+    var tb=e.target&&e.target.closest?e.target.closest('.tf-btn'):null; if(!tb) return;
+    e.preventDefault(); e.stopPropagation();
+    var rowTf=tb.closest('.message-wrapper'); if(!rowTf) return;
+    var idxTf=parseInt(rowTf.getAttribute('data-i'),10); if(isNaN(idxTf)) return;
+    var curTf=window.__curRoom; if(!curTf) return;
+    var allTf={}; try{ allTf=JSON.parse(localStorage.getItem('chat.msgs')||'{}')||{}; }catch(err){}
+    var arrTf=allTf[curTf]||[]; var msgTf=arrTf[idxTf];
+    if(!msgTf||msgTf.t!=='c'||msgTf.kind!=='transfer') return;
+    if(msgTf.status&&msgTf.status!=='pending') return;
+    msgTf.status=tb.getAttribute('data-tf')==='accept'?'accepted':'returned';
+    try{ localStorage.setItem('chat.msgs',JSON.stringify(allTf)); }catch(err){}
+    if(window.__chatRerender) window.__chatRerender();
   });
 
   /* 修改 user 头像：入口在 聊天设置 → 权限设置 → 修改 user 头像 */
