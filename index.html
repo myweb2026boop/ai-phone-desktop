@@ -7389,6 +7389,54 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofSetupView .tk-studio .of-switch.on{background:#fe2c55}
   #ofSetupView .tk-studio .of-switch.on i{transform:translateX(20px)}
 
+  /* ================= v2.17：线下设定主页 1:1 仿照 TikTok 个人主页 ================= */
+  #ofSetupView .tk-cover{height:138px;overflow:visible}
+  #ofSetupView .tk-cover:after{background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 48%,rgba(255,255,255,.58) 82%,#fff 100%)}
+  #ofSetupView .tk-cover.has-img:before{display:none}
+  #ofSetupView .tk-cover.has-img:after{background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 48%,rgba(255,255,255,.58) 82%,#fff 100%)}
+  #ofSetupView .tk-tools{position:absolute;left:12px;right:12px;top:12px;z-index:6;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+  #ofSetupView .tk-tools-r{display:flex;align-items:center;gap:9px}
+  #ofSetupView .tk-tool{pointer-events:auto;width:36px;height:36px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:rgba(48,48,50,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #ofSetupView .tk-tool:active{background:rgba(48,48,50,.62)}
+  #ofSetupView .tk-tool svg{width:18px;height:18px}
+  #ofSetupView .tk-id{left:18px;top:55px;max-width:56%}
+  #ofSetupView .tk-name b,#ofSetupView .tk-cover.has-img .tk-name b{font-size:26px;font-weight:900;letter-spacing:-.5px;color:#17181b;text-shadow:none}
+  #ofSetupView .tk-name svg,#ofSetupView .tk-cover.has-img .tk-name svg{width:16px;height:16px;color:#17181b;text-shadow:none}
+  #ofSetupView .tk-handle,#ofSetupView .tk-cover.has-img .tk-handle{margin-top:3px;font-size:12.5px;font-weight:600;color:#7f848a;text-shadow:none}
+  #ofSetupView .tk-avwrap{right:16px;bottom:-42px;width:104px;height:104px}
+  #ofSetupView .tk-av{border:4px solid #fff;box-shadow:0 5px 16px rgba(20,23,26,.18)}
+  #ofSetupView .tk-avplus{right:-1px;bottom:-1px;width:32px;height:32px;border-width:3px}
+  #ofSetupView .tk-avplus svg{width:14px;height:14px}
+  #ofSetupView .tk-content{padding:4px 18px 0}
+  #ofSetupView .tk-stats{margin-right:124px;padding-top:6px}
+  #ofSetupView .tk-stat-in{font-size:20px;line-height:1.15;font-weight:900;letter-spacing:-.2px;color:#17181b}
+  #ofSetupView .tk-stats span{margin-top:2px;font-size:12px;font-weight:500;color:#74787d}
+  #ofSetupView .tk-bio{margin-top:18px}
+  #ofSetupView .tk-pron{font-size:14px;margin-bottom:8px;color:#7f848a}
+  #ofSetupView .tk-bio-ta{font-size:15px;line-height:1.72;font-weight:500;color:#17181b}
+  #ofSetupView .tk-studio{display:inline-flex;align-items:center;gap:8px;width:auto;height:42px;margin-top:18px;padding:0 9px 0 13px;border:1.5px solid #e6e8eb;border-radius:999px;background:#fff;box-shadow:none}
+  #ofSetupView .tk-studio-ic{width:20px;height:20px;border-radius:0;background:transparent;color:#fe2c55;display:grid;place-items:center;flex:0 0 auto}
+  #ofSetupView .tk-studio-ic svg{width:19px;height:19px}
+  #ofSetupView .tk-studio b{display:block;font-size:15px;font-weight:800;line-height:1.2;color:#17181b;letter-spacing:-.15px;white-space:nowrap}
+  #ofSetupView .tk-studio .of-switch{flex:0 0 auto;width:44px;height:26px;margin-left:4px;background:#e3e5e8}
+  #ofSetupView .tk-studio .of-switch i{top:2.5px;left:2.5px;width:21px;height:21px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  #ofSetupView .tk-studio .of-switch.on{background:#fe2c55}
+  #ofSetupView .tk-studio .of-switch.on i{transform:translateX(18px)}
+  #ofSetupView .tk-hls{display:flex;gap:20px;overflow-x:auto;margin:18px -2px 0;padding:2px 2px 6px;scrollbar-width:none}
+  #ofSetupView .tk-hls::-webkit-scrollbar{display:none}
+  #ofSetupView .tk-new,#ofSetupView .of-wb-item.tk-hl,#ofSetupView .tk-hl-ph{flex:0 0 60px;width:60px;box-sizing:border-box;padding:0;margin:0;border:0;background:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #ofSetupView .tk-new-ring{display:grid;place-items:center;width:58px;height:58px;box-sizing:border-box;margin:0 auto;border:1.5px solid #dfe2e6;border-radius:19px;background:#fbfbfc;color:#17181b}
+  #ofSetupView .tk-new-ring svg{width:22px;height:22px}
+  #ofSetupView .tk-new b{display:block;margin-top:5px;font-size:11.5px;line-height:1.25;font-weight:500;color:#17181b;white-space:nowrap}
+  #ofSetupView .tk-hl .tk-hl-ring{width:58px;height:58px;box-sizing:border-box;margin:0 auto;padding:3px;border:2px solid #e2e5e9;border-radius:19px;background:#fff}
+  #ofSetupView .tk-hl .tk-hl-cover{width:100%;height:100%;border-radius:14px;background:linear-gradient(145deg,#f1f3f5,#dde1e6);color:#9aa1a9;display:grid;place-items:center}
+  #ofSetupView .tk-hl .tk-hl-cover svg{width:22px;height:22px}
+  #ofSetupView .tk-hl.on .tk-hl-ring{border-color:#fe2c55;box-shadow:0 0 0 2px rgba(254,44,85,.12)}
+  #ofSetupView .tk-hl.on .tk-hl-cover{background:linear-gradient(145deg,#fff0f3,#ffe0e7);color:#fe2c55}
+  #ofSetupView .of-wb-item.tk-hl b,#ofSetupView .tk-hl-ph b{display:block;margin-top:5px;font-size:11.5px;line-height:1.25;font-weight:500;color:#17181b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ofSetupView .of-wb-item.tk-hl em{display:none}
+  #ofSetupView .tk-hl-ph{cursor:default;opacity:.92}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -8802,6 +8850,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.17</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">线下设定主页按参考图 1:1 重排：封面顶部圆形工具按钮、深色姓名、右侧大头像压在统计行上、单行胶囊式「开启线下」开关、New + 精选方块行</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.16</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">修复线下设定页上传封面后顶部出现方块暗影的问题，改为整幅柔和的上下渐变遮罩</div>
@@ -15533,11 +15585,24 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var defAv = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23.5" r="11.5" fill="#fff"/><path d="M10.5 57c2.9-12.8 10.8-19.2 21.5-19.2S50.6 44.2 53.5 57z" fill="#fff"/></svg>';
 
     /* ---- 人形加号图标：TikTok 风格个人主页 ---- */
+    var icPencil = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.1L19.4 8.7a2.1 2.1 0 0 0-3-3L5.2 17 4 20z"/><path d="M14.4 7.8l2.7 2.7"/></svg>';
+    var icFeet = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.4" cy="9.2" rx="2.5" ry="4.1" transform="rotate(-14 8.4 9.2)"/><path d="M5.8 14.7c.7 1.6 1.1 3.3 1.1 4.8 0 1.3-.8 2-1.8 2s-1.7-.8-1.7-2.1c0-1.8.7-3.4 1.6-5"/><ellipse cx="16.4" cy="14.8" rx="2.5" ry="4.1" transform="rotate(-14 16.4 14.8)"/></svg>';
+    var icAddPerson = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M3.8 19.5c.6-3.1 3-5 6.2-5 1.2 0 2.3.3 3.2.8"/><path d="M18 8v6M15 11h6"/></svg>';
+    var icMenu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>';
+    var icBook = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>';
     var mainHtml = '<div class="tk-cover' + (imgs.mainCover ? ' has-img' : '') + '" data-ofimg="mainCover"' + bgAttr('mainCover') + '>' +
-      '<div class="tk-id"><div class="tk-name"><b>' + ofEsc(rn) + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>' +
+      '<div class="tk-tools">' +
+        '<button type="button" class="tk-tool" id="ofToolEdit" aria-label="编辑简介">' + icPencil + '</button>' +
+        '<div class="tk-tools-r">' +
+          '<button type="button" class="tk-tool" id="ofToolFoot" aria-label="专属世界书">' + icFeet + '</button>' +
+          '<button type="button" class="tk-tool" id="ofToolAdd" aria-label="上传头像">' + icAddPerson + '</button>' +
+          '<button type="button" class="tk-tool" id="ofToolMenu" aria-label="更多">' + icMenu + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tk-id"><div class="tk-name"><b>' + ofEsc(rn) + '</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 9.2h11L12 15.4z"/></svg></div>' +
       '<span class="tk-handle">' + ofEsc(st.handle || '') + '</span></div>' +
       '<div class="tk-avwrap" data-ofimg="mainAvatar" role="button" aria-label="上传头像"><div class="tk-av' + (imgs.mainAvatar ? ' has-img' : '') + '"' + bgAttr('mainAvatar') + '>' + defAv + '</div>' +
-      '<span class="tk-avplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></div>' +
+      '<span class="tk-avplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></div>' +
       '</div>' +
       '<div class="tk-content">' +
         '<div class="tk-stats">' +
@@ -15546,27 +15611,27 @@ You are a professional fiction writer and actor. You are currently playing a cha
           '<div><input class="tk-stat-in" id="ofStPosts" type="text" maxlength="12" value="' + ofEsc(st.posts || '608') + '" aria-label="Posts" placeholder="0"><span>Posts</span></div>' +
         '</div>' +
         '<div class="tk-bio"><div class="tk-pron">' + ofEsc(st.pronouns || 'she/her') + '</div><textarea class="tk-bio-ta" id="ofBioEdit" rows="1" placeholder="写点简介…">' + ofEsc(st.bio || '') + '</textarea></div>' +
-        '<div class="tk-studio"><span class="tk-studio-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M3.8 19.5c.6-3.1 3-5 6.2-5 1.2 0 2.3.3 3.2.8"/><path d="M18 8v6M15 11h6"/></svg></span>' +
-          '<div class="tk-studio-tx"><b>开启线下</b><em>每个 Char 独立开关；开启后普通 Chat 也会叠加长剧情写法</em></div>' +
+        '<div class="tk-studio"><span class="tk-studio-ic">' + icAddPerson + '</span>' +
+          '<b>开启线下</b>' +
           '<button type="button" class="of-switch' + (cfg.enabled ? ' on' : '') + '" id="ofSetEnabled" aria-label="开启线下" aria-pressed="' + (cfg.enabled ? 'true' : 'false') + '"><i></i></button></div>' +
-        '<div class="tk-sechead"><b>专属世界书</b><em>可多选绑定 · 只对这个 Char 的线下生效</em></div>';
-    if (!books.length) {
-      mainHtml += '<div class="tk-wb-empty">还没有世界书条目。去桌面「世界书」添加后，回来这里绑定。</div>';
-    } else {
-      mainHtml += '<div class="tk-hls">';
+        '<div class="tk-hls">' +
+          '<button type="button" class="tk-new" id="ofHlNew" aria-label="添加世界书"><span class="tk-new-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><b>New</b></button>';
+    if (books.length) {
       books.forEach(function (b, i) {
         var key = ofBookRef(b, i, books);
         var on = (cfg.books || []).indexOf(key) > -1;
         var title = String(b.title || '').trim() || '未命名世界书';
-        var isGlobal = b.scope === 'all';
         mainHtml += '<div class="of-wb-item tk-hl' + (on ? ' on' : '') + '" data-wb="' + ofEsc(key) + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">' +
-          '<div class="tk-hl-ring"><div class="tk-hl-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg></div>' +
+          '<div class="tk-hl-ring"><div class="tk-hl-cover">' + icBook + '</div>' +
           '<span class="tk-hl-chk">' + OF_IC_CHECK + '</span></div>' +
-          '<b>' + ofEsc(title) + '</b><em>' + (isGlobal ? '全局' : '局部') + '</em></div>';
+          '<b>' + ofEsc(title) + '</b></div>';
       });
-      mainHtml += '</div>';
+    } else {
+      for (var pi = 0; pi < 3; pi++) {
+        mainHtml += '<div class="tk-hl tk-hl-ph" aria-hidden="true"><div class="tk-hl-ring"><div class="tk-hl-cover">' + icBook + '</div></div><b>&nbsp;</b></div>';
+      }
     }
-    mainHtml += '</div>';
+    mainHtml += '</div></div>';
 
     /* ---- 书签图标：soobie.com 风格个人页 ---- */
     var styleHtml = '<div class="sb-wrap">' +
@@ -15644,6 +15709,21 @@ You are a professional fiction writer and actor. You are currently playing a cha
       bioTa.style.height = Math.max(26, bioTa.scrollHeight + 2) + 'px';
     }
     if (bioTa) { autoBio(); bioTa.addEventListener('input', autoBio); }
+    function tkTool(id, fn) {
+      var b = document.getElementById(id); if (!b) return;
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fn(); });
+    }
+    tkTool('ofToolEdit', function () { if (bioTa) { try { bioTa.focus(); bioTa.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e1) {} } });
+    tkTool('ofToolFoot', function () {
+      var hls = ofSetupBody.querySelector('.tk-hls'); if (hls) { try { hls.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) {} }
+    });
+    tkTool('ofToolAdd', function () { ofImgPick('mainAvatar'); });
+    tkTool('ofToolMenu', function () { ofMenuSheet(); });
+    var hlNewBtn = document.getElementById('ofHlNew');
+    if (hlNewBtn) hlNewBtn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      try { toast('去桌面「世界书」添加条目后，回来这里点选绑定'); } catch (e3) {}
+    });
     var stSampleEl = document.getElementById('ofStSample');
     if (stSampleEl) stSampleEl.addEventListener('input', function () {
       if (String(stSampleEl.value || '').trim()) return;
