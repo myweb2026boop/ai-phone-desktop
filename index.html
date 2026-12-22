@@ -7450,8 +7450,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .chatapp{background:#fff}
 
   /* ================= v2.20：底栏底部安全区强制纯白兜底 ================= */
-  .ca-tabs{padding-bottom:calc(var(--s) * 9 + max(env(safe-area-inset-bottom, 0px), 30px))!important;background:#fff!important}
-  #offlinePage > .of-tabs{height:auto!important;min-height:calc(54px + max(env(safe-area-inset-bottom, 0px), 30px))!important;padding-bottom:max(env(safe-area-inset-bottom, 0px), 30px)!important;background:#fff!important}
+  .ca-tabs{background:#fff!important}
+  #offlinePage > .of-tabs{background:#fff!important}
   html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom, 0px);background:transparent;z-index:2147483000;pointer-events:none}
   html.safe-white::after{background:#fff}
 
@@ -8870,7 +8870,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         <div class="log-card">
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.20</span><span class="log-d">2026-12-22</span></div>
-            <div class="log-li">主底栏和线下底栏按至少 30px 安全区补足纯白底；底部纯白兜底仅在聊天 App / 线下页打开时生效，桌面不再出现白条</div>
+            <div class="log-li">底栏恢复原始高度与位置，不再额外下沉；底部纯白兜底仅在聊天 App / 线下页打开时生效，桌面不出现白条</div>
           </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.19</span><span class="log-d">2026-12-22</span></div>
