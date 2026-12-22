@@ -8647,6 +8647,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.11</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">修复文风 docx 解析：改从 ZIP 中央目录读取 word/document.xml，支持带数据描述符（本地头压缩大小为 0）的 docx，并在无 DecompressionStream 时回退纯 JS 解压</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.10</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">删除个人主页默认的三个精选与之前保存的精选条目，只保留「New」用于新增</div>
             <div class="log-li">线下设定拆分为三页：底部人形加号图标进入「线下设定」（开启开关、专属世界书），书签图标进入「文风设定」（上传文风、手写字段、回复字数），爱心图标进入「记忆设定」（总结字数、总结提示词）；切换自动保存，页内保持 X 风格</div>
@@ -15143,35 +15147,49 @@ You are a professional fiction writer and actor. You are currently playing a cha
       .replace(/&amp;/g, '&');
   }
   function ofInflateRaw(u8) {
-    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no-inflate'));
+    function jsFallback() {
+      try {
+        if (typeof inflateRawJS === 'function') return Promise.resolve(new Uint8Array(inflateRawJS(u8)));
+      } catch (e) {}
+      return Promise.reject(new Error('no-inflate'));
+    }
+    if (typeof DecompressionStream === 'undefined') return jsFallback();
     try {
       var ds = new DecompressionStream('deflate-raw');
       var stream = new Blob([u8]).stream().pipeThrough(ds);
-      return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
-    } catch (e) { return Promise.reject(e); }
+      return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); }).catch(function () { return jsFallback(); });
+    } catch (e) { return jsFallback(); }
   }
   function ofZipReadDocx(buf) {
-    var u8 = new Uint8Array(buf), dv = new DataView(buf), p = 0;
-    while (p + 30 <= u8.length) {
-      var sig = dv.getUint32(p, true);
-      if (sig !== 0x04034b50) break;
-      var method = dv.getUint16(p + 8, true);
-      var csize = dv.getUint32(p + 18, true);
-      var nlen = dv.getUint16(p + 26, true), elen = dv.getUint16(p + 28, true);
-      var name = '';
-      for (var i = 0; i < nlen; i++) name += String.fromCharCode(u8[p + 30 + i]);
-      var dp = p + 30 + nlen + elen;
-      if (name === 'word/document.xml') {
-        if (!csize) return Promise.reject(new Error('zip-descriptor'));
-        var data = u8.subarray(dp, dp + csize);
-        if (method === 0) return Promise.resolve(data);
-        if (method === 8) return ofInflateRaw(data);
-        return Promise.reject(new Error('zip-method'));
+    try {
+      var u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), len = u8.byteLength;
+      var eocd = -1;
+      for (var i = len - 22; i >= Math.max(0, len - 66000); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
       }
-      if (!csize) break;
-      p = dp + csize;
-    }
-    return Promise.reject(new Error('no-docx'));
+      if (eocd < 0) return Promise.reject(new Error('no-eocd'));
+      var p = dv.getUint32(eocd + 16, true), cnt = dv.getUint16(eocd + 10, true);
+      for (var k = 0; k < cnt && p + 46 <= len; k++) {
+        if (dv.getUint32(p, true) !== 0x02014b50) break;
+        var method = dv.getUint16(p + 10, true);
+        var csize = dv.getUint32(p + 20, true);
+        var nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+        var lho = dv.getUint32(p + 42, true);
+        var name = new TextDecoder().decode(new Uint8Array(u8.buffer, u8.byteOffset + p + 46, nlen));
+        if (/^word\/document\.xml$/i.test(name)) {
+          if (lho + 30 > len) return Promise.reject(new Error('bad-local-header'));
+          var lnlen = dv.getUint16(lho + 26, true), lelen = dv.getUint16(lho + 28, true);
+          var st = lho + 30 + lnlen + lelen;
+          if (!csize || st + csize > len) return Promise.reject(new Error('bad-entry'));
+          var data = new Uint8Array(u8.buffer, u8.byteOffset + st, csize);
+          if (method === 0) return Promise.resolve(data);
+          if (method === 8) return ofInflateRaw(data);
+          return Promise.reject(new Error('zip-method'));
+        }
+        p += 46 + nlen + elen + clen;
+      }
+      return Promise.reject(new Error('no-docx'));
+    } catch (e) { return Promise.reject(e); }
   }
   function ofJsonExtract(obj, out, depth) {
     if (depth > 6 || obj == null) return;
@@ -15238,7 +15256,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           var txt = parts.join('').replace(/\n{3,}/g, '\n\n').trim();
           if (!txt) { try { toast('docx 里没有读到文字'); } catch (e) {} return; }
           ofApplyStyleText(txt, file.name);
-        }).catch(function () { try { toast('当前浏览器无法解析 docx，请另存为 txt 后上传'); } catch (e) {} });
+        }).catch(function () { try { toast('这个 docx 解析失败，请另存为 txt 后上传'); } catch (e) {} });
       };
       fr2.onerror = function () { try { toast('读取失败'); } catch (e) {} };
       fr2.readAsArrayBuffer(file);
