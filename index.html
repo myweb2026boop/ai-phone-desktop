@@ -10296,6 +10296,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     if (!page || !row) return;
 
     var K = { cfg: 'img.cfg', pos: 'img.pos', neg: 'img.neg', face: 'img.face', faces: 'img.faces', faceChar: 'img.faceChar', presets: 'img.presets' };
+    var USER_FACE = '__user__';
     function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
     function loadFaces() { try { return JSON.parse(get(K.faces) || '{}') || {}; } catch (e) { return {}; } }
@@ -10304,11 +10305,14 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     function curSel() {
       var sel = get(K.faceChar) || '';
       var names = listChars().map(function(c){ return c.name; });
+      names.push(USER_FACE);
       if (sel && names.indexOf(sel) < 0) sel = '';
       return sel;
     }
+    function isUserFace(name) { return name === USER_FACE || name === 'user'; }
     function faceFor(name) {
-      if (name) { var f = loadFaces(); if (f[name]) return f[name]; }
+      var key = isUserFace(name) ? USER_FACE : name;
+      if (key) { var f = loadFaces(); if (f[key]) return f[key]; }
       return get(K.face);
     }
     function saveFace(name, data) {
@@ -10346,12 +10350,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       faceChips.innerHTML = '';
       var sel = curSel();
       var chars = listChars();
-      var all = [{ name: '' }].concat(chars);
+      var all = [{ key: '', label: '通用' }, { key: USER_FACE, label: 'user' }].concat(chars.map(function (c) { return { key: c.name || '', label: c.name || '' }; }));
       all.forEach(function (c) {
-        var nm = c.name || '';
+        var nm = c.key || '';
         var chip = document.createElement('div');
         chip.className = 'face-chip' + ((nm === sel) ? ' on' : '');
-        chip.textContent = nm || '通用';
+        chip.textContent = c.label || '通用';
         chip.addEventListener('click', function () {
           set(K.faceChar, nm || null);
           renderChips();
@@ -10395,7 +10399,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           var sel = curSel();
           saveFace(sel, data);
           setFace(data);
-          toast(sel ? ('已为「' + sel + '」设置人脸') : '已设置人脸');
+          toast(sel === USER_FACE ? '已为 user 设置人脸' : (sel ? ('已为「' + sel + '」设置人脸') : '已设置人脸'));
         };
         im.src = rd.result;
       };
@@ -10606,7 +10610,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         };
         var neg = d.negative;
         if (neg) body.negative_prompt = neg;
-        var face = faceFor(opts.char);
+        var faceTarget = opts.faceTarget || '';
+        var face = isUserFace(faceTarget) ? faceFor(USER_FACE) : faceFor(opts.char);
         if (face && !body.image) body.image = face;
         var headers = { 'Content-Type': 'application/json' };
         if (c.key) headers.Authorization = 'Bearer ' + c.key;
@@ -12016,7 +12021,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         '1. 文字碎句：一次回复最多可拆成 1～' + replyMax + ' 条独立气泡（上限由用户设定，遵守上限即可，不要凑满）；每条气泡单独占一行，行内不要换行；允许口语、错字、改口、残句，不要写成一大段。\n' +
         '2. 表情包：只能用已绑定合集中的表情，单独一行输出 [[sticker:序号]]（或 [[stk:序号]]）。\n' +
         '3. 语音条：在要作为语音的文字前单独输出 [[VOICE]]，例如一行写「[[VOICE]] 今天好累」。语音文字要自然口语，时长由 App 按字数生成，不要推脱不会发语音。\n' +
-        '4. 主动发图：当你想让 user 看到照片、自拍、生活照、风景或任何画面时，都可以主动发图——单独一行输出 [[IMG:画面描述]]，每次回复最多一张。描述要具体、完整、可独立阅读，写清画面主体、动作、神情、服装、场景、光线和氛围，不要只写几个词，也不要写“一张图片”这类空话。已接入生图接口时，App 会按这段描述生成真实图片发给 user；没有接入生图接口或生成失败时，App 会把你写的这段描述做成「文字画面」图片发给 user，所以描述本身也要写成即使没有画面也能看懂的文字。不要向 user 解释当前有没有生图接口，也不要因此拒绝发图。\n' +
+        '4. 主动发图：当你想让 user 看到照片、自拍、生活照、风景或任何画面时，都可以主动发图——单独一行输出 [[IMG:画面描述]]，每次回复最多一张。描述要具体、完整、可独立阅读，写清画面主体、动作、神情、服装、场景、光线和氛围，不要只写几个词，也不要写“一张图片”这类空话。如果 user 锁定了自己的脸（锁脸角色里的 user），当你画 user 本人、user 的自拍/照片时，输出 [[IMG:user|画面描述]]，App 会按 user 的锁脸来画；画你自己、风景或其他内容仍用 [[IMG:画面描述]]。已接入生图接口时，App 会按这段描述生成真实图片发给 user；没有接入生图接口或生成失败时，App 会把你写的这段描述做成「文字画面」图片发给 user，所以描述本身也要写成即使没有画面也能看懂的文字。不要向 user 解释当前有没有生图接口，也不要因此拒绝发图。\n' +
         '5. 聊天截图：单独一行输出 [[CHAT_SHOT:起-止]]（1 开始的聊天记录序号，默认最近 6 条，最多 12 条），App 会截当前聊天内容发给用户。\n' +
         '6. 撤回：单独一行输出 [[RECALL]] 撤回自己最后一条消息，[[RECALL:2]] 撤回倒数第二条；只能撤回自己的消息。撤回后原内容不会被你遗忘：user 撤回的消息你仍然知道内容，可以结合上下文、人设、世界书和记忆在合适时机自然提起；你撤回的旧消息也仍然记得。\n' +
         '7. 引用：在要引用的气泡前单独输出 [[QUOTE:n]]，n 为倒数第 n 条消息（1 为最近一条），可以引用 user 也可以引用自己以前的话，一条回复最多引用一次。\n' +
@@ -12314,7 +12319,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
               var sn0 = parseInt(val, 10);
               if (sn0 > 0) items.push({ kind: 'sticker', n: sn0 });
             } else if (tk === 'img') {
-              if (val && !imgSeen) { imgSeen = true; items.push({ kind: 'img', desc: val.slice(0, 600) }); }
+              if (val && !imgSeen) {
+                imgSeen = true;
+                var userHit = /^user\s*[|｜]\s*([\s\S]+)$/i.exec(val);
+                if (userHit) items.push({ kind: 'img', desc: userHit[1].trim().slice(0, 600), faceTarget: 'user' });
+                else items.push({ kind: 'img', desc: val.slice(0, 600) });
+              }
             } else if (tk === 'chat_shot') {
               items.push({ kind: 'shot', arg: val });
             } else if (tk === 'transfer') {
@@ -12653,7 +12663,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
             if (!cardU) continue;
             var imgTs = itemTs();
             pushTo(name, { t: 'c', kind: 'image', text: '[文字画面]', img: { u: cardU, desc: descImg, textCard: true }, ts: imgTs });
-            imgTasks.push({ desc: descImg, ts: imgTs });
+            imgTasks.push({ desc: descImg, ts: imgTs, faceTarget: it.faceTarget || '' });
             summaryParts.push('[图片]');
           }
         }
@@ -12686,7 +12696,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
               });
             };
             try {
-              window.CharImage.generate(tk.desc, { char: name }).then(applyGen).catch(function () {});
+              window.CharImage.generate(tk.desc, { char: name, faceTarget: tk.faceTarget || '' }).then(applyGen).catch(function () {});
             } catch (eg) {}
           });
         }
