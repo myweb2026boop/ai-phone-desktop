@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="-ωo" />
 <meta name="application-name" content="-ωo" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="theme-color" content="#f2f2f3" id="themeColor" />
+<meta name="theme-color" content="#ffffff" id="themeColor" />
 <link rel="preload" as="image" href="https://i.postimg.cc/0NhCLfz9/IMG-4025.png" fetchpriority="high" />
 <link rel="preload" as="image" href="https://i.postimg.cc/59k38s23/IMG-4019.png" fetchpriority="high" />
 <link rel="preload" as="image" href="https://i.postimg.cc/7YpYJJJX/IMG-4023.png" fetchpriority="high" />
@@ -7437,6 +7437,14 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofSetupView .of-wb-item.tk-hl em{display:none}
   #ofSetupView .tk-hl-ph{cursor:default;opacity:.92}
 
+  /* ================= v2.18：删除圈选元素 + 底部白底消除灰黑边 ================= */
+  html,body{background:#fff}
+  body.dark{background:#141416}
+  #offlinePage{background:#fff!important;padding-bottom:0}
+  #offlinePage > .of-tabs{background:#fff!important;box-shadow:none!important;border-bottom:0;padding-bottom:env(safe-area-inset-bottom, 0px)}
+  #offlinePage > .of-tabs:before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#fff}
+  #ofSetupView .tk-tools-r{gap:9px}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -8850,6 +8858,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.18</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">删除线下设定页封面右上角脚印与加人按钮，仅保留左上编辑与右上菜单</div>
+            <div class="log-li">删除 New 与灰色世界书精选整行</div>
+            <div class="log-li">底栏及页面根背景统一纯白并铺满底部安全区，消除底部灰黑暗边</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.17</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">线下设定主页按参考图 1:1 重排：封面顶部圆形工具按钮、深色姓名、右侧大头像压在统计行上、单行胶囊式「开启线下」开关、New + 精选方块行</div>
@@ -15594,8 +15608,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       '<div class="tk-tools">' +
         '<button type="button" class="tk-tool" id="ofToolEdit" aria-label="编辑简介">' + icPencil + '</button>' +
         '<div class="tk-tools-r">' +
-          '<button type="button" class="tk-tool" id="ofToolFoot" aria-label="专属世界书">' + icFeet + '</button>' +
-          '<button type="button" class="tk-tool" id="ofToolAdd" aria-label="上传头像">' + icAddPerson + '</button>' +
           '<button type="button" class="tk-tool" id="ofToolMenu" aria-label="更多">' + icMenu + '</button>' +
         '</div>' +
       '</div>' +
@@ -15614,24 +15626,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
         '<div class="tk-studio"><span class="tk-studio-ic">' + icAddPerson + '</span>' +
           '<b>开启线下</b>' +
           '<button type="button" class="of-switch' + (cfg.enabled ? ' on' : '') + '" id="ofSetEnabled" aria-label="开启线下" aria-pressed="' + (cfg.enabled ? 'true' : 'false') + '"><i></i></button></div>' +
-        '<div class="tk-hls">' +
-          '<button type="button" class="tk-new" id="ofHlNew" aria-label="添加世界书"><span class="tk-new-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><b>New</b></button>';
-    if (books.length) {
-      books.forEach(function (b, i) {
-        var key = ofBookRef(b, i, books);
-        var on = (cfg.books || []).indexOf(key) > -1;
-        var title = String(b.title || '').trim() || '未命名世界书';
-        mainHtml += '<div class="of-wb-item tk-hl' + (on ? ' on' : '') + '" data-wb="' + ofEsc(key) + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">' +
-          '<div class="tk-hl-ring"><div class="tk-hl-cover">' + icBook + '</div>' +
-          '<span class="tk-hl-chk">' + OF_IC_CHECK + '</span></div>' +
-          '<b>' + ofEsc(title) + '</b></div>';
-      });
-    } else {
-      for (var pi = 0; pi < 3; pi++) {
-        mainHtml += '<div class="tk-hl tk-hl-ph" aria-hidden="true"><div class="tk-hl-ring"><div class="tk-hl-cover">' + icBook + '</div></div><b>&nbsp;</b></div>';
-      }
-    }
-    mainHtml += '</div></div>';
+      '</div>';
+
+
 
     /* ---- 书签图标：soobie.com 风格个人页 ---- */
     var styleHtml = '<div class="sb-wrap">' +
@@ -15714,16 +15711,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fn(); });
     }
     tkTool('ofToolEdit', function () { if (bioTa) { try { bioTa.focus(); bioTa.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e1) {} } });
-    tkTool('ofToolFoot', function () {
-      var hls = ofSetupBody.querySelector('.tk-hls'); if (hls) { try { hls.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) {} }
-    });
-    tkTool('ofToolAdd', function () { ofImgPick('mainAvatar'); });
     tkTool('ofToolMenu', function () { ofMenuSheet(); });
-    var hlNewBtn = document.getElementById('ofHlNew');
-    if (hlNewBtn) hlNewBtn.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      try { toast('去桌面「世界书」添加条目后，回来这里点选绑定'); } catch (e3) {}
-    });
     var stSampleEl = document.getElementById('ofStSample');
     if (stSampleEl) stSampleEl.addEventListener('input', function () {
       if (String(stSampleEl.value || '').trim()) return;
@@ -15740,7 +15728,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var enabled = !!(document.getElementById('ofSetEnabled') && document.getElementById('ofSetEnabled').classList.contains('on'));
     var books = [];
     var wbEls = ofSetupBody.querySelectorAll('.of-wb-item.on');
-    for (var i = 0; i < wbEls.length; i++) { var k = wbEls[i].getAttribute('data-wb'); if (k) books.push(k); }
+    if (!ofSetupBody.querySelector('.of-wb-item')) {
+      books = (ofCfgLoad().books || []).slice();
+    } else {
+      for (var i = 0; i < wbEls.length; i++) { var k = wbEls[i].getAttribute('data-wb'); if (k) books.push(k); }
+    }
     function num(id, min, max, def, label) {
       var el = document.getElementById(id);
       var n = parseInt(el ? el.value : '', 10);
