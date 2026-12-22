@@ -8245,43 +8245,30 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
 
       <div class="cac-scroll">
-        <div class="fe-card" id="cacBox">
-          <div class="fe-head">
-            <div class="fe-tx">
-              <div class="fe-row"><div class="fe-name">匿名箱</div></div>
-              <div class="fe-sub">匿名提问与身份申请</div>
+        <div class="nt-widget">
+          <div class="nt-top"><div class="nt-title">No more tears</div><div class="nt-at">@northwindow</div></div>
+          <div class="nt-quote"><span class="nt-qm">“</span><div class="nt-qtext">我总是会想。我们离那么远，你有没有好好吃饭呀，你不要生病，不要伤心，不要流泪呀，我们离得那么远，你哭的话我心疼也没办法给你擦呀。</div></div>
+          <div class="nt-bottom">
+            <div class="nt-profile">
+              <img class="nt-av" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mf51bxtKPokpeLxy4dvcMtrWnme" alt="">
+              <div class="nt-pt"><div class="nt-name">( ◦-ω-)zzz</div><div class="nt-sub">Small moments / 02</div></div>
             </div>
+            <div class="nt-pics"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IDYvbfe7Io8YbsxkUe5cWp11nDc" alt=""><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AnOQbj4rnowlDXxAdf4cD1ahnKe" alt=""><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ir35bEcDmomTrZxLf0vcpN3WnOc" alt=""></div>
           </div>
-          <div class="fe-field">
-            <div class="fe-pv-text" id="cacBoxPrev">暂无新提问</div>
-            <div class="fe-pv-time" id="cacBoxTime">—</div>
-          </div>
+        </div>
+        <div class="fe-card" id="cacBox">
+          <div class="fe-head"><div class="fe-tx"><div class="fe-row"><div class="fe-name">匿名箱</div></div><div class="fe-sub">匿名提问与身份申请</div></div></div>
+          <div class="fe-field"><div class="fe-pv-text" id="cacBoxPrev">暂无新提问</div><div class="fe-pv-time" id="cacBoxTime">—</div></div>
           <div class="fe-go">进入</div>
         </div>
         <div class="fe-card" id="cacWall">
-          <div class="fe-head">
-            <div class="fe-tx">
-              <div class="fe-row"><div class="fe-name">留言板</div></div>
-              <div class="fe-sub">公开或匿名留言</div>
-            </div>
-          </div>
-          <div class="fe-field">
-            <div class="fe-pv-text" id="cacWallPrev">暂无留言，来写第一条</div>
-            <div class="fe-pv-time" id="cacWallTime">—</div>
-          </div>
+          <div class="fe-head"><div class="fe-tx"><div class="fe-row"><div class="fe-name">留言板</div></div><div class="fe-sub">公开或匿名留言</div></div></div>
+          <div class="fe-field"><div class="fe-pv-text" id="cacWallPrev">暂无留言，来写第一条</div><div class="fe-pv-time" id="cacWallTime">—</div></div>
           <div class="fe-go">进入</div>
         </div>
         <div class="fe-card" id="cacFood">
-          <div class="fe-head">
-            <div class="fe-tx">
-              <div class="fe-row"><div class="fe-name">外卖</div></div>
-              <div class="fe-sub">点餐 · 购物 · 订单</div>
-            </div>
-          </div>
-          <div class="fe-field">
-            <div class="fe-pv-text" id="cacFoodPrev">还没有订单，去点一份</div>
-            <div class="fe-pv-time" id="cacFoodTime">—</div>
-          </div>
+          <div class="fe-head"><div class="fe-tx"><div class="fe-row"><div class="fe-name">外卖</div></div><div class="fe-sub">点餐 · 购物 · 订单</div></div></div>
+          <div class="fe-field"><div class="fe-pv-text" id="cacFoodPrev">还没有订单，去点一份</div><div class="fe-pv-time" id="cacFoodTime">—</div></div>
           <div class="fe-go">进入</div>
         </div>
         <div class="cac-list" id="cacList" style="display:none"></div>
@@ -26174,5 +26161,31 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }catch(e){}
 })();
 </script>
+<style>
+  /* ================= v2.32：No more tears 参考图小组件 + 三个功能小组件 ================= */
+  .cac-scroll{gap:calc(var(--s) * 11);padding:calc(var(--s) * 14) calc(var(--s) * 16) calc(var(--s) * 24)}
+  .nt-widget{container-type:inline-size;position:relative;width:100%;aspect-ratio:1320/1032;background:#fff;border-radius:calc(var(--s) * 18);overflow:hidden;box-shadow:0 1px 4px rgba(20,20,22,.06);border:1px solid #f1f1f3;box-sizing:border-box;color:#111;flex:0 0 auto}
+  .nt-top{display:flex;align-items:flex-start;justify-content:space-between;padding:7.4cqw 7.2cqw 0 6.1cqw}
+  .nt-title{font-family:Arial,Helvetica,"Helvetica Neue",sans-serif;font-weight:900;font-size:8.45cqw;line-height:.92;letter-spacing:-.045em;color:#0c0c0d;white-space:nowrap}
+  .nt-at{font-family:Arial,Helvetica,"Helvetica Neue",sans-serif;font-weight:700;font-size:2.62cqw;letter-spacing:-.02em;color:#161617;margin-top:1.85cqw;white-space:nowrap}
+  .nt-quote{display:flex;align-items:flex-start;padding-left:12.4cqw;padding-right:4.6cqw;margin-top:10.4cqw}
+  .nt-qm{flex:0 0 6.2cqw;font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:9.2cqw;line-height:.72;color:#111;margin-top:-.4cqw}
+  .nt-qtext{flex:1;font-size:3.42cqw;line-height:1.63;font-weight:650;letter-spacing:.015em;color:#171718;word-break:break-all}
+  .nt-bottom{display:flex;align-items:center;gap:3cqw;margin-top:9.3cqw;padding:0 6.4cqw 4.4cqw 10.2cqw}
+  .nt-profile{flex:0 0 48.2cqw;display:flex;align-items:center;gap:2.5cqw;border-top:1px solid #2b2b2c;border-bottom:1px solid #2b2b2c;padding:2.15cqw .8cqw;box-sizing:border-box}
+  .nt-av{width:8.7cqw;height:8.7cqw;border-radius:50%;object-fit:cover;flex:0 0 auto;display:block}
+  .nt-pt{min-width:0}
+  .nt-name{font-size:2.95cqw;font-weight:800;color:#111;line-height:1.15;letter-spacing:.01em;white-space:nowrap}
+  .nt-sub{font-size:2.48cqw;color:#8b8b8d;line-height:1.25;margin-top:.6cqw;white-space:nowrap;letter-spacing:.01em}
+  .nt-pics{display:flex;align-items:center;gap:2.7cqw;margin-left:auto}
+  .nt-pics img{width:8.8cqw;height:8.8cqw;border-radius:50%;object-fit:cover;display:block;flex:0 0 auto}
+  .fe-card{padding:calc(var(--s) * 11.5) calc(var(--s) * 12) calc(var(--s) * 10.5);border-radius:calc(var(--s) * 17);box-shadow:0 1px 3px rgba(20,20,22,.045)}
+  .fe-name{font-size:calc(var(--s) * 14.5);letter-spacing:.1px}
+  .fe-sub{font-size:calc(var(--s) * 11);margin-top:calc(var(--s) * 1.5)}
+  .fe-field{margin-top:calc(var(--s) * 8.5);padding:calc(var(--s) * 8) calc(var(--s) * 10.5);border-radius:calc(var(--s) * 11);gap:calc(var(--s) * 1)}
+  .fe-pv-text{font-size:calc(var(--s) * 12.2);line-height:1.25}
+  .fe-pv-time{font-size:calc(var(--s) * 10.2)}
+  .fe-go{margin-top:calc(var(--s) * 7.5);padding:calc(var(--s) * 5.5) calc(var(--s) * 13.5);border-radius:calc(var(--s) * 9.5);font-size:calc(var(--s) * 11.5)}
+</style>
 </body>
 </html>
