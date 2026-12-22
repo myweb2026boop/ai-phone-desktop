@@ -7972,6 +7972,15 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     </div>
   </div>
 
+  <!-- 线上记忆存档（聊天设置入口） -->
+  <div class="cset" id="sMemPage">
+    <div class="cset-top" style="position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #efeff2">
+      <i class="api-back" id="sMemBack"></i>
+      <span class="cset-title">记忆存档</span>
+    </div>
+    <div id="sMemBody"></div>
+  </div>
+
   <!-- ================= 情侣互动 ================= -->
   <div class="cset" id="couplePage">
     <div class="cset-top">
@@ -11362,8 +11371,26 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           }
           var tx = document.createElement('span');
           tx.className = 'bubble-tx';
-          tx.textContent = msg.text || '';
-          b.appendChild(tx);
+          var dispTxt = msg.text || '';
+          if (msg.t === 'c' && /\[\[stk:\d+\]\]/.test(dispTxt)) {
+            try {
+              var sbAll = JSON.parse(localStorage.getItem('chat.stkBind') || '{}') || {};
+              var sbId = sbAll[cur];
+              var spArr = JSON.parse(localStorage.getItem('stk.packs') || '[]') || [];
+              var spCur = null; for (var si0 = 0; si0 < spArr.length; si0++) if (spArr[si0] && spArr[si0].id === sbId) { spCur = spArr[si0]; break; }
+              dispTxt = dispTxt.replace(/\[\[stk:(\d+)\]\]/g, function (mm, nn) {
+                var ii = parseInt(nn, 10) - 1;
+                var it = spCur && spCur.items ? spCur.items[ii] : null;
+                if (it && !it.d) {
+                  var uu = it.u || it.h || '';
+                  if (uu) { var im = document.createElement('img'); im.src = uu; im.alt = it.t || '表情'; im.style.width = '96px'; im.style.maxWidth = '100%'; im.style.borderRadius = '10px'; im.style.display = 'block'; im.style.marginTop = '2px'; b.appendChild(im); }
+                }
+                return '';
+              }).replace(/\n{2,}/g, '\n').trim();
+            } catch (estk2) {}
+          }
+          tx.textContent = dispTxt;
+          if (dispTxt) b.appendChild(tx);
           if (msg.t === 'u' && msg.zh) {
             var zu = document.createElement('div');
             zu.className = 'bubble-zh kzh-show';
@@ -11699,7 +11726,21 @@ You are a professional fiction writer and actor. You are currently playing a cha
       try { if (window.__offlineMemoryBlock) offlineMemBlock = window.__offlineMemoryBlock(name); } catch (eofm) {}
       var longStoryBlock = '';
       try { if (window.__offlineLongBlock) longStoryBlock = window.__offlineLongBlock(name); } catch (eolf) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') });
+      var stkBlock = '';
+      try {
+        var sbm0 = JSON.parse(localStorage.getItem('chat.stkBind') || '{}') || {};
+        var sid0 = sbm0[name];
+        var spacks0 = JSON.parse(localStorage.getItem('stk.packs') || '[]') || [];
+        var spk0 = null;
+        for (var spkI = 0; spkI < spacks0.length; spkI++) if (spacks0[spkI] && spacks0[spkI].id === sid0) { spk0 = spacks0[spkI]; break; }
+        if (spk0 && (spk0.items || []).length) {
+          var smean = spk0.items.map(function (it, ii) { return (ii + 1) + '.' + ((it && (it.t || it.name)) || '表情'); }).join('；');
+          stkBlock = '【专属表情包】你只可以使用已绑定的表情包「' + (spk0.name || '未命名') + '」中的表情，严禁使用其他表情包或自行编造表情。可用表情及含义：' + smean + '。需要发表情时，在回复中单独一行输出 [[stk:序号]]（序号取上面的编号）。user 使用表情包不受限制。';
+        } else {
+          stkBlock = '【表情包限制】你没有绑定任何专属表情包，不能使用、发送或假装发送任何表情包/贴图，也不要输出 [[stk:...]]。user 使用表情包不受限制。';
+        }
+      } catch (estk) {}
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: x.text || '' });
@@ -14157,6 +14198,48 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   window.__paintPriv = paintPriv;
 
+  function stkBindMap() { try { return JSON.parse(localStorage.getItem('chat.stkBind') || '{}') || {}; } catch (e) { return {}; } }
+  function stkBindPacks() { try { var a = JSON.parse(localStorage.getItem('stk.packs') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function stkBoundPack() { var m = stkBindMap(), id = m[curName]; var ps = stkBindPacks(); for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].id === id) return ps[i]; return null; }
+  function stkBindLabel() { var p = stkBoundPack(); return p ? (p.name || '未命名') : '未绑定'; }
+  function openStkBindChooser() {
+    var bm = stkBindMap(), cur = bm[curName] || '';
+    openInfo('绑定专属表情包', function (box) {
+      var note = document.createElement('div');
+      note.className = 'ci-note';
+      note.textContent = '绑定后，' + (curName || '这个角色') + ' 只能使用所选合集里的表情；未绑定则不能使用任何表情包。user 使用表情包不受限制。';
+      box.appendChild(note);
+      var rows = [{ id: '', name: '不绑定（角色不能使用表情包）', count: 0 }];
+      stkBindPacks().forEach(function (p) { if (p && p.id) rows.push({ id: p.id, name: p.name || '未命名', count: (p.items || []).length }); });
+      rows.forEach(function (o) {
+        var r = document.createElement('div');
+        r.className = 'ci-row tap';
+        var k = document.createElement('span');
+        k.className = 'ci-k';
+        k.textContent = o.name;
+        r.appendChild(k);
+        if (o.id) {
+          var c = document.createElement('span');
+          c.className = 'ci-v';
+          c.textContent = o.count + ' 张';
+          r.appendChild(c);
+        }
+        var tick = document.createElement('span');
+        tick.className = 'ci-v';
+        tick.textContent = cur === o.id ? '✓' : '';
+        r.appendChild(tick);
+        r.addEventListener('click', function () {
+          if (o.id) bm[curName] = o.id; else delete bm[curName];
+          try { localStorage.setItem('chat.stkBind', JSON.stringify(bm)); } catch (e) {}
+          paintPriv();
+          toast(o.id ? '已绑定表情包：' + o.name : '已取消表情包绑定');
+          openPrivMain();
+        });
+        box.appendChild(r);
+      });
+    });
+  }
+
   function openPrivMain() {
     openInfo('权限设置', function (box) {
       /* 绑定专属 user */
@@ -14175,6 +14258,20 @@ You are a professional fiction writer and actor. You are currently playing a cha
       rb.addEventListener('click', openBindChooser);
       box.appendChild(rb);
 
+      /* 绑定专属表情包 */
+      var rs = document.createElement('div');
+      rs.className = 'ci-row tap';
+      var ks = document.createElement('span');
+      ks.className = 'ci-k';
+      ks.textContent = '绑定专属表情包';
+      rs.appendChild(ks);
+      var vs = document.createElement('span');
+      vs.className = 'ci-v';
+      vs.textContent = stkBindLabel();
+      rs.appendChild(vs);
+      rs.addEventListener('click', openStkBindChooser);
+      box.appendChild(rs);
+
       /* 回复语言 */
       var rl = document.createElement('div');
       rl.className = 'ci-row tap';
@@ -14191,7 +14288,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
       var note = document.createElement('div');
       note.className = 'ci-note';
-      note.textContent = '绑定后，' + (curName || '这个角色') + ' 会读取该 user 的人设与头像；语言选定后一定用该语言回复，不符会自动翻译。';
+      note.textContent = '绑定后，' + (curName || '这个角色') + ' 会读取该 user 的人设与头像；语言选定后一定用该语言回复，不符会自动翻译。专属表情包绑定后角色才能使用该合集表情，未绑定则不能用；user 使用表情包不受限制。';
       box.appendChild(note);
     });
   }
@@ -15816,17 +15913,17 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var rn = curName || '角色';
     var wrap = document.getElementById('ofMemBody'); if (!wrap) return;
     var oldTop = wrap.scrollTop || 0;
-    var arr = ofArchiveLoad(rn);
+    var fullArr = ofArchiveLoad(rn);
+    var arr = fullArr.filter(function (m) { return m && m.source === 'offline'; });
     var cards = arr.length ? arr.map(function (m, i) {
-      var tag = m.source === 'offline' ? '线下归档' : (m.source === 'chat' ? '聊天总结' : '手动');
+      var tag = '线下归档';
       return '<div class="of-mem-card" data-mi="' + i + '">' +
         '<div class="of-mem-card-h"><span>' + ofEsc(ofMemDate(m.ts)) + ' · ' + tag + '</span><span><button type="button" class="of-mem-save" data-memsave="' + i + '">保存</button><button type="button" class="of-mem-del" data-memdel="' + i + '">删除</button></span></div>' +
         '<textarea class="of-mem-ta" data-memta="' + i + '" spellcheck="false">' + ofEsc(m.text) + '</textarea></div>';
-    }).join('') : '<div class="of-mem-empty">还没有记忆。结束一次线下，或点上面的「立即总结最近聊天」，TA 就会记住你们之间发生的事。</div>';
+    }).join('') : '<div class="of-mem-empty">还没有线下记忆。结束一次线下后，TA 会把这段经历记在这里。</div>';
     var notice = ofMemNotice ? '<div class="of-mem-status' + (ofMemNotice.err ? ' err' : '') + '" id="ofMemStatus">' + ofEsc(ofMemNotice.text) + '</div>' : '<div class="of-mem-status" id="ofMemStatus"></div>';
     wrap.innerHTML = '<div class="of-mem-wrap">' +
-      '<div class="of-mem-intro">' + ofEsc(rn) + ' 的线下归档与 Chat 记忆是同一份。这里的内容会作为真实经历同时用于线下长文与普通 Chat；可以直接修改或删除。</div>' +
-      '<button class="of-mem-btn" id="ofMemSumBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg><span>立即总结最近聊天</span></button>' +
+      '<div class="of-mem-intro">这里只显示 ' + ofEsc(rn) + ' 的线下记忆归档；线上 Chat 的记忆与总结请到「聊天设置 → 记忆存档」查看。</div>' +
       notice +
       '<div class="of-mem-add"><textarea id="ofMemManual" placeholder="手动添加一条记忆…"></textarea><button id="ofMemManualSave" type="button">保存为记忆</button></div>' +
       '<div class="of-mem-list">' + cards + '</div></div>';
@@ -15873,7 +15970,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var v = ta ? String(ta.value || '').trim() : '';
       if (!v) { try { toast('先写点要保存的记忆'); } catch (e) {} return; }
       var d = ofMemDate(Date.now());
-      ofArchiveAdd(rn, { id: 'mm' + Date.now(), text: '【手动记忆 · ' + d + '】\n' + v, ts: Date.now(), source: 'manual' });
+      ofArchiveAdd(rn, { id: 'mm' + Date.now(), text: '【线下记忆 · ' + d + '】\n' + v, ts: Date.now(), source: 'offline' });
       ofMemNotice = null;
       ofMemRender(true);
       try { toast('已保存为记忆'); } catch (e2) {}
@@ -15883,11 +15980,13 @@ You are a professional fiction writer and actor. You are currently playing a cha
       btn.addEventListener('click', function () {
         var i = parseInt(btn.getAttribute('data-memsave'), 10);
         var ta = wrap.querySelector('[data-memta="' + i + '"]');
-        var arr2 = ofArchiveLoad(rn);
-        if (!arr2[i] || !ta) return;
+        var all2 = ofArchiveLoad(rn);
+        var target = arr[i];
+        var oi2 = -1; for (var k2 = 0; k2 < all2.length; k2++) if (target && all2[k2].id === target.id) { oi2 = k2; break; }
+        if (oi2 < 0 || !ta) return;
         var v = String(ta.value || '').trim();
         if (!v) { try { toast('记忆内容不能为空'); } catch (e) {} return; }
-        arr2[i].text = v; ofArchiveSaveAll(rn, arr2);
+        all2[oi2].text = v; ofArchiveSaveAll(rn, all2);
         try { toast('已保存修改'); } catch (e2) {}
       });
     })(saves[si]);
@@ -15896,9 +15995,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
       btn.addEventListener('click', function () {
         var i = parseInt(btn.getAttribute('data-memdel'), 10);
         ofConfirmAsk('删除记忆', '删除后不可恢复，确定删除这条记忆吗？', '删除', function () {
-          var arr3 = ofArchiveLoad(rn);
-          if (!arr3[i]) return;
-          arr3.splice(i, 1); ofArchiveSaveAll(rn, arr3);
+          var all3 = ofArchiveLoad(rn);
+          var tgt3 = arr[i]; var oi3 = -1;
+          for (var k3 = 0; k3 < all3.length; k3++) if (tgt3 && all3[k3].id === tgt3.id) { oi3 = k3; break; }
+          if (oi3 < 0) return;
+          all3.splice(oi3, 1); ofArchiveSaveAll(rn, all3);
           ofMemNotice = null;
           ofMemRender(true);
           try { toast('已删除这条记忆'); } catch (e) {}
@@ -15937,7 +16038,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var sMemRow = document.getElementById('sMemRow');
   if (sMemRow) sMemRow.addEventListener('click', function () {
     if (!curName) curName = (typeof window.__curRoom === 'string' ? window.__curRoom : '') || curName;
-    ofOpenMemoryArchive('profile');
+    if (window.__openOnlineMem) { window.__openOnlineMem(); }
+    else ofOpenMemoryArchive('profile');
   });
 
   /* 设定页 */
@@ -16105,6 +16207,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
   window.__ofStageSend = ofStageSend;
   window.__ofStageReply = ofStageReply;
   window.__ofOpenMemoryArchive = ofOpenMemoryArchive;
+  window.__ofArchiveLoad = ofArchiveLoad;
+  window.__ofArchiveSaveAll = ofArchiveSaveAll;
+  window.__ofArchiveSystem = ofArchiveSystem;
+  window.__ofCleanSummary = ofCleanSummary;
+  window.__ofLocalSummary = ofLocalSummary;
+  window.__ofMemDate = ofMemDate;
 
   var clueTitle = document.getElementById('clueTitle');
   var clueBody = document.getElementById('clueBody');
@@ -26223,6 +26331,117 @@ You are a professional fiction writer and actor. You are currently playing a cha
       d[imgs[curImg]]=url; save();
     });
   });
+})();
+</script>
+<style>
+  #sMemPage{z-index:63;background:#fff;padding:0}
+  #sMemBody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
+  #sMemPage .of-mem-wrap{padding:4px 16px 30px}
+</style>
+<script>
+(function(){
+  var page=document.getElementById('sMemPage'), body=document.getElementById('sMemBody'), back=document.getElementById('sMemBack');
+  if(!page||!body) return;
+  var notice=null;
+  function rn(){ return (typeof window.__curRoom==='string' && window.__curRoom) || window.__curName || ''; }
+  function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function loadAll(){ try { return window.__ofArchiveLoad ? window.__ofArchiveLoad(rn()) : []; } catch(e){ return []; } }
+  function saveAll(a){ try { if(window.__ofArchiveSaveAll) window.__ofArchiveSaveAll(rn(), a); } catch(e){} }
+  function dt(ts){ try { return window.__ofMemDate ? window.__ofMemDate(ts) : new Date(ts||Date.now()).toISOString().slice(0,10); } catch(e){ return ''; } }
+  function render(keepScroll){
+    var name=rn();
+    var full=loadAll();
+    var oldTop=body.scrollTop||0;
+    var entries=[];
+    full.forEach(function(m,i){ if(m && m.source!=='offline') entries.push({m:m, oi:i}); });
+    var cards=entries.length ? entries.map(function(e){
+      var m=e.m, i=e.oi;
+      var tag=m.source==='chat' ? '聊天总结' : '手动';
+      return '<div class="of-mem-card">'+
+        '<div class="of-mem-card-h"><span>'+esc(dt(m.ts))+' · '+tag+'</span><span><button type="button" class="of-mem-save" data-omsave="'+i+'">保存</button><button type="button" class="of-mem-del" data-omdel="'+i+'">删除</button></span></div>'+
+        '<textarea class="of-mem-ta" data-omta="'+i+'" spellcheck="false">'+esc(m.text)+'</textarea></div>';
+    }).join('') : '<div class="of-mem-empty">还没有线上 Chat 记忆。点上面的「立即总结最近聊天」，TA 就会记住你们的对话。</div>';
+    var nt=notice ? '<div class="of-mem-status'+(notice.err?' err':'')+'" id="sMemStatus">'+esc(notice.text)+'</div>' : '<div class="of-mem-status" id="sMemStatus"></div>';
+    body.innerHTML='<div class="of-mem-wrap">'+
+      '<div class="of-mem-intro">这里只显示 '+esc(name||'角色')+' 的线上 Chat 记忆归档；线下记忆请到线下界面的「记忆存档」查看。可以直接修改或删除。</div>'+
+      '<button class="of-mem-btn" id="sMemSumBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg><span>立即总结最近聊天</span></button>'+
+      nt+
+      '<div class="of-mem-add"><textarea id="sMemManual" placeholder="手动添加一条记忆…"></textarea><button id="sMemManualSave" type="button">保存为记忆</button></div>'+
+      '<div class="of-mem-list">'+cards+'</div></div>';
+    body.scrollTop=keepScroll?oldTop:0;
+    var tas=body.querySelectorAll('.of-mem-ta');
+    function autoH(el){ try{ el.style.height='auto'; el.style.height=Math.max(74,el.scrollHeight+2)+'px'; }catch(e){} }
+    for(var ti=0;ti<tas.length;ti++){(function(el){ autoH(el); el.addEventListener('input',function(){ autoH(el); }); })(tas[ti]);}
+    var sumBtn=document.getElementById('sMemSumBtn');
+    if(sumBtn) sumBtn.addEventListener('click', function(){
+      var status=document.getElementById('sMemStatus');
+      var all=[];
+      try { var raw=JSON.parse(localStorage.getItem('chat.msgs')||'{}')||{}; all=Array.isArray(raw[name])?raw[name]:[]; }catch(e){}
+      all=all.filter(function(m){ return m && (m.t==='u'||m.t==='c') && m.text; });
+      if(!all.length){ if(status){ status.className='of-mem-status err'; status.textContent='还没有 Chat 聊天记录可以总结。'; } return; }
+      sumBtn.disabled=true;
+      if(status){ status.className='of-mem-status'; status.textContent='正在总结最近聊天…'; }
+      var cfg={}; try{ cfg=window.__offlineConfig?window.__offlineConfig(name):{}; }catch(e){}
+      var sw=parseInt(cfg.summaryWords,10); if(!isFinite(sw)) sw=150; sw=Math.max(50,Math.min(4000,sw));
+      var msgs=all.slice(-40).map(function(m){ return { t:m.t==='u'?'u':'c', text:m.text }; });
+      var txt=msgs.map(function(m){ return (m.t==='u'?'你：':name+'：')+String(m.text||'').trim(); }).join('\n');
+      var fallback=function(){ try{ return window.__ofLocalSummary?window.__ofLocalSummary(msgs,sw,name):'最近我们聊了一些日常。'; }catch(e){ return '最近我们聊了一些日常。'; } };
+      var work;
+      if(!window.CharAPI || !window.CharAPI.ready()) work=Promise.resolve(fallback());
+      else {
+        var sys=window.__ofArchiveSystem?window.__ofArchiveSystem(cfg,sw):'请把下面的聊天记录总结成记忆。';
+        work=window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:'需要归档的聊天记录：\n\n'+txt}]).catch(function(){ return fallback(); });
+      }
+      work.then(function(t){
+        var clean=window.__ofCleanSummary?window.__ofCleanSummary(t||''):String(t||'').trim();
+        if(!clean) clean=fallback();
+        var arr=loadAll();
+        arr.unshift({ id:'cm'+Date.now(), text:'【聊天记忆 · '+dt(Date.now())+'】\n'+clean, ts:Date.now(), source:'chat' });
+        saveAll(arr);
+        notice={text:'已总结并存入线上记忆',err:false};
+        render(true);
+        try{ if(window.__chatRerender) window.__chatRerender(); }catch(e){}
+      }).catch(function(){
+        sumBtn.disabled=false;
+        if(status){ status.className='of-mem-status err'; status.textContent='总结失败，请稍后再试。'; }
+      });
+    });
+    var ms=document.getElementById('sMemManualSave');
+    if(ms) ms.addEventListener('click',function(){
+      var ta=document.getElementById('sMemManual'); var v=ta?String(ta.value||'').trim():'';
+      if(!v){ try{ if(window.toast) window.toast('先写点要保存的记忆'); }catch(e){} return; }
+      var arr=loadAll();
+      arr.unshift({ id:'mm'+Date.now(), text:'【手动记忆 · '+dt(Date.now())+'】\n'+v, ts:Date.now(), source:'chat' });
+      saveAll(arr); notice=null; render(true);
+      try{ if(window.toast) window.toast('已保存为记忆'); }catch(e){}
+    });
+    var saves=body.querySelectorAll('[data-omsave]');
+    for(var si=0;si<saves.length;si++)(function(btn){
+      btn.addEventListener('click',function(){
+        var i=parseInt(btn.getAttribute('data-omsave'),10);
+        var ta=body.querySelector('[data-omta="'+i+'"]');
+        var arr=loadAll();
+        if(!arr[i]||!ta) return;
+        var v=String(ta.value||'').trim();
+        if(!v){ try{ if(window.toast) window.toast('记忆内容不能为空'); }catch(e){} return; }
+        arr[i].text=v; saveAll(arr);
+        try{ if(window.toast) window.toast('已保存修改'); }catch(e){}
+      });
+    })(saves[si]);
+    var dels=body.querySelectorAll('[data-omdel]');
+    for(var di=0;di<dels.length;di++)(function(btn){
+      btn.addEventListener('click',function(){
+        var i=parseInt(btn.getAttribute('data-omdel'),10);
+        if(!window.confirm('删除后不可恢复，确定删除这条记忆吗？')) return;
+        var arr=loadAll(); if(!arr[i]) return;
+        arr.splice(i,1); saveAll(arr); notice=null; render(true);
+        try{ if(window.toast) window.toast('已删除这条记忆'); }catch(e){}
+      });
+    })(dels[di]);
+  }
+  function openOnlineMem(){ notice=null; render(false); page.classList.add('open'); }
+  window.__openOnlineMem=openOnlineMem;
+  if(back) back.addEventListener('click',function(){ page.classList.remove('open'); });
 })();
 </script>
 </body>
