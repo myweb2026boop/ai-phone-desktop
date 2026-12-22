@@ -14847,6 +14847,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
   window.__LANG_NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', fr: 'Français', de: 'Deutsch', es: 'Español', ru: 'Русский', th: 'ไทย' };
   function bindMap() { try { return JSON.parse(localStorage.getItem('chat.bind') || '{}') || {}; } catch (e) { return {}; } }
   function langMap() { try { return JSON.parse(localStorage.getItem('chat.lang') || '{}') || {}; } catch (e) { return {}; } }
+  function replyMaxMap() { try { var v = JSON.parse(localStorage.getItem('chat.replyMax') || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
+  function replyMaxOf(name) { var v = parseInt(replyMaxMap()[name], 10); return (isFinite(v) && v >= 1) ? Math.max(1, Math.min(10, v)) : 4; }
   function allUsers() { try { return (JSON.parse(localStorage.getItem('addr.data') || '{}').user) || []; } catch (e) { return []; } }
   function langLabel(code) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === (code || '')) return LANGS[i][1]; return '跟随默认'; }
   function boundUser() {
@@ -15005,6 +15007,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if (window.__refreshPrivUi) window.__refreshPrivUi();
       });
       box.appendChild(tRow);
+
+      /* 回复条数上限 */
+      var icoReplyMax = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 7.2h14.4M4.8 12h14.4M4.8 16.8h9"/></svg>';
+      box.appendChild(privRow(privIco(icoReplyMax, ''), '回复条数上限', replyMaxOf(curName || window.__curRoom || '') + ' 条', openReplyMaxChooser));
     });
   }
   window.__refreshPrivUi = function () {
@@ -15078,6 +15084,38 @@ You are a professional fiction writer and actor. You are currently playing a cha
         });
         box.appendChild(r);
       });
+    });
+  }
+
+  function openReplyMaxChooser() {
+    var rm = replyMaxMap();
+    var rn = curName || (typeof window.__curRoom === 'string' ? window.__curRoom : '') || '';
+    openInfo('回复条数上限', function (box) {
+      var note = document.createElement('div');
+      note.className = 'ci-note';
+      note.textContent = '设定' + (rn || '这个角色') + '每次回复最多拆成几条独立气泡，默认 4 条，可选 1～10 条。';
+      box.appendChild(note);
+      for (var n = 1; n <= 10; n++) {
+        (function (num) {
+          var r = document.createElement('div');
+          r.className = 'ci-row tap';
+          var k = document.createElement('span');
+          k.className = 'ci-k';
+          k.textContent = num + ' 条';
+          r.appendChild(k);
+          var tick = document.createElement('span');
+          tick.className = 'ci-v';
+          tick.textContent = replyMaxOf(rn) === num ? '✓' : '';
+          r.appendChild(tick);
+          r.addEventListener('click', function () {
+            rm[rn] = num;
+            try { localStorage.setItem('chat.replyMax', JSON.stringify(rm)); } catch (e) {}
+            toast('回复条数上限：' + num + ' 条');
+            openPrivMain();
+          });
+          box.appendChild(r);
+        })(n);
+      }
     });
   }
 
