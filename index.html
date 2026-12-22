@@ -7704,6 +7704,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           </div>
         </div>
       </div>
+      <div id="stkPanel">
+        <div class="stk-p-head"><span>表情包</span><button type="button" id="stkPanelClose">收起</button></div>
+        <div class="stk-p-tabs" id="stkPanelTabs"></div>
+        <div class="stk-p-grid" id="stkPanelGrid"></div>
+      </div>
     </div>
   </div>
 
@@ -11223,7 +11228,15 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         }
         var b;
         var rowExtra = null;
-        if (msg.kind === 'meituanGroup') {
+        if (msg.kind === 'sticker' && msg.stk && msg.stk.u) {
+          b = document.createElement('div');
+          b.className = 'sticker-bubble';
+          var stkIm = document.createElement('img');
+          stkIm.className = 'stk-msg-img';
+          stkIm.src = msg.stk.u;
+          stkIm.alt = msg.stk.t || '表情';
+          b.appendChild(stkIm);
+        } else if (msg.kind === 'meituanGroup') {
           b = document.createElement('div');
           b.className = 'mt-pay-card';
           var ginfo = null;
@@ -11626,7 +11639,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       } catch (e) { return ''; }
     }
 
-    function genFor(name, extra, signal) {
+    function genForCore(name, extra, signal) {
       if (!window.CharAPI || !window.CharAPI.ready()) return Promise.reject(new Error('noapi'));
       var c = charOf(name);
       var m = (allMsgs()[name] || []).slice(-16);
@@ -11749,6 +11762,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
       msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
+        if (x.t === 'u' && x.kind === 'sticker' && x.stk) {
+          var stx = '[用户发送了表情包';
+          if (x.stk.t) stx += '，表情包含义：' + x.stk.t;
+          if (x.stk.desc) stx += '；图片内容：' + x.stk.desc;
+          stx += ']';
+          msgs.push({ role: 'user', content: stx });
+          return;
+        }
         msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: x.text || '' });
       });
       function langMismatch(t, code) {
@@ -11809,6 +11830,38 @@ You are a professional fiction writer and actor. You are currently playing a cha
         }
         return final;
       });
+    }
+    function genFor(name, extra, signal) {
+      var mmV = (allMsgs()[name] || []).slice(-16);
+      var targetV = null;
+      for (var vi = mmV.length - 1; vi >= 0; vi--) {
+        var vx = mmV[vi];
+        if (vx && vx.t === 'c') break;
+        if (vx && vx.t === 'u' && vx.kind === 'sticker' && vx.stk && vx.stk.u && !vx.stk.desc) { targetV = vx; break; }
+      }
+      if (!targetV || !window.CharAPI || !window.CharAPI.ready()) return genForCore(name, extra, signal);
+      var uuV = String(targetV.stk.u || '');
+      if (!/^(https?:|data:image)/i.test(uuV)) return genForCore(name, extra, signal);
+      var vm = [
+        { role: 'system', content: '你只负责识别图片。请用简体中文简要描述这张表情包或图片里的画面内容、文字、人物表情和情绪含义，40字以内。' },
+        { role: 'user', content: [{ type: 'text', text: '请识别这张表情包' }, { type: 'image_url', image_url: { url: uuV } }] }
+      ];
+      var vp;
+      try { vp = window.CharAPI.chat(vm, null, signal); } catch (e) { vp = Promise.reject(e); }
+      return vp.then(function (j) {
+        var d = '';
+        try { d = j.choices[0].message.content || ''; } catch (e) {}
+        d = String(d).replace(/\s+/g, ' ').trim().slice(0, 120);
+        if (d) {
+          var all = allMsgs(); var arr = all[name] || [];
+          for (var k = arr.length - 1; k >= 0; k--) {
+            var y = arr[k];
+            if (y && y.t === 'c') break;
+            if (y && y.t === 'u' && y.kind === 'sticker' && y.stk && y.stk.u === uuV) { if (!y.stk.desc) y.stk.desc = d; break; }
+          }
+          saveMsgs(all);
+        }
+      }).catch(function () {}).then(function () { return genForCore(name, extra, signal); });
     }
     window.__chatGen = genFor;
 
@@ -26464,6 +26517,72 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function openOnlineMem(){ notice=null; render(false); page.classList.add('open'); }
   window.__openOnlineMem=openOnlineMem;
   if(back) back.addEventListener('click',function(){ page.classList.remove('open'); });
+})();
+</script>
+<style>
+  #stkPanel{position:absolute;left:0;right:0;bottom:125px;z-index:94;display:none;flex-direction:column;background:#fff;border-top:1px solid #ececef;box-shadow:0 -6px 18px rgba(0,0,0,.05);max-height:46%;box-sizing:border-box}
+  #stkPanel.on{display:flex}
+  #stkPanel .stk-p-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px;flex:0 0 auto}
+  #stkPanel .stk-p-head span{font-size:13px;font-weight:700;color:#141416}
+  #stkPanel #stkPanelClose{border:0;background:#f2f2f4;color:#6b6b72;font-family:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer}
+  #stkPanel .stk-p-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 8px;flex:0 0 auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #stkPanel .stk-p-tabs::-webkit-scrollbar{display:none}
+  #stkPanel .stk-p-tab{flex:0 0 auto;border:0;background:#f5f5f6;color:#55555c;font-family:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  #stkPanel .stk-p-tab.on{background:#141416;color:#fff}
+  #stkPanel .stk-p-grid{flex:1 1 auto;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 14px);-webkit-overflow-scrolling:touch}
+  #stkPanel .stk-p-item{border:0;background:#f7f7f8;border-radius:12px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:5px;cursor:pointer;overflow:hidden}
+  #stkPanel .stk-p-item img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}
+  #stkPanel .stk-p-empty{grid-column:1/-1;text-align:center;color:#9a9aa2;font-size:12.5px;line-height:1.7;padding:26px 10px}
+  #crBody .stk-msg-img{width:96px;height:96px;object-fit:contain;display:block;border-radius:8px}
+</style>
+<script>
+(function(){
+  var btn=document.getElementById('sticker-toggle-btn'), panel=document.getElementById('stkPanel');
+  if(!btn||!panel) return;
+  var tabsEl=document.getElementById('stkPanelTabs'), gridEl=document.getElementById('stkPanelGrid'), closeBtn=document.getElementById('stkPanelClose');
+  var room=document.getElementById('chat-room-screen');
+  var packs=[], activeId='';
+  function loadPacks(){ try{ var a=JSON.parse(localStorage.getItem('stk.packs')||'[]'); return Array.isArray(a)?a.filter(function(p){return p&&p.id&&(p.items||[]).length>0;}):[]; }catch(e){ return []; } }
+  function saveActive(id){ try{ localStorage.setItem('stk.pickerActive',id||''); }catch(e){} }
+  function renderGrid(){
+    gridEl.innerHTML='';
+    var pk=null; for(var i=0;i<packs.length;i++) if(packs[i].id===activeId) pk=packs[i];
+    if(!pk){ var e=document.createElement('div'); e.className='stk-p-empty'; e.textContent=packs.length?'请选择一个表情包合集':'还没有表情包合集，先去「空间与工具 → 表情包」添加'; gridEl.appendChild(e); return; }
+    (pk.items||[]).forEach(function(it){
+      if(!it||it.d) return;
+      var uu=it.u||it.url||''; if(!uu) return;
+      var b=document.createElement('button'); b.type='button'; b.className='stk-p-item';
+      var im=document.createElement('img'); im.src=uu; im.alt=it.t||'表情'; im.loading='lazy';
+      b.appendChild(im);
+      b.addEventListener('click',function(){
+        var cur=window.__curRoom; if(!cur||!window.__chatPush) return;
+        window.__chatPush(cur,{t:'u',kind:'sticker',text:'[表情包]',stk:{u:uu,t:it.t||'',packId:pk.id,pack:pk.name||''},ts:Date.now()});
+      });
+      gridEl.appendChild(b);
+    });
+  }
+  function renderTabs(){
+    tabsEl.innerHTML='';
+    packs.forEach(function(pk){
+      var t=document.createElement('button'); t.type='button'; t.className='stk-p-tab'+(pk.id===activeId?' on':'');
+      t.textContent=pk.name||'未命名';
+      t.addEventListener('click',function(){ activeId=pk.id; saveActive(activeId); renderTabs(); renderGrid(); });
+      tabsEl.appendChild(t);
+    });
+  }
+  function openPanel(){
+    packs=loadPacks();
+    var saved=''; try{ saved=localStorage.getItem('stk.pickerActive')||''; }catch(e){}
+    activeId=''; for(var i=0;i<packs.length;i++) if(packs[i].id===saved) activeId=saved;
+    if(!activeId&&packs.length) activeId=packs[0].id;
+    var mi=room?room.querySelector('.message-input-area'):null;
+    var hh=mi&&mi.offsetHeight?mi.offsetHeight:125;
+    panel.style.bottom=hh+'px';
+    renderTabs(); renderGrid(); panel.classList.add('on');
+  }
+  btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(panel.classList.contains('on')) panel.classList.remove('on'); else openPanel(); });
+  if(closeBtn) closeBtn.addEventListener('click',function(){ panel.classList.remove('on'); });
+  var back=document.getElementById('crBack'); if(back) back.addEventListener('click',function(){ panel.classList.remove('on'); });
 })();
 </script>
 </body>
