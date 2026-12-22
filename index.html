@@ -11821,7 +11821,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if (rmRaw != null) {
           var rmObj = JSON.parse(rmRaw);
           var rmOne = (rmObj && typeof rmObj === 'object') ? rmObj[name] : rmObj;
-          if (Number(rmOne) >= 1) replyMax = Math.max(1, Math.min(10, Math.floor(Number(rmOne))));
+          if (Number(rmOne) >= 1) replyMax = Math.max(1, Math.min(999, Math.floor(Number(rmOne))));
         }
       } catch (erm) {}
       var capBlock = '【回复条数上限】用户给本次对话设定的上限是 ' + replyMax + ' 条。这是「最多不超过 ' + replyMax + ' 条」，不是必须写满 ' + replyMax + ' 条；你可以根据当下内容和情绪，自然回复 1～' + replyMax + ' 条中的任意条数（比如只回 1 条、2 条或 3 条都完全可以），禁止为了凑上限硬拆句子。\n' +
@@ -14649,17 +14649,23 @@ You are a professional fiction writer and actor. You are currently playing a cha
   var ciTitle = document.getElementById('ciTitle');
   var ciBody = document.getElementById('ciBody');
   var ciDone = document.getElementById('ciDone');
+  var infoDoneHook = null;
 
   function openInfo(title, build) {
     if (!infoSheet) return;
+    infoDoneHook = null;
     ciTitle.textContent = title;
     ciBody.innerHTML = '';
     build(ciBody);
     infoSheet.classList.add('open');
   }
-  if (ciDone) ciDone.addEventListener('click', function () { infoSheet.classList.remove('open'); });
+  if (ciDone) ciDone.addEventListener('click', function () {
+    if (infoDoneHook) { var hk = infoDoneHook; if (hk() === false) return; }
+    infoDoneHook = null;
+    infoSheet.classList.remove('open');
+  });
   if (infoSheet) infoSheet.addEventListener('click', function (e) {
-    if (e.target === infoSheet) infoSheet.classList.remove('open');
+    if (e.target === infoSheet) { infoDoneHook = null; infoSheet.classList.remove('open'); }
   });
 
   function infoRow(k, v) {
@@ -14849,7 +14855,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function bindMap() { try { return JSON.parse(localStorage.getItem('chat.bind') || '{}') || {}; } catch (e) { return {}; } }
   function langMap() { try { return JSON.parse(localStorage.getItem('chat.lang') || '{}') || {}; } catch (e) { return {}; } }
   function replyMaxMap() { try { var v = JSON.parse(localStorage.getItem('chat.replyMax') || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
-  function replyMaxOf(name) { var v = parseInt(replyMaxMap()[name], 10); return (isFinite(v) && v >= 1) ? Math.max(1, Math.min(10, v)) : 4; }
+  function replyMaxOf(name) { var v = parseInt(replyMaxMap()[name], 10); return (isFinite(v) && v >= 1) ? Math.max(1, Math.min(999, v)) : 4; }
   function allUsers() { try { return (JSON.parse(localStorage.getItem('addr.data') || '{}').user) || []; } catch (e) { return []; } }
   function langLabel(code) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === (code || '')) return LANGS[i][1]; return '跟随默认'; }
   function boundUser() {
@@ -15094,29 +15100,44 @@ You are a professional fiction writer and actor. You are currently playing a cha
     openInfo('回复条数上限', function (box) {
       var note = document.createElement('div');
       note.className = 'ci-note';
-      note.textContent = '设定' + (rn || '这个角色') + '每次回复最多拆成几条独立气泡，默认 4 条，可选 1～10 条。';
+      note.textContent = '输入' + (rn || '这个角色') + '每次回复最多可以拆成几条独立气泡，默认 4 条；实际回复可以是 1 到上限之间的任意条数。';
       box.appendChild(note);
-      for (var n = 1; n <= 10; n++) {
-        (function (num) {
-          var r = document.createElement('div');
-          r.className = 'ci-row tap';
-          var k = document.createElement('span');
-          k.className = 'ci-k';
-          k.textContent = num + ' 条';
-          r.appendChild(k);
-          var tick = document.createElement('span');
-          tick.className = 'ci-v';
-          tick.textContent = replyMaxOf(rn) === num ? '✓' : '';
-          r.appendChild(tick);
-          r.addEventListener('click', function () {
-            rm[rn] = num;
-            try { localStorage.setItem('chat.replyMax', JSON.stringify(rm)); } catch (e) {}
-            toast('回复条数上限：' + num + ' 条');
-            openPrivMain();
-          });
-          box.appendChild(r);
-        })(n);
-      }
+      var wrap = document.createElement('div');
+      wrap.className = 'ci-num-wrap';
+      var inp = document.createElement('input');
+      inp.id = 'replyMaxInput';
+      inp.className = 'ci-num-input';
+      inp.type = 'number';
+      inp.inputMode = 'numeric';
+      inp.min = '1';
+      inp.max = '999';
+      inp.step = '1';
+      inp.autocomplete = 'off';
+      inp.placeholder = '输入正整数';
+      inp.value = String(replyMaxOf(rn));
+      var unit = document.createElement('span');
+      unit.className = 'ci-num-unit';
+      unit.textContent = '条';
+      wrap.appendChild(inp); wrap.appendChild(unit);
+      box.appendChild(wrap);
+      var hint = document.createElement('div');
+      hint.className = 'ci-num-hint';
+      hint.textContent = '请输入 1～999 的正整数';
+      box.appendChild(hint);
+      setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 80);
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); if (ciDone) ciDone.click(); }
+      });
+      infoDoneHook = function () {
+        var raw = String(inp.value || '').trim();
+        if (!/^\d+$/.test(raw)) { hint.classList.add('err'); toast('请输入 1～999 的正整数'); try { inp.focus(); } catch (e) {} return false; }
+        var num = parseInt(raw, 10);
+        if (!(num >= 1 && num <= 999)) { hint.classList.add('err'); toast('请输入 1～999 的正整数'); try { inp.focus(); } catch (e) {} return false; }
+        rm[rn] = num;
+        try { localStorage.setItem('chat.replyMax', JSON.stringify(rm)); } catch (e) {}
+        toast('回复条数上限：' + num + ' 条');
+        return true;
+      };
     });
   }
 
@@ -27457,6 +27478,15 @@ You are a professional fiction writer and actor. You are currently playing a cha
 <style id="voice-transcript-toggle-style">
 #chat-room-screen .message-wrapper .voice-transcript{display:none !important;visibility:hidden !important;opacity:0 !important}
 #chat-room-screen .message-wrapper.voice-open .voice-transcript{display:block !important;visibility:visible !important;opacity:1 !important}
+</style>
+<style id="reply-max-input-style">
+.ci-num-wrap{display:flex;align-items:center;gap:calc(var(--s) * 8);background:#f5f6f7;border:1.5px solid transparent;border-radius:calc(var(--s) * 14);padding:calc(var(--s) * 11) calc(var(--s) * 14);margin-top:calc(var(--s) * 4)}
+.ci-num-wrap:focus-within{border-color:#c9cdd4;background:#fff}
+.ci-num-input{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-weight:600;font-size:calc(var(--s) * var(--fs,1) * 18);line-height:1.3;color:#141416;text-align:center;padding:0;-webkit-appearance:textfield;appearance:textfield}
+.ci-num-input::-webkit-outer-spin-button,.ci-num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ci-num-unit{flex:0 0 auto;font-size:calc(var(--s) * var(--fs,1) * 14);color:#8b8b93}
+.ci-num-hint{font-size:calc(var(--s) * var(--fs,1) * 12);color:#9a9aa2;padding-top:calc(var(--s) * 8);line-height:1.4}
+.ci-num-hint.err{color:#e5484d}
 </style>
 </body>
 </html>
