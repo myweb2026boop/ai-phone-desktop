@@ -11129,6 +11129,97 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       var d = new Date(ts), h = d.getHours(), mi = d.getMinutes();
       return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
     }
+    function snapRecalled(m) {
+      var o = { t: m.t || 'c', kind: m.kind || 'text', text: m.text || '' };
+      ['stk', 'img', 'transcript', 'duration', 'amount', 'note', 'title', 'status', 'quote'].forEach(function (k) {
+        if (m[k] != null) o[k] = m[k];
+      });
+      return o;
+    }
+    function recalledPlain(ro) {
+      if (!ro) return '';
+      if (ro.kind === 'sticker') return '[表情包]' + (ro.stk && ro.stk.t ? ' ' + ro.stk.t : '');
+      if (ro.kind === 'image') return '[图片]' + (ro.img && ro.img.desc ? ' ' + ro.img.desc : '');
+      if (ro.kind === 'voice') return '[语音] ' + (ro.transcript || ro.text || '');
+      if (ro.kind === 'transfer') return (ro.title || ('转账 ¥' + Number(ro.amount || 0).toFixed(2))) + (ro.note || ro.text ? ' ' + (ro.note || ro.text) : '');
+      return String(ro.text || '');
+    }
+    function openRecallViewer(msg) {
+      var ro = msg && (msg.recalled || msg.orig);
+      if (!ro) return;
+      var mask = document.getElementById('recallViewMask');
+      if (!mask) {
+        mask = document.createElement('div');
+        mask.id = 'recallViewMask';
+        mask.className = 'recall-view-mask';
+        var card = document.createElement('div');
+        card.className = 'recall-view-card';
+        var ttl = document.createElement('div');
+        ttl.className = 'recall-view-title';
+        ttl.textContent = '撤回的消息';
+        var sub = document.createElement('div');
+        sub.className = 'recall-view-sub';
+        sub.id = 'recallViewSub';
+        var body = document.createElement('div');
+        body.className = 'recall-view-body';
+        body.id = 'recallViewBody';
+        var cl = document.createElement('button');
+        cl.type = 'button'; cl.className = 'recall-view-close'; cl.id = 'recallViewClose'; cl.textContent = '关闭';
+        card.appendChild(ttl); card.appendChild(sub); card.appendChild(body); card.appendChild(cl);
+        mask.appendChild(card);
+        (room || document.body).appendChild(mask);
+        mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('on'); });
+        card.addEventListener('click', function (e) { e.stopPropagation(); });
+        cl.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mask.classList.remove('on'); });
+      }
+      var subEl = document.getElementById('recallViewSub');
+      var bodyEl = document.getElementById('recallViewBody');
+      if (!subEl || !bodyEl) return;
+      var nm = '';
+      try { nm = msg.t === 'u' ? '你' : ((typeof dispOf === 'function' && dispOf(cur)) || (charOf(cur) && charOf(cur).name) || cur || '对方'); } catch (e) { nm = cur || '对方'; }
+      subEl.textContent = msg.t === 'u' ? '你撤回的内容' : ('「' + nm + '」撤回的内容');
+      bodyEl.innerHTML = '';
+      if (ro.kind === 'sticker' && ro.stk && ro.stk.u) {
+        var ims = document.createElement('img');
+        ims.className = 'recall-view-img recall-view-stk';
+        ims.src = ro.stk.u; ims.alt = ro.stk.t || '表情';
+        bodyEl.appendChild(ims);
+        if (ro.stk.t) { var capS = document.createElement('div'); capS.className = 'recall-view-cap'; capS.textContent = ro.stk.t; bodyEl.appendChild(capS); }
+      } else if (ro.kind === 'image' && ro.img && ro.img.u) {
+        var imi = document.createElement('img');
+        imi.className = 'recall-view-img recall-view-pic';
+        imi.src = ro.img.u; imi.alt = ro.img.desc || '图片';
+        bodyEl.appendChild(imi);
+        if (ro.img.desc) { var capI = document.createElement('div'); capI.className = 'recall-view-cap'; capI.textContent = ro.img.desc; bodyEl.appendChild(capI); }
+      } else if (ro.kind === 'voice') {
+        var vb = document.createElement('div');
+        vb.className = 'recall-view-voice';
+        vb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+        var vd = document.createElement('span');
+        vd.textContent = (ro.duration || '') + '  ' + (ro.transcript || ro.text || '');
+        vb.appendChild(vd);
+        bodyEl.appendChild(vb);
+      } else if (ro.kind === 'transfer') {
+        var tb = document.createElement('div');
+        tb.className = 'recall-view-transfer';
+        var ttt = document.createElement('div'); ttt.className = 'recall-view-tf-title'; ttt.textContent = ro.title || ('转账 ¥' + Number(ro.amount || 0).toFixed(2));
+        var ttn = document.createElement('div'); ttn.className = 'recall-view-tf-note'; ttn.textContent = ro.note || ro.text || '微信转账';
+        tb.appendChild(ttt); tb.appendChild(ttn);
+        bodyEl.appendChild(tb);
+      } else {
+        var tx = document.createElement('div');
+        tx.className = 'recall-view-text';
+        tx.textContent = String(ro.text || '');
+        bodyEl.appendChild(tx);
+        if (ro.quote && (ro.quote.text || ro.quote.sender)) {
+          var qb = document.createElement('div');
+          qb.className = 'recall-view-quote';
+          qb.textContent = (ro.quote.sender ? ro.quote.sender + '：' : '') + (ro.quote.text || '');
+          bodyEl.appendChild(qb);
+        }
+      }
+      mask.classList.add('on');
+    }
     function stampLabel(ts) {
       var d = new Date(ts), n = new Date();
       var hm = clock(ts);
@@ -11216,6 +11307,16 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         if (msg.kind === 'recall') {
           var tipEl = document.createElement('div');
           tipEl.className = 'kr-tip';
+          var rOrig = msg.recalled || msg.orig;
+          if (rOrig) {
+            tipEl.className = 'kr-tip has-orig';
+            tipEl.setAttribute('role', 'button');
+            tipEl.setAttribute('tabindex', '0');
+            tipEl.addEventListener('click', function (ev) {
+              ev.preventDefault(); ev.stopPropagation();
+              openRecallViewer(msg);
+            });
+          }
           tipEl.textContent = msg.text || '消息已撤回';
           body.appendChild(tipEl);
           return;
@@ -11841,7 +11942,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         '3. 语音条：在要作为语音的文字前单独输出 [[VOICE]]，例如一行写「[[VOICE]] 今天好累」。语音文字要自然口语，时长由 App 按字数生成，不要推脱不会发语音。\n' +
         '4. 主动发图：单独一行输出 [[IMG:画面描述]]，描述要完整可读，App 会真的生成图片；每次回复最多一张。\n' +
         '5. 聊天截图：单独一行输出 [[CHAT_SHOT:起-止]]（1 开始的聊天记录序号，默认最近 6 条，最多 12 条），App 会截当前聊天内容发给用户。\n' +
-        '6. 撤回：单独一行输出 [[RECALL]] 撤回自己最后一条消息，[[RECALL:2]] 撤回倒数第二条；只能撤回自己的消息。\n' +
+        '6. 撤回：单独一行输出 [[RECALL]] 撤回自己最后一条消息，[[RECALL:2]] 撤回倒数第二条；只能撤回自己的消息。撤回后原内容不会被你遗忘：user 撤回的消息你仍然知道内容，可以结合上下文、人设、世界书和记忆在合适时机自然提起；你撤回的旧消息也仍然记得。\n' +
         '7. 引用：在要引用的气泡前单独输出 [[QUOTE:n]]，n 为倒数第 n 条消息（1 为最近一条），可以引用 user 也可以引用自己以前的话，一条回复最多引用一次。\n' +
         '8. 未回复消息补回：如果 user 连续发来多条消息，必须按时间顺序逐条接住，不许只回最后一句，也不许倒顺序。\n' +
         '这些标记只在确实需要时使用，不要向用户解释标记或规则。';
@@ -11941,6 +12042,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
       msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
+        if (x.kind === 'recall') {
+          var ro0 = x.recalled || x.orig || null;
+          var rdesc0 = recalledPlain(ro0).replace(/\s+/g, ' ').trim().slice(0, 500);
+          var rpre = x.t === 'u' ? '[user 撤回了一条消息' : '[你撤回了一条消息';
+          var rsuf = rdesc0 ? ('，撤回前的内容是：「' + rdesc0 + '」。你仍然知道这条内容，可以结合聊天上下文、人设和记忆在合适的时候自然提起，不要机械复述系统说明' + (x.t === 'c' ? '；这是你自己撤回的旧消息，不必假装从未说过' : '') + ']') : ']';
+          msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: rpre + rsuf });
+          return;
+        }
         if (x.t === 'u' && x.kind === 'sticker' && x.stk) {
           var stx = '[用户发送了表情包';
           if (x.stk.t) stx += '，表情包含义：' + x.stk.t;
@@ -12214,7 +12323,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
           }
           if (found < 0) return false;
           var nm = (typeof dispOf === 'function' && dispOf(name)) || (c && c.name) || name;
-          ar[found] = { t: 'c', kind: 'recall', text: '「' + nm + '」撤回了一条消息', ts: Date.now() };
+          var snapC = snapRecalled(ar[found]);
+          ar[found] = { t: 'c', kind: 'recall', text: '「' + nm + '」撤回了一条消息', ts: Date.now(), recalled: snapC };
           saveMsgs(ma);
           if (cur === name && window.__chatRerender) window.__chatRerender();
           if (window.__chatListRefresh) window.__chatListRefresh();
@@ -12808,7 +12918,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
     function doRecall(idx) {
       var list = curList(); var m = list[idx]; if (!m) return;
       var txt = m.t === 'u' ? '你撤回了一条消息' : ('「' + (dispOf(cur) || cur) + '」撤回了一条消息');
-      list[idx] = { t: m.t, kind: 'recall', text: txt, ts: m.ts || Date.now() };
+      var snapU = snapRecalled(m);
+      list[idx] = { t: m.t, kind: 'recall', text: txt, ts: m.ts || Date.now(), recalled: snapU };
       saveCur(list);
     }
     function doDelete(idx) {
@@ -27512,6 +27623,29 @@ You are a professional fiction writer and actor. You are currently playing a cha
 <style id="chat-timestamp-visible-style">
 #chat-room-screen #crBody .message-timestamp-block{display:flex !important;visibility:visible !important;opacity:1 !important;width:100% !important;justify-content:center !important;align-items:center !important;margin-top:calc(var(--s) * 12) !important;margin-bottom:calc(var(--s) * 6) !important;padding:0 !important;background:transparent !important;border:none !important;box-shadow:none !important}
 #chat-room-screen #crBody .message-timestamp-block .chat-timestamp{display:inline-flex !important;font-size:calc(var(--s) * var(--fs,1) * 11.5) !important;color:#9b9ba3 !important;line-height:1.2 !important;padding:0 !important;background:transparent !important;border:none !important}
+</style>
+<style id="recall-viewer-style">
+.kr-tip.has-orig{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.kr-tip.has-orig:active{opacity:.55}
+.recall-view-mask{position:absolute;inset:0;z-index:260;background:rgba(0,0,0,.34);display:none;align-items:center;justify-content:center;padding:calc(var(--s) * 28);box-sizing:border-box}
+.recall-view-mask.on{display:flex}
+.recall-view-card{width:100%;max-width:calc(var(--s) * 304);max-height:calc(100% - calc(var(--s) * 96));background:#fff;border-radius:calc(var(--s) * 18);padding:calc(var(--s) * 20) calc(var(--s) * 18) calc(var(--s) * 16);box-shadow:0 16px 42px rgba(0,0,0,.2);box-sizing:border-box;display:flex;flex-direction:column}
+.recall-view-title{font-size:calc(var(--s) * var(--fs,1) * 16.5);font-weight:700;color:#16161a;text-align:center;line-height:1.3}
+.recall-view-sub{font-size:calc(var(--s) * var(--fs,1) * 12);color:#9a9aa2;text-align:center;margin-top:calc(var(--s) * 6);padding-bottom:calc(var(--s) * 14);border-bottom:1px solid #f1f1f3;line-height:1.4}
+.recall-view-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--s) * 16) 0;min-height:calc(var(--s) * 48)}
+.recall-view-text{font-size:calc(var(--s) * var(--fs,1) * 14.5);color:#242429;line-height:1.62;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#f6f6f7;border-radius:calc(var(--s) * 12);padding:calc(var(--s) * 12) calc(var(--s) * 14)}
+.recall-view-quote{margin-top:calc(var(--s) * 10);padding-left:calc(var(--s) * 10);border-left:2px solid #d8d8de;font-size:calc(var(--s) * var(--fs,1) * 12);color:#8e8e96;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.recall-view-img{display:block;margin:0 auto;border-radius:calc(var(--s) * 12);object-fit:contain;background:#f4f4f5}
+.recall-view-stk{max-width:calc(var(--s) * 132);max-height:calc(var(--s) * 132)}
+.recall-view-pic{max-width:100%;max-height:calc(var(--s) * 260)}
+.recall-view-cap{font-size:calc(var(--s) * var(--fs,1) * 12);color:#8e8e96;text-align:center;margin-top:calc(var(--s) * 8);line-height:1.4}
+.recall-view-voice{display:flex;align-items:center;gap:calc(var(--s) * 8);font-size:calc(var(--s) * var(--fs,1) * 13.5);color:#333;line-height:1.55;background:#f6f6f7;border-radius:calc(var(--s) * 12);padding:calc(var(--s) * 11) calc(var(--s) * 12)}
+.recall-view-voice svg{flex:0 0 auto}
+.recall-view-transfer{background:linear-gradient(135deg,#f9a13e,#f7bc63);border-radius:calc(var(--s) * 12);padding:calc(var(--s) * 14) calc(var(--s) * 15);color:#fff}
+.recall-view-tf-title{font-size:calc(var(--s) * var(--fs,1) * 15);font-weight:700;line-height:1.3}
+.recall-view-tf-note{font-size:calc(var(--s) * var(--fs,1) * 12.5);opacity:.92;margin-top:calc(var(--s) * 5);line-height:1.4}
+.recall-view-close{flex:0 0 auto;width:100%;border:0;outline:0;background:#141416;color:#fff;border-radius:calc(var(--s) * 14);padding:calc(var(--s) * 12) 0;font-size:calc(var(--s) * var(--fs,1) * 15);font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.recall-view-close:active{opacity:.8}
 </style>
 </body>
 </html>
