@@ -11380,6 +11380,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
             vt.className = 'voice-transcript';
             vt.textContent = msg.transcript;
             rowExtra = vt;
+            b.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              if (selMode) return;
+              row.classList.toggle('voice-open');
+            });
           }
         } else if (msg.kind === 'transfer') {
           var tfStatus = msg.status || 'pending';
@@ -11804,12 +11809,31 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if (sitems0.length) {
           var smean = sitems0.map(function (o, ii) { return (ii + 1) + '.' + ((o.it && (o.it.t || o.it.name)) || '表情') + '（' + o.pack + '）'; }).join('；');
           var spnames = spks0.map(function (pk) { return '「' + (pk.name || '未命名') + '」'; }).join('、');
-          stkBlock = '【专属表情包】你只可以使用已绑定的表情包合集' + spnames + '中的表情，严禁使用其他表情包或自行编造表情。可用表情及含义：' + smean + '。需要发表情时，在回复中单独一行输出 [[stk:序号]]（序号取上面的编号）。user 使用表情包不受限制。';
+          stkBlock = '【专属表情包】你只可以使用已绑定的表情包合集' + spnames + '中的表情，严禁使用其他表情包或自行编造表情。可用表情及含义：' + smean + '。需要发表情时，在回复中单独一行输出 [[sticker:序号]]（序号取上面的编号）或 [[stk:序号]]。user 使用表情包不受限制。';
         } else {
-          stkBlock = '【表情包限制】你没有绑定任何专属表情包，不能使用、发送或假装发送任何表情包/贴图，也不要输出 [[stk:...]]。user 使用表情包不受限制。';
+          stkBlock = '【表情包限制】你没有绑定任何专属表情包，不能使用、发送或假装发送任何表情包/贴图，也不要输出 [[sticker:...]] 或 [[stk:...]]。user 使用表情包不受限制。';
         }
       } catch (estk) {}
-      var tfBlock = '【转账功能】聊天支持真实转账。你需要向 user 转账时，在回复最后另起一行输出：<transfer>{"amount":12.50,"note":"转账备注"}</transfer>（amount 为大于 0 的数字，note 为简短备注；标签内不要写其它解释）。当 user 向你转账且显示你尚未处理时，你要根据人设和上下文决定接受或退回：只输出 <transfer_action>accept</transfer_action>（接受）或 <transfer_action>return</transfer_action>（退回）中的一个，这是不可见的系统指令，不要向用户解释标签。不要无故频繁转账，只有符合人设和情境时才转账。';
+      var tfBlock = '【转账功能】聊天支持真实转账。你需要向 user 转账时，在回复最后另起一行输出 [[TRANSFER:52.00|转账备注]]（金额为大于 0 的数字，竖线后是简短备注）。当 user 向你转账且显示你尚未处理时，你要根据人设和上下文决定接受或退回：只输出 [[TRANSFER:ACCEPT]]（接受）或 [[TRANSFER:RETURN]]（退回）。这些标记都不可见，不要向用户解释。不要无故频繁转账，只有符合人设和情境时才转账。';
+      var replyMax = 4;
+      try {
+        var rmRaw = localStorage.getItem('chat.replyMax');
+        if (rmRaw != null) {
+          var rmObj = JSON.parse(rmRaw);
+          var rmOne = (rmObj && typeof rmObj === 'object') ? rmObj[name] : rmObj;
+          if (Number(rmOne) >= 1) replyMax = Math.max(1, Math.min(10, Math.floor(Number(rmOne))));
+        }
+      } catch (erm) {}
+      var capBlock = '【聊天能力与隐藏标记】你可以像一个真实的人一样主动发消息；标记在界面上不会显示，用户只会看到结果。请严格遵守：\n' +
+        '1. 文字碎句：一次回复可拆成 1～' + replyMax + ' 条独立气泡，每条气泡单独占一行，行内不要换行；允许口语、错字、改口、残句，不要写成一大段。\n' +
+        '2. 表情包：只能用已绑定合集中的表情，单独一行输出 [[sticker:序号]]（或 [[stk:序号]]）。\n' +
+        '3. 语音条：在要作为语音的文字前单独输出 [[VOICE]]，例如一行写「[[VOICE]] 今天好累」。语音文字要自然口语，时长由 App 按字数生成，不要推脱不会发语音。\n' +
+        '4. 主动发图：单独一行输出 [[IMG:画面描述]]，描述要完整可读，App 会真的生成图片；每次回复最多一张。\n' +
+        '5. 聊天截图：单独一行输出 [[CHAT_SHOT:起-止]]（1 开始的聊天记录序号，默认最近 6 条，最多 12 条），App 会截当前聊天内容发给用户。\n' +
+        '6. 撤回：单独一行输出 [[RECALL]] 撤回自己最后一条消息，[[RECALL:2]] 撤回倒数第二条；只能撤回自己的消息。\n' +
+        '7. 引用：在要引用的气泡前单独输出 [[QUOTE:n]]，n 为倒数第 n 条消息（1 为最近一条），可以引用 user 也可以引用自己以前的话，一条回复最多引用一次。\n' +
+        '8. 未回复消息补回：如果 user 连续发来多条消息，必须按时间顺序逐条接住，不许只回最后一句，也不许倒顺序。\n' +
+        '这些标记只在确实需要时使用，不要向用户解释标记或规则。';
       var timeBlock = '';
       try {
         var tmSense = JSON.parse(localStorage.getItem('chat.timeSense') || '{}') || {};
@@ -11819,10 +11843,80 @@ You are a professional fiction writer and actor. You are currently playing a cha
           var hhNow = dnow.getHours(), mmNow = dnow.getMinutes();
           var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
           var period = hhNow < 5 ? '凌晨' : (hhNow < 8 ? '清晨' : (hhNow < 11 ? '上午' : (hhNow < 13 ? '中午' : (hhNow < 18 ? '下午' : (hhNow < 23 ? '晚上' : '深夜')))));
-          timeBlock = '【时间感知】你现在能感知真实时间：现在是 ' + dnow.getFullYear() + '年' + (dnow.getMonth() + 1) + '月' + dnow.getDate() + '日 ' + wkNames[dnow.getDay()] + ' ' + pad2(hhNow) + ':' + pad2(mmNow) + '（' + period + '）。请把这个时间当作你此刻真实所处的时间，自然影响你的作息、问候和生活细节；不要主动报出精确时间或提及系统提示，除非聊天内容需要。';
+          var nowStr = dnow.getFullYear() + '年' + (dnow.getMonth() + 1) + '月' + dnow.getDate() + '日 ' + wkNames[dnow.getDay()] + ' ' + pad2(hhNow) + ':' + pad2(mmNow) + '（' + period + '）';
+          var gapTxt = '没有可参考的上一条消息，按当下话题自然接话。';
+          for (var ti = m.length - 1; ti >= 0; ti--) {
+            var tm0 = m[ti];
+            if (tm0 && tm0.t === 'u' && tm0.ts) {
+              var gapMin = Math.max(0, Math.floor((dnow.getTime() - tm0.ts) / 60000));
+              if (gapMin < 5) gapTxt = '距离对方上一条约 ' + Math.max(1, gapMin) + ' 分钟内，是紧接着聊的语气，延续刚才的话题，不要假装隔了很久。';
+              else if (gapMin < 60) gapTxt = '距离对方上一条约 ' + gapMin + ' 分钟，是几十分钟内的间隔，自然衔接，不夸张。';
+              else if (gapMin < 240) gapTxt = '距离对方上一条约 ' + Math.round(gapMin / 60) + ' 小时，可以带一点等待或刚忙完的感觉。';
+              else if (gapMin < 1440) gapTxt = '距离对方上一条约 ' + Math.round(gapMin / 60) + ' 小时，有半天没聊，语气可以体现重新联系。';
+              else if (gapMin < 2880) gapTxt = '距离对方上一条约 ' + Math.round(gapMin / 60) + ' 小时，隔天了，可以提到昨天或重新开口。';
+              else gapTxt = '距离对方上一条约 ' + Math.round(gapMin / 1440) + ' 天，隔了多天，要有久未联系的分寸感，不要装作刚聊过。';
+              break;
+            }
+          }
+          var periodTxt = period === '凌晨' ? '凌晨时分，对方大概率在熬夜或失眠，语气轻、别吵闹。' :
+            (period === '清晨' ? '清晨，刚醒来或准备开始一天，节奏偏慢。' :
+            (period === '上午' ? '上午，通常在忙学习或工作，回复可简短。' :
+            (period === '中午' ? '中午，可能吃饭或午休，语气放松。' :
+            (period === '下午' ? '下午，日常学习工作时段，可自然问候近况。' :
+            (period === '晚上' ? '晚上，休息或睡前，语气更松弛亲近。' : '深夜，接近睡觉时间，别把话题拖得太长。')))));
+          var anchorTxt = '此刻真实时间就是 ' + nowStr + '。只允许以此为时间依据，禁止编造其他日期、星期或时段。';
+          var dayNote = '';
+          try {
+            var lunarStr = '';
+            try {
+              var lp = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' }).formatToParts(dnow);
+              var lmStr = '', ldStr = '';
+              lp.forEach(function (pt) { if (pt.type === 'month') lmStr = pt.value; if (pt.type === 'day') ldStr = pt.value; });
+              lunarStr = lmStr + ldStr;
+            } catch (elun) {}
+            var lunarMap = {
+              '正月1': '春节（农历正月初一，可在祝福中自然体现年味）', '正月15': '元宵节（正月十五，可提元宵/花灯）',
+              '二月2': '龙抬头（二月初二）', '五月5': '端午节（五月初五，可提粽子/龙舟）',
+              '七月7': '七夕（七月初七，可自然带一点浪漫氛围）', '七月15': '中元节（七月十五）',
+              '八月15': '中秋节（八月十五，可提赏月/团圆/月饼）', '九月9': '重阳节（九月初九，可提登高/敬老）',
+              '腊月8': '腊八节（腊月初八，可提腊八粥）', '腊月23': '北方小年（腊月廿三）'
+            };
+            var lkey = lunarStr.replace(/[^0-9]/g, '');
+            var lmon = (lunarStr.match(/^(.*?)(\d+)$/) || [,'',''])[1] || '';
+            var lday = lkey ? String(parseInt(lkey, 10)) : '';
+            if (lunarMap[lmon + lday]) dayNote = '今日农历节日：' + lunarMap[lmon + lday] + '。';
+            else if (lmon === '腊月' && (lday === '29' || lday === '30')) dayNote = '今日是农历除夕（腊月最后一天，可自然带团圆/守岁/年夜饭氛围）。';
+          } catch (efest) {}
+          try {
+            var gY = dnow.getFullYear(), gM = dnow.getMonth() + 1, gD = dnow.getDate();
+            var yy = gY % 100;
+            var terms = [
+              [1,5.4055,'小寒','重要'], [1,20.12,'大寒','重要'], [2,3.87,'立春','重要'], [2,18.73,'雨水','纯背景'],
+              [3,5.63,'惊蛰','有感觉'], [3,20.646,'春分','有感觉'], [4,4.81,'清明','重要'], [4,20.1,'谷雨','纯背景'],
+              [5,5.52,'立夏','有感觉'], [5,21.04,'小满','纯背景'], [6,5.678,'芒种','纯背景'], [6,21.37,'夏至','有感觉'],
+              [7,7.108,'小暑','有感觉'], [7,22.83,'大暑','有感觉'], [8,7.5,'立秋','重要'], [8,23.13,'处暑','有感觉'],
+              [9,7.646,'白露','有感觉'], [9,23.042,'秋分','有感觉'], [10,8.318,'寒露','有感觉'], [10,23.438,'霜降','重要'],
+              [11,7.438,'立冬','重要'], [11,22.36,'小雪','重要'], [12,7.18,'大雪','重要'], [12,21.94,'冬至','重要']
+            ];
+            for (var tii = 0; tii < terms.length; tii++) {
+              var te = terms[tii];
+              var tday = Math.floor(yy * 0.2422 + te[1]) - Math.floor(yy / 4);
+              if (gM === te[0] && gD === tday) {
+                var tone = te[3] === '重要' ? '重要节气，可以当作今天来过，自然提一句习俗或时令，但别生硬报节气名。' : (te[3] === '有感觉' ? '节气当天，可有可无地带一点时令感，不必刻意提。' : '纯背景节气，不需要主动提起。');
+                dayNote += '今日节气：' + te[2] + '（' + tone + '）';
+                break;
+              }
+            }
+          } catch (eterm) {}
+          timeBlock = '【时间感知】你现在能感知真实时间：现在是 ' + nowStr + '。把这个时间当作你此刻真实所处的时间，自然影响作息、问候、节日与生活细节；不要主动报出精确时间或提及系统提示，除非聊天内容需要。\n' +
+            (dayNote ? '【节日与节气】' + dayNote.trim() + '\n' : '') +
+            '【间隔阶梯】' + gapTxt + '\n' +
+            '【时段常识】' + periodTxt + '\n' +
+            '【自检】回复前检查：称呼、问候、作息和节日说法是否与当前时段/间隔冲突，有冲突就先改自然。\n' +
+            '【此刻锚点 · 最高优先级】' + anchorTxt;
         }
       } catch (etm) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') });
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.t === 'u' && x.kind === 'sticker' && x.stk) {
@@ -11887,7 +11981,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         var txt = '';
         try { txt = j.choices[0].message.content || ''; } catch (e) {}
         txt = String(txt).trim();
-        if (!txt) return { text: '', zh: '', payIntent: '', tfTransfers: [], tfAction: '' };
+        if (!txt) return '';
         var zh = '';
         var mt = /<zh>([\s\S]*?)<\/zh>/i.exec(txt);
         if (mt) {
@@ -11900,8 +11994,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
           payIntent = String(pm[1]).toLowerCase();
           txt = txt.replace(pm[0], '').replace(/^\s+|\s+$/g, '');
         }
-        var tfTransfers = [];
-        var tfAction = '';
+
+        var legacyTfs = [];
+        var legacyAction = '';
         function addTfFromText(attrs, inner) {
           var s = String(inner == null ? '' : inner).trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/i, '').trim();
           var attr = String(attrs || '');
@@ -11930,7 +12025,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           note = String(note || '').trim();
           if (isFinite(amt) && amt > 0) {
             amt = Math.min(999999, Math.round(amt * 100) / 100);
-            tfTransfers.push({ amount: amt, note: note });
+            legacyTfs.push({ amount: amt, note: note });
           }
         }
         txt = txt.replace(/<\s*transfer(\s[^>]*)?>([\s\S]*?)<\s*\/\s*transfer\s*>/gi, function (all, attrs, inner) {
@@ -11940,8 +12035,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
         function applyTfAction(v) {
           var q = String(v || '').trim().toLowerCase();
           if (!q) return;
-          if (/accept|yes|ok|agree|接受|收下|收款|同意/.test(q)) tfAction = 'accepted';
-          else if (/return|refuse|reject|decline|退回|退还|拒绝|不收|不要/.test(q)) tfAction = 'returned';
+          if (/accept|yes|ok|agree|接受|收下|收款|同意/.test(q)) legacyAction = 'accepted';
+          else if (/return|refuse|reject|decline|退回|退还|拒绝|不收|不要/.test(q)) legacyAction = 'returned';
         }
         txt = txt.replace(/<\s*transfer[_-]?action\s*>([\s\S]*?)<\s*\/\s*transfer[_-]?action\s*>/gi, function (all, v) {
           applyTfAction(v); return '';
@@ -11951,37 +12046,401 @@ You are a professional fiction writer and actor. You are currently playing a cha
           if (mv) applyTfAction(mv[1]);
           return '';
         });
-        txt = txt.replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
-        return { text: txt, zh: zh, payIntent: payIntent, tfTransfers: tfTransfers, tfAction: tfAction };
-      }).then(function (o) {
-        var final = (o && o.text) || '';
-        if (o && o.tfAction) {
-          var mmA = allMsgs();
-          var arrA = mmA[name] || [];
-          for (var ai = arrA.length - 1; ai >= 0; ai--) {
-            var amsg = arrA[ai];
-            if (amsg && amsg.t === 'u' && amsg.kind === 'transfer' && (!amsg.status || amsg.status === 'pending')) {
-              amsg.status = o.tfAction;
-              saveMsgs(mmA);
-              break;
+
+        function parseTfVal(val) {
+          var v = String(val || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/i, '').trim();
+          var obj = null;
+          if (v.charAt(0) === '{') { try { obj = JSON.parse(v); } catch (e0) {} }
+          if (!obj) {
+            var amtPart = v, notePart = '';
+            var sep = v.split(/\s*[|｜]\s*/);
+            if (sep.length > 1) { amtPart = sep.shift(); notePart = sep.join(' | '); }
+            else {
+              var mm = /^(?:¥|￥)?\s*([0-9]+(?:\.[0-9]+)?)\s*(.*)$/.exec(v);
+              if (mm) { amtPart = mm[1]; notePart = mm[2] || ''; }
             }
+            obj = { amount: parseFloat(String(amtPart).replace(/[^0-9.]/g, '')), note: notePart };
+          }
+          var amt = parseFloat(String(obj.amount != null ? obj.amount : (obj.money != null ? obj.money : '')).replace(/[^0-9.]/g, ''));
+          var note = String(obj.note != null ? obj.note : (obj.remark != null ? obj.remark : (obj.memo || ''))).trim();
+          if (isFinite(amt) && amt > 0) return { amount: Math.min(999999, Math.round(amt * 100) / 100), note: note.slice(0, 80) };
+          return null;
+        }
+
+        /* 把角色回复解析为按顺序排列的消息片段（支持 [[sticker:n]] / [[VOICE]] / [[IMG:]] / [[CHAT_SHOT:]] / [[TRANSFER:]] / [[RECALL]] / [[QUOTE:n]]） */
+        var items = [];
+        var pendingQuote = null;
+        var voiceNext = false;
+        var imgSeen = false;
+        var lines = txt.replace(/\r/g, '').split('\n');
+        for (var li = 0; li < lines.length; li++) {
+          var line = lines[li] || '';
+          if (!line.trim()) continue;
+          var localVoice = voiceNext;
+          voiceNext = false;
+          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
+          var lastPos = 0, mtk;
+          var addPlain = function (str) {
+            var clean = String(str || '').trim();
+            if (!clean) return;
+            var qn = pendingQuote ? pendingQuote.n : 0;
+            pendingQuote = null;
+            if (localVoice) {
+              items.push({ kind: 'voice', text: clean, quoteN: qn });
+              localVoice = false;
+            } else {
+              items.push({ kind: 'text', text: clean, quoteN: qn });
+            }
+          };
+          while ((mtk = reTok.exec(line))) {
+            var pre = line.slice(lastPos, mtk.index);
+            if (pre.trim()) addPlain(pre);
+            var tk = String(mtk[1] || '').toLowerCase();
+            var val = String(mtk[2] == null ? '' : mtk[2]).trim();
+            if (tk === 'voice') {
+              localVoice = true;
+            } else if (tk === 'quote') {
+              var qn0 = parseInt(val, 10);
+              if (!(qn0 > 0)) qn0 = 1;
+              pendingQuote = { n: Math.min(50, qn0) };
+            } else if (tk === 'sticker' || tk === 'stk') {
+              var sn0 = parseInt(val, 10);
+              if (sn0 > 0) items.push({ kind: 'sticker', n: sn0 });
+            } else if (tk === 'img') {
+              if (val && !imgSeen) { imgSeen = true; items.push({ kind: 'img', desc: val.slice(0, 600) }); }
+            } else if (tk === 'chat_shot') {
+              items.push({ kind: 'shot', arg: val });
+            } else if (tk === 'transfer') {
+              if (/^(accept|yes|ok|agree|接受|收下|收款|同意)$/i.test(val)) {
+                items.push({ kind: 'tfaction', status: 'accepted' });
+              } else if (/^(return|refuse|reject|decline|退回|退还|拒绝|不收|不要)$/i.test(val)) {
+                items.push({ kind: 'tfaction', status: 'returned' });
+              } else {
+                var tfo = parseTfVal(val);
+                if (tfo) items.push({ kind: 'transfer', amount: tfo.amount, note: tfo.note });
+              }
+            } else if (tk === 'recall') {
+              var rn0 = parseInt(val, 10);
+              if (!(rn0 > 0)) rn0 = 1;
+              items.push({ kind: 'recall', n: Math.min(20, rn0) });
+            }
+            lastPos = reTok.lastIndex;
+          }
+          var tail = line.slice(lastPos);
+          if (tail.trim()) addPlain(tail);
+          if (localVoice) {
+            var conv = false;
+            for (var zi = items.length - 1; zi >= 0; zi--) {
+              if (items[zi].kind === 'text') { items[zi].kind = 'voice'; conv = true; break; }
+              if (items[zi].kind === 'voice') { conv = true; break; }
+            }
+            if (!conv) voiceNext = true;
           }
         }
-        if (final) {
-          var msg = { t: 'c', text: final, ts: Date.now() };
-          if (o.zh) msg.zh = o.zh;
-          if (o.payIntent) msg.payIntent = o.payIntent;
-          pushTo(name, msg);
-        }
-        var tfsArr = (o && o.tfTransfers) || [];
-        tfsArr.forEach(function (tf, ti) {
-          var note = tf.note || '';
-          pushTo(name, { t: 'c', kind: 'transfer', title: '转账 ¥' + Number(tf.amount).toFixed(2), text: note || '微信转账', amount: tf.amount, note: note, status: 'pending', ts: Date.now() + ti + 1 });
+        legacyTfs.forEach(function (tf) {
+          items.push({ kind: 'transfer', amount: tf.amount, note: tf.note || '' });
         });
-        if (final) return final;
-        if (tfsArr.length) return '已转账';
-        if (o && o.tfAction) return '已处理转账';
-        return final;
+
+        var tsOffset = 0;
+        function nextTs() { tsOffset++; return Date.now() + tsOffset; }
+        function resolveQuote(n) {
+          if (!(n > 0)) return null;
+          var ma = allMsgs();
+          var ar = ma[name] || [];
+          var cnt = 0;
+          for (var qi = ar.length - 1; qi >= 0; qi--) {
+            var mx = ar[qi];
+            if (!mx || mx.kind === 'recall') continue;
+            cnt++;
+            if (cnt === n) {
+              var qt = '';
+              if (mx.kind === 'sticker') qt = '[表情包]' + (mx.stk && mx.stk.t ? ' ' + mx.stk.t : '');
+              else if (mx.kind === 'image') qt = '[图片]' + (mx.img && mx.img.desc ? ' ' + mx.img.desc : '');
+              else if (mx.kind === 'voice') qt = mx.transcript || mx.text || '[语音]';
+              else if (mx.kind === 'transfer') qt = (mx.title || '转账') + (mx.note || mx.text ? ' ' + (mx.note || mx.text) : '');
+              else qt = mx.text || '';
+              if (!qt) return null;
+              var snd = mx.t === 'u' ? '我' : ((typeof dispOf === 'function' && dispOf(name)) || (c && c.name) || name);
+              return { sender: snd, text: String(qt).slice(0, 200) };
+            }
+          }
+          return null;
+        }
+        function applyTransferAction(st) {
+          var ma = allMsgs();
+          var ar = ma[name] || [];
+          for (var ai = ar.length - 1; ai >= 0; ai--) {
+            var am = ar[ai];
+            if (am && am.t === 'u' && am.kind === 'transfer' && (!am.status || am.status === 'pending')) {
+              am.status = st;
+              saveMsgs(ma);
+              if (window.__chatRerender) { try { window.__chatRerender(); } catch (e) {} }
+              return true;
+            }
+          }
+          return false;
+        }
+        function doCharRecall(n) {
+          var ma = allMsgs();
+          var ar = ma[name] || [];
+          var cnt = 0, found = -1;
+          for (var ri = ar.length - 1; ri >= 0; ri--) {
+            if (ar[ri] && ar[ri].t === 'c' && ar[ri].kind !== 'recall') {
+              cnt++;
+              if (cnt === n) { found = ri; break; }
+            }
+          }
+          if (found < 0) return false;
+          var nm = (typeof dispOf === 'function' && dispOf(name)) || (c && c.name) || name;
+          ar[found] = { t: 'c', kind: 'recall', text: '「' + nm + '」撤回了一条消息', ts: Date.now() };
+          saveMsgs(ma);
+          if (cur === name && window.__chatRerender) window.__chatRerender();
+          if (window.__chatListRefresh) window.__chatListRefresh();
+          return true;
+        }
+        function boundSticker(n) {
+          try {
+            var bm = JSON.parse(localStorage.getItem('chat.stkBind') || '{}') || {};
+            var sv = bm[name];
+            var ids = Array.isArray(sv) ? sv.filter(Boolean) : (typeof sv === 'string' && sv ? [sv] : []);
+            var packs = JSON.parse(localStorage.getItem('stk.packs') || '[]') || [];
+            var out = [];
+            ids.forEach(function (id) {
+              for (var pi = 0; pi < packs.length; pi++) {
+                if (packs[pi] && packs[pi].id === id) {
+                  (packs[pi].items || []).forEach(function (it) { out.push({ it: it, pack: packs[pi] }); });
+                  break;
+                }
+              }
+            });
+            return out[n - 1] || null;
+          } catch (e) { return null; }
+        }
+        function voiceDur(t) {
+          var len = String(t || '').replace(/\s/g, '').length;
+          var sec = Math.max(2, Math.min(30, Math.ceil(len / 4)));
+          return '0:' + (sec < 10 ? '0' : '') + sec;
+        }
+
+        /* 文字画面卡片：未配置生图接口或生图失败时使用 */
+        function makeTextSceneCard(desc) {
+          var W = 720, pad = 44, fs = 26, lineH = 40;
+          var cv = document.createElement('canvas');
+          var ctx = cv.getContext('2d');
+          var font = fs + 'px -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+          ctx.font = font;
+          var lines = [];
+          String(desc || '').split(/\n/).forEach(function (par) {
+            var curL = '';
+            for (var ci = 0; ci < par.length; ci++) {
+              var ch = par.charAt(ci);
+              if (curL && ctx.measureText(curL + ch).width > W - pad * 2) { lines.push(curL); curL = ch; }
+              else curL += ch;
+            }
+            lines.push(curL);
+          });
+          if (!lines.length) lines = [''];
+          if (lines.length > 28) lines = lines.slice(0, 28);
+          var H = Math.max(360, 150 + lines.length * lineH + pad);
+          cv.width = W; cv.height = H;
+          ctx = cv.getContext('2d');
+          ctx.fillStyle = '#f5f1e8'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#ddd5c5'; ctx.lineWidth = 2; ctx.strokeRect(18, 18, W - 36, H - 36);
+          ctx.fillStyle = '#9a8f7d'; ctx.font = '600 18px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+          ctx.fillText('文字画面', pad, 64);
+          ctx.fillStyle = '#2e2a24'; ctx.font = font;
+          lines.forEach(function (ln, idx2) { ctx.fillText(ln, pad, 112 + idx2 * lineH); });
+          return cv.toDataURL('image/jpeg', 0.88);
+        }
+
+        /* 聊天截图：只画聊天记录本身，不含顶栏、设置页 */
+        function makeShotImage(arg) {
+          var ma = allMsgs();
+          var ar = (ma[name] || []).slice();
+          if (!ar.length) return null;
+          var start = 1, end = ar.length;
+          var rm = /^\s*(\d+)\s*[-~—至]\s*(\d+)\s*$/.exec(String(arg || ''));
+          if (rm) {
+            start = Math.max(1, parseInt(rm[1], 10));
+            end = Math.min(ar.length, parseInt(rm[2], 10));
+            if (end < start) { var tmpx = start; start = end; end = tmpx; }
+          } else if (/^\d+$/.test(String(arg || '').trim())) {
+            var cnt = Math.max(1, Math.min(12, parseInt(arg, 10)));
+            start = Math.max(1, ar.length - cnt + 1);
+            end = ar.length;
+          } else {
+            start = Math.max(1, ar.length - 5);
+            end = ar.length;
+          }
+          if (end < 1 || start > ar.length) return null;
+          if (end - start + 1 > 12) start = end - 11;
+          var part = ar.slice(start - 1, end);
+          if (!part.length) return null;
+          function shotText(m) {
+            if (!m) return '';
+            if (m.kind === 'recall') return m.text || '消息已撤回';
+            if (m.kind === 'sticker') return '[表情包]' + (m.stk && m.stk.t ? ' ' + m.stk.t : '');
+            if (m.kind === 'image') return '[图片]' + (m.img && m.img.desc ? ' ' + m.img.desc : '');
+            if (m.kind === 'voice') return '[语音] ' + (m.transcript || m.text || '');
+            if (m.kind === 'transfer') return (m.title || '[转账]') + (m.note || m.text ? ' ' + (m.note || m.text) : '');
+            return m.text || '';
+          }
+          var W = 720, pad = 24, av = 44, gap = 10, fs = 22, lineH = 31, bpadX = 14, bpadY = 11;
+          var font = fs + 'px -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+          var cv = document.createElement('canvas');
+          var ctx = cv.getContext('2d');
+          ctx.font = font;
+          var maxTextW = W - pad * 2 - av - gap - 20;
+          function wrapShot(t) {
+            var out = [];
+            String(t || '').split(/\n/).forEach(function (par) {
+              var curL = '';
+              for (var ci = 0; ci < par.length; ci++) {
+                var ch = par.charAt(ci);
+                if (curL && ctx.measureText(curL + ch).width > maxTextW) { out.push(curL); curL = ch; }
+                else curL += ch;
+              }
+              out.push(curL || ' ');
+            });
+            return out;
+          }
+          var blocks = part.map(function (m) {
+            var isTip = m.kind === 'recall';
+            var lns = wrapShot(shotText(m));
+            var tw = 0;
+            lns.forEach(function (ln) { tw = Math.max(tw, ctx.measureText(ln).width); });
+            var bw = Math.min(maxTextW + 20, Math.ceil(tw) + bpadX * 2);
+            return { m: m, tip: isTip, lines: lns, bw: bw, h: lns.length * lineH + bpadY * 2 };
+          });
+          var totalH = pad * 2;
+          blocks.forEach(function (b) { totalH += (b.tip ? 36 : (b.h + 14)); });
+          totalH = Math.max(140, totalH);
+          cv.width = W; cv.height = totalH;
+          ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ededed'; ctx.fillRect(0, 0, W, totalH);
+          ctx.font = font; ctx.textBaseline = 'top';
+          var y = pad;
+          blocks.forEach(function (b) {
+            if (b.tip) {
+              ctx.fillStyle = '#9a9aa0'; ctx.font = '18px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+              var tw0 = ctx.measureText(b.lines[0] || '').width;
+              ctx.fillText(b.lines[0] || '', Math.max(10, (W - tw0) / 2), y + 8);
+              y += 36; ctx.font = font; return;
+            }
+            var isU = b.m.t === 'u';
+            var ax = isU ? W - pad - av : pad;
+            var avName = isU ? '我' : ((typeof dispOf === 'function' && dispOf(name)) || name || 'TA');
+            ctx.beginPath(); ctx.arc(ax + av / 2, y + av / 2, av / 2, 0, Math.PI * 2);
+            ctx.fillStyle = isU ? '#cfd8e6' : '#d9d3ca'; ctx.fill();
+            ctx.fillStyle = '#555'; ctx.font = '600 18px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+            var ini = String(avName || '').slice(0, 1) || '·';
+            var iw = ctx.measureText(ini).width;
+            ctx.fillText(ini, ax + (av - iw) / 2, y + 11);
+            ctx.font = font;
+            var bx = isU ? (W - pad - av - gap - b.bw) : (pad + av + gap);
+            var rr = 10, bw = b.bw, bh = b.h;
+            ctx.beginPath();
+            ctx.moveTo(bx + rr, y);
+            ctx.lineTo(bx + bw - rr, y); ctx.quadraticCurveTo(bx + bw, y, bx + bw, y + rr);
+            ctx.lineTo(bx + bw, y + bh - rr); ctx.quadraticCurveTo(bx + bw, y + bh, bx + bw - rr, y + bh);
+            ctx.lineTo(bx + rr, y + bh); ctx.quadraticCurveTo(bx, y + bh, bx, y + bh - rr);
+            ctx.lineTo(bx, y + rr); ctx.quadraticCurveTo(bx, y, bx + rr, y);
+            ctx.closePath();
+            ctx.fillStyle = isU ? '#95ec69' : '#ffffff'; ctx.fill();
+            ctx.fillStyle = '#141416';
+            b.lines.forEach(function (ln, lj) { ctx.fillText(ln, bx + bpadX, y + bpadY + lj * lineH); });
+            y += bh + 14;
+          });
+          return cv.toDataURL('image/jpeg', 0.86);
+        }
+
+        if (legacyAction) applyTransferAction(legacyAction);
+
+        var shownCount = 0;
+        var summaryParts = [];
+        var zhUsed = false;
+        var payUsed = false;
+        var didAction = false;
+        var imgTasks = [];
+        var tsBase = Date.now();
+        function itemTs() { tsOffset++; return tsBase + tsOffset; }
+        for (var ii = 0; ii < items.length; ii++) {
+          var it = items[ii];
+          if (it.kind === 'tfaction') { if (applyTransferAction(it.status)) didAction = true; continue; }
+          if (it.kind === 'recall') { if (doCharRecall(it.n || 1)) didAction = true; continue; }
+          if (it.kind === 'text' || it.kind === 'voice' || it.kind === 'sticker' || it.kind === 'shot' || it.kind === 'img') {
+            if (shownCount >= replyMax) continue;
+            shownCount++;
+          }
+          if (it.kind === 'text') {
+            var mTxt = { t: 'c', text: it.text, ts: itemTs() };
+            if (zh && !zhUsed) { mTxt.zh = zh; zhUsed = true; }
+            if (payIntent && !payUsed) { mTxt.payIntent = payIntent; payUsed = true; }
+            if (it.quoteN) { var qx = resolveQuote(it.quoteN); if (qx) mTxt.quote = qx; }
+            pushTo(name, mTxt);
+            summaryParts.push(it.text);
+          } else if (it.kind === 'voice') {
+            var vTxt = String(it.text || '').trim();
+            if (!vTxt) continue;
+            var mV = { t: 'c', kind: 'voice', text: vTxt, transcript: vTxt, duration: voiceDur(vTxt), ts: itemTs() };
+            if (it.quoteN) { var qv = resolveQuote(it.quoteN); if (qv) mV.quote = qv; }
+            pushTo(name, mV);
+            summaryParts.push(vTxt);
+          } else if (it.kind === 'sticker') {
+            var selSt = boundSticker(it.n);
+            if (!selSt || !selSt.it) continue;
+            var su = selSt.it.u || selSt.it.h || '';
+            if (!su) continue;
+            pushTo(name, { t: 'c', kind: 'sticker', text: '[表情包]', stk: { u: su, t: selSt.it.t || selSt.it.name || '', packId: selSt.pack.id || '', pack: selSt.pack.name || '' }, ts: itemTs() });
+            summaryParts.push('[表情包]');
+          } else if (it.kind === 'shot') {
+            var su2 = '';
+            try { su2 = makeShotImage(it.arg); } catch (eshot) { su2 = ''; }
+            if (su2) {
+              pushTo(name, { t: 'c', kind: 'image', text: '[聊天截图]', img: { u: su2, desc: '聊天截图' }, ts: itemTs() });
+              summaryParts.push('[聊天截图]');
+            }
+          } else if (it.kind === 'transfer') {
+            var noteTr = it.note || '';
+            pushTo(name, { t: 'c', kind: 'transfer', title: '转账 ¥' + Number(it.amount || 0).toFixed(2), text: noteTr || '微信转账', amount: it.amount, note: noteTr, status: 'pending', ts: itemTs() });
+            summaryParts.push('[转账]');
+          } else if (it.kind === 'img') {
+            var descImg = String(it.desc || '').trim();
+            if (!descImg) continue;
+            imgTasks.push({ desc: descImg, ts: itemTs() });
+            summaryParts.push('[图片]');
+          }
+        }
+
+        if (imgTasks.length) {
+          imgTasks.forEach(function (tk) {
+            var pushFallback = function () {
+              var fu = '';
+              try { fu = makeTextSceneCard(tk.desc); } catch (ef) { fu = ''; }
+              if (!fu) return;
+              pushTo(name, { t: 'c', kind: 'image', text: '[文字画面]', img: { u: fu, desc: tk.desc }, ts: tk.ts });
+            };
+            if (!window.CharImage || !window.CharImage.ready || !window.CharImage.ready()) {
+              pushFallback();
+              return;
+            }
+            try {
+              window.CharImage.generate(tk.desc, { char: name }).then(function (u) {
+                if (!u) { pushFallback(); return; }
+                pushTo(name, { t: 'c', kind: 'image', text: '[图片]', img: { u: u, desc: tk.desc }, ts: tk.ts });
+              }).catch(function () { pushFallback(); });
+            } catch (eg) { pushFallback(); }
+          });
+        }
+
+        if (payIntent) {
+          /* 保持原逻辑：payIntent 会由 __onNewReply 链路读取 */
+        }
+        if (summaryParts.length) return summaryParts.join('\n');
+        if (legacyTfs.length) return '已转账';
+        if (legacyAction) return '已处理转账';
+        if (didAction) return '已处理';
+        return '';
       });
     }
     function genFor(name, extra, signal) {
@@ -26956,5 +27415,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
   });
 })();
 </script>
+<style id="voice-transcript-toggle-style">
+#chat-room-screen .message-wrapper .voice-transcript{display:none !important;visibility:hidden !important;opacity:0 !important}
+#chat-room-screen .message-wrapper.voice-open .voice-transcript{display:block !important;visibility:visible !important;opacity:1 !important}
+</style>
 </body>
 </html>
