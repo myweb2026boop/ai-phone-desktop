@@ -7227,6 +7227,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .of-inline-composer .of-chat-reply{height:34px;padding:0 15px 0 8px;font-size:13px;gap:5px}
   .of-inline-composer .of-reply-av{width:24px;height:24px}
 
+  /* ================= 线下 v2.10：设定按底部图标分为三页 ================= */
+  #ofSetupBody .of-set-part{display:none}
+  #ofSetupBody .of-set-part.on{display:block;animation:ofPartIn .22s cubic-bezier(.2,.7,.3,1)}
+  @keyframes ofPartIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  #ofSetupBody .of-set-part>.of-set-hero:first-child{padding-top:6px}
+  #ofSetupBody .of-set-part>.of-set-hero:first-child b{display:block}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -7879,7 +7886,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     <div class="of-inview of-setview" id="ofSetupView">
       <div class="of-vbar">
         <button class="of-vback" id="ofSetupBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
-        <div class="of-vtt"><b>线下设定</b><span id="ofSetupSub">专属设定</span></div>
+        <div class="of-vtt"><b id="ofSetupTitle">线下设定</b><span id="ofSetupSub">专属设定</span></div>
         <button class="of-vsave" id="ofSetupSave" type="button">保存</button>
       </div>
       <div class="of-setup-body of-inview-scroll" id="ofSetupBody"></div>
@@ -8639,6 +8646,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.10</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">删除个人主页默认的三个精选与之前保存的精选条目，只保留「New」用于新增</div>
+            <div class="log-li">线下设定拆分为三页：底部人形加号图标进入「线下设定」（开启开关、专属世界书），书签图标进入「文风设定」（上传文风、手写字段、回复字数），爱心图标进入「记忆设定」（总结字数、总结提示词）；切换自动保存，页内保持 X 风格</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.9</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">压缩个人主页头部：顶栏、头像、简介、链接与精选的间距和尺寸收紧，减少占用高度</div>
@@ -14017,11 +14029,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     reach: '8K accounts reached in the last 30 days.',
     posts: '608', followers: '11.6K', following: '68',
     avatar: '',
-    highlights: [
-      { id: 'h1', name: '⸝⸝ • - • ⸝⸝', cover: '', stories: [] },
-      { id: 'h2', name: '⑉°∿°⑉', cover: '', stories: [] },
-      { id: 'h3', name: '5av1y0u', cover: '', stories: [] }
-    ],
+    highlights: [],
     postsList: [], followingUsers: []
   };
   var ofSt = null, ofTab = 'grid', ofSubActFn = null, ofSubCloseFn = null;
@@ -14050,6 +14058,15 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var st = ofClone(OF_DEFAULT);
     try {
       var all = JSON.parse(localStorage.getItem(OFFLINE_LS) || '{}') || {};
+      if (!all.__hlCleared210) {
+        Object.keys(all).forEach(function (k) {
+          if (k !== '__hlCleared210' && all[k] && typeof all[k] === 'object') {
+            try { delete all[k].highlights; } catch (e0) {}
+          }
+        });
+        all.__hlCleared210 = true;
+        try { localStorage.setItem(OFFLINE_LS, JSON.stringify(all)); } catch (e1) {}
+      }
       var raw = all[curName];
       if (raw && typeof raw === 'object') {
         ['handle','name','pronouns','bio','mention','link','reach','posts','followers','following','avatar'].forEach(function (k) {
@@ -14886,10 +14903,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
       try { ofRender(); } catch (e) {}
       ofStageActivate();
     } else if (view === 'setup') {
+      try { ofRenderTabs(); } catch (e) {}
       ofSetupRender();
     } else if (view === 'memory') {
       ofMemRender();
     }
+  }
+  function ofMarkSetupTab() {
+    var tabs = document.querySelectorAll('#ofTabs .of-tab');
+    var key = ofSetupPart === 'main' ? 'follow' : (ofSetupPart === 'style' ? 'save' : 'like');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === key);
   }
   function ofChatOpen() {
     ofOfflineMigrate();
@@ -15231,8 +15254,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     fr3.readAsText(file, 'utf-8');
   }
 
-  /* ---- 线下设定（内嵌在同一界面） ---- */
+  /* ---- 线下设定（内嵌在同一界面，按底部 tab 分为三页） ---- */
   var ofSetupBody = document.getElementById('ofSetupBody');
+  var ofSetupPart = 'main';
   var OF_IC_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.5L19 7"/></svg>';
   function ofSetupRender(keepScroll) {
     if (!ofSetupBody) return;
@@ -15241,16 +15265,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var rn = curName || '角色';
     var cfg = ofCfgLoad();
     ofStyleFileNameCur = cfg.styleFileName || '';
-    var sub = document.getElementById('ofSetupSub'); if (sub) sub.textContent = rn + ' · 专属设定';
+    var part = (ofSetupPart === 'style' || ofSetupPart === 'memory') ? ofSetupPart : 'main';
+    ofSetupPart = part;
+    var ttl = document.getElementById('ofSetupTitle'), sub = document.getElementById('ofSetupSub');
+    if (ttl) ttl.textContent = part === 'style' ? '文风设定' : (part === 'memory' ? '记忆设定' : '线下设定');
+    if (sub) sub.textContent = rn + ' · ' + (part === 'style' ? '专属文风' : (part === 'memory' ? '专属记忆' : '专属设定'));
     var books = ofAllBooks();
-    var html = '<div class="of-set-hero"><b>' + ofEsc(rn) + ' 的线下</b><span>现实长剧情 · 独立存档 · 记忆与 Chat 互通</span></div>';
 
-    html += '<div class="of-set-card"><div class="of-set-row of-set-toggle-row"><div class="of-set-tx"><b>开启线下</b><em>每个 Char 独立开关；开启后普通 Chat 也会叠加长剧情写法</em></div><button type="button" class="of-switch' + (cfg.enabled ? ' on' : '') + '" id="ofSetEnabled" aria-label="开启线下" aria-pressed="' + (cfg.enabled ? 'true' : 'false') + '"><i></i></button></div></div>';
-
-    html += '<div class="of-set-sec"><span>专属世界书</span><em>可多选绑定 · 只对这个 Char 的线下生效</em></div>';
-    html += '<div class="of-set-card">';
+    var mainHtml = '<div class="of-set-hero"><b>' + ofEsc(rn) + ' 的线下</b><span>现实长剧情 · 独立存档 · 记忆与 Chat 互通</span></div>' +
+      '<div class="of-set-card"><div class="of-set-row of-set-toggle-row"><div class="of-set-tx"><b>开启线下</b><em>每个 Char 独立开关；开启后普通 Chat 也会叠加长剧情写法</em></div><button type="button" class="of-switch' + (cfg.enabled ? ' on' : '') + '" id="ofSetEnabled" aria-label="开启线下" aria-pressed="' + (cfg.enabled ? 'true' : 'false') + '"><i></i></button></div></div>' +
+      '<div class="of-set-sec"><span>专属世界书</span><em>可多选绑定 · 只对这个 Char 的线下生效</em></div>' +
+      '<div class="of-set-card">';
     if (!books.length) {
-      html += '<div class="of-set-empty">还没有世界书条目。去桌面「世界书」添加后，回来这里绑定。</div>';
+      mainHtml += '<div class="of-set-empty">还没有世界书条目。去桌面「世界书」添加后，回来这里绑定。</div>';
     } else {
       books.forEach(function (b, i) {
         var key = ofBookRef(b, i, books);
@@ -15258,42 +15285,46 @@ You are a professional fiction writer and actor. You are currently playing a cha
         var title = String(b.title || '').trim() || '未命名世界书';
         var prev = String(b.content || b.keys || '').replace(/\s+/g, ' ').slice(0, 46);
         var isGlobal = b.scope === 'all';
-        html += '<div class="of-wb-item' + (on ? ' on' : '') + '" data-wb="' + ofEsc(key) + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">' +
+        mainHtml += '<div class="of-wb-item' + (on ? ' on' : '') + '" data-wb="' + ofEsc(key) + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">' +
           '<span class="of-wb-check">' + OF_IC_CHECK + '</span>' +
           '<div class="of-wb-tx"><b>' + ofEsc(title) + '</b><em>' + ofEsc(prev || '（无内容预览）') + '</em></div>' +
           '<span class="of-wb-tag ' + (isGlobal ? 'g' : 'l') + '">' + (isGlobal ? '全局' : '局部') + '</span></div>';
       });
     }
-    html += '</div>';
+    mainHtml += '</div>';
 
-    html += '<div class="of-set-sec"><span>文风</span><em>上传文件或直接手写</em></div>';
-    html += '<div class="of-set-card">' +
-      '<div class="of-set-row"><div class="of-set-tx"><b>上传文风</b><em>支持 docx / txt / json；json 自动抽取 text、content、prompt、文风、描述、内容等字段</em></div><button type="button" class="of-set-btn" id="ofStylePick">选择文件</button></div>' +
-      '<div class="of-set-file" id="ofStyleFileTxt">' + (cfg.styleFileName ? '已读取：' + ofEsc(cfg.styleFileName) : '未上传文件，也可以直接在下面手写叙述视角、句长、用词与描写密度') + '</div>' +
-      '<div class="of-style-grid">' +
-        '<div class="of-set-field"><label for="ofStPov">叙述视角</label><input class="of-set-input" id="ofStPov" type="text" maxlength="40" value="' + ofEsc(cfg.stylePov) + '" placeholder="第一人称 / 贴身第三人称"></div>' +
-        '<div class="of-set-field"><label for="ofStLen">句长节奏</label><input class="of-set-input" id="ofStLen" type="text" maxlength="40" value="' + ofEsc(cfg.styleLen) + '" placeholder="长短句交替，偏短句"></div>' +
-        '<div class="of-set-field"><label for="ofStWord">用词习惯</label><input class="of-set-input" id="ofStWord" type="text" maxlength="40" value="' + ofEsc(cfg.styleWord) + '" placeholder="口语、克制、少形容词"></div>' +
-        '<div class="of-set-field"><label for="ofStDens">描写密度</label><input class="of-set-input" id="ofStDens" type="text" maxlength="40" value="' + ofEsc(cfg.styleDens) + '" placeholder="高，动作神态细致"></div>' +
+    var styleHtml = '<div class="of-set-hero"><b>文风</b><span>上传文风文件，或手写叙述视角、句长、用词与描写密度</span></div>' +
+      '<div class="of-set-sec"><span>文风来源</span><em>上传文件或直接手写</em></div>' +
+      '<div class="of-set-card">' +
+        '<div class="of-set-row"><div class="of-set-tx"><b>上传文风</b><em>支持 docx / txt / json；json 自动抽取 text、content、prompt、文风、描述、内容等字段</em></div><button type="button" class="of-set-btn" id="ofStylePick">选择文件</button></div>' +
+        '<div class="of-set-file" id="ofStyleFileTxt">' + (cfg.styleFileName ? '已读取：' + ofEsc(cfg.styleFileName) : '未上传文件，也可以直接在下面手写叙述视角、句长、用词与描写密度') + '</div>' +
+        '<div class="of-style-grid">' +
+          '<div class="of-set-field"><label for="ofStPov">叙述视角</label><input class="of-set-input" id="ofStPov" type="text" maxlength="40" value="' + ofEsc(cfg.stylePov) + '" placeholder="第一人称 / 贴身第三人称"></div>' +
+          '<div class="of-set-field"><label for="ofStLen">句长节奏</label><input class="of-set-input" id="ofStLen" type="text" maxlength="40" value="' + ofEsc(cfg.styleLen) + '" placeholder="长短句交替，偏短句"></div>' +
+          '<div class="of-set-field"><label for="ofStWord">用词习惯</label><input class="of-set-input" id="ofStWord" type="text" maxlength="40" value="' + ofEsc(cfg.styleWord) + '" placeholder="口语、克制、少形容词"></div>' +
+          '<div class="of-set-field"><label for="ofStDens">描写密度</label><input class="of-set-input" id="ofStDens" type="text" maxlength="40" value="' + ofEsc(cfg.styleDens) + '" placeholder="高，动作神态细致"></div>' +
+        '</div>' +
+        '<div class="of-set-field of-set-sample" style="margin-top:12px"><label for="ofStSample">文风原文 / 补充描述</label><textarea class="of-set-ta" id="ofStSample" maxlength="6000" placeholder="也可以直接粘贴一段你想要的文风说明">' + ofEsc(cfg.styleSample) + '</textarea></div>' +
+        '<div class="of-set-note">上传后会自动读取内容并填入上面的字段；四个字段和文风原文都会写进提示词。</div>' +
       '</div>' +
-      '<div class="of-set-field of-set-sample" style="margin-top:12px"><label for="ofStSample">文风原文 / 补充描述</label><textarea class="of-set-ta" id="ofStSample" maxlength="6000" placeholder="也可以直接粘贴一段你想要的文风说明">' + ofEsc(cfg.styleSample) + '</textarea></div>' +
-      '<div class="of-set-note">上传后会读取内容并尽量填入上面的字段；四个字段和文风原文都会写进提示词。</div>' +
-    '</div>';
+      '<div class="of-set-sec"><span>回复字数</span><em>会写进提示词「约 N 字，上下浮动两成内」</em></div>' +
+      '<div class="of-set-card"><div class="of-set-row of-set-num-row"><div class="of-set-tx"><b>每次回复字数</b><em>80–4000，默认 600；控制每次 TA 续写的篇幅</em></div><div class="of-num-box"><input id="ofReplyWords" type="number" inputmode="numeric" min="80" max="4000" value="' + ofEsc(cfg.replyWords) + '"><span>字</span></div></div></div>';
 
-    html += '<div class="of-set-sec"><span>字数</span><em>会写进提示词「约 N 字，上下浮动两成内」</em></div>';
-    html += '<div class="of-set-card">' +
-      '<div class="of-set-row of-set-num-row"><div class="of-set-tx"><b>回复字数</b><em>80–4000，默认 600；控制每次 TA 续写的篇幅</em></div><div class="of-num-box"><input id="ofReplyWords" type="number" inputmode="numeric" min="80" max="4000" value="' + ofEsc(cfg.replyWords) + '"><span>字</span></div></div>' +
-      '<div class="of-set-line"></div>' +
-      '<div class="of-set-row of-set-num-row"><div class="of-set-tx"><b>总结字数</b><em>50–4000，默认 150；控制结束线下时归档记忆的篇幅</em></div><div class="of-num-box"><input id="ofSummaryWords" type="number" inputmode="numeric" min="50" max="4000" value="' + ofEsc(cfg.summaryWords) + '"><span>字</span></div></div>' +
-    '</div>';
+    var memHtml = '<div class="of-set-hero"><b>记忆</b><span>结束线下时归档的记忆篇幅与总结写法</span></div>' +
+      '<div class="of-set-sec"><span>总结字数</span><em>控制结束线下时归档记忆的篇幅</em></div>' +
+      '<div class="of-set-card"><div class="of-set-row of-set-num-row"><div class="of-set-tx"><b>总结字数</b><em>50–4000，默认 150；控制结束线下时归档记忆的篇幅</em></div><div class="of-num-box"><input id="ofSummaryWords" type="number" inputmode="numeric" min="50" max="4000" value="' + ofEsc(cfg.summaryWords) + '"><span>字</span></div></div></div>' +
+      '<div class="of-set-sec"><span>记忆总结提示词</span><em>自定义归档写法</em></div>' +
+      '<div class="of-set-card"><div class="of-set-cardhead"><b>归档写法</b><em>留空则使用内置提示词（不弄错性别年龄身份、禁止比喻拟人、不脑补动作，只记事实）</em></div>' +
+        '<div class="of-set-field" style="padding:0 14px 14px"><textarea class="of-set-ta" id="ofSummaryPrompt" maxlength="4000" placeholder="留空使用内置归档提示词；也可以写你自己的总结写法">' + ofEsc(cfg.summaryPrompt) + '</textarea></div></div>';
 
-    html += '<div class="of-set-sec"><span>记忆</span><em>自定义归档写法</em></div>';
-    html += '<div class="of-set-card"><div class="of-set-cardhead"><b>记忆总结提示词</b><em>留空则使用内置提示词（不弄错性别年龄身份、禁止比喻拟人、不脑补动作，只记事实）</em></div>' +
-      '<div class="of-set-field" style="padding:0 14px 14px"><textarea class="of-set-ta" id="ofSummaryPrompt" maxlength="4000" placeholder="留空使用内置归档提示词；也可以写你自己的总结写法">' + ofEsc(cfg.summaryPrompt) + '</textarea></div></div>';
+    var html = '<div class="of-set-part' + (part === 'main' ? ' on' : '') + '" data-part="main">' + mainHtml + '</div>' +
+      '<div class="of-set-part' + (part === 'style' ? ' on' : '') + '" data-part="style">' + styleHtml + '</div>' +
+      '<div class="of-set-part' + (part === 'memory' ? ' on' : '') + '" data-part="memory">' + memHtml + '</div>';
 
     ofSetupBody.innerHTML = html;
     ofSetupBody.scrollTop = keepScroll ? oldTop : 0;
     ofSetupBind();
+    try { ofMarkSetupTab(); } catch (e) {}
   }
   function ofSetupBind() {
     if (!ofSetupBody) return;
@@ -15346,9 +15377,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var swEl = document.getElementById('ofSummaryWords'); if (swEl) swEl.value = cfg.summaryWords;
     return true;
   }
-  function ofOpenSetup(from) {
+  function ofOpenSetup(from, part) {
     ofOfflineMigrate();
     ofSetFrom = 'profile';
+    if (part === 'main' || part === 'style' || part === 'memory') ofSetupPart = part;
     if (!offlinePage.classList.contains('open')) openOffline();
     if (ofCloseSheet) ofCloseSheet();
     if (ofSub) ofSub.classList.remove('open');
@@ -15548,10 +15580,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
   if (ofTabsEl) ofTabsEl.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('.of-tab') : null; if (!t) return;
     var which = t.getAttribute('data-tab');
-    if (which === 'follow') {
-      if (ofView === 'setup') { ofSetupBack(); return; }
-      if (ofView === 'stage' && ofStageBusy) { try { toast('等 TA 写完再修改设定'); } catch (e0) {} return; }
-      ofOpenSetup('profile');
+    if (which === 'follow' || which === 'save' || which === 'like') {
+      var part = which === 'follow' ? 'main' : (which === 'save' ? 'style' : 'memory');
+      if (ofView === 'setup' && ofSetupPart === part) { ofSetupBack(); return; }
+      if (ofView === 'setup') ofSetupCollect({});
+      ofOpenSetup('profile', part);
       return;
     }
     if (ofView !== 'profile') { ofSetView('profile'); if (ofScroll) ofScroll.scrollTop = 0; }
