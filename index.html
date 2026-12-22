@@ -7469,6 +7469,160 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     .of-hl-plus,.of-hl-av{height:58px}
   }
 </style>
+<script id="phone-durable-storage-boot">
+/* 持久化存储层：localStorage 作为同步缓存，IndexedDB 作为不受 5MB 配额限制的主存储。
+   任何键在 localStorage 写满时自动转入内存 + IndexedDB，读取无感；刷新后自动恢复。 */
+(function(){
+  if (window.__phoneDurable) return;
+  var LS = null;
+  try { LS = window.localStorage; } catch (e) {}
+  if (!LS || !window.Storage) return;
+  var SP = Storage.prototype;
+  var rawGet = SP.getItem, rawSet = SP.setItem, rawRemove = SP.removeItem;
+  var DB_NAME = 'phoneDurable', STORE = 'kv';
+  var over = Object.create(null);
+  var touched = Object.create(null);
+  var idbSeen = Object.create(null);
+  var hydrated = false, db = null;
+  var hasOwn = Object.prototype.hasOwnProperty;
+  function isEmptyJSON(v) {
+    if (v == null || v === '') return true;
+    try { var o = JSON.parse(v); return o && typeof o === 'object' && Object.keys(o).length === 0; } catch (e) { return false; }
+  }
+  function openDB() {
+    return new Promise(function (resolve) {
+      if (!window.indexedDB) { resolve(null); return; }
+      var rq;
+      try { rq = indexedDB.open(DB_NAME, 1); } catch (e) { resolve(null); return; }
+      rq.onupgradeneeded = function (ev) {
+        try { var d = ev.target.result; if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE); } catch (e) {}
+      };
+      rq.onsuccess = function () { resolve(rq.result); };
+      rq.onerror = function () { resolve(null); };
+      rq.onblocked = function () { resolve(null); };
+    });
+  }
+  function idbPut(key, val) {
+    if (!db) return;
+    try {
+      var tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put({ v: String(val), t: Date.now() }, String(key));
+    } catch (e) {}
+  }
+  function idbDel(key) {
+    if (!db) return;
+    try { db.transaction(STORE, 'readwrite').objectStore(STORE).delete(String(key)); } catch (e) {}
+  }
+  function setNativeOrOver(key, val) {
+    try { rawSet.call(LS, key, val); if (hasOwn.call(over, key)) delete over[key]; return true; }
+    catch (e) { over[key] = val; return false; }
+  }
+  /* 拦截读写：写满时不再静默失败 */
+  try {
+    SP.getItem = function (k) {
+      k = String(k);
+      if (hasOwn.call(over, k)) return over[k];
+      try { return rawGet.call(this, k); } catch (e) { return null; }
+    };
+    SP.setItem = function (k, v) {
+      k = String(k); v = String(v);
+      if (!hydrated) touched[k] = 1;
+      try { rawSet.call(this, k, v); if (hasOwn.call(over, k)) delete over[k]; }
+      catch (e) { over[k] = v; }
+      idbPut(k, v);
+    };
+    SP.removeItem = function (k) {
+      k = String(k);
+      if (hasOwn.call(over, k)) delete over[k];
+      try { rawRemove.call(this, k); } catch (e) {}
+      idbDel(k);
+    };
+  } catch (e) {}
+  function refreshUI() {
+    try { if (window.__chatListRefresh) window.__chatListRefresh(); } catch (e) {}
+    try { if (window.__chatRerender) window.__chatRerender(); } catch (e) {}
+    try { if (window.__addrReload) window.__addrReload(); } catch (e) {}
+    try { if (window.__bookRefresh) window.__bookRefresh(); } catch (e) {}
+    try { window.dispatchEvent(new Event('phone-store-ready')); } catch (e) {}
+  }
+  function hydrate() {
+    return openDB().then(function (d) {
+      db = d;
+      if (!db) return;
+      return new Promise(function (resolve) {
+        var tx, req;
+        try { tx = db.transaction(STORE, 'readonly'); req = tx.objectStore(STORE).openCursor(); }
+        catch (e) { resolve(); return; }
+        req.onsuccess = function (ev) {
+          var cur = ev.target.result;
+          if (!cur) {
+            /* 第一次启用：把浏览器 localStorage 里已有的数据全量镜像到 IndexedDB */
+            try {
+              for (var i = 0; i < LS.length; i++) {
+                var nk = LS.key(i); if (!nk || idbSeen[nk] || touched[nk]) continue;
+                var nv = rawGet.call(LS, nk); if (nv != null) idbPut(nk, nv);
+              }
+            } catch (e) {}
+            /* 启动早期被写入的键：若只是空默认值而库里有非空数据，绝不用空值覆盖旧数据 */
+            try {
+              Object.keys(touched).forEach(function (k) {
+                var curVal = hasOwn.call(over, k) ? over[k] : rawGet.call(LS, k);
+                if (curVal == null) return;
+                var oldVal = idbSeen[k];
+                if (oldVal && isEmptyJSON(curVal) && !isEmptyJSON(oldVal)) {
+                  setNativeOrOver(k, oldVal);
+                  return;
+                }
+                idbPut(k, curVal);
+                if (curVal !== oldVal) setNativeOrOver(k, curVal);
+              });
+            } catch (e) {}
+            resolve(); return;
+          }
+          var k = String(cur.key), rec = cur.value, v = '';
+          if (rec && typeof rec === 'object' && typeof rec.v === 'string') v = rec.v;
+          else if (typeof rec === 'string') v = rec;
+          idbSeen[k] = v;
+          if (!touched[k] && v) {
+            var nativeVal = null; try { nativeVal = rawGet.call(LS, k); } catch (e) {}
+            var effective = hasOwn.call(over, k) ? over[k] : nativeVal;
+            if (effective !== v) {
+              if (k === 'chat.msgs' && isEmptyJSON(v) && !isEmptyJSON(effective) && effective) {
+                idbPut(k, effective);
+              } else {
+                setNativeOrOver(k, v);
+              }
+            }
+          }
+          cur.continue();
+        };
+        req.onerror = function () { resolve(); };
+      });
+    }).catch(function () {});
+  }
+  window.__phoneDurable = {
+    get ready() { return hydrated; },
+    version: 1,
+    flush: function () {
+      return new Promise(function (resolve) {
+        if (!db) { resolve(); return; }
+        try {
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+          tx.objectStore(STORE).get('__noop__');
+        } catch (e) { resolve(); }
+      });
+    }
+  };
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+  hydrate().then(function () {
+    hydrated = true;
+    function go() { refreshUI(); setTimeout(refreshUI, 260); setTimeout(refreshUI, 1000); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  });
+})();
+</script>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -11961,10 +12115,31 @@ You are a professional fiction writer and actor. You are currently playing a cha
         }
       }
       var bkBlock = '';
+      var wbReview = '';
       try {
-        bkBlock = window.__bookBlock
-          ? window.__bookBlock(m.map(function (x) { return x.text || ''; }).join('\n'), (c && c.name) || '')
-          : '';
+        var bkLines = m.map(function (x) {
+          if (!x) return '';
+          if (x.kind === 'recall') {
+            var roB = x.recalled || x.orig || null;
+            return (x.text || '') + ' ' + (roB ? recalledPlain(roB) : '');
+          }
+          if (x.kind === 'sticker') return (x.stk && (x.stk.t || x.stk.desc)) || '表情包';
+          if (x.kind === 'image') return (x.img && x.img.desc) || '图片';
+          if (x.kind === 'voice') return x.transcript || x.text || '语音';
+          if (x.kind === 'transfer') return (x.title || '转账') + ' ' + (x.note || x.text || '');
+          return x.text || '';
+        }).join('\n');
+        var bkCtx = [(c && c.name) || '', (c && c.info) ? String(c.info).slice(0, 600) : '', uBlock || '', bkLines].join('\n');
+        var wbEntries = [];
+        if (window.__bookSelect) {
+          wbEntries = window.__bookSelect(bkCtx, (c && c.name) || '', false) || [];
+          if (window.__bookFormat) {
+            bkBlock = window.__bookFormat(wbEntries, false);
+            wbReview = window.__bookFormat(wbEntries, true);
+          }
+        } else if (window.__bookBlock) {
+          bkBlock = window.__bookBlock(bkCtx, (c && c.name) || '');
+        }
       } catch (eb) {}
       var pBlock = '';
       try { pBlock = window.__interactContext ? window.__interactContext(name) : ''; } catch (ep) {}
@@ -12120,7 +12295,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
             '【此刻锚点 · 最高优先级】' + anchorTxt;
         }
       } catch (etm) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') });
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
@@ -22109,29 +22284,48 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
 
   /* 注入给模型：命中关键词的条目 + 记录触发次数 */
-  window.__bookBlock = function(ctxText, chName){
+  window.__bookSelect = function(ctxText, chName, noCount){
     var arr = bkList().filter(function(e){ return e && e.on !== false && e.content; });
-    if (!arr.length) return '';
-    var ctx = String(ctxText || '');
+    if (!arr.length) return [];
+    var ctx = String(ctxText || '').toLowerCase();
+    var nm = String(chName || '');
     var out = [], changed = false, all = bkList();
     arr.forEach(function(e){
-      if (e.scope && e.scope !== 'all' && e.scope !== chName) return;
+      if (e.scope && e.scope !== 'all' && e.scope !== nm) return;
       var ks = keysOf(e);
       var hit = !ks.length;
       if (!hit) {
-        for (var i = 0; i < ks.length; i++) if (ctx.indexOf(ks[i]) >= 0) { hit = true; break; }
+        for (var i = 0; i < ks.length; i++) {
+          var kw = String(ks[i] || '').toLowerCase();
+          if (kw && ctx.indexOf(kw) >= 0) { hit = true; break; }
+        }
       }
       if (!hit) return;
       out.push(e);
-      for (var j = 0; j < all.length; j++) {
-        if (all[j].at === e.at && all[j].title === e.title) { all[j].hits = (all[j].hits || 0) + 1; changed = true; }
+      if (!noCount) {
+        for (var j = 0; j < all.length; j++) {
+          if (all[j].at === e.at && all[j].title === e.title) { all[j].hits = (all[j].hits || 0) + 1; changed = true; }
+        }
       }
     });
     if (changed) bkSave(all);
-    if (!out.length) return '';
-    return '【世界书】以下是这个世界必须遵守的设定，回复时自然遵守，不要复述、不要说"根据设定"：\n' +
-      out.map(function(e){ return '· ' + (e.title ? e.title + '：' : '') + e.content; }).join('\n');
+    return out;
   };
+  window.__bookFormat = function(entries, review){
+    var out = entries || [];
+    if (!out.length) return '';
+    var list = out.map(function(e){ return '· ' + (e.title ? e.title + '：' : '') + e.content; }).join('\n');
+    if (review) {
+      return '【世界书复核 · 最高设定优先级】\n以下世界书设定在本轮回复中必须被强烈体现，优先级高于通用语气、说话习惯与模板化表达：\n' + list +
+        '\n回复前逐条对照复核：称呼、关系、身份、经历、称谓、世界观与表达习惯是否与以上设定一致；如有冲突，以世界书设定为准，不得淡化、忽略、违背或只字不提。';
+    }
+    return '【世界书 · 强烈影响本轮回复的设定】以下是这个世界必须遵守的设定，优先级高于通用语气与说话习惯；回复必须强烈体现这些设定，自然融入，不要复述、不要说“根据设定”：\n' + list;
+  };
+  window.__bookBlock = function(ctxText, chName){
+    var out = window.__bookSelect(ctxText, chName, false);
+    return window.__bookFormat(out, false);
+  };
+  window.__bookRefresh = function(){ try { renderBook(); } catch (e) {} };
 
   if ($('appBook')) $('appBook').addEventListener('click', function(){ renderBook(); $('bookApp').classList.add('open'); });
   if ($('bkBack')) $('bkBack').addEventListener('click', function(){ $('bookApp').classList.remove('open'); });
