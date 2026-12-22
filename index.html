@@ -7549,7 +7549,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     <!-- ================= 第 2 页 ================= -->
     <section class="page">
 
-      <div class="widget w-msg">
+      <div class="widget w-msg" data-wid="msg">
         <div class="wm-card">
           <div class="wm-thumb"></div>
           <div class="wm-meta">
@@ -7573,7 +7573,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           <div class="app" data-hk="life-journal" data-life="journal"><div class="tile"></div><span class="label">记录</span></div>
           <div class="app" data-hk="life-life" data-life="life"><div class="tile"></div><span class="label">生活</span></div>
         </div>
-        <div class="widget w-music">
+        <div class="widget w-music" data-wid="music">
           <div class="wm-cover"></div>
           <div class="wm-bar"><i></i></div>
           <div class="wm-ctl">
@@ -9697,25 +9697,30 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       else { img.removeAttribute('src'); el.classList.remove('has-img'); }
     }
 
-    var cells = [].slice.call(document.querySelectorAll('[data-slot], [data-wid="doodle"]'));
+    var cells = [].slice.call(document.querySelectorAll('[data-slot], [data-wid]'));
     cells.forEach(function (el) {
+      var wid = el.getAttribute('data-wid') || '';
+      var targetEl = el;
+      if (wid === 'msg') targetEl = el.querySelector('.wm-thumb');
+      if (wid === 'music') targetEl = el.querySelector('.wm-cover');
+      if (!targetEl) return;
       var key = el.hasAttribute('data-slot')
         ? 'desk.slot.' + el.getAttribute('data-slot')
-        : 'desk.wid.' + el.getAttribute('data-wid');
+        : 'desk.wid.' + wid;
       var img = document.createElement('img');
-      img.className = el.hasAttribute('data-slot') ? 'slotimg' : 'wpick';
+      img.className = targetEl.hasAttribute('data-slot') ? 'slotimg' : 'wpick';
       img.alt = '';
-      if (el.hasAttribute('data-slot')) el.appendChild(img);
-      else el.insertBefore(img, el.firstChild);
+      if (targetEl.hasAttribute('data-slot')) targetEl.appendChild(img);
+      else targetEl.insertBefore(img, targetEl.firstChild);
 
       try {
         var saved = localStorage.getItem(key);
-        if (saved) apply(el, saved);
+        if (saved) apply(targetEl, saved);
       } catch (e) {}
 
       el.addEventListener('click', function (ev) {
         ev.stopPropagation();
-        target = { el: el, key: key };
+        target = { el: targetEl, key: key };
         input.click();
       });
     });
@@ -20316,28 +20321,30 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var t = thGet();
     applyUserCss(t.css);
     APPS.forEach(function(a){
-      var host = document.querySelector('[data-hk="' + a.k + '"]');
-      if (!host) return;
-      var ic = host.querySelector('.tile') || host.querySelector('.dockicon');
-      var lb = host.querySelector('.label') || host.querySelector('.dock-label');
-      if (lb) lb.textContent = t.names[a.k] || a.n;
-      if (!ic) return;
-      ic.style.borderRadius = t.radius + '%';
-      if (ic.classList.contains('dockicon')) {
-        ic.style.width = 'calc(var(--icon) * ' + (t.size / 100) + ')';
-        ic.style.height = 'calc(var(--icon) * ' + (t.size / 100) + ')';
-      } else {
-        ic.style.width = (t.size) + '%';
-      }
-      if (t.icons[a.k]) {
-        ic.style.backgroundImage = 'url("' + t.icons[a.k] + '")';
-        ic.style.backgroundSize = 'cover';
-        ic.style.backgroundPosition = 'center';
-        ic.classList.add('hasimg');
-      } else {
-        ic.style.backgroundImage = '';
-        ic.classList.remove('hasimg');
-      }
+      var hosts = document.querySelectorAll('[data-hk="' + a.k + '"]');
+      if (!hosts.length) return;
+      Array.prototype.forEach.call(hosts, function(host){
+        var ic = host.querySelector('.tile') || host.querySelector('.dockicon');
+        var lb = host.querySelector('.label') || host.querySelector('.dock-label');
+        if (lb) lb.textContent = t.names[a.k] || a.n;
+        if (!ic) return;
+        ic.style.borderRadius = t.radius + '%';
+        if (ic.classList.contains('dockicon')) {
+          ic.style.width = 'calc(var(--icon) * ' + (t.size / 100) + ')';
+          ic.style.height = 'calc(var(--icon) * ' + (t.size / 100) + ')';
+        } else {
+          ic.style.width = (t.size) + '%';
+        }
+        if (t.icons[a.k]) {
+          ic.style.backgroundImage = 'url("' + t.icons[a.k] + '")';
+          ic.style.backgroundSize = 'cover';
+          ic.style.backgroundPosition = 'center';
+          ic.classList.add('hasimg');
+        } else {
+          ic.style.backgroundImage = '';
+          ic.classList.remove('hasimg');
+        }
+      });
     });
     document.body.classList.toggle('hide-labels', !t.labels);
     var ph = $('phone');
@@ -26715,6 +26722,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
   #chat-room-screen .transfer-card .tf-btn.ok{background:#17181b !important;border:1px solid #17181b !important;color:#fff !important}
   #chat-room-screen .transfer-card .tf-btn.back{background:#f4f4f6 !important;border:1px solid #ececef !important;color:#666 !important}
   #chat-room-screen .transfer-card.tf-returned{opacity:.62 !important}
+  /* 第二页组件换图 */
+  .wm-thumb,.wm-cover{position:relative !important;overflow:hidden !important}
+  .wm-thumb.has-img .wpick,.wm-cover.has-img .wpick{display:block !important}
+  .w-msg .wm-thumb .wpick{border-radius:inherit !important}
 
   /* 权限设置弹层：整体统一为圆角白卡 + 图标行 + 黑色主按钮 */
   #csetInfo .cset-pbox{border-radius:24px;padding:20px 18px 16px}
