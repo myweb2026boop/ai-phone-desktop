@@ -7343,7 +7343,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofSetupView .tb-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.06));pointer-events:none}
   #ofSetupView .tb-title{margin:16px 18px 0;padding-bottom:10px;border-bottom:2px solid #242424;font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:25px;line-height:1.25;font-weight:900;letter-spacing:-.3px;color:#171717}
   #ofSetupView .tb-prose-wrap{padding:4px 10px 0}
-  #ofSetupView .tb-prose{display:block;width:100%;box-sizing:border-box;height:186px;border:0;outline:none;resize:none;background:transparent;padding:10px 16px 0;font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:16.5px;line-height:1.95;font-weight:500;color:#2b2b2b}
+  #ofSetupView .tb-prose{display:block;width:100%;box-sizing:border-box;height:140px;border:0;outline:none;resize:none;background:transparent;padding:10px 16px 0;font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:16.5px;line-height:1.95;font-weight:500;color:#2b2b2b}
   #ofSetupView .tb-prose::placeholder{color:#a6a6a6}
   #ofSetupView .tb-prose:focus{background:#fcfcfc}
   #ofSetupView .tb-foot{display:flex;align-items:center;gap:10px;margin:8px 18px 0}
@@ -7352,6 +7352,28 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofSetupView .tb-words .of-num-box input{width:52px;font-size:16px;font-weight:800;color:#202327}
   #ofSetupView .tb-words .of-num-box span{font-size:11.5px;color:#8b8f94}
   #ofSetupView .tb-foot>em{flex:1;min-width:0;font-style:normal;text-align:right;font-size:11px;line-height:1.45;color:#8e9297}
+
+  /* ================= 线下 v2.15：图片上传、可编辑资料与手动总结 ================= */
+  #ofSetupView [data-ofimg]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #ofSetupView [data-ofimg]:active{opacity:.9}
+  #ofSetupView .tk-cover.has-img:before{content:"";position:absolute;left:0;top:0;width:72%;height:82px;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.34),transparent);pointer-events:none}
+  #ofSetupView .tk-cover.has-img:after{background:linear-gradient(180deg,rgba(255,255,255,.04) 0%,rgba(0,0,0,.04) 42%,rgba(255,255,255,.48) 82%,#fff 100%)}
+  #ofSetupView .tk-cover.has-img .tk-name b,#ofSetupView .tk-cover.has-img .tk-name svg{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.38)}
+  #ofSetupView .tk-cover.has-img .tk-handle{color:rgba(255,255,255,.88);text-shadow:0 1px 6px rgba(0,0,0,.36)}
+  #ofSetupView .tk-av.has-img svg,#ofSetupView .sb-av.has-img svg,#ofSetupView .tb-art.has-img svg{display:none}
+  #ofSetupView .sb-cover.has-img i{display:none}
+  #ofSetupView .tk-stat-in{display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0;border:0;outline:none;border-radius:6px;background:transparent;font-family:inherit;font-size:20px;line-height:1.2;font-weight:900;letter-spacing:-.3px;color:#14171a;-webkit-appearance:none;appearance:none}
+  #ofSetupView .tk-stat-in::placeholder{color:#b8bcc2}
+  #ofSetupView .tk-stat-in:focus{background:#f3f4f6;box-shadow:0 0 0 2px rgba(254,44,85,.16)}
+  #ofSetupView .tk-bio-ta{display:block;width:100%;box-sizing:border-box;margin:0;padding:0;border:0;outline:none;resize:none;background:transparent;overflow:hidden;font-family:inherit;font-size:15.5px;line-height:1.68;font-weight:500;color:#161823;word-break:break-word;min-height:26px}
+  #ofSetupView .tk-bio-ta::placeholder{color:#a9adb4}
+  #ofSetupView .tk-bio-ta:focus{background:#fafafa;border-radius:8px;box-shadow:0 0 0 1px #eff1f3;padding:4px 6px;margin:-4px -6px}
+  #ofSetupView .tb-action{display:flex;align-items:center;gap:10px;margin:10px 18px 0}
+  #ofSetupView .tb-sum-btn{flex:0 0 auto;height:38px;padding:0 18px;border:0;border-radius:999px;background:#171717;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #ofSetupView .tb-sum-btn:active{background:#333}
+  #ofSetupView .tb-sum-btn:disabled{opacity:.45}
+  #ofSetupView .tb-sum-status{flex:1;min-width:0;font-size:11.5px;line-height:1.45;color:#8e9297}
+  #ofSetupView .tb-sum-status.err{color:#c0392b}
 
   @media (max-width:350px){
     .of-handle{font-size:21px}
@@ -8058,6 +8080,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   <input type="file" id="ofFile" accept="image/*" style="display:none">
   <input type="file" id="ofWallFile" accept="image/*" style="display:none">
   <input type="file" id="ofStyleFile" accept=".docx,.txt,.json,.md,text/plain,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none">
+  <input type="file" id="ofImgFile" accept="image/*" style="display:none">
 
   <!-- ================= 查找聊天记录 ================= -->
   <div class="clue" id="cluePage">
@@ -8765,6 +8788,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.15</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">三个设定页的灰色图片占位都可点击，从手机相册选择图片上传并替换显示（每个 Char 独立保存）</div>
+            <div class="log-li">线下设定页的 Following / Followers / Posts 与简介可直接编辑并保存到主页资料</div>
+            <div class="log-li">清空文风时同步清空已读取文件名并保存空文风，重新进入不会恢复旧文风</div>
+            <div class="log-li">结束线下不再自动总结；在记忆设定页手动点击「总结线下」后才调用 API，提示词按输入框内容发送，结果存入记忆存档，线下内容保留</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.14</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">三个设定页内所有图片区域统一改为默认灰色占位：头像为灰底白色人形剪影，封面与帖子图片为灰色占位，记忆归档缩略图为灰底书本图标，不再读取角色头像或任何真实图片</div>
@@ -14441,7 +14471,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
       ofCloseSheet();
       if (ofStageBusy) return;
       var rnE = curName || '角色';
-      ofConfirmAsk('结束线下', '结束后会把这段经历总结成记忆，存进' + rnE + '的记忆里。', '结束并归档', function () { ofArchiveAndEnd(); });
+      ofConfirmAsk('结束线下', '结束后不会自动总结，线下内容会保留；需要总结时请到爱心图标的「记忆设定」里手动点击「总结线下」。', '结束线下', function () {
+        closeOffline();
+        try { toast('已结束线下，内容已保留'); } catch (e) {}
+      });
     }
     else if (act === 'back') { ofCloseSheet(); closeOffline(); }
   });
@@ -15213,60 +15246,83 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (out.length > cap) out = out.slice(0, cap) + '…';
     return out;
   }
-  function ofArchiveAndEnd() {
-    var rn = curName || '角色';
-    var cfg = ofCfgLoad();
-    var st = ofStageLoad();
-    var msgs = (st.msgs || []).filter(function (m) { return m && (m.t === 'u' || m.t === 'c') && m.text; });
-    if (!msgs.length) { try { toast('还没有线下内容可以归档'); } catch (e) {} return; }
-    var sw = parseInt(cfg.summaryWords, 10); if (!isFinite(sw)) sw = 150; sw = Math.max(50, Math.min(4000, sw));
+  function ofSummarizeOffline(rn, cfg, msgs, sw, statusFn) {
     var story = msgs.map(function (m) { return (m.t === 'u' ? '你：' : rn + '：') + String(m.text).replace(/\r/g, '').trim(); }).join('\n\n');
-    ofArchShow('');
-    var p;
-    if (!window.CharAPI || !window.CharAPI.ready()) {
-      p = Promise.resolve('');
-    } else if (story.length > 9000) {
+    if (!window.CharAPI || !window.CharAPI.ready()) return Promise.reject(new Error('noapi'));
+    if (story.length > 9000) {
       var chunks = ofSplitChunks(story, 4500), parts = [], chain = Promise.resolve();
       chunks.forEach(function (ch, ci) {
         chain = chain.then(function () {
-          ofArchShow('正在分段压缩 ' + (ci + 1) + ' / ' + chunks.length + '…');
+          if (statusFn) statusFn('正在分段压缩 ' + (ci + 1) + ' / ' + chunks.length + '…');
           var cw = Math.max(100, Math.round(sw * (ch.length / story.length) * 0.8 + 60));
-          var cmsgs = [
+          return ofCallAPI([
             { role: 'system', content: '你是记忆压缩助手。把下面的线下故事片段压缩成事实记录：保留人物、时间、地点、物理动作、关键对白和直白情绪；不使用比喻拟人等修辞、不脑补、不评论。只输出压缩后的正文，不要标题、序号或 markdown。约 ' + cw + ' 字。' },
             { role: 'user', content: ch }
-          ];
-          return ofCallAPI(cmsgs).then(function (t) { parts.push(t); });
+          ]).then(function (t) { parts.push(t); });
         });
       });
-      p = chain.then(function () {
-        ofArchShow('正在合并记忆…');
+      return chain.then(function () {
+        if (statusFn) statusFn('正在调用 API 合并总结…');
         return ofCallAPI([
           { role: 'system', content: ofArchiveSystem(cfg, sw) },
           { role: 'user', content: '请把下面按时间顺序排列的线下经历压缩记录，合并成一段完整的记忆归档：\n\n' + parts.join('\n') }
         ]);
       });
-    } else {
-      p = ofCallAPI([
-        { role: 'system', content: ofArchiveSystem(cfg, sw) },
-        { role: 'user', content: '需要归档的线下故事：\n\n' + story }
-      ]);
     }
-    Promise.resolve(p).then(function (t) {
-      return { ok: true, text: String(t || '').trim() };
-    }).catch(function () {
-      return { ok: false, text: '' };
-    }).then(function (res) {
-      var clean = res.ok && res.text ? ofCleanSummary(res.text) : '';
-      if (!clean) clean = ofLocalSummary(msgs, sw, rn);
-      var date = ofMemDate(Date.now());
-      var entryText = '【线下记忆 · ' + date + '】\n' + clean;
-      ofArchiveAdd(rn, { id: 'am' + Date.now(), text: entryText, ts: Date.now(), source: 'offline' });
-      var st2 = ofStageLoad(); st2.msgs = []; ofStageSave(st2);
+    if (statusFn) statusFn('正在调用 API 总结…');
+    return ofCallAPI([
+      { role: 'system', content: ofArchiveSystem(cfg, sw) },
+      { role: 'user', content: '需要归档的线下故事：\n\n' + story }
+    ]);
+  }
+  function ofManualSummarizeOffline() {
+    var rn = curName || '角色';
+    var btn = document.getElementById('ofManualSumBtn');
+    var status = document.getElementById('ofManualSumStatus');
+    function setStatus(t, err) {
+      if (status) { status.textContent = t || ''; status.classList.toggle('err', !!err); }
+    }
+    if (!ofSetupCollect({ strict: true })) return;
+    var cfg = ofCfgLoad();
+    if (!String(cfg.summaryPrompt || '').trim()) {
+      setStatus('请先输入总结提示词', true);
+      try { toast('请先输入总结提示词'); } catch (e) {}
+      var pta = document.getElementById('ofSummaryPrompt'); if (pta) { try { pta.focus(); } catch (e1) {} }
+      return;
+    }
+    var msgs = (ofStageLoad().msgs || []).filter(function (m) { return m && (m.t === 'u' || m.t === 'c') && m.text; });
+    if (!msgs.length) {
+      setStatus('还没有线下内容可以总结', true);
+      try { toast('还没有线下内容可以总结'); } catch (e2) {}
+      return;
+    }
+    if (!window.CharAPI || !window.CharAPI.ready()) {
+      setStatus('当前没有可用的 API，无法总结', true);
+      try { toast('当前没有可用的 API'); } catch (e3) {}
+      return;
+    }
+    var sw = parseInt(cfg.summaryWords, 10); if (!isFinite(sw)) sw = 150; sw = Math.max(50, Math.min(4000, sw));
+    if (btn) btn.disabled = true;
+    setStatus('正在调用 API 总结…', false);
+    ofArchShow('正在总结线下内容…');
+    ofSummarizeOffline(rn, cfg, msgs, sw, function (sub) {
+      setStatus(sub || '正在调用 API 总结…', false);
+      ofArchShow(sub || '正在总结线下内容…');
+    }).then(function (t) {
+      var clean = ofCleanSummary(t);
+      if (!clean) throw new Error('empty');
+      ofArchiveAdd(rn, { id: 'am' + Date.now(), text: '【线下记忆 · ' + ofMemDate(Date.now()) + '】\n' + clean, ts: Date.now(), source: 'offline' });
       ofArchHide();
-      if (!offlinePage.classList.contains('open')) offlinePage.classList.add('open');
-      ofSetView('profile');
-      try { toast('线下记忆已存入 ' + rn + ' 的记忆'); } catch (e2) {}
-      try { if (window.__chatRerender) window.__chatRerender(); } catch (e3) {}
+      if (btn) btn.disabled = false;
+      setStatus('已总结并存入记忆存档', false);
+      try { toast('总结已存入 ' + rn + ' 的记忆'); } catch (e4) {}
+      try { if (window.__chatRerender) window.__chatRerender(); } catch (e5) {}
+    }).catch(function (err) {
+      ofArchHide();
+      if (btn) btn.disabled = false;
+      var msg = (err && err.message === 'noapi') ? '当前没有可用的 API' : 'API 调用失败，请稍后重试';
+      setStatus(msg, true);
+      try { toast(msg); } catch (e6) {}
     });
   }
 
@@ -15403,6 +15459,31 @@ You are a professional fiction writer and actor. You are currently playing a cha
     fr3.readAsText(file, 'utf-8');
   }
 
+  /* ---- 线下设定：图片上传（每个 Char 独立保存） ---- */
+  var OFFLINE_IMG_LS = 'chat.offlineImgs';
+  var ofImgPendingKey = '';
+  function ofImgsLoad() {
+    var all = ofReadAll(OFFLINE_IMG_LS), raw = all[curName || ''];
+    return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  }
+  function ofImgsSaveField(key, url) {
+    try {
+      var all = JSON.parse(localStorage.getItem(OFFLINE_IMG_LS) || '{}') || {};
+      var rn = curName || '';
+      var o = (all[rn] && typeof all[rn] === 'object' && !Array.isArray(all[rn])) ? all[rn] : {};
+      o[key] = url;
+      all[rn] = o;
+      localStorage.setItem(OFFLINE_IMG_LS, JSON.stringify(all));
+      return true;
+    } catch (e) { return false; }
+  }
+  function ofImgPick(key) {
+    try { ofSetupCollect({}); } catch (e) {}
+    ofImgPendingKey = key || '';
+    var inp = document.getElementById('ofImgFile');
+    if (inp) { inp.value = ''; inp.click(); }
+  }
+
   /* ---- 线下设定（内嵌在同一界面，按底部 tab 分为三页） ---- */
   var ofSetupBody = document.getElementById('ofSetupBody');
   var ofSetupPart = 'main';
@@ -15424,23 +15505,28 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (ttl) ttl.textContent = part === 'style' ? '文风设定' : (part === 'memory' ? '记忆设定' : '线下设定');
     if (sub) sub.textContent = rn + ' · ' + (part === 'style' ? '专属文风' : (part === 'memory' ? '专属记忆' : '专属设定'));
     var books = ofAllBooks();
+    var imgs = ofImgsLoad();
+    var bgAttr = function (key, extra) {
+      var u = imgs[key]; if (!u) return '';
+      return ' style="background-image:url(\'' + String(u).replace(/'/g, '%27') + '\');background-size:cover;background-position:center' + (extra || '') + '"';
+    };
 
     var defAv = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23.5" r="11.5" fill="#fff"/><path d="M10.5 57c2.9-12.8 10.8-19.2 21.5-19.2S50.6 44.2 53.5 57z" fill="#fff"/></svg>';
 
     /* ---- 人形加号图标：TikTok 风格个人主页 ---- */
-    var mainHtml = '<div class="tk-cover">' +
+    var mainHtml = '<div class="tk-cover' + (imgs.mainCover ? ' has-img' : '') + '" data-ofimg="mainCover"' + bgAttr('mainCover') + '>' +
       '<div class="tk-id"><div class="tk-name"><b>' + ofEsc(rn) + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>' +
       '<span class="tk-handle">' + ofEsc(st.handle || '') + '</span></div>' +
-      '<div class="tk-avwrap"><div class="tk-av">' + defAv + '</div>' +
+      '<div class="tk-avwrap" data-ofimg="mainAvatar" role="button" aria-label="上传头像"><div class="tk-av' + (imgs.mainAvatar ? ' has-img' : '') + '"' + bgAttr('mainAvatar') + '>' + defAv + '</div>' +
       '<span class="tk-avplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></div>' +
       '</div>' +
       '<div class="tk-content">' +
         '<div class="tk-stats">' +
-          '<div><b>' + ofEsc(st.following || '68') + '</b><span>Following</span></div>' +
-          '<div><b>' + ofEsc(st.followers || '11.6K') + '</b><span>Followers</span></div>' +
-          '<div><b>' + ofEsc(st.posts || '608') + '</b><span>Posts</span></div>' +
+          '<div><input class="tk-stat-in" id="ofStFollowing" type="text" maxlength="12" value="' + ofEsc(st.following || '68') + '" aria-label="Following" placeholder="0"><span>Following</span></div>' +
+          '<div><input class="tk-stat-in" id="ofStFollowers" type="text" maxlength="12" value="' + ofEsc(st.followers || '11.6K') + '" aria-label="Followers" placeholder="0"><span>Followers</span></div>' +
+          '<div><input class="tk-stat-in" id="ofStPosts" type="text" maxlength="12" value="' + ofEsc(st.posts || '608') + '" aria-label="Posts" placeholder="0"><span>Posts</span></div>' +
         '</div>' +
-        '<div class="tk-bio"><div class="tk-pron">' + ofEsc(st.pronouns || 'she/her') + '</div><p>' + ofEsc(st.bio || '') + '</p></div>' +
+        '<div class="tk-bio"><div class="tk-pron">' + ofEsc(st.pronouns || 'she/her') + '</div><textarea class="tk-bio-ta" id="ofBioEdit" rows="1" placeholder="写点简介…">' + ofEsc(st.bio || '') + '</textarea></div>' +
         '<div class="tk-studio"><span class="tk-studio-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M3.8 19.5c.6-3.1 3-5 6.2-5 1.2 0 2.3.3 3.2.8"/><path d="M18 8v6M15 11h6"/></svg></span>' +
           '<div class="tk-studio-tx"><b>开启线下</b><em>每个 Char 独立开关；开启后普通 Chat 也会叠加长剧情写法</em></div>' +
           '<button type="button" class="of-switch' + (cfg.enabled ? ' on' : '') + '" id="ofSetEnabled" aria-label="开启线下" aria-pressed="' + (cfg.enabled ? 'true' : 'false') + '"><i></i></button></div>' +
@@ -15465,8 +15551,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
     /* ---- 书签图标：soobie.com 风格个人页 ---- */
     var styleHtml = '<div class="sb-wrap">' +
-      '<div class="sb-cover"><i></i><i></i><i></i></div>' +
-      '<div class="sb-top"><div class="sb-av">' + defAv + '</div>' +
+      '<div class="sb-cover' + (imgs.styleCover ? ' has-img' : '') + '" data-ofimg="styleCover"' + bgAttr('styleCover') + '><i></i><i></i><i></i></div>' +
+      '<div class="sb-top"><div class="sb-av' + (imgs.styleAvatar ? ' has-img' : '') + '" data-ofimg="styleAvatar" role="button" aria-label="上传头像"' + bgAttr('styleAvatar') + '>' + defAv + '</div>' +
         '<div class="sb-actions"><span class="sb-tag">专属文风</span><button type="button" class="of-set-btn sb-pick" id="ofStylePick">上传文风</button></div></div>' +
       '<div class="sb-id"><b>' + ofEsc(rn) + '</b><span>' + ofEsc(st.handle || '') + '</span></div>' +
       '<div class="sb-filemeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1-1"/></svg>' +
@@ -15486,13 +15572,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
     /* ---- 爱心图标：Tumblr 帖子风格 ---- */
     var memHtml = '<div class="tb-wrap">' +
-      '<div class="tb-audio"><div class="tb-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg></div><div class="tb-audio-tx"><b>记忆归档</b><span>' + ofEsc(rn) + ' · 专属记忆</span><em>结束线下时自动总结</em></div></div>' +
+      '<div class="tb-audio"><div class="tb-art' + (imgs.memArt ? ' has-img' : '') + '" data-ofimg="memArt" role="button" aria-label="上传归档缩略图"' + bgAttr('memArt') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg></div><div class="tb-audio-tx"><b>记忆归档</b><span>' + ofEsc(rn) + ' · 专属记忆</span><em>手动点击总结后才会归档</em></div></div>' +
       '<div class="tb-meta"><div><span class="tb-chip">记忆设定</span> · ARCHIVE — SUMMARY</div><div>TAGGED — #总结字数 #总结提示词</div></div>' +
-      '<div class="tb-photo"></div>' +
+      '<div class="tb-photo' + (imgs.memPhoto ? ' has-img' : '') + '" data-ofimg="memPhoto"' + bgAttr('memPhoto') + '></div>' +
       '<div class="tb-title">记忆总结提示词</div>' +
-      '<div class="tb-prose-wrap"><textarea class="tb-prose" id="ofSummaryPrompt" maxlength="4000" placeholder="留空使用内置归档提示词；也可以写你自己的总结写法">' + ofEsc(cfg.summaryPrompt) + '</textarea></div>' +
+      '<div class="tb-prose-wrap"><textarea class="tb-prose" id="ofSummaryPrompt" maxlength="4000" placeholder="输入总结提示词，点击下方「总结线下」后发送给 API">' + ofEsc(cfg.summaryPrompt) + '</textarea></div>' +
+      '<div class="tb-action"><button type="button" class="tb-sum-btn" id="ofManualSumBtn">总结线下</button><span class="tb-sum-status" id="ofManualSumStatus">手动点击才调用 API，按上方提示词与字数总结当前线下内容</span></div>' +
       '<div class="tb-foot"><div class="tb-words"><span>总结字数</span><div class="of-num-box"><input id="ofSummaryWords" type="number" inputmode="numeric" min="50" max="4000" value="' + ofEsc(cfg.summaryWords) + '"><span>字</span></div></div>' +
-        '<em>50–4000 · 默认 150 · 留空用内置写法</em></div>' +
+        '<em>50–4000 · 默认 150</em></div>' +
       '</div>';
 
     var html = '<div class="of-set-part' + (part === 'main' ? ' on' : '') + '" data-part="main">' + mainHtml + '</div>' +
@@ -15522,6 +15609,31 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     var pick = document.getElementById('ofStylePick');
     if (pick) pick.addEventListener('click', function () { if (ofStyleFile) { ofStyleFile.value = ''; ofStyleFile.click(); } });
+    var imgEls = ofSetupBody.querySelectorAll('[data-ofimg]');
+    for (var mi = 0; mi < imgEls.length; mi++) {
+      (function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          ofImgPick(el.getAttribute('data-ofimg'));
+        });
+      })(imgEls[mi]);
+    }
+    var bioTa = document.getElementById('ofBioEdit');
+    function autoBio() {
+      if (!bioTa) return;
+      bioTa.style.height = 'auto';
+      bioTa.style.height = Math.max(26, bioTa.scrollHeight + 2) + 'px';
+    }
+    if (bioTa) { autoBio(); bioTa.addEventListener('input', autoBio); }
+    var stSampleEl = document.getElementById('ofStSample');
+    if (stSampleEl) stSampleEl.addEventListener('input', function () {
+      if (String(stSampleEl.value || '').trim()) return;
+      ofStyleFileNameCur = '';
+      var ft = document.getElementById('ofStyleFileTxt');
+      if (ft) ft.textContent = '未上传文件，也可以直接在下面手写叙述视角、句长、用词与描写密度';
+    });
+    var sumBtn = document.getElementById('ofManualSumBtn');
+    if (sumBtn) sumBtn.addEventListener('click', function () { ofManualSummarizeOffline(); });
   }
   function ofSetupCollect(opts) {
     opts = opts || {};
@@ -15542,12 +15654,29 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     var rw = num('ofReplyWords', 80, 4000, 600, '回复字数'); if (rw === null) return false;
     var sw = num('ofSummaryWords', 50, 4000, 150, '总结字数'); if (sw === null) return false;
+    var styleSampleVal = ofVal('ofStSample');
+    if (!styleSampleVal) {
+      ofStyleFileNameCur = '';
+      var fileTxtEl = document.getElementById('ofStyleFileTxt');
+      if (fileTxtEl) fileTxtEl.textContent = '未上传文件，也可以直接在下面手写叙述视角、句长、用词与描写密度';
+    }
     var cfg = {
       enabled: enabled, books: books,
       stylePov: ofVal('ofStPov'), styleLen: ofVal('ofStLen'), styleWord: ofVal('ofStWord'), styleDens: ofVal('ofStDens'),
-      styleSample: ofVal('ofStSample'), styleFileName: ofStyleFileNameCur || '',
+      styleSample: styleSampleVal, styleFileName: styleSampleVal ? (ofStyleFileNameCur || '') : '',
       replyWords: String(rw), summaryWords: String(sw), summaryPrompt: ofVal('ofSummaryPrompt')
     };
+    // 主设定页：Following / Followers / Posts 与简介可编辑，写回主页资料
+    var stc = ofSt || ofLoad();
+    var f1 = document.getElementById('ofStFollowing'), f2 = document.getElementById('ofStFollowers'), f3 = document.getElementById('ofStPosts'), bEl = document.getElementById('ofBioEdit');
+    if (f1 || f2 || f3 || bEl) {
+      if (f1) stc.following = String(f1.value || '').trim() || '0';
+      if (f2) stc.followers = String(f2.value || '').trim() || '0';
+      if (f3) stc.posts = String(f3.value || '').trim() || '0';
+      if (bEl) stc.bio = String(bEl.value || '');
+      ofSt = stc;
+      ofSave();
+    }
     ofCfgSave(cfg);
     try { if (window.__chatRerender) window.__chatRerender(); } catch (e3) {}
     try { if (window.__chatBgRefresh) window.__chatBgRefresh(); } catch (e4) {}
@@ -15810,6 +15939,23 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var f = ofStyleFileInput.files && ofStyleFileInput.files[0];
     ofStyleFileInput.value = '';
     if (f) ofReadStyleFile(f);
+  });
+  var ofImgFileInput = document.getElementById('ofImgFile');
+  if (ofImgFileInput) ofImgFileInput.addEventListener('change', function () {
+    var f = ofImgFileInput.files && ofImgFileInput.files[0];
+    var key = ofImgPendingKey; ofImgPendingKey = '';
+    ofImgFileInput.value = '';
+    if (!f || !key) return;
+    var small = (key === 'mainAvatar' || key === 'styleAvatar' || key === 'memArt');
+    ofReadImage(f, small ? 280 : 820, function (data) {
+      if (!data) return;
+      if (ofImgsSaveField(key, data)) {
+        try { toast('图片已更新'); } catch (e) {}
+        ofSetupRender(true);
+      } else {
+        try { toast('图片太大，保存失败'); } catch (e) {}
+      }
+    });
   });
 
   /* 确认弹层 */
