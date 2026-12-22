@@ -12435,7 +12435,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
             '【此刻锚点 · 最高优先级】' + anchorTxt;
         }
       } catch (etm) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
+      var avatarBlock = '';
+      try {
+        var avatarPermMap = JSON.parse(localStorage.getItem('chat.avatarAuto') || '{}') || {};
+        if (avatarPermMap[name]) {
+          avatarBlock = '【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。这是你自己本来就会做的小动作，像真人换头像一样自然：想换就换，不用等 user 提醒，也不要每次回复都换；只在符合你的性格、关系和当下情绪时使用。\n' +
+            '· 截 user 头像的边角料：单独一行输出 [[AVATAR:USER]]，App 会随机截取 user 当前头像的一个角落作为你的新头像；想指定角落就写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）。当你想偷偷把 user 头像的一角占为己有，想表达暗恋、占有欲、暧昧、情侣感或纪念意义时，自然使用。\n' +
+            '· 给自己换一张全新的头像：单独一行输出 [[AVATAR:SELF|头像描述]]，例如 [[AVATAR:SELF|暖色调窗边侧脸，白衬衫，安静温柔]]。App 会按这段描述为你生成新头像并换上。当你想换心情、换风格或纪念某个时刻时，自然使用。\n' +
+            '每次回复最多换一次头像。标记只给 App 看，不要在正文里解释或提到标记；换完后可以像真人一样顺口提一句「换了个头像」之类的话，但不要刻意汇报规则，也不要每句都提。';
+        } else {
+          avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
+        }
+      } catch (eav0) {}
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
@@ -12618,7 +12630,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           if (!line.trim()) continue;
           var localVoice = voiceNext;
           voiceNext = false;
-          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
+          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|avatar)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
           var lastPos = 0, mtk;
           var addPlain = function (str) {
             var clean = String(str || '').trim();
@@ -12668,6 +12680,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
               var rn0 = parseInt(val, 10);
               if (!(rn0 > 0)) rn0 = 1;
               items.push({ kind: 'recall', n: Math.min(20, rn0) });
+            } else if (tk === 'avatar') {
+              if (val) {
+                var avCropHit = /^user(?:\s*[:：|｜-]\s*(tl|tr|bl|br))?$/i.exec(val);
+                if (avCropHit) {
+                  items.push({ kind: 'avatar', mode: 'crop', corner: String(avCropHit[1] || '').toLowerCase() });
+                } else {
+                  var avSelfHit = /^self\s*[|｜:：-]\s*([\s\S]+)$/i.exec(val);
+                  items.push({ kind: 'avatar', mode: 'self', desc: String(avSelfHit ? avSelfHit[1] : val).trim().slice(0, 500) });
+                }
+              }
             }
             lastPos = reTok.lastIndex;
           }
@@ -12765,6 +12787,164 @@ You are a professional fiction writer and actor. You are currently playing a cha
           var len = String(t || '').replace(/\s/g, '').length;
           var sec = Math.max(2, Math.min(30, Math.ceil(len / 4)));
           return '0:' + (sec < 10 ? '0' : '') + sec;
+        }
+
+        /* ===== 角色主动换头像：截 user 头像角落 / 生成新头像 / 本地气氛头像兜底 ===== */
+        function avatarCornerCrop(src, corner, cb) {
+          if (!src) { cb(''); return; }
+          function load(useCors) {
+            var im = new Image();
+            if (useCors) im.crossOrigin = 'anonymous';
+            var settled = false;
+            im.onload = function () {
+              if (settled) return; settled = true;
+              try {
+                var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+                if (!w || !h) { cb(''); return; }
+                var side = Math.max(16, Math.round(Math.min(w, h) * 0.42));
+                var sx = /r$/i.test(corner) ? Math.max(0, w - side) : 0;
+                var sy = /^b/i.test(corner) ? Math.max(0, h - side) : 0;
+                var out = 176;
+                var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
+                var cx = cv.getContext('2d');
+                try { cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; } catch (esm) {}
+                cx.drawImage(im, sx, sy, side, side, 0, 0, out, out);
+                cb(cv.toDataURL('image/jpeg', 0.86) || '');
+              } catch (e) {
+                if (useCors) { load(false); return; }
+                cb('');
+              }
+            };
+            im.onerror = function () {
+              if (settled) return; settled = true;
+              if (useCors) { load(false); return; }
+              cb('');
+            };
+            im.src = src;
+          }
+          load(/^https?:/i.test(String(src)) && !/^data:/i.test(String(src)));
+        }
+        function squareAvatarData(src, cb) {
+          if (!src) { cb(''); return; }
+          function load(useCors) {
+            var im = new Image();
+            if (useCors) im.crossOrigin = 'anonymous';
+            var settled = false;
+            im.onload = function () {
+              if (settled) return; settled = true;
+              try {
+                var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+                if (!w || !h) { cb(''); return; }
+                var side = Math.min(w, h), sx = Math.floor((w - side) / 2), sy = Math.floor((h - side) / 2);
+                var out = 220;
+                var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
+                var cx = cv.getContext('2d');
+                cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, out, out);
+                try { cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; } catch (esm2) {}
+                cx.drawImage(im, sx, sy, side, side, 0, 0, out, out);
+                cb(cv.toDataURL('image/jpeg', 0.86) || '');
+              } catch (e) {
+                if (useCors) { load(false); return; }
+                cb('');
+              }
+            };
+            im.onerror = function () {
+              if (settled) return; settled = true;
+              if (useCors) { load(false); return; }
+              cb('');
+            };
+            im.src = src;
+          }
+          load(/^https?:/i.test(String(src)) && !/^data:/i.test(String(src)));
+        }
+        function localAvatarArt(nm, desc) {
+          try {
+            var seed = String(nm || '') + '|' + String(desc || '');
+            var hv = 0;
+            for (var si = 0; si < seed.length; si++) hv = ((hv << 5) - hv + seed.charCodeAt(si)) | 0;
+            var pals = [
+              ['#f7d6e0', '#e8a7bd', '#8a455f'],
+              ['#d3e7ff', '#9fc4ec', '#395b82'],
+              ['#e7d9ff', '#bda7ef', '#55427f'],
+              ['#ffe4c2', '#f1be87', '#7d522d'],
+              ['#d2f0e3', '#9ad5be', '#2f6755'],
+              ['#e9e4df', '#c6bdb2', '#5f574f']
+            ];
+            var pal = pals[Math.abs(hv) % pals.length];
+            var S = 220;
+            var cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+            var cx = cv.getContext('2d');
+            var g = cx.createLinearGradient(0, 0, S, S);
+            g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]);
+            cx.fillStyle = g; cx.fillRect(0, 0, S, S);
+            cx.fillStyle = 'rgba(255,255,255,.28)';
+            cx.beginPath(); cx.arc(48, 40, 74, 0, Math.PI * 2); cx.fill();
+            cx.beginPath(); cx.arc(198, 192, 60, 0, Math.PI * 2); cx.fill();
+            cx.fillStyle = 'rgba(255,255,255,.16)';
+            cx.beginPath(); cx.arc(170, 52, 34, 0, Math.PI * 2); cx.fill();
+            var ch0 = String(nm || '你').trim().charAt(0).toUpperCase() || '·';
+            cx.font = '600 116px "Songti SC","Noto Serif CJK SC","Times New Roman",Georgia,serif';
+            cx.textAlign = 'center'; cx.textBaseline = 'middle';
+            cx.fillStyle = 'rgba(255,255,255,.8)'; cx.fillText(ch0, S / 2, S / 2 + 6);
+            cx.fillStyle = pal[2]; cx.fillText(ch0, S / 2, S / 2 + 2);
+            return cv.toDataURL('image/jpeg', 0.88) || '';
+          } catch (eavArt) { return ''; }
+        }
+        function applyCharAvatarUrl(url) {
+          if (!url) return false;
+          try {
+            var dd = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+            if (!Array.isArray(dd.char)) dd.char = [];
+            for (var ci = 0; ci < dd.char.length; ci++) {
+              if (dd.char[ci] && dd.char[ci].name === name) { dd.char[ci].avatar = url; break; }
+            }
+            try { localStorage.setItem('addr.data', JSON.stringify(dd)); } catch (esv) {}
+          } catch (eavd) {}
+          try { if (window.__chatSetAv) window.__chatSetAv(name, url); } catch (eavs) {}
+          try { if (window.__addrReload) window.__addrReload(); } catch (eavr) {}
+          try {
+            var csAv = document.getElementById('csetAv');
+            if (csAv) { csAv.style.backgroundImage = 'url("' + url + '")'; csAv.textContent = ''; }
+          } catch (eavc) {}
+          if (cur === name && room.classList.contains('open')) render();
+          try { if (window.__chatRerender) window.__chatRerender(); } catch (eavre) {}
+          return true;
+        }
+        function applyAvatarItem(it) {
+          var nmDisp = (typeof dispOf === 'function' && dispOf(name)) || (c && c.name) || name || '我';
+          if (it.mode === 'crop') {
+            var uAv = '';
+            try { uAv = (me() || {}).avatar || ''; } catch (eavme) {}
+            if (!uAv) { qToast('user 还没有头像，暂时截不了'); return false; }
+            var corners = ['tl', 'tr', 'bl', 'br'];
+            var cn = /^(tl|tr|bl|br)$/i.test(it.corner || '') ? String(it.corner).toLowerCase() : corners[Math.floor(Math.random() * corners.length)];
+            avatarCornerCrop(uAv, cn, function (out) {
+              if (!out) { qToast('头像读取失败，这次没换成'); return; }
+              applyCharAvatarUrl(out);
+              qToast('换了新头像：user 头像的一角');
+            });
+            return true;
+          }
+          var desc = String(it.desc || '').trim() || '一个符合你气质的新头像';
+          var fallbackSelf = function () {
+            var art = localAvatarArt(nmDisp, desc);
+            if (art) { applyCharAvatarUrl(art); qToast('换了新头像'); }
+            else qToast('头像生成失败');
+          };
+          if (window.CharImage && window.CharImage.ready && window.CharImage.ready()) {
+            try {
+              window.CharImage.generate(desc, { char: name, timeoutMs: 30000, signal: signal }).then(function (u) {
+                if (!u) { fallbackSelf(); return; }
+                squareAvatarData(u, function (sq) {
+                  applyCharAvatarUrl(sq || u);
+                  qToast('换了新头像');
+                });
+              }).catch(function () { fallbackSelf(); });
+            } catch (eavgen) { fallbackSelf(); }
+          } else {
+            fallbackSelf();
+          }
+          return true;
         }
 
         /* 文字画面卡片：未配置生图接口或生图失败时使用 */
@@ -12939,6 +13119,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
         var zhUsed = false;
         var payUsed = false;
         var didAction = false;
+        var didAvatar = false;
+        var avatarAllowed = false;
+        try {
+          var avPermNow = JSON.parse(localStorage.getItem('chat.avatarAuto') || '{}') || {};
+          avatarAllowed = !!avPermNow[name];
+        } catch (eavp) {}
         var imgTasks = [];
         var tsBase = Date.now();
         /* 引用编号与撤回对象都按「本次回复开始前」的历史计算，避免同一条回复里先发气泡导致编号偏移 */
@@ -12947,6 +13133,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
         function itemTs() { tsOffset++; return tsBase + tsOffset; }
         for (var ii = 0; ii < items.length; ii++) {
           var it = items[ii];
+          if (it.kind === 'avatar') {
+            if (avatarAllowed) {
+              try { if (applyAvatarItem(it)) didAvatar = true; } catch (eavit) {}
+            }
+            continue;
+          }
           if (it.kind === 'tfaction') { if (applyTransferAction(it.status)) didAction = true; continue; }
           if (it.kind === 'recall') { if (doCharRecall(it.n || 1)) didAction = true; continue; }
           if (it.kind === 'text' || it.kind === 'voice' || it.kind === 'sticker' || it.kind === 'shot' || it.kind === 'img') {
@@ -13037,6 +13229,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if (summaryParts.length) return summaryParts.join('\n');
         if (legacyTfs.length) return '已转账';
         if (legacyAction) return '已处理转账';
+        if (didAvatar) return '已更换头像';
         if (didAction) return '已处理';
         return '';
       });
@@ -15615,6 +15808,28 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var mi = null; try { mi = window.__meInfo ? (window.__meInfo() || {}) : null; } catch (e) {}
       var curAv = b && b.u ? (b.u.avatar || '') : ((mi && mi.avatar) || '');
       box.appendChild(privRow(privIco(icoCam, curAv), '修改 user 头像', '更换', function () { if (window.__pickChatAvatar) window.__pickChatAvatar(); }));
+
+      /* 主动换头像：允许角色截 user 头像边角料，或主动给自己换新头像 */
+      var icoAvatarAuto = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.8" cy="8.6" r="3"/><path d="M3.4 19c.9-3 3.1-4.6 5.4-4.6 1 0 2 .3 2.9.8"/><path d="M15.3 15.1a4.1 4.1 0 1 1 2 3.5"/><path d="M17.5 12.5v2.8h-2.8"/></svg>';
+      var avatarAutoMap = {}; try { avatarAutoMap = JSON.parse(localStorage.getItem('chat.avatarAuto') || '{}') || {}; } catch (e) {}
+      var avatarAutoOn = !!avatarAutoMap[curName];
+      var avatarAutoRow = document.createElement('div');
+      avatarAutoRow.className = 'ci-row tap';
+      avatarAutoRow.appendChild(privIco(icoAvatarAuto, ''));
+      var avatarAutoK = document.createElement('span');
+      avatarAutoK.className = 'ci-k';
+      avatarAutoK.textContent = '主动换头像';
+      avatarAutoRow.appendChild(avatarAutoK);
+      var avatarAutoSw = document.createElement('span');
+      avatarAutoSw.className = 'dp-switch' + (avatarAutoOn ? ' on' : '');
+      avatarAutoSw.appendChild(document.createElement('i'));
+      avatarAutoRow.appendChild(avatarAutoSw);
+      avatarAutoRow.addEventListener('click', function () {
+        avatarAutoMap[curName] = !avatarAutoOn;
+        try { localStorage.setItem('chat.avatarAuto', JSON.stringify(avatarAutoMap)); } catch (e) {}
+        if (window.__refreshPrivUi) window.__refreshPrivUi();
+      });
+      box.appendChild(avatarAutoRow);
 
       /* 绑定专属表情包 */
       box.appendChild(privRow(privIco(icoStk, ''), '绑定专属表情包', stkBindLabel(), openStkBindChooser));
