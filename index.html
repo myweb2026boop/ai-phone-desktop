@@ -14361,54 +14361,59 @@ You are a professional fiction writer and actor. You are currently playing a cha
     });
   }
 
+  function privIco(svg, bg) {
+    var a = document.createElement('span');
+    a.className = 'ci-av ci-ico';
+    if (bg) a.style.backgroundImage = 'url("' + bg + '")';
+    else a.innerHTML = svg;
+    return a;
+  }
+  var PRIV_CHEV = '<svg class="ci-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+  function privRow(icon, label, value, onClick) {
+    var r = document.createElement('div');
+    r.className = 'ci-row tap';
+    r.appendChild(icon);
+    var k = document.createElement('span');
+    k.className = 'ci-k';
+    k.textContent = label;
+    r.appendChild(k);
+    var v = document.createElement('span');
+    v.className = 'ci-v';
+    v.textContent = value || '';
+    r.appendChild(v);
+    var ch = document.createElement('span');
+    ch.className = 'ci-chev-wrap';
+    ch.innerHTML = PRIV_CHEV;
+    r.appendChild(ch);
+    r.addEventListener('click', onClick);
+    return r;
+  }
   function openPrivMain() {
     openInfo('权限设置', function (box) {
-      /* 绑定专属 user */
-      var rb = document.createElement('div');
-      rb.className = 'ci-row tap';
       var b = boundUser();
-      rb.appendChild(mkAv(b ? b.u : null));
-      var kb = document.createElement('span');
-      kb.className = 'ci-k';
-      kb.textContent = '绑定专属 user';
-      rb.appendChild(kb);
-      var vb = document.createElement('span');
-      vb.className = 'ci-v';
-      vb.textContent = b ? (b.u.nick || b.u.name || '') : '未绑定';
-      rb.appendChild(vb);
-      rb.addEventListener('click', openBindChooser);
-      box.appendChild(rb);
+      var icoUser = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.2"/><path d="M5.5 19c1.1-3 3.6-4.6 6.5-4.6s5.4 1.6 6.5 4.6"/></svg>';
+      var icoStk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><circle cx="9.3" cy="10" r="0.9" fill="currentColor" stroke="none"/><circle cx="14.7" cy="10" r="0.9" fill="currentColor" stroke="none"/><path d="M8.6 14.3c2 1.7 4.8 1.7 6.8 0"/></svg>';
+      var icoCam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6h3.1L8.5 6.4h7l1.4 2.2H20v10H4z"/><circle cx="12" cy="13.3" r="3"/></svg>';
+      var icoLang = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.5 2.3 3.8 5 3.8 8.2s-1.3 5.9-3.8 8.2c-2.5-2.3-3.8-5-3.8-8.2s1.3-5.9 3.8-8.2z"/></svg>';
+
+      /* 绑定专属 user */
+      box.appendChild(privRow(privIco(icoUser, b && b.u && b.u.avatar ? b.u.avatar : ''), '绑定专属 user', b ? (b.u.nick || b.u.name || '') : '未绑定', openBindChooser));
+
+      /* 修改 user 头像 */
+      var mi = null; try { mi = window.__meInfo ? (window.__meInfo() || {}) : null; } catch (e) {}
+      var curAv = b && b.u ? (b.u.avatar || '') : ((mi && mi.avatar) || '');
+      box.appendChild(privRow(privIco(icoCam, curAv), '修改 user 头像', '更换', function () { if (window.__pickChatAvatar) window.__pickChatAvatar(); }));
 
       /* 绑定专属表情包 */
-      var rs = document.createElement('div');
-      rs.className = 'ci-row tap';
-      var ks = document.createElement('span');
-      ks.className = 'ci-k';
-      ks.textContent = '绑定专属表情包';
-      rs.appendChild(ks);
-      var vs = document.createElement('span');
-      vs.className = 'ci-v';
-      vs.textContent = stkBindLabel();
-      rs.appendChild(vs);
-      rs.addEventListener('click', openStkBindChooser);
-      box.appendChild(rs);
+      box.appendChild(privRow(privIco(icoStk, ''), '绑定专属表情包', stkBindLabel(), openStkBindChooser));
 
       /* 回复语言 */
-      var rl = document.createElement('div');
-      rl.className = 'ci-row tap';
-      var kl = document.createElement('span');
-      kl.className = 'ci-k';
-      kl.textContent = '回复语言';
-      rl.appendChild(kl);
-      var vl = document.createElement('span');
-      vl.className = 'ci-v';
-      vl.textContent = langLabel(langMap()[curName]);
-      rl.appendChild(vl);
-      rl.addEventListener('click', openLangChooser);
-      box.appendChild(rl);
-
+      box.appendChild(privRow(privIco(icoLang, ''), '回复语言', langLabel(langMap()[curName]), openLangChooser));
     });
   }
+  window.__refreshPrivUi = function () {
+    try { if (infoSheet && infoSheet.classList.contains('open') && ciTitle && ciTitle.textContent === '权限设置') openPrivMain(); } catch (e) {}
+  };
 
   function openBindChooser() {
     var bm = bindMap(), users = allUsers(), cur = bm[curName];
@@ -26562,42 +26567,111 @@ You are a professional fiction writer and actor. You are currently playing a cha
 })();
 </script>
 <style>
-  #stkPanel{position:relative;flex:0 0 auto;z-index:95;display:none;flex-direction:column;background:#fff;border-top:1px solid #ececef;height:calc(var(--s) * 286px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom, 0px)}
+  #stkPanel{position:relative;flex:0 0 auto;z-index:95;display:none;flex-direction:column;background:#fff;border-top:1px solid #ececef;height:calc(var(--s) * 252px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom, 0px)}
   #stkPanel.on{display:flex}
-  #stkPanel .stk-p-head{display:flex;align-items:center;justify-content:space-between;padding:9px 14px 5px;flex:0 0 auto}
-  #stkPanel .stk-p-seg{display:flex;gap:6px;background:#f4f4f5;border-radius:999px;padding:3px}
-  #stkPanel .stk-p-seg button{border:0;background:transparent;color:#6b6b72;font-family:inherit;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer}
+  #stkPanel .stk-p-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 4px;flex:0 0 auto}
+  #stkPanel .stk-p-seg{display:flex;gap:4px;background:#f4f4f5;border-radius:999px;padding:3px}
+  #stkPanel .stk-p-seg button{border:0;background:transparent;color:#6b6b72;font-family:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer}
   #stkPanel .stk-p-seg button.on{background:#fff;color:#141416;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  #stkPanel #stkPanelClose{border:0;background:#f2f2f4;color:#6b6b72;font-family:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;flex:0 0 auto}
+  #stkPanel #stkPanelClose{border:0;background:#f2f2f4;color:#6b6b72;font-family:inherit;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;cursor:pointer;flex:0 0 auto}
   #stkPanel .stk-p-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  #stkPanel .stk-p-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 8px;flex:0 0 auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #stkPanel .stk-p-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 14px 6px;flex:0 0 auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   #stkPanel .stk-p-tabs::-webkit-scrollbar{display:none}
-  #stkPanel .stk-p-tab{flex:0 0 auto;border:0;background:#f5f5f6;color:#55555c;font-family:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  #stkPanel .stk-p-tab{flex:0 0 auto;border:0;background:#f5f5f6;color:#55555c;font-family:inherit;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
   #stkPanel .stk-p-tab.on{background:#141416;color:#fff}
-  #stkPanel .stk-p-grid{flex:1 1 auto;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 16px 14px;-webkit-overflow-scrolling:touch;align-content:start}
-  #stkPanel .stk-p-item{border:0;background:#f7f7f8;border-radius:12px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:5px;cursor:pointer;overflow:hidden}
-  #stkPanel .stk-p-item img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}
+  #stkPanel .stk-p-grid{flex:1 1 auto;overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:2px 16px 12px;-webkit-overflow-scrolling:touch;align-content:start}
+  #stkPanel .stk-p-item{border:0;background:#f7f7f8;border-radius:10px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:3px;cursor:pointer;overflow:hidden;min-width:0}
+  #stkPanel .stk-p-item img{width:100%;height:100%;object-fit:contain;display:block;border-radius:7px;opacity:1}
   #stkPanel .stk-p-empty{grid-column:1/-1;text-align:center;color:#9a9aa2;font-size:12.5px;line-height:1.7;padding:26px 10px}
-  #stkPanel .stk-p-imgwrap{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:4px 18px 18px}
-  #stkPanel .stk-p-pick{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #e7e7ea;background:#f7f7f8;color:#141416;font-family:inherit;font-size:14px;font-weight:700;padding:13px 26px;border-radius:14px;cursor:pointer}
-  #stkPanel .stk-p-pick svg{width:20px;height:20px;display:block}
-  #stkPanel .stk-p-imgwrap p{margin:0;font-size:12px;color:#9a9aa2}
-  #stkPanel .stk-p-pay{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;padding:6px 18px 18px;justify-content:center}
-  #stkPanel .stk-p-payrow{display:flex;align-items:center;gap:8px;background:#f7f7f8;border:1px solid #ececef;border-radius:13px;padding:10px 14px}
-  #stkPanel .stk-p-payrow span{font-size:20px;font-weight:700;color:#141416}
-  #stkPanel .stk-p-payrow input{flex:1 1 auto;min-width:0;border:0;outline:none;background:transparent;font-family:inherit;font-size:20px;font-weight:700;color:#141416}
-  #stkPanel .stk-p-pay input[type=text]{border:1px solid #ececef;background:#f7f7f8;border-radius:13px;outline:none;font-family:inherit;font-size:14px;color:#141416;padding:11px 14px}
-  #stkPanel #crPaySend{border:0;background:#141416;color:#fff;font-family:inherit;font-size:14.5px;font-weight:700;border-radius:13px;padding:12px 0;cursor:pointer}
+  #stkPanel .stk-p-imgwrap{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 18px 16px}
+  #stkPanel .stk-p-pick{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #e7e7ea;background:#f7f7f8;color:#141416;font-family:inherit;font-size:13.5px;font-weight:700;padding:12px 24px;border-radius:13px;cursor:pointer}
+  #stkPanel .stk-p-pick svg{width:19px;height:19px;display:block}
+  #stkPanel .stk-p-imgwrap p{margin:0;font-size:11.5px;color:#9a9aa2}
+  #stkPanel .stk-p-pay{flex:1 1 auto;display:flex;flex-direction:column;gap:9px;padding:4px 18px 16px;justify-content:center}
+  #stkPanel .stk-p-payrow{display:flex;align-items:center;gap:8px;background:#f7f7f8;border:1px solid #ececef;border-radius:12px;padding:9px 13px}
+  #stkPanel .stk-p-payrow span{font-size:19px;font-weight:700;color:#141416}
+  #stkPanel .stk-p-payrow input{flex:1 1 auto;min-width:0;border:0;outline:none;background:transparent;font-family:inherit;font-size:19px;font-weight:700;color:#141416}
+  #stkPanel .stk-p-pay input[type=text]{border:1px solid #ececef;background:#f7f7f8;border-radius:12px;outline:none;font-family:inherit;font-size:13.5px;color:#141416;padding:10px 13px}
+  #stkPanel #crPaySend{border:0;background:#17181b;color:#fff;font-family:inherit;font-size:14px;font-weight:700;border-radius:12px;padding:11px 0;cursor:pointer}
   #crBody .stk-msg-img{width:96px;height:96px;object-fit:contain;display:block;border-radius:8px}
   #crBody .image-bubble .msg-img{max-width:190px;max-height:250px;width:auto;height:auto;display:block;border-radius:12px;object-fit:cover}
+
+  /* 转账卡图标改为本地绘制，去掉外链图片，秒开 */
+  #chat-room-screen .transfer-card .transfer-title::before{
+    content:"¥" !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;
+    width:18px !important;height:18px !important;flex:0 0 auto !important;margin-right:6px !important;border-radius:50% !important;
+    background:#f0f0f2 !important;background-image:none !important;color:#141416 !important;
+    font-size:12px !important;font-weight:700 !important;line-height:1 !important;top:0 !important;
+  }
+
+  /* 权限设置弹层：整体统一为圆角白卡 + 图标行 + 黑色主按钮 */
+  #csetInfo .cset-pbox{border-radius:24px;padding:20px 18px 16px}
+  #csetInfo .cset-ptitle{margin-bottom:8px}
+  #csetInfo .ci-row{padding:12px 0;gap:11px}
+  #csetInfo .ci-row.tap:active{opacity:.72}
+  #csetInfo .ci-av{width:32px;height:32px;background-color:#f0f1f3}
+  #csetInfo .ci-av.ci-ico{display:flex;align-items:center;justify-content:center;color:#7b7b84}
+  #csetInfo .ci-av.ci-ico svg{width:17px;height:17px;display:block}
+  #csetInfo .ci-k{font-size:14.5px}
+  #csetInfo .ci-v{font-size:13px;color:#9a9aa2;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #csetInfo .ci-chev-wrap{display:flex;align-items:center;flex:0 0 auto}
+  #csetInfo .ci-chev{width:14px;height:14px;color:#c4c4ca;display:block}
+  #csetInfo .cset-pbtn.ok{background:#17181b !important;color:#fff !important;border-radius:14px;font-weight:700;margin-top:12px}
+  #csetInfo .ci-note{padding:2px 0 8px}
 </style>
 <script>
 (function(){
   var btn=document.getElementById('sticker-toggle-btn'), panel=document.getElementById('stkPanel');
   if(!btn||!panel) return;
   var tabsEl=document.getElementById('stkPanelTabs'), gridEl=document.getElementById('stkPanelGrid'), closeBtn=document.getElementById('stkPanelClose');
-  var room=document.getElementById('chat-room-screen');
   var packs=[], activeId='', curTab='stk';
+
+  /* 与表情包管理页共用 stkdb 缓存；未缓存时直接请求压缩缩略图 */
+  var memImg={}, dbPromise=null;
+  function openDb(){
+    if(dbPromise) return dbPromise;
+    dbPromise=new Promise(function(res){
+      if(!window.indexedDB) return res(null);
+      try{ var rq=indexedDB.open('stkdb',1); rq.onupgradeneeded=function(e){ var db=e.target.result; if(!db.objectStoreNames.contains('img')) db.createObjectStore('img'); }; rq.onsuccess=function(e){ res(e.target.result); }; rq.onerror=function(){ res(null); }; }catch(e){ res(null); }
+    });
+    return dbPromise;
+  }
+  function idbGet(u){ return openDb().then(function(db){ return new Promise(function(res){ if(!db||!u) return res(''); try{ var rq=db.transaction('img','readonly').objectStore('img').get(u); rq.onsuccess=function(){ res(rq.result||''); }; rq.onerror=function(){ res(''); }; }catch(e){ res(''); } }); }); }
+  function idbPut(u,d){ openDb().then(function(db){ if(!db||!d) return; try{ db.transaction('img','readwrite').objectStore('img').put(d,u); }catch(e){} }); }
+  function proxyUrl(u){
+    if(!u||u.indexOf('data:')===0) return u;
+    var base=String(u).replace(/^http:\/\//i,'https://');
+    return 'https://wsrv.nl/?url='+encodeURIComponent(base)+'&w=130&h=130&fit=inside&output=jpg&bg=ffffff&q=58&n=-1';
+  }
+  function cacheThumb(im,u){
+    try{
+      var w=im.naturalWidth||120,h=im.naturalHeight||120;
+      var sc=Math.min(1,160/Math.max(w,h));
+      var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(h*sc));
+      var ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(im,0,0,c.width,c.height);
+      var d=c.toDataURL('image/jpeg',0.78);
+      if(d&&d.length>300){ memImg[u]=d; idbPut(u,d); }
+    }catch(e){}
+  }
+  function mountThumb(box,u,alt){
+    var im=document.createElement('img'); im.alt=alt||'表情'; im.decoding='async'; box.appendChild(im);
+    if(!u){ im.style.opacity='0'; return; }
+    if(u.indexOf('data:')===0){ im.src=u; return; }
+    if(memImg[u]){ im.src=memImg[u]; return; }
+    var proxy=proxyUrl(u);
+    idbGet(u).then(function(d){
+      if(d&&d.length>300){ memImg[u]=d; im.src=d; return; }
+      var started=false;
+      function startProxy(){
+        if(started) return; started=true;
+        im.crossOrigin='anonymous';
+        im.onload=function(){ im.onerror=null; if(im.crossOrigin) cacheThumb(im,u); };
+        im.onerror=function(){ im.onerror=null; try{ im.removeAttribute('crossorigin'); }catch(e){} im.src=u; };
+        im.src=proxy;
+      }
+      startProxy();
+    });
+  }
   function loadPacks(){ try{ var a=JSON.parse(localStorage.getItem('stk.packs')||'[]'); return Array.isArray(a)?a.filter(function(p){return p&&p.id&&(p.items||[]).length>0;}):[]; }catch(e){ return []; } }
   function saveActive(id){ try{ localStorage.setItem('stk.pickerActive',id||''); }catch(e){} }
   function renderGrid(){
@@ -26608,8 +26682,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       if(!it||it.d) return;
       var uu=it.u||it.url||''; if(!uu) return;
       var b=document.createElement('button'); b.type='button'; b.className='stk-p-item';
-      var im=document.createElement('img'); im.src=uu; im.alt=it.t||'表情'; im.loading='lazy';
-      b.appendChild(im);
+      mountThumb(b,uu,it.t||'表情');
       b.addEventListener('click',function(){
         var cur=window.__curRoom; if(!cur||!window.__chatPush) return;
         window.__chatPush(cur,{t:'u',kind:'sticker',text:'[表情包]',stk:{u:uu,t:it.t||'',packId:pk.id,pack:pk.name||''},ts:Date.now()});
@@ -26692,16 +26765,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     panel.classList.remove('on');
   });
 
-  /* 点击自己的头像：从相册选择并更新 user 头像 */
+  /* 修改 user 头像：入口在 聊天设置 → 权限设置 → 修改 user 头像 */
   var avFile=document.createElement('input'); avFile.type='file'; avFile.accept='image/*'; avFile.style.display='none'; document.body.appendChild(avFile);
-  var crBody=document.getElementById('crBody');
-  if(crBody) crBody.addEventListener('click',function(e){
-    var bar=document.getElementById('kselBar'); if(bar&&bar.classList.contains('on')) return;
-    var av=e.target&&e.target.closest?e.target.closest('.message-wrapper.sent .message-avatar'):null;
-    if(!av) return;
-    e.preventDefault(); e.stopPropagation();
-    avFile.value=''; avFile.click();
-  },true);
+  window.__pickChatAvatar=function(){ avFile.value=''; avFile.click(); };
   avFile.addEventListener('change',function(){
     var f=avFile.files&&avFile.files[0]; if(!f) return;
     compressFile(f,220,true,function(uu){
@@ -26719,6 +26785,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       try{ if(window.__addrReload) window.__addrReload(); }catch(e){}
       try{ if(window.__chatRerender) window.__chatRerender(); }catch(e){}
       try{ if(window.__syncCaHead) window.__syncCaHead(); }catch(e){}
+      try{ if(window.__refreshPrivUi) window.__refreshPrivUi(); }catch(e){}
     });
   });
 })();
