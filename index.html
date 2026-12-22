@@ -7451,8 +7451,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
   /* ================= v2.20：底栏底部安全区强制纯白兜底 ================= */
   .ca-tabs{background:#fff!important;padding-bottom:calc(var(--s)*12 + max(env(safe-area-inset-bottom,0px),24px))!important}
-  @media (display-mode: standalone){ .ca-tabs{padding-bottom:calc(var(--s)*6)!important} html::after,html.safe-white::after{display:none!important} }
-  @supports (-webkit-touch-callout: none){ html.standalone .ca-tabs{padding-bottom:calc(var(--s)*6)!important} html.standalone::after{display:none!important} }
+  @media (display-mode: standalone){ .ca-tabs{padding-bottom:calc(var(--s)*6)!important} }
+  @supports (-webkit-touch-callout: none){ html.standalone .ca-tabs{padding-bottom:calc(var(--s)*6)!important} }
   #offlinePage > .of-tabs{background:#fff!important}
   html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:max(env(safe-area-inset-bottom,0px),24px);background:transparent;z-index:2147483000;pointer-events:none}
   html.safe-white::after{background:#fff}
@@ -8872,7 +8872,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         <div class="log-card">
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.20</span><span class="log-d">2026-12-22</span></div>
-            <div class="log-li">添加到主屏幕（独立全屏）时取消底栏底部多余安全区留白，图标文字贴近底边，不再出现多出的白块</div>
+            <div class="log-li">添加到主屏幕时底栏紧凑贴底，同时保留底部安全区纯白兜底，避免底部再次出现灰黑渐变</div>
           </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.19</span><span class="log-d">2026-12-22</span></div>
