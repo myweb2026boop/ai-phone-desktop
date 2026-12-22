@@ -7974,7 +7974,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
   <!-- 线上记忆存档（聊天设置入口） -->
   <div class="cset" id="sMemPage">
-    <div class="cset-top" style="position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #efeff2">
+    <div class="cset-top">
       <i class="api-back" id="sMemBack"></i>
       <span class="cset-title">记忆存档</span>
     </div>
@@ -11375,12 +11375,14 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           if (msg.t === 'c' && /\[\[stk:\d+\]\]/.test(dispTxt)) {
             try {
               var sbAll = JSON.parse(localStorage.getItem('chat.stkBind') || '{}') || {};
-              var sbId = sbAll[cur];
+              var sbV = sbAll[cur];
+              var sbIds = Array.isArray(sbV) ? sbV.filter(Boolean) : (typeof sbV === 'string' && sbV ? [sbV] : []);
               var spArr = JSON.parse(localStorage.getItem('stk.packs') || '[]') || [];
-              var spCur = null; for (var si0 = 0; si0 < spArr.length; si0++) if (spArr[si0] && spArr[si0].id === sbId) { spCur = spArr[si0]; break; }
+              var stkItems = [];
+              sbIds.forEach(function (id) { for (var si0 = 0; si0 < spArr.length; si0++) if (spArr[si0] && spArr[si0].id === id) { (spArr[si0].items || []).forEach(function (x) { stkItems.push(x); }); break; } });
               dispTxt = dispTxt.replace(/\[\[stk:(\d+)\]\]/g, function (mm, nn) {
                 var ii = parseInt(nn, 10) - 1;
-                var it = spCur && spCur.items ? spCur.items[ii] : null;
+                var it = stkItems[ii] || null;
                 if (it && !it.d) {
                   var uu = it.u || it.h || '';
                   if (uu) { var im = document.createElement('img'); im.src = uu; im.alt = it.t || '表情'; im.style.width = '96px'; im.style.maxWidth = '100%'; im.style.borderRadius = '10px'; im.style.display = 'block'; im.style.marginTop = '2px'; b.appendChild(im); }
@@ -11729,13 +11731,17 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var stkBlock = '';
       try {
         var sbm0 = JSON.parse(localStorage.getItem('chat.stkBind') || '{}') || {};
-        var sid0 = sbm0[name];
+        var sv0 = sbm0[name];
+        var sids0 = Array.isArray(sv0) ? sv0.filter(Boolean) : (typeof sv0 === 'string' && sv0 ? [sv0] : []);
         var spacks0 = JSON.parse(localStorage.getItem('stk.packs') || '[]') || [];
-        var spk0 = null;
-        for (var spkI = 0; spkI < spacks0.length; spkI++) if (spacks0[spkI] && spacks0[spkI].id === sid0) { spk0 = spacks0[spkI]; break; }
-        if (spk0 && (spk0.items || []).length) {
-          var smean = spk0.items.map(function (it, ii) { return (ii + 1) + '.' + ((it && (it.t || it.name)) || '表情'); }).join('；');
-          stkBlock = '【专属表情包】你只可以使用已绑定的表情包「' + (spk0.name || '未命名') + '」中的表情，严禁使用其他表情包或自行编造表情。可用表情及含义：' + smean + '。需要发表情时，在回复中单独一行输出 [[stk:序号]]（序号取上面的编号）。user 使用表情包不受限制。';
+        var spks0 = [];
+        sids0.forEach(function (id) { for (var spkI = 0; spkI < spacks0.length; spkI++) if (spacks0[spkI] && spacks0[spkI].id === id) { spks0.push(spacks0[spkI]); break; } });
+        var sitems0 = [];
+        spks0.forEach(function (pk) { (pk.items || []).forEach(function (it) { sitems0.push({ it: it, pack: pk.name || '未命名' }); }); });
+        if (sitems0.length) {
+          var smean = sitems0.map(function (o, ii) { return (ii + 1) + '.' + ((o.it && (o.it.t || o.it.name)) || '表情') + '（' + o.pack + '）'; }).join('；');
+          var spnames = spks0.map(function (pk) { return '「' + (pk.name || '未命名') + '」'; }).join('、');
+          stkBlock = '【专属表情包】你只可以使用已绑定的表情包合集' + spnames + '中的表情，严禁使用其他表情包或自行编造表情。可用表情及含义：' + smean + '。需要发表情时，在回复中单独一行输出 [[stk:序号]]（序号取上面的编号）。user 使用表情包不受限制。';
         } else {
           stkBlock = '【表情包限制】你没有绑定任何专属表情包，不能使用、发送或假装发送任何表情包/贴图，也不要输出 [[stk:...]]。user 使用表情包不受限制。';
         }
@@ -14200,17 +14206,23 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
   function stkBindMap() { try { return JSON.parse(localStorage.getItem('chat.stkBind') || '{}') || {}; } catch (e) { return {}; } }
   function stkBindPacks() { try { var a = JSON.parse(localStorage.getItem('stk.packs') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function stkBoundPack() { var m = stkBindMap(), id = m[curName]; var ps = stkBindPacks(); for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].id === id) return ps[i]; return null; }
-  function stkBindLabel() { var p = stkBoundPack(); return p ? (p.name || '未命名') : '未绑定'; }
+  function stkIdsOf(v) { if (Array.isArray(v)) return v.filter(Boolean); if (typeof v === 'string' && v) return [v]; return []; }
+  function stkBoundPacksFor(name) {
+    var ids = stkIdsOf(stkBindMap()[name]), ps = stkBindPacks(), out = [];
+    ids.forEach(function (id) { for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].id === id) { out.push(ps[i]); break; } });
+    return out;
+  }
+  function stkBindLabel() { var ps = stkBoundPacksFor(curName || ''); return ps.length ? ps.map(function (p) { return p.name || '未命名'; }).join('、') : '未绑定'; }
   function openStkBindChooser() {
-    var bm = stkBindMap(), cur = bm[curName] || '';
+    var bm = stkBindMap(), cur = stkIdsOf(bm[curName]);
     openInfo('绑定专属表情包', function (box) {
       var note = document.createElement('div');
       note.className = 'ci-note';
-      note.textContent = '绑定后，' + (curName || '这个角色') + ' 只能使用所选合集里的表情；未绑定则不能使用任何表情包。user 使用表情包不受限制。';
+      note.textContent = '可同时绑定多个表情包合集；绑定后，' + (curName || '这个角色') + ' 只能使用已选合集里的表情，未绑定则不能使用任何表情包。user 使用表情包不受限制。';
       box.appendChild(note);
       var rows = [{ id: '', name: '不绑定（角色不能使用表情包）', count: 0 }];
       stkBindPacks().forEach(function (p) { if (p && p.id) rows.push({ id: p.id, name: p.name || '未命名', count: (p.items || []).length }); });
+      var ticks = {};
       rows.forEach(function (o) {
         var r = document.createElement('div');
         r.className = 'ci-row tap';
@@ -14226,14 +14238,28 @@ You are a professional fiction writer and actor. You are currently playing a cha
         }
         var tick = document.createElement('span');
         tick.className = 'ci-v';
-        tick.textContent = cur === o.id ? '✓' : '';
+        tick.style.width = '18px';
+        tick.style.textAlign = 'right';
+        tick.textContent = o.id ? (cur.indexOf(o.id) >= 0 ? '✓' : '') : (cur.length === 0 ? '✓' : '');
         r.appendChild(tick);
+        ticks[o.id] = tick;
         r.addEventListener('click', function () {
-          if (o.id) bm[curName] = o.id; else delete bm[curName];
+          if (!o.id) {
+            cur = [];
+          } else {
+            var pos = cur.indexOf(o.id);
+            if (pos >= 0) cur.splice(pos, 1); else cur.push(o.id);
+          }
+          if (cur.length) bm[curName] = cur.slice(); else delete bm[curName];
           try { localStorage.setItem('chat.stkBind', JSON.stringify(bm)); } catch (e) {}
           paintPriv();
-          toast(o.id ? '已绑定表情包：' + o.name : '已取消表情包绑定');
-          openPrivMain();
+          rows.forEach(function (oo) {
+            var tk = ticks[oo.id];
+            if (!tk) return;
+            tk.textContent = oo.id ? (cur.indexOf(oo.id) >= 0 ? '✓' : '') : (cur.length === 0 ? '✓' : '');
+          });
+          if (o.id) toast(cur.indexOf(o.id) >= 0 ? '已绑定表情包：' + o.name : '已取消表情包：' + o.name);
+          else toast('已取消表情包绑定');
         });
         box.appendChild(r);
       });
@@ -14286,10 +14312,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       rl.addEventListener('click', openLangChooser);
       box.appendChild(rl);
 
-      var note = document.createElement('div');
-      note.className = 'ci-note';
-      note.textContent = '绑定后，' + (curName || '这个角色') + ' 会读取该 user 的人设与头像；语言选定后一定用该语言回复，不符会自动翻译。专属表情包绑定后角色才能使用该合集表情，未绑定则不能用；user 使用表情包不受限制。';
-      box.appendChild(note);
     });
   }
 
@@ -26334,7 +26356,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
 })();
 </script>
 <style>
-  #sMemPage{z-index:63;background:#fff;padding:0}
+  #sMemPage{z-index:63;background:#fff}
   #sMemBody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
   #sMemPage .of-mem-wrap{padding:4px 16px 30px}
 </style>
