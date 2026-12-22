@@ -7375,6 +7375,20 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofSetupView .tb-sum-status{flex:1;min-width:0;font-size:11.5px;line-height:1.45;color:#8e9297}
   #ofSetupView .tb-sum-status.err{color:#c0392b}
 
+  /* ================= v2.16：封面遮罩修正 + 开启线下开关行重做 ================= */
+  #ofSetupView .tk-cover.has-img:before{left:0;top:0;right:0;bottom:0;width:auto;height:auto;background:linear-gradient(180deg,rgba(0,0,0,.46) 0%,rgba(0,0,0,.16) 36%,rgba(0,0,0,0) 64%);pointer-events:none}
+  #ofSetupView .tk-cover.has-img:after{background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 56%,rgba(255,255,255,.5) 86%,#fff 100%)}
+  #ofSetupView .tk-studio{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 2px;border:0;border-top:1px solid #eef0f2;border-bottom:1px solid #eef0f2;border-radius:0;background:transparent;box-shadow:none}
+  #ofSetupView .tk-studio-ic{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#fff0f3;color:#fe2c55;display:grid;place-items:center}
+  #ofSetupView .tk-studio-ic svg{width:18px;height:18px}
+  #ofSetupView .tk-studio-tx{flex:1;min-width:0}
+  #ofSetupView .tk-studio-tx b{display:block;font-size:15px;font-weight:800;color:#161823;line-height:1.3;letter-spacing:-.1px}
+  #ofSetupView .tk-studio-tx em{display:block;font-style:normal;margin-top:2px;font-size:11px;line-height:1.4;color:#8a8b91}
+  #ofSetupView .tk-studio .of-switch{width:50px;height:30px;background:#e2e5e9;margin-left:2px;transition:background .2s}
+  #ofSetupView .tk-studio .of-switch i{top:3px;left:3px;width:24px;height:24px;box-shadow:0 1px 4px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.03)}
+  #ofSetupView .tk-studio .of-switch.on{background:#fe2c55}
+  #ofSetupView .tk-studio .of-switch.on i{transform:translateX(20px)}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -8788,6 +8802,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.16</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">修复线下设定页上传封面后顶部出现方块暗影的问题，改为整幅柔和的上下渐变遮罩</div>
+            <div class="log-li">精简「开启线下」开关行，去掉笨重外框，改为干净分隔线 + 紧凑图标与红色开关</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.15</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">三个设定页的灰色图片占位都可点击，从手机相册选择图片上传并替换显示（每个 Char 独立保存）</div>
