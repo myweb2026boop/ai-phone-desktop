@@ -11884,7 +11884,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       if (c.age) a.push('年龄' + c.age);
       if (c.role) a.push('身份' + c.role);
       if (a.length) bits.push(a.join('，') + '。');
-      if (c.info) bits.push('设定：\n' + c.info);
+      var pseen = {};
+      ['info', 'desc', 'persona', 'setting', 'personality', 'background', 'traits', 'speechStyle', 'speech', 'voice', 'likes', 'dislikes', 'relationship'].forEach(function (k) {
+        if (c[k] && typeof c[k] === 'string' && c[k].trim() && !pseen[c[k]]) {
+          pseen[c[k]] = 1;
+          bits.push((k === 'info' || k === 'persona' ? '设定：' : '补充设定（' + k + '）：') + '\n' + c[k]);
+        }
+      });
       return bits.join('\n');
     }
 
@@ -11971,12 +11977,13 @@ You are a professional fiction writer and actor. You are currently playing a cha
     function __mFact(text){
       return /我(?:叫|是|喜欢|爱|讨厌|怕|不吃|不能吃|过敏|住|在.{1,8}(?:上班|工作|上学|读书)|的?生日|今年|养了|家|妈妈|爸爸|姐姐|哥哥|弟弟|妹妹|对象|男朋友|女朋友|老公|老婆)|记住|别忘了|最喜欢的|最讨厌的|过敏/.test(text || '');
     }
-    function __memoryBlock(name, full, recentStart){
+    function __memoryBlock(name, full, recentStart, queryOverride){
       try {
         if (!full || full.length <= recentStart + 2) return '';
         // 查询 = 最近一条有效用户消息；如果它很短（如“还记得吗”）再带上前一条补足语义
         var qParts = [];
-        for (var qi = full.length - 1; qi >= 0; qi--) {
+        if (queryOverride != null && String(queryOverride).trim()) qParts = [String(queryOverride)];
+        for (var qi = full.length - 1; !qParts.length && qi >= 0; qi--) {
           var qm = full[qi];
           if (qm && qm.t === 'u' && !qm.kind && qm.text) {
             qParts.unshift(qm.text);
@@ -12040,6 +12047,124 @@ You are a professional fiction writer and actor. You are currently playing a cha
       } catch (e) { return ''; }
     }
 
+    /* ===== 所有角色向功能共用的完整上下文：人设 + 内置提示词 + user 设定 + 世界书 + 记忆 + 最近聊天 ===== */
+    function __charPersonaText(name, c) {
+      c = c || charOf(name);
+      if (!c) return '【角色人设 · 最高优先】\n你现在扮演「' + (name || '这个角色') + '」。';
+      var bits = ['【角色人设 · 最高优先】',
+        '你现在扮演「' + (c.name || name) + '」，必须严格按照以下完整人设说话、思考和行动，保持性格、语气、称呼、经历与立场一致，不得扁平化、不得套用通用模板。'];
+      if (c.gender) bits.push('性别：' + c.gender);
+      if (c.age) bits.push('年龄：' + c.age);
+      if (c.role) bits.push('身份：' + c.role);
+      var seen = {};
+      ['info', 'desc', 'persona', 'setting', 'personality', 'background', 'traits', 'speechStyle', 'speech', 'voice', 'likes', 'dislikes', 'relationship'].forEach(function (k) {
+        if (c[k] && typeof c[k] === 'string' && c[k].trim() && !seen[c[k]]) {
+          seen[c[k]] = 1;
+          bits.push((k === 'info' || k === 'persona' ? '角色设定：' : '补充设定（' + k + '）：') + '\n' + c[k]);
+        }
+      });
+      return bits.join('\n');
+    }
+    function __charUserBlock(name) {
+      var ui = null;
+      try {
+        var bm = JSON.parse(localStorage.getItem('chat.bind') || '{}') || {};
+        var du = (JSON.parse(localStorage.getItem('addr.data') || '{}').user) || [];
+        if (bm[name] != null && du[bm[name]]) ui = du[bm[name]];
+        if (!ui && du[0]) ui = du[0];
+      } catch (e) {}
+      if (!ui && window.__meInfo) {
+        try {
+          var mi = window.__meInfo();
+          if (mi) ui = { name: mi.name, nick: mi.nick, gender: mi.gender, age: mi.age, sign: mi.sign, info: mi.bio || mi.info };
+        } catch (e2) {}
+      }
+      if (!ui) return '';
+      var ub = [];
+      if (ui.name) ub.push('姓名：' + ui.name);
+      if (ui.nick && ui.nick !== ui.name) ub.push('网名：' + ui.nick);
+      if (ui.gender) ub.push('性别：' + ui.gender);
+      if (ui.age) ub.push('年龄：' + ui.age);
+      if (ui.sign) ub.push('个性签名：' + String(ui.sign).slice(0, 120));
+      if (ui.bio || ui.info) ub.push('设定：' + String(ui.bio || ui.info).slice(0, 1200));
+      return ub.length ? ('【user 设定】\n' + ub.join('\n')) : '';
+    }
+    function __charMsgPlain(x) {
+      if (!x) return '';
+      if (x.kind === 'recall') {
+        var ro = x.recalled || x.orig || null;
+        var rp = ro ? recalledPlain(ro) : '';
+        return (x.text || '撤回了一条消息') + (rp ? '（撤回前内容：' + rp + '）' : '');
+      }
+      if (x.kind === 'sticker') return '[表情包' + (x.stk && x.stk.t ? '：' + x.stk.t : '') + (x.stk && x.stk.desc ? '，' + x.stk.desc : '') + ']';
+      if (x.kind === 'image') return '[图片' + (x.img && x.img.desc ? '：' + x.img.desc : '') + ']';
+      if (x.kind === 'voice') return '[语音：' + (x.transcript || x.text || '') + ']';
+      if (x.kind === 'transfer') return '[转账：' + (x.title || '') + (x.note || x.text ? '，' + (x.note || x.text) : '') + ']';
+      return String(x.text || '');
+    }
+    function __charChatContextText(name, limit) {
+      try {
+        var arr = allMsgs()[name] || [];
+        var part = arr.slice(-(limit || 12));
+        return part.map(function (x) {
+          return (x.t === 'u' ? 'user：' : '你：') + __charMsgPlain(x);
+        }).join('\n');
+      } catch (e) { return ''; }
+    }
+    window.__charMemoryBlock = function (name, query) {
+      try {
+        var full = allMsgs()[name] || [];
+        var mb = __memoryBlock(name, full, Math.max(0, full.length - 16), query);
+        var ob = '';
+        try { if (window.__offlineMemoryBlock) ob = window.__offlineMemoryBlock(name); } catch (e1) {}
+        return [mb, ob].filter(Boolean).join('\n\n');
+      } catch (e) { return ''; }
+    };
+    window.__charRichContext = function (name, opts) {
+      opts = opts || {};
+      var c = charOf(name);
+      var out = [];
+      /* 1. 角色人设：完整读取，不截断 */
+      out.push(__charPersonaText(name, c));
+      /* 2. 内置提示词：用户自定义优先，否则系统内置 */
+      var sp = '';
+      try { sp = localStorage.getItem('sys.prompt') || ''; } catch (e) {}
+      var base = (sp || BUILTIN_SYS || '').split('[Character Name]').join(name || (c && c.name) || '这个角色');
+      if (base) out.push('【系统内置提示词 · 必须遵守】\n' + base);
+      /* 3. user 设定 */
+      var ub = __charUserBlock(name);
+      if (ub) out.push(ub);
+      /* 4. 世界书：正常注入 + 末尾复核 */
+      var chatCtx = opts.includeChat === false ? '' : __charChatContextText(name, opts.maxChat || 12);
+      var bookCtx = [((c && c.name) || name || ''), (c && c.info) ? String(c.info) : '', ub || '', chatCtx].join('\n');
+      try {
+        if (window.__bookSelect) {
+          var entries = window.__bookSelect(bookCtx, name, opts.countBookHits === false) || [];
+          if (window.__bookFormat && entries.length) {
+            out.push(window.__bookFormat(entries, false));
+            out.push(window.__bookFormat(entries, true));
+          }
+        } else if (window.__bookBlock) {
+          var bk0 = window.__bookBlock(bookCtx, name);
+          if (bk0) out.push(bk0);
+        }
+      } catch (eb) {}
+      /* 5. 长期记忆（聊天记忆检索 + 线下/归档记忆） */
+      var mem = '';
+      try { mem = window.__charMemoryBlock(name, opts.memoryQuery || ''); } catch (em) {}
+      if (mem) out.push('【char 的记忆 · 必须自然带入】\n' + mem);
+      /* 6. 最近聊天上下文 */
+      if (chatCtx) out.push('【最近聊天上下文】\n' + chatCtx);
+      /* 7. 匿名箱/留言板近况（若有） */
+      try { if (window.__interactContext) { var ic = window.__interactContext(name); if (ic) out.push(ic); } } catch (ei) {}
+      /* 8. 本次任务 */
+      if (opts.scene) {
+        out.push('【本次任务 · 必须完成】\n' + opts.scene +
+          '\n【输出格式】本次任务只按上面指定的格式输出；内置提示词里关于聊天分条、气泡和隐藏标记的规则不适用于本次任务，但角色人设、世界书、记忆与说话风格必须严格遵守，不得扁平化或 OOC。');
+      }
+      return out.filter(Boolean).join('\n\n');
+    };
+
     function genForCore(name, extra, signal) {
       if (!window.CharAPI || !window.CharAPI.ready()) return Promise.reject(new Error('noapi'));
       var c = charOf(name);
@@ -12058,7 +12183,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
             if (mc.age) a.push('年龄' + mc.age);
             if (mc.role) a.push('身份' + mc.role);
             if (a.length) d += '：' + a.join('，');
-            if (mc.info) d += '；设定：' + String(mc.info).slice(0, 300);
+            if (mc.info) d += '；设定：' + String(mc.info);
           }
           lines.push(d);
         });
@@ -12129,7 +12254,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           if (x.kind === 'transfer') return (x.title || '转账') + ' ' + (x.note || x.text || '');
           return x.text || '';
         }).join('\n');
-        var bkCtx = [(c && c.name) || '', (c && c.info) ? String(c.info).slice(0, 600) : '', uBlock || '', bkLines].join('\n');
+        var bkCtx = [(c && c.name) || '', (c && c.info) ? String(c.info) : '', uBlock || '', bkLines].join('\n');
         var wbEntries = [];
         if (window.__bookSelect) {
           wbEntries = window.__bookSelect(bkCtx, (c && c.name) || '', false) || [];
@@ -12317,6 +12442,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if (x.t === 'u' && x.kind === 'image' && x.img) {
           var itx = '[用户发送了一张图片' + (x.img.desc ? '，图片内容：' + x.img.desc : '') + ']';
           msgs.push({ role: 'user', content: itx });
+          return;
+        }
+        if (x.kind === 'voice') {
+          var vtx = String(x.transcript || x.text || '').replace(/^\[语音\]\s*/, '').trim();
+          msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: (x.t === 'u' ? '[用户发送了一条语音' : '[你发送了一条语音') + (vtx ? '，语音内容：「' + vtx + '」' : '') + ']' });
+          return;
+        }
+        if (x.kind === 'sticker' && x.stk) {
+          msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: (x.t === 'u' ? '[用户发送了表情包' : '[你发送了表情包') + (x.stk.t ? '，表情包含义：' + x.stk.t : '') + (x.stk.desc ? '；图片内容：' + x.stk.desc : '') + ']' });
+          return;
+        }
+        if (x.t === 'c' && x.kind === 'image' && x.img) {
+          msgs.push({ role: 'assistant', content: '[你发送了一张图片' + (x.img.desc ? '，画面描述：' + x.img.desc : '') + ']' });
           return;
         }
         if (x.kind === 'transfer') {
@@ -16365,10 +16503,22 @@ You are a professional fiction writer and actor. You are currently playing a cha
     } else {
       parts.push('【一、专属世界书 · 最高优先级】\n本次没有绑定专属世界书；请严格遵循角色人设与常规世界书。');
     }
-    var bk = '';
-    try { bk = window.__bookBlock ? (window.__bookBlock(ofChatCharProfile(rn) + '\n' + ofChatUserInfo(), rn) || '') : ''; } catch (e) {}
+    var bk = '', bkReview = '';
+    try {
+      var ofBookCtx = ofChatCharProfile(rn) + '\n' + ofChatUserInfo();
+      if (window.__bookSelect && window.__bookFormat) {
+        var ofEntries = window.__bookSelect(ofBookCtx, rn, false) || [];
+        bk = window.__bookFormat(ofEntries, false);
+        bkReview = window.__bookFormat(ofEntries, true);
+      } else if (window.__bookBlock) {
+        bk = window.__bookBlock(ofBookCtx, rn) || '';
+      }
+    } catch (e) {}
     parts.push('【二、角色人设与世界书（前 / 中 / 后段）】\n你扮演「' + rn + '」。\n' + ofChatCharProfile(rn) + (bk ? '\n\n' + bk : ''));
     parts.push('【三、用户（user）人设】\n' + ofChatUserInfo());
+    var ofMemBlock = '';
+    try { if (window.__charMemoryBlock) ofMemBlock = window.__charMemoryBlock(rn) || ''; } catch (eM) {}
+    if (ofMemBlock) parts.push('【角色与聊天记忆 · 必须自然带入】\n' + ofMemBlock);
     var st = [];
     if (cfg.stylePov) st.push('叙述视角：' + cfg.stylePov);
     if (cfg.styleLen) st.push('句长节奏：' + cfg.styleLen);
@@ -16380,6 +16530,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     parts.push('【五、回复字数】\n约 ' + rw + ' 字，上下浮动两成内。');
     parts.push('【六、回复条数上限】\n每次只输出 1 条连续的小说正文，不要分条、不要分点、不要写成即时聊天的短句。');
     parts.push('【长剧情写法（必须遵守）】\n1. 这不是即时聊天，而是一段在现实中持续发生的长剧情：把环境、动作、神态、心理与对白交织在一起，像小说一样自然推进，不许写成条列、清单或剧情总结。\n2. 必须接住上文已经出现的人物、时间、地点、道具与情绪，不跳轴、不重复交代已经说过的信息。\n3. 可以主动推进场景与情绪，但不能替用户做决定，也不能替用户写心理活动、动作或台词。\n4. 只输出故事正文，不出现「作为 AI」「设定」「提示词」「系统」之类的元话语；不要以角色名标题或章节名开头。\n5. 保持「' + rn + '」的性别、年龄、身份与口吻一致，与用户保持真实互动。\n6. 直接承接用户最后的动作或对白，把这次回复停在自然处。');
+    if (bkReview) parts.push(bkReview);
     return parts.join('\n\n');
   }
 
@@ -23484,9 +23635,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
   function doGen(c){
     toast('正在写…');
-    var sys = '你正在扮演「' + c.name + '」' +
-      (c.info ? '，角色设定：' + String(c.info).slice(0, 400) : '') +
-      '。现在你要在自己的推特上发一条推文：第一人称，口语，1-2 句，40 字以内，不要话题标签，不要引号，不要解释，只输出推文正文。';
+    var tweetScene = '现在你要在自己的推特上发一条推文：第一人称，口语，1-2 句，40 字以内，不要话题标签，不要引号，不要解释，只输出推文正文。';
+    var sys = '';
+    try { if (window.__charRichContext) sys = window.__charRichContext(c.name, { includeChat: true, maxChat: 12, scene: tweetScene }); } catch (e) {}
+    if (!sys) sys = '你正在扮演「' + c.name + '」' + (c.info ? '，角色设定：' + String(c.info) : '') + '。' + tweetScene;
     var msgs = [{ role: 'system', content: sys }, { role: 'user', content: '发一条推文' }];
     window.CharAPI.chat(msgs, null, null).then(function(j){
       var txt = '';
@@ -23822,6 +23974,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     try{ return JSON.parse(localStorage.getItem('chat.msgs')||'{}')[charName]||[]; }catch(e){ return []; }
   }
   function buildCharSys(charName, scene){
+    try { if (window.__charRichContext) return window.__charRichContext(charName, { includeChat: true, maxChat: 12, scene: scene }); } catch (eRich) {}
     var c=charOf(charName);
     var bits=['你现在扮演「'+charName+'」，用第一人称；严格遵守角色卡、世界书和聊天记忆，不要 OOC，不要跳出角色，不要说自己是 AI。'];
     if(c){
@@ -25705,6 +25858,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     } catch(e){ return ''; }
   }
   function buildPaySys(name){
+    try { if (window.__charRichContext) return window.__charRichContext(name, { includeChat: true, maxChat: 12 }); } catch (eRich) {}
     var c = findChar(name);
     var bits = ['你现在扮演「'+name+'」，用第一人称；严格遵守角色卡、世界书和聊天记忆，不要 OOC，不要跳出角色，不要说自己是 AI。'];
     if(c){
@@ -27305,10 +27459,15 @@ You are a professional fiction writer and actor. You are currently playing a cha
       if (!role) { reject(new Error('找不到这个角色，请先在通讯录添加角色。')); return; }
       var rn = role.name, uname = cplUserName(), ctx = cplRecentCtx(rn);
       var styleRule = '文风自然、具体、有生活细节，符合角色性格，不要空泛套话，不要出现“用户”“{{user}}”“{{char}}”等占位词。';
+      var cplRich = '';
+      try { if (window.__charRichContext) cplRich = window.__charRichContext(rn, { includeChat: true, maxChat: 12, countBookHits: false }); } catch (eR) {}
+      if (cplRich) ctx = '';
       var ctxBlock = ctx ? ('\n最近聊天记录（可据此呼应，不要照抄）：\n' + ctx + '\n') : '\n';
       var system = '', user = '';
+      var cplTask = '';
       if (kind === 'ticket') {
-        system = '你是「票根日志」生成器，以角色“' + rn + '”的口吻，为角色与“' + uname + '”生成 5 张共同经历的纪念票根。\n角色设定：' + role.text + '\n' + styleRule + '\n只输出一个 JSON 对象，不要 markdown 代码块，不要解释。';
+        cplTask = '你是「票根日志」生成器，以角色“' + rn + '”的口吻，为角色与“' + uname + '”生成 5 张共同经历的纪念票根。\n角色设定：' + role.text + '\n' + styleRule + '\n只输出一个 JSON 对象，不要 markdown 代码块，不要解释。';
+        system = (cplRich ? cplRich + '\n\n【本次任务 · 必须完成】\n' + cplTask + '\n输出格式：只按本次任务要求输出 JSON，内置提示词中关于聊天分条的格式不适用于本次任务；但人设、世界书、记忆与说话风格必须严格遵守。' : cplTask);
         user = '请生成 5 张票根，JSON 格式严格如下：\n' +
           '{"tickets":[{"style":1,"title":"","date":"2026.12.20","place":"","weather":"☀️","mood":"","rating":"★★★★★","quote":"","char_note":"","hidden_ps":""}]}\n' + ctxBlock +
           '要求：\n' +
@@ -27319,7 +27478,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
           '5. 5 张票根主题尽量不同（约会、看电影、吃饭、旅行、居家、逛展等），并与最近聊天或角色设定有呼应；\n' +
           '6. 直接称呼“' + uname + '”或“TA”，所有字段必填。';
       } else if (kind === 'memo') {
-        system = '你是「' + rn + '」的手机备忘录生成器，以角色本人的第一人称视角，写下 7 条只属于 TA 的私密备忘录，记录与“' + uname + '”有关的日常、喜好、待办、约会和小心思。\n角色设定：' + role.text + '\n' + styleRule + '\n只输出一个 JSON 对象，不要 markdown 代码块，不要解释。';
+        cplTask = '你是「' + rn + '」的手机备忘录生成器，以角色本人的第一人称视角，写下 7 条只属于 TA 的私密备忘录，记录与“' + uname + '”有关的日常、喜好、待办、约会和小心思。\n角色设定：' + role.text + '\n' + styleRule + '\n只输出一个 JSON 对象，不要 markdown 代码块，不要解释。';
+        system = (cplRich ? cplRich + '\n\n【本次任务 · 必须完成】\n' + cplTask + '\n输出格式：只按本次任务要求输出 JSON，内置提示词中关于聊天分条的格式不适用于本次任务；但人设、世界书、记忆与说话风格必须严格遵守。' : cplTask);
         user = '请生成 7 条备忘录，JSON 格式严格如下：\n' +
           '{"notes":[{"type":"todo","icon":"🕒","time":"2026.12.21 上午9:30","title":"今日待办","items":[{"done":true,"text":"给' + uname + '买限定樱花味奶茶（少糖去冰）","highlight":"限定樱花味奶茶"},{"done":false,"text":"取快递","highlight":""}]},{"type":"list","icon":"📌","time":"2026.12.20 下午3:40","title":"' + uname + '的小喜好","items":[{"text":"水果喜欢吃晴王葡萄和芒果","highlight":"晴王葡萄"}],"note":""},{"type":"text","icon":"💬","time":"2026.12.19 晚上8:15","tag":"🥰","text":"今天和' + uname + '去看了电影……","highlight":"下次还要一起"}]}\n' + ctxBlock +
           '要求：\n' +
@@ -27329,7 +27489,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
           '4. highlight 必须是该条 text 中真实出现的一段连续文字（用于标黄），没有就填空字符串；\n' +
           '5. 直接称呼“' + uname + '”或“TA/她/他”，不要出现“用户”“{{user}}”；每条 35-100 字。';
       } else if (kind === 'receipt') {
-        system = '你是「小票收纳箱」内容生成器，以角色“' + rn + '”与“' + uname + '”的共同经历、角色性格和最近聊天为依据，设计 5 张黑白高级风小票的文字内容。\n角色设定：' + role.text + '\n' + styleRule + '\n只输出一个 JSON 对象，不要 markdown 代码块，不要解释。';
+        cplTask = '你是「小票收纳箱」内容生成器，以角色“' + rn + '”与“' + uname + '”的共同经历、角色性格和最近聊天为依据，设计 5 张黑白高级风小票的文字内容。\n角色设定：' + role.text + '\n' + styleRule + '\n只输出一个 JSON 对象，不要 markdown 代码块，不要解释。';
+        system = (cplRich ? cplRich + '\n\n【本次任务 · 必须完成】\n' + cplTask + '\n输出格式：只按本次任务要求输出 JSON，内置提示词中关于聊天分条的格式不适用于本次任务；但人设、世界书、记忆与说话风格必须严格遵守。' : cplTask);
         user = '请生成 5 张小票，JSON 格式严格如下：\n' +
           '{"receipts":[{"style":1,"store":"","subtitle":"","info":["单号 NO.20261221-01","时间 2026.12.21 20:15","经手人 TA"],"items":[{"name":"","amount":"¥0.00"}],"extras":[{"name":"优惠","amount":"-¥0.00"}],"total":"¥0.00","payment":"微信支付","footer":""}]}\n' + ctxBlock +
           '要求：\n' +
