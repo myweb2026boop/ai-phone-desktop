@@ -12439,10 +12439,70 @@ You are a professional fiction writer and actor. You are currently playing a cha
       try {
         var avatarPermMap = JSON.parse(localStorage.getItem('chat.avatarAuto') || '{}') || {};
         if (avatarPermMap[name]) {
-          avatarBlock = '【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。这是你自己本来就会做的小动作，像真人换头像一样自然：想换就换，不用等 user 提醒，也不要每次回复都换；只在符合你的性格、关系和当下情绪时使用。\n' +
-            '· 截 user 头像的边角料：单独一行输出 [[AVATAR:USER]]，App 会随机截取 user 当前头像的一个角落作为你的新头像；想指定角落就写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）。当你想偷偷把 user 头像的一角占为己有，想表达暗恋、占有欲、暧昧、情侣感或纪念意义时，自然使用。\n' +
-            '· 给自己换一张全新的头像：单独一行输出 [[AVATAR:SELF|头像描述]]，例如 [[AVATAR:SELF|暖色调窗边侧脸，白衬衫，安静温柔]]。App 会按这段描述为你生成新头像并换上。当你想换心情、换风格或纪念某个时刻时，自然使用。\n' +
-            '每次回复最多换一次头像。标记只给 App 看，不要在正文里解释或提到标记；换完后可以像真人一样顺口提一句「换了个头像」之类的话，但不要刻意汇报规则，也不要每句都提。';
+          var avDateLabel = function (ts) {
+            if (!ts) return '时间不详';
+            try { return stampLabel(ts); } catch (eavl) { return new Date(ts).toLocaleDateString('zh-CN'); }
+          };
+          var avChatPhotos = [];
+          try {
+            var avMsgList = allMsgs()[name] || [];
+            for (var avMi = 0; avMi < avMsgList.length; avMi++) {
+              var avMsg = avMsgList[avMi];
+              if (avMsg && avMsg.t === 'u' && avMsg.kind === 'image' && avMsg.img && avMsg.img.u) {
+                avChatPhotos.push({ desc: String(avMsg.img.desc || '').trim(), ts: avMsg.ts || 0 });
+              }
+            }
+          } catch (eavcp) {}
+          var avAlbumPhotos = [];
+          try {
+            var avAlbumRaw = JSON.parse(localStorage.getItem('home.album') || '[]') || [];
+            var avAlbumMeta = JSON.parse(localStorage.getItem('home.album.meta') || '{}') || {};
+            var avCoverId = localStorage.getItem('home.album.cover') || '';
+            for (var avAi = 0; avAi < avAlbumRaw.length; avAi++) {
+              var avAp = avAlbumRaw[avAi];
+              if (!avAp || !avAp.src) continue;
+              var avAm = avAlbumMeta[avAp.id || avAp.date || ''] || {};
+              avAlbumPhotos.push({
+                idx: avAi + 1,
+                place: String(avAm.place || '').trim(),
+                by: String(avAm.by || '').trim(),
+                ts: avAp.date || 0,
+                cover: !!(avCoverId && avAp.id === avCoverId)
+              });
+            }
+          } catch (eavap) {}
+          var avLines = [];
+          avLines.push('【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。这是你自己本来就会做的小动作，像真人换头像一样自然：想换就换，不用等 user 提醒，也不要每次回复都换。');
+          avLines.push('你换头像的动机、时机、选哪张照片、用哪个角落，以及换完怎么表达，都必须结合你的完整角色人设、内置提示词、世界书、长期记忆、user 的人设与设定，还有你们此刻的聊天上下文来判断；要符合你的性格、你们的关系和共同经历，不要脱离人设硬换，也不要凭空编造不存在的照片或编号。');
+          avLines.push('· 截 user 头像的边角料：单独一行输出 [[AVATAR:USER]]，App 会随机截取 user 当前头像的一个角落作为你的新头像；想指定角落就写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）。当你想偷偷把 user 头像的一角占为己有，想表达暗恋、占有欲、暧昧、情侣感或纪念意义时，自然使用；选哪个角也要按你们此刻的关系和心情来。');
+          if (avChatPhotos.length) {
+            var avChatShowStart = Math.max(0, avChatPhotos.length - 12);
+            avLines.push('· 用 user 发给你的照片换头像：单独一行输出 [[AVATAR:CHAT:编号]]，编号见下面【user 发给你的照片】列表；只有列表里存在的编号和数据才能用。当某张 TA 发给你的照片让你想起某个时刻、一段对话或你们的关系时，自然换上它。');
+            avLines.push('【user 发给你的照片】' + (avChatShowStart > 0 ? '（共 ' + avChatPhotos.length + ' 张，下面只列出最近 12 张；编号按全部照片从早到晚计数）' : ''));
+            for (var avCi = avChatShowStart; avCi < avChatPhotos.length; avCi++) {
+              var avCp = avChatPhotos[avCi];
+              avLines.push('- [[AVATAR:CHAT:' + (avCi + 1) + ']] ' + (avCp.desc ? '画面：' + avCp.desc.slice(0, 160) : '（这张照片还没有画面描述，可结合聊天上下文判断）') + '（' + avDateLabel(avCp.ts) + '）');
+            }
+          } else {
+            avLines.push('· 用 user 发给你的照片换头像：目前 user 还没有在聊天里发过照片，不要输出 [[AVATAR:CHAT:...]] 标记。');
+          }
+          if (avAlbumPhotos.length) {
+            var avAlbumShow = avAlbumPhotos.slice(0, 24);
+            avLines.push('· 用相册里的照片换头像：单独一行输出 [[AVATAR:ALBUM:编号]]，编号见下面【相册里的照片】列表；只有列表里存在的编号和数据才能用。相册照片可以结合拍摄时间、地点、拍摄者、是否精选和你与 user 的共同记忆来判断；当某张照片让你想换心情、怀念某个地方或纪念某个时刻时，自然换上它。');
+            avLines.push('【相册里的照片】' + (avAlbumPhotos.length > avAlbumShow.length ? '（共 ' + avAlbumPhotos.length + ' 张，下面只列出最新 24 张；编号按相册当前顺序计数）' : ''));
+            for (var avAli = 0; avAli < avAlbumShow.length; avAli++) {
+              var avAp2 = avAlbumShow[avAli];
+              var avMetaBits = [avDateLabel(avAp2.ts)];
+              if (avAp2.place && avAp2.place !== '未标注') avMetaBits.push('地点：' + avAp2.place);
+              if (avAp2.by) avMetaBits.push('由 ' + avAp2.by + ' 拍摄');
+              if (avAp2.cover) avMetaBits.push('相册精选');
+              avLines.push('- [[AVATAR:ALBUM:' + avAp2.idx + ']] ' + avMetaBits.join('，'));
+            }
+          } else {
+            avLines.push('· 用相册里的照片换头像：目前相册里还没有照片，不要输出 [[AVATAR:ALBUM:...]] 标记。');
+          }
+          avLines.push('每次回复最多换一次头像。标记只给 App 看，不要在正文里解释或提到标记；换完后可以像真人一样顺口提一句「换了个头像」之类的话，但不要刻意汇报规则，也不要每句都提。');
+          avatarBlock = avLines.join('\n');
         } else {
           avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
         }
@@ -12686,8 +12746,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
                 if (avCropHit) {
                   items.push({ kind: 'avatar', mode: 'crop', corner: String(avCropHit[1] || '').toLowerCase() });
                 } else {
-                  var avSelfHit = /^self\s*[|｜:：-]\s*([\s\S]+)$/i.exec(val);
-                  items.push({ kind: 'avatar', mode: 'self', desc: String(avSelfHit ? avSelfHit[1] : val).trim().slice(0, 500) });
+                  var avPhotoHit = /^(chat|album)\s*[:：|｜-]\s*(\d+)\s*$/i.exec(val);
+                  if (avPhotoHit) {
+                    items.push({ kind: 'avatar', mode: 'photo', source: avPhotoHit[1].toLowerCase(), idx: Math.max(1, parseInt(avPhotoHit[2], 10)) });
+                  }
                 }
               }
             }
@@ -12857,39 +12919,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
           }
           load(/^https?:/i.test(String(src)) && !/^data:/i.test(String(src)));
         }
-        function localAvatarArt(nm, desc) {
-          try {
-            var seed = String(nm || '') + '|' + String(desc || '');
-            var hv = 0;
-            for (var si = 0; si < seed.length; si++) hv = ((hv << 5) - hv + seed.charCodeAt(si)) | 0;
-            var pals = [
-              ['#f7d6e0', '#e8a7bd', '#8a455f'],
-              ['#d3e7ff', '#9fc4ec', '#395b82'],
-              ['#e7d9ff', '#bda7ef', '#55427f'],
-              ['#ffe4c2', '#f1be87', '#7d522d'],
-              ['#d2f0e3', '#9ad5be', '#2f6755'],
-              ['#e9e4df', '#c6bdb2', '#5f574f']
-            ];
-            var pal = pals[Math.abs(hv) % pals.length];
-            var S = 220;
-            var cv = document.createElement('canvas'); cv.width = S; cv.height = S;
-            var cx = cv.getContext('2d');
-            var g = cx.createLinearGradient(0, 0, S, S);
-            g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]);
-            cx.fillStyle = g; cx.fillRect(0, 0, S, S);
-            cx.fillStyle = 'rgba(255,255,255,.28)';
-            cx.beginPath(); cx.arc(48, 40, 74, 0, Math.PI * 2); cx.fill();
-            cx.beginPath(); cx.arc(198, 192, 60, 0, Math.PI * 2); cx.fill();
-            cx.fillStyle = 'rgba(255,255,255,.16)';
-            cx.beginPath(); cx.arc(170, 52, 34, 0, Math.PI * 2); cx.fill();
-            var ch0 = String(nm || '你').trim().charAt(0).toUpperCase() || '·';
-            cx.font = '600 116px "Songti SC","Noto Serif CJK SC","Times New Roman",Georgia,serif';
-            cx.textAlign = 'center'; cx.textBaseline = 'middle';
-            cx.fillStyle = 'rgba(255,255,255,.8)'; cx.fillText(ch0, S / 2, S / 2 + 6);
-            cx.fillStyle = pal[2]; cx.fillText(ch0, S / 2, S / 2 + 2);
-            return cv.toDataURL('image/jpeg', 0.88) || '';
-          } catch (eavArt) { return ''; }
-        }
         function applyCharAvatarUrl(url) {
           if (!url) return false;
           try {
@@ -12911,7 +12940,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
           return true;
         }
         function applyAvatarItem(it) {
-          var nmDisp = (typeof dispOf === 'function' && dispOf(name)) || (c && c.name) || name || '我';
           if (it.mode === 'crop') {
             var uAv = '';
             try { uAv = (me() || {}).avatar || ''; } catch (eavme) {}
@@ -12925,26 +12953,38 @@ You are a professional fiction writer and actor. You are currently playing a cha
             });
             return true;
           }
-          var desc = String(it.desc || '').trim() || '一个符合你气质的新头像';
-          var fallbackSelf = function () {
-            var art = localAvatarArt(nmDisp, desc);
-            if (art) { applyCharAvatarUrl(art); qToast('换了新头像'); }
-            else qToast('头像生成失败');
-          };
-          if (window.CharImage && window.CharImage.ready && window.CharImage.ready()) {
-            try {
-              window.CharImage.generate(desc, { char: name, timeoutMs: 30000, signal: signal }).then(function (u) {
-                if (!u) { fallbackSelf(); return; }
-                squareAvatarData(u, function (sq) {
-                  applyCharAvatarUrl(sq || u);
-                  qToast('换了新头像');
-                });
-              }).catch(function () { fallbackSelf(); });
-            } catch (eavgen) { fallbackSelf(); }
-          } else {
-            fallbackSelf();
+          if (it.mode === 'photo') {
+            var photoSrc = '';
+            if (it.source === 'chat') {
+              try {
+                var pMsgs = allMsgs()[name] || [];
+                var pCnt = 0;
+                for (var pi = 0; pi < pMsgs.length; pi++) {
+                  var pm = pMsgs[pi];
+                  if (pm && pm.t === 'u' && pm.kind === 'image' && pm.img && pm.img.u) {
+                    pCnt++;
+                    if (pCnt === it.idx) { photoSrc = pm.img.u; break; }
+                  }
+                }
+              } catch (epc) {}
+              if (!photoSrc) { qToast('没找到这张聊天照片，可能已被删除'); return false; }
+            } else if (it.source === 'album') {
+              try {
+                var pAlbum = JSON.parse(localStorage.getItem('home.album') || '[]') || [];
+                var pItem = pAlbum[it.idx - 1];
+                if (pItem && pItem.src) photoSrc = pItem.src;
+              } catch (epa) {}
+              if (!photoSrc) { qToast('相册里没有这张照片，可能已被删除'); return false; }
+            }
+            if (!photoSrc) return false;
+            squareAvatarData(photoSrc, function (out) {
+              if (!out) { qToast('照片读取失败，这次没换成'); return; }
+              applyCharAvatarUrl(out);
+              qToast(it.source === 'chat' ? '换成了 TA 发给你的照片' : '换成了相册里的照片');
+            });
+            return true;
           }
-          return true;
+          return false;
         }
 
         /* 文字画面卡片：未配置生图接口或生图失败时使用 */
