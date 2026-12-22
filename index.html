@@ -7234,6 +7234,125 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofSetupBody .of-set-part>.of-set-hero:first-child{padding-top:6px}
   #ofSetupBody .of-set-part>.of-set-hero:first-child b{display:block}
 
+  /* ================= 线下 v2.13：三个设定页按参考图美化 ================= */
+  #ofSetupView .of-setup-body[data-part]{padding:0 0 calc(env(safe-area-inset-bottom, 0px) + 34px)!important;background:#fff;-webkit-overflow-scrolling:touch}
+  #ofSetupView[data-part="main"] .of-vsave{color:#fe2c55}
+  #ofSetupView[data-part="style"] .of-vsave{color:#3d648a}
+  #ofSetupView[data-part="memory"] .of-vsave{color:#111214}
+
+  /* —— ① 人形加号：TikTok 风格个人主页 —— */
+  #ofSetupView .tk-cover{position:relative;height:158px;overflow:visible;background:radial-gradient(90% 80% at 82% 54%, rgba(52,61,69,.74) 0%, rgba(102,112,120,.32) 44%, transparent 70%),radial-gradient(120% 95% at 10% 64%, rgba(118,130,140,.62) 0%, transparent 58%),linear-gradient(180deg,#f1f3f5 0%,#c9d0d5 24%,#818a91 55%,#535c63 80%,#f6f7f8 100%)}
+  #ofSetupView .tk-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.12) 32%,rgba(255,255,255,.18) 74%,#fff 100%);pointer-events:none}
+  #ofSetupView .tk-id{position:absolute;left:18px;top:32px;z-index:2;max-width:56%}
+  #ofSetupView .tk-name{display:flex;align-items:center;gap:5px}
+  #ofSetupView .tk-name b{font-size:26px;line-height:1.15;font-weight:900;letter-spacing:-.6px;color:#14171a}
+  #ofSetupView .tk-name svg{width:18px;height:18px;color:#14171a;flex:0 0 auto}
+  #ofSetupView .tk-handle{display:block;margin-top:4px;font-size:13px;font-weight:600;color:rgba(20,23,26,.55);letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ofSetupView .tk-avwrap{position:absolute;right:18px;bottom:-48px;z-index:3;width:100px;height:100px}
+  #ofSetupView .tk-av{width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:4px solid #fff;background:linear-gradient(145deg,#f6d9e4,#e6bfd0);background-size:cover;background-position:center;box-shadow:0 5px 16px rgba(20,23,26,.16);display:grid;place-items:center;font-size:30px;font-weight:800;color:#a86f85;overflow:hidden}
+  #ofSetupView .tk-avplus{position:absolute;right:-2px;bottom:-2px;width:31px;height:31px;box-sizing:border-box;border-radius:50%;background:#20d5ec;color:#fff;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(32,213,236,.35)}
+  #ofSetupView .tk-avplus svg{width:14px;height:14px}
+  #ofSetupView .tk-content{padding:58px 18px 0}
+  #ofSetupView .tk-stats{display:flex;margin-right:112px;padding-top:2px}
+  #ofSetupView .tk-stats>div{flex:1;min-width:0}
+  #ofSetupView .tk-stats b{display:block;font-size:20px;line-height:1.2;font-weight:900;letter-spacing:-.3px;color:#14171a}
+  #ofSetupView .tk-stats span{display:block;margin-top:2px;font-size:12px;font-weight:500;color:#8a8b91;white-space:nowrap}
+  #ofSetupView .tk-bio{margin-top:13px}
+  #ofSetupView .tk-pron{font-size:14.5px;font-weight:500;color:#8a8b91;margin-bottom:6px}
+  #ofSetupView .tk-bio p{margin:0;font-size:15.5px;line-height:1.68;font-weight:500;color:#161823;word-break:break-word}
+  #ofSetupView .tk-studio{display:flex;align-items:center;gap:10px;margin-top:16px;padding:8px 11px 8px 11px;border:1.5px solid #e7e9ec;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(20,23,26,.03)}
+  #ofSetupView .tk-studio-ic{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff0f3;color:#fe2c55;display:grid;place-items:center}
+  #ofSetupView .tk-studio-ic svg{width:19px;height:19px}
+  #ofSetupView .tk-studio-tx{flex:1;min-width:0}
+  #ofSetupView .tk-studio-tx b{display:block;font-size:15px;font-weight:800;color:#161823;line-height:1.25}
+  #ofSetupView .tk-studio-tx em{display:block;font-style:normal;margin-top:2px;font-size:10.5px;line-height:1.35;color:#8a8b91}
+  #ofSetupView .tk-studio .of-switch{width:46px;height:27px;background:#e2e5e8;margin-left:4px}
+  #ofSetupView .tk-studio .of-switch i{top:2.5px;left:2.5px;width:22px;height:22px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  #ofSetupView .tk-studio .of-switch.on{background:#fe2c55}
+  #ofSetupView .tk-studio .of-switch.on i{transform:translateX(19px)}
+  #ofSetupView .tk-sechead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 0 8px}
+  #ofSetupView .tk-sechead b{font-size:16px;font-weight:900;color:#161823;letter-spacing:-.1px}
+  #ofSetupView .tk-sechead em{font-style:normal;font-size:11.5px;color:#8a8b91;text-align:right}
+  #ofSetupView .tk-wb-empty{padding:16px 15px;border:1px dashed #dfe3e7;border-radius:14px;font-size:13px;line-height:1.55;color:#7f858d;background:#fafbfc}
+  #ofSetupView .tk-hls{display:flex;gap:18px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+  #ofSetupView .tk-hls::-webkit-scrollbar{display:none}
+  #ofSetupView .of-wb-item.tk-hl{flex:0 0 78px;width:78px;display:block;border:0;padding:0;background:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #ofSetupView .of-wb-item.tk-hl:active{background:none;opacity:.82}
+  #ofSetupView .tk-hl-ring{position:relative;width:74px;height:74px;box-sizing:border-box;margin:0 auto;padding:3px;border:2px solid #e5e8eb;border-radius:22px;background:#fff;transition:border-color .18s,box-shadow .18s}
+  #ofSetupView .tk-hl-cover{width:100%;height:100%;box-sizing:border-box;border-radius:15px;background:linear-gradient(145deg,#f3f4f6,#dfe3e8);display:grid;place-items:center;color:#8c939c;overflow:hidden;transition:background .18s,color .18s}
+  #ofSetupView .tk-hl-cover svg{width:26px;height:26px}
+  #ofSetupView .tk-hl.on .tk-hl-ring{border-color:#fe2c55;box-shadow:0 0 0 2px rgba(254,44,85,.12)}
+  #ofSetupView .tk-hl.on .tk-hl-cover{background:linear-gradient(145deg,#fff0f3,#ffe0e7);color:#fe2c55}
+  #ofSetupView .tk-hl-chk{position:absolute;right:-5px;bottom:-5px;width:21px;height:21px;box-sizing:border-box;border-radius:50%;background:#20d5ec;color:#fff;border:2px solid #fff;display:none;place-items:center}
+  #ofSetupView .tk-hl-chk svg{width:11px;height:11px}
+  #ofSetupView .tk-hl.on .tk-hl-chk{display:grid}
+  #ofSetupView .of-wb-item.tk-hl b{display:block;margin-top:4px;font-size:12px;line-height:1.25;font-weight:600;color:#161823;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ofSetupView .of-wb-item.tk-hl em{display:block;margin-top:1px;font-style:normal;font-size:10px;line-height:1.2;color:#9a9ba1}
+
+  /* —— ② 书签：soobie.com 风格个人页 —— */
+  #ofSetupView .sb-wrap{padding-bottom:2px}
+  #ofSetupView .sb-cover{position:relative;height:150px;overflow:hidden;background:linear-gradient(135deg,#f8f9fb 0%,#e8edf3 46%,#dce5ef 100%)}
+  #ofSetupView .sb-cover i{position:absolute;display:block;font-style:normal}
+  #ofSetupView .sb-cover i:nth-child(1){right:-26px;top:20px;width:184px;height:120px;border-radius:16px;background:linear-gradient(150deg,#fcfdff 0%,#cfdeec 46%,#84a8c7 100%);box-shadow:0 14px 26px rgba(84,112,140,.24);transform:rotate(-11deg)}
+  #ofSetupView .sb-cover i:nth-child(1):after{content:"AQUA";position:absolute;left:26px;top:12px;font-family:Georgia,"Times New Roman",serif;font-size:24px;font-weight:900;letter-spacing:.5px;color:rgba(255,255,255,.72);font-style:italic}
+  #ofSetupView .sb-cover i:nth-child(2){left:41%;top:28px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0%,#f1f4f8 36%,#d8e0e9 70%,#c2cedb 100%);box-shadow:0 9px 16px rgba(100,120,142,.2),inset -5px -6px 10px rgba(160,178,198,.35)}
+  #ofSetupView .sb-cover i:nth-child(3){left:27%;top:64px;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#fff,#e2e9f1);box-shadow:0 7px 13px rgba(100,120,142,.16);transform:rotate(8deg)}
+  #ofSetupView .sb-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 16px 0 18px;position:relative;z-index:2}
+  #ofSetupView .sb-av{flex:0 0 auto;width:98px;height:98px;box-sizing:border-box;margin-top:-48px;border-radius:50%;border:4px solid #fff;background:linear-gradient(145deg,#c7d3e0,#93a9bf);background-size:cover;background-position:center;box-shadow:0 5px 16px rgba(31,35,40,.13);display:grid;place-items:center;font-size:29px;font-weight:800;color:#fff;overflow:hidden}
+  #ofSetupView .sb-actions{display:flex;align-items:center;gap:8px;padding-bottom:4px;min-width:0}
+  #ofSetupView .sb-tag{font-size:11px;font-weight:700;color:#8793a0;background:#f3f5f8;border-radius:999px;padding:7px 10px;white-space:nowrap}
+  #ofSetupView .sb-pick{height:38px;padding:0 18px;border-radius:999px;background:#eceff2;color:#1c2024;font-size:14px;font-weight:800;white-space:nowrap}
+  #ofSetupView .sb-pick:active{background:#e2e6ea}
+  #ofSetupView .sb-id{padding:12px 18px 0}
+  #ofSetupView .sb-id b{display:block;font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-.7px;color:#1b1f23}
+  #ofSetupView .sb-id span{display:block;margin-top:5px;font-size:13.5px;font-weight:600;color:#7c8794}
+  #ofSetupView .sb-filemeta{display:flex;align-items:flex-start;gap:7px;padding:12px 18px 0;color:#76818e;font-size:12.5px;line-height:1.5;font-weight:600}
+  #ofSetupView .sb-filemeta svg{flex:0 0 auto;width:17px;height:17px;margin-top:1px;color:#7f8c9b}
+  #ofSetupView .sb-filemeta span{min-width:0;word-break:break-word}
+  #ofSetupView .sb-bio-label{padding:15px 18px 0;font-size:11px;font-weight:800;letter-spacing:.45px;color:#97a2ae}
+  #ofSetupView .sb-bio{display:block;width:100%;box-sizing:border-box;height:188px;border:0;outline:none;resize:none;background:transparent;padding:7px 18px 2px;font-family:inherit;font-size:16px;line-height:1.78;font-weight:500;color:#202327;letter-spacing:.1px}
+  #ofSetupView .sb-bio::placeholder{color:#a4adb8}
+  #ofSetupView .sb-bio:focus{background:#fcfdfe}
+  #ofSetupView .sb-hint{padding:3px 18px 0;font-size:11.5px;line-height:1.55;color:#98a2ad}
+  #ofSetupView .sb-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px 0}
+  #ofSetupView .sb-field label{display:block;margin-bottom:5px;font-size:11px;font-weight:800;letter-spacing:.25px;color:#8d98a4}
+  #ofSetupView .sb-in{display:block;width:100%;box-sizing:border-box;height:42px;padding:0 12px;border:1px solid #e4e9ef;border-radius:12px;background:#f5f7f9;color:#202327;font-family:inherit;font-size:13px;font-weight:500;outline:none;-webkit-appearance:none;transition:border-color .15s,background .15s,box-shadow .15s}
+  #ofSetupView .sb-in::placeholder{color:#aab2bc}
+  #ofSetupView .sb-in:focus{border-color:#a9bdd4;background:#fff;box-shadow:0 0 0 3px rgba(111,143,179,.12)}
+  #ofSetupView .sb-words{display:flex;align-items:center;gap:12px;margin:14px 18px 0;padding:12px 13px;border:1px solid #e5eaf0;border-radius:16px;background:#f6f8fa}
+  #ofSetupView .sb-words-l{flex:1;min-width:0}
+  #ofSetupView .sb-words-l b{display:block;font-size:14px;font-weight:800;color:#1c2024;line-height:1.3}
+  #ofSetupView .sb-words-l em{display:block;font-style:normal;margin-top:2px;font-size:11.5px;line-height:1.42;color:#7f8a96}
+  #ofSetupView .sb-words .of-num-box{height:42px;padding:0 11px;border-radius:12px;background:#fff;border-color:#e1e7ee;gap:3px}
+  #ofSetupView .sb-words .of-num-box input{width:54px;font-size:17px;font-weight:800;color:#1c2024}
+  #ofSetupView .sb-words .of-num-box span{font-size:11.5px;color:#8b95a0}
+
+  /* —— ③ 爱心：Tumblr 帖子风格 —— */
+  #ofSetupView .tb-wrap{padding:14px 0 2px;background:#fff}
+  #ofSetupView .tb-audio{display:flex;align-items:center;gap:14px;margin:0 16px;padding:10px;border:1px solid #ececee;border-radius:10px;background:#f5f6f7}
+  #ofSetupView .tb-art{position:relative;flex:0 0 72px;width:72px;height:72px;border-radius:5px;overflow:hidden;background:repeating-linear-gradient(90deg,#3c4247 0 6px,#f1ede6 6px 10px,#8c959c 10px 14px,#2e3337 14px 20px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  #ofSetupView .tb-art:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.34),transparent 46%,rgba(0,0,0,.2))}
+  #ofSetupView .tb-art i{position:absolute;left:10px;top:9px;z-index:1;width:16px;height:34px;background:#eee8dd;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  #ofSetupView .tb-audio-tx{flex:1;min-width:0}
+  #ofSetupView .tb-audio-tx b{display:block;font-size:19px;line-height:1.2;font-weight:900;letter-spacing:-.2px;color:#161616}
+  #ofSetupView .tb-audio-tx span{display:block;margin-top:3px;font-size:13px;font-weight:600;color:#6d7075}
+  #ofSetupView .tb-audio-tx em{display:block;margin-top:7px;font-style:normal;font-size:12px;color:#6d7075}
+  #ofSetupView .tb-meta{margin:12px 18px 0;font-size:12px;line-height:1.72;font-weight:700;letter-spacing:.15px;color:#3f4246}
+  #ofSetupView .tb-chip{display:inline-block;background:#e7e8ea;border-radius:2px;padding:1px 5px;font-weight:800}
+  #ofSetupView .tb-photo{position:relative;height:156px;margin:12px 16px 0;border-radius:4px;overflow:hidden;background:linear-gradient(135deg,#d9dde0 0%,#9ea5aa 38%,#eef0f1 58%,#7c848a 100%);background-size:cover;background-position:center;filter:grayscale(1) contrast(.94) brightness(1.08)}
+  #ofSetupView .tb-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.14));pointer-events:none}
+  #ofSetupView .tb-title{margin:16px 18px 0;padding-bottom:10px;border-bottom:2px solid #242424;font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:25px;line-height:1.25;font-weight:900;letter-spacing:-.3px;color:#171717}
+  #ofSetupView .tb-prose-wrap{padding:4px 10px 0}
+  #ofSetupView .tb-prose{display:block;width:100%;box-sizing:border-box;height:186px;border:0;outline:none;resize:none;background:transparent;padding:10px 16px 0;font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:16.5px;line-height:1.95;font-weight:500;color:#2b2b2b}
+  #ofSetupView .tb-prose::placeholder{color:#a6a6a6}
+  #ofSetupView .tb-prose:focus{background:#fcfcfc}
+  #ofSetupView .tb-foot{display:flex;align-items:center;gap:10px;margin:8px 18px 0}
+  #ofSetupView .tb-words{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-size:15px;font-weight:800;color:#2b2f33}
+  #ofSetupView .tb-words .of-num-box{height:40px;padding:0 9px;border-radius:5px;background:#f5f6f7;border-color:#e7e9ec;gap:3px}
+  #ofSetupView .tb-words .of-num-box input{width:52px;font-size:16px;font-weight:800;color:#202327}
+  #ofSetupView .tb-words .of-num-box span{font-size:11.5px;color:#8b8f94}
+  #ofSetupView .tb-foot>em{flex:1;min-width:0;font-style:normal;text-align:right;font-size:11px;line-height:1.45;color:#8e9297}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -8646,6 +8765,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.13</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">三个设定页按三张参考图重做视觉：人形加号为 TikTok 风格个人主页，书签为 soobie.com 风格个人页，爱心为 Tumblr 帖子风格；原有开关、世界书、文风上传、回复字数、总结字数、总结提示词与自动保存功能保持不变</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.12</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">文风 docx 不再截断：去掉读取时的 5000 字上限、输入框 6000 字上限和提示词注入时的 4500 字上限，完整保留并送入设定</div>
@@ -15286,58 +15409,89 @@ You are a professional fiction writer and actor. You are currently playing a cha
     ofOfflineMigrate();
     var rn = curName || '角色';
     var cfg = ofCfgLoad();
+    var st = ofLoad();
     ofStyleFileNameCur = cfg.styleFileName || '';
     var part = (ofSetupPart === 'style' || ofSetupPart === 'memory') ? ofSetupPart : 'main';
     ofSetupPart = part;
+    var viewEl = document.getElementById('ofSetupView');
+    if (viewEl) viewEl.setAttribute('data-part', part);
+    ofSetupBody.setAttribute('data-part', part);
     var ttl = document.getElementById('ofSetupTitle'), sub = document.getElementById('ofSetupSub');
     if (ttl) ttl.textContent = part === 'style' ? '文风设定' : (part === 'memory' ? '记忆设定' : '线下设定');
     if (sub) sub.textContent = rn + ' · ' + (part === 'style' ? '专属文风' : (part === 'memory' ? '专属记忆' : '专属设定'));
     var books = ofAllBooks();
 
-    var mainHtml = '<div class="of-set-hero"><b>' + ofEsc(rn) + ' 的线下</b><span>现实长剧情 · 独立存档 · 记忆与 Chat 互通</span></div>' +
-      '<div class="of-set-card"><div class="of-set-row of-set-toggle-row"><div class="of-set-tx"><b>开启线下</b><em>每个 Char 独立开关；开启后普通 Chat 也会叠加长剧情写法</em></div><button type="button" class="of-switch' + (cfg.enabled ? ' on' : '') + '" id="ofSetEnabled" aria-label="开启线下" aria-pressed="' + (cfg.enabled ? 'true' : 'false') + '"><i></i></button></div></div>' +
-      '<div class="of-set-sec"><span>专属世界书</span><em>可多选绑定 · 只对这个 Char 的线下生效</em></div>' +
-      '<div class="of-set-card">';
+    var avUrl = st.avatar || '';
+    if (!avUrl) { try { avUrl = (typeof ofCharAvatar === 'function' ? ofCharAvatar(rn) : '') || ''; } catch (e0) {} }
+    var avBg = avUrl ? ' style="background-image:url(\'' + String(avUrl).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"' : '';
+
+    /* ---- 人形加号图标：TikTok 风格个人主页 ---- */
+    var mainHtml = '<div class="tk-cover">' +
+      '<div class="tk-id"><div class="tk-name"><b>' + ofEsc(rn) + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>' +
+      '<span class="tk-handle">' + ofEsc(st.handle || '') + '</span></div>' +
+      '<div class="tk-avwrap"><div class="tk-av"' + avBg + '>' + (avUrl ? '' : '<span>' + ofEsc(String(rn).slice(0, 1)) + '</span>') + '</div>' +
+      '<span class="tk-avplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></div>' +
+      '</div>' +
+      '<div class="tk-content">' +
+        '<div class="tk-stats">' +
+          '<div><b>' + ofEsc(st.following || '68') + '</b><span>Following</span></div>' +
+          '<div><b>' + ofEsc(st.followers || '11.6K') + '</b><span>Followers</span></div>' +
+          '<div><b>' + ofEsc(st.posts || '608') + '</b><span>Posts</span></div>' +
+        '</div>' +
+        '<div class="tk-bio"><div class="tk-pron">' + ofEsc(st.pronouns || 'she/her') + '</div><p>' + ofEsc(st.bio || '') + '</p></div>' +
+        '<div class="tk-studio"><span class="tk-studio-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M3.8 19.5c.6-3.1 3-5 6.2-5 1.2 0 2.3.3 3.2.8"/><path d="M18 8v6M15 11h6"/></svg></span>' +
+          '<div class="tk-studio-tx"><b>开启线下</b><em>每个 Char 独立开关；开启后普通 Chat 也会叠加长剧情写法</em></div>' +
+          '<button type="button" class="of-switch' + (cfg.enabled ? ' on' : '') + '" id="ofSetEnabled" aria-label="开启线下" aria-pressed="' + (cfg.enabled ? 'true' : 'false') + '"><i></i></button></div>' +
+        '<div class="tk-sechead"><b>专属世界书</b><em>可多选绑定 · 只对这个 Char 的线下生效</em></div>';
     if (!books.length) {
-      mainHtml += '<div class="of-set-empty">还没有世界书条目。去桌面「世界书」添加后，回来这里绑定。</div>';
+      mainHtml += '<div class="tk-wb-empty">还没有世界书条目。去桌面「世界书」添加后，回来这里绑定。</div>';
     } else {
+      mainHtml += '<div class="tk-hls">';
       books.forEach(function (b, i) {
         var key = ofBookRef(b, i, books);
         var on = (cfg.books || []).indexOf(key) > -1;
         var title = String(b.title || '').trim() || '未命名世界书';
-        var prev = String(b.content || b.keys || '').replace(/\s+/g, ' ').slice(0, 46);
         var isGlobal = b.scope === 'all';
-        mainHtml += '<div class="of-wb-item' + (on ? ' on' : '') + '" data-wb="' + ofEsc(key) + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">' +
-          '<span class="of-wb-check">' + OF_IC_CHECK + '</span>' +
-          '<div class="of-wb-tx"><b>' + ofEsc(title) + '</b><em>' + ofEsc(prev || '（无内容预览）') + '</em></div>' +
-          '<span class="of-wb-tag ' + (isGlobal ? 'g' : 'l') + '">' + (isGlobal ? '全局' : '局部') + '</span></div>';
+        mainHtml += '<div class="of-wb-item tk-hl' + (on ? ' on' : '') + '" data-wb="' + ofEsc(key) + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">' +
+          '<div class="tk-hl-ring"><div class="tk-hl-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg></div>' +
+          '<span class="tk-hl-chk">' + OF_IC_CHECK + '</span></div>' +
+          '<b>' + ofEsc(title) + '</b><em>' + (isGlobal ? '全局' : '局部') + '</em></div>';
       });
+      mainHtml += '</div>';
     }
     mainHtml += '</div>';
 
-    var styleHtml = '<div class="of-set-hero"><b>文风</b><span>上传文风文件，或手写叙述视角、句长、用词与描写密度</span></div>' +
-      '<div class="of-set-sec"><span>文风来源</span><em>上传文件或直接手写</em></div>' +
-      '<div class="of-set-card">' +
-        '<div class="of-set-row"><div class="of-set-tx"><b>上传文风</b><em>支持 docx / txt / json；json 自动抽取 text、content、prompt、文风、描述、内容等字段</em></div><button type="button" class="of-set-btn" id="ofStylePick">选择文件</button></div>' +
-        '<div class="of-set-file" id="ofStyleFileTxt">' + (cfg.styleFileName ? '已读取：' + ofEsc(cfg.styleFileName) : '未上传文件，也可以直接在下面手写叙述视角、句长、用词与描写密度') + '</div>' +
-        '<div class="of-style-grid">' +
-          '<div class="of-set-field"><label for="ofStPov">叙述视角</label><input class="of-set-input" id="ofStPov" type="text" maxlength="40" value="' + ofEsc(cfg.stylePov) + '" placeholder="第一人称 / 贴身第三人称"></div>' +
-          '<div class="of-set-field"><label for="ofStLen">句长节奏</label><input class="of-set-input" id="ofStLen" type="text" maxlength="40" value="' + ofEsc(cfg.styleLen) + '" placeholder="长短句交替，偏短句"></div>' +
-          '<div class="of-set-field"><label for="ofStWord">用词习惯</label><input class="of-set-input" id="ofStWord" type="text" maxlength="40" value="' + ofEsc(cfg.styleWord) + '" placeholder="口语、克制、少形容词"></div>' +
-          '<div class="of-set-field"><label for="ofStDens">描写密度</label><input class="of-set-input" id="ofStDens" type="text" maxlength="40" value="' + ofEsc(cfg.styleDens) + '" placeholder="高，动作神态细致"></div>' +
-        '</div>' +
-        '<div class="of-set-field of-set-sample" style="margin-top:12px"><label for="ofStSample">文风原文 / 补充描述</label><textarea class="of-set-ta" id="ofStSample" placeholder="也可以直接粘贴一段你想要的文风说明">' + ofEsc(cfg.styleSample) + '</textarea></div>' +
-        '<div class="of-set-note">上传后会自动读取内容并填入上面的字段；四个字段和文风原文都会写进提示词。</div>' +
+    /* ---- 书签图标：soobie.com 风格个人页 ---- */
+    var styleHtml = '<div class="sb-wrap">' +
+      '<div class="sb-cover"><i></i><i></i><i></i></div>' +
+      '<div class="sb-top"><div class="sb-av"' + avBg + '>' + (avUrl ? '' : '<span>' + ofEsc(String(rn).slice(0, 1)) + '</span>') + '</div>' +
+        '<div class="sb-actions"><span class="sb-tag">专属文风</span><button type="button" class="of-set-btn sb-pick" id="ofStylePick">上传文风</button></div></div>' +
+      '<div class="sb-id"><b>' + ofEsc(rn) + '</b><span>' + ofEsc(st.handle || '') + '</span></div>' +
+      '<div class="sb-filemeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1-1"/></svg>' +
+        '<span id="ofStyleFileTxt">' + (cfg.styleFileName ? '已读取：' + ofEsc(cfg.styleFileName) + '（完整内容已保留）' : '未上传文件，也可以直接在下面手写叙述视角、句长、用词与描写密度') + '</span></div>' +
+      '<div class="sb-bio-label">文风原文 / 补充描述</div>' +
+      '<textarea class="sb-bio" id="ofStSample" placeholder="也可以直接粘贴一段你想要的文风说明">' + ofEsc(cfg.styleSample) + '</textarea>' +
+      '<div class="sb-hint">上传文风：支持 docx / txt / json；json 自动抽取 text、content、prompt、文风、描述、内容等字段。四个字段和文风原文都会写进提示词。</div>' +
+      '<div class="sb-fields">' +
+        '<div class="sb-field"><label for="ofStPov">叙述视角</label><input class="sb-in" id="ofStPov" type="text" maxlength="40" value="' + ofEsc(cfg.stylePov) + '" placeholder="第一人称 / 贴身第三人称"></div>' +
+        '<div class="sb-field"><label for="ofStLen">句长节奏</label><input class="sb-in" id="ofStLen" type="text" maxlength="40" value="' + ofEsc(cfg.styleLen) + '" placeholder="长短句交替，偏短句"></div>' +
+        '<div class="sb-field"><label for="ofStWord">用词习惯</label><input class="sb-in" id="ofStWord" type="text" maxlength="40" value="' + ofEsc(cfg.styleWord) + '" placeholder="口语、克制、少形容词"></div>' +
+        '<div class="sb-field"><label for="ofStDens">描写密度</label><input class="sb-in" id="ofStDens" type="text" maxlength="40" value="' + ofEsc(cfg.styleDens) + '" placeholder="高，动作神态细致"></div>' +
       '</div>' +
-      '<div class="of-set-sec"><span>回复字数</span><em>会写进提示词「约 N 字，上下浮动两成内」</em></div>' +
-      '<div class="of-set-card"><div class="of-set-row of-set-num-row"><div class="of-set-tx"><b>每次回复字数</b><em>80–4000，默认 600；控制每次 TA 续写的篇幅</em></div><div class="of-num-box"><input id="ofReplyWords" type="number" inputmode="numeric" min="80" max="4000" value="' + ofEsc(cfg.replyWords) + '"><span>字</span></div></div></div>';
+      '<div class="sb-words"><div class="sb-words-l"><b>每次回复字数</b><em>80–4000，默认 600；控制每次 TA 续写的篇幅</em></div>' +
+        '<div class="of-num-box"><input id="ofReplyWords" type="number" inputmode="numeric" min="80" max="4000" value="' + ofEsc(cfg.replyWords) + '"><span>字</span></div></div>' +
+      '</div>';
 
-    var memHtml = '<div class="of-set-hero"><b>记忆</b><span>结束线下时归档的记忆篇幅与总结写法</span></div>' +
-      '<div class="of-set-sec"><span>总结字数</span><em>控制结束线下时归档记忆的篇幅</em></div>' +
-      '<div class="of-set-card"><div class="of-set-row of-set-num-row"><div class="of-set-tx"><b>总结字数</b><em>50–4000，默认 150；控制结束线下时归档记忆的篇幅</em></div><div class="of-num-box"><input id="ofSummaryWords" type="number" inputmode="numeric" min="50" max="4000" value="' + ofEsc(cfg.summaryWords) + '"><span>字</span></div></div></div>' +
-      '<div class="of-set-sec"><span>记忆总结提示词</span><em>自定义归档写法</em></div>' +
-      '<div class="of-set-card"><div class="of-set-cardhead"><b>归档写法</b><em>留空则使用内置提示词（不弄错性别年龄身份、禁止比喻拟人、不脑补动作，只记事实）</em></div>' +
-        '<div class="of-set-field" style="padding:0 14px 14px"><textarea class="of-set-ta" id="ofSummaryPrompt" maxlength="4000" placeholder="留空使用内置归档提示词；也可以写你自己的总结写法">' + ofEsc(cfg.summaryPrompt) + '</textarea></div></div>';
+    /* ---- 爱心图标：Tumblr 帖子风格 ---- */
+    var memHtml = '<div class="tb-wrap">' +
+      '<div class="tb-audio"><div class="tb-art"><i></i></div><div class="tb-audio-tx"><b>记忆归档</b><span>' + ofEsc(rn) + ' · 专属记忆</span><em>结束线下时自动总结</em></div></div>' +
+      '<div class="tb-meta"><div><span class="tb-chip">记忆设定</span> · ARCHIVE — SUMMARY</div><div>TAGGED — #总结字数 #总结提示词</div></div>' +
+      '<div class="tb-photo"' + avBg + '></div>' +
+      '<div class="tb-title">记忆总结提示词</div>' +
+      '<div class="tb-prose-wrap"><textarea class="tb-prose" id="ofSummaryPrompt" maxlength="4000" placeholder="留空使用内置归档提示词；也可以写你自己的总结写法">' + ofEsc(cfg.summaryPrompt) + '</textarea></div>' +
+      '<div class="tb-foot"><div class="tb-words"><span>总结字数</span><div class="of-num-box"><input id="ofSummaryWords" type="number" inputmode="numeric" min="50" max="4000" value="' + ofEsc(cfg.summaryWords) + '"><span>字</span></div></div>' +
+        '<em>50–4000 · 默认 150 · 留空用内置写法</em></div>' +
+      '</div>';
 
     var html = '<div class="of-set-part' + (part === 'main' ? ' on' : '') + '" data-part="main">' + mainHtml + '</div>' +
       '<div class="of-set-part' + (part === 'style' ? ' on' : '') + '" data-part="style">' + styleHtml + '</div>' +
