@@ -5792,6 +5792,20 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 #keditCancel{color:#6b6b72}
 #keditSave{color:#fff;background:#141416 !important}
 
+/* 拆分消息底部编辑面板 */
+#ksplitMask{position:absolute;inset:0;z-index:155;display:none;background:rgba(233,236,241,.64);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
+#ksplitMask.on{display:block}
+#ksplitSheet{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#eef1f5;border-radius:22px 22px 0 0;padding:11px 15px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 32px rgba(20,24,34,.12);font-family:inherit}
+#ksplitTitle{text-align:center;font-size:14.5px;font-weight:400;line-height:1.4;color:#8b909a;margin:0 0 12px;letter-spacing:.2px}
+#ksplitSheet .ksplit-label{font-size:13px;line-height:1.2;color:#8c909a;margin:0 0 7px 2px;font-weight:400}
+#ksplitSheet .ksplit-ta{display:block;width:100%;height:92px;box-sizing:border-box;border:1px solid #e3e5ea;border-radius:12px;background:#fff;padding:10px 12px;font-family:inherit;font-size:14.5px;line-height:1.58;color:#151517;outline:none;resize:none;overflow-y:auto;-webkit-user-select:text !important;user-select:text !important;box-shadow:0 1px 2px rgba(20,20,30,.02);-webkit-appearance:none;appearance:none}
+#ksplitSheet .ksplit-ta::placeholder{color:#b4b7bf}
+#ksplitSheet .ksplit-field + .ksplit-field{margin-top:12px}
+#ksplitHint{font-size:12px;line-height:1.4;color:#8f939d;margin:8px 2px 12px}
+#ksplitAct{display:flex;gap:10px}
+#ksplitAct button{flex:1 1 0;height:46px;border:0;border-radius:13px;background:#e3e6eb;color:#2f7cff;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0}
+#ksplitAct button:active{background:#d9dce3}
+
 /* 引用预览条（悬浮在输入栏上方） */
 #crQuoteBar{position:absolute;left:14px;right:14px;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:96;display:none;align-items:center;gap:7px;box-sizing:border-box;padding:6px 9px 6px 10px;background:#f5f5f7;border-left:3px solid #b9b9c0;border-radius:7px;font-size:12.5px;color:#55555c;line-height:1.4}
 #crQuoteBar.on{display:flex}
@@ -13190,29 +13204,26 @@ You are a professional fiction writer and actor. You are currently playing a cha
         navigator.clipboard.writeText(t).then(function () { qToast('已复制'); }, fallback);
       } else fallback();
     }
-    function splitParts(t) {
+    function splitPreview(t) {
       t = String(t || '').replace(/\r/g, '');
-      var lines = t.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-      var out = [];
-      if (lines.length > 1) return lines;
-      var ln = lines[0] || '';
-      if (!ln) return out;
-      var cur2 = '';
-      var ENDS = '。！？!?…～~；;';
-      var TAIL = '。！？!?…～~；;”’"）)';
-      for (var i = 0; i < ln.length; i++) {
-        cur2 += ln[i];
-        if (ENDS.indexOf(ln[i]) > -1) {
-          while (i + 1 < ln.length && TAIL.indexOf(ln[i + 1]) > -1) { i++; cur2 += ln[i]; }
-          if (cur2.trim()) out.push(cur2.trim());
-          cur2 = '';
+      var src = t.trim();
+      if (!src) return ['', ''];
+      var mid = src.length / 2;
+      var marks = '，。！？；,.!?;…~\n';
+      var best = -1, bestDiff = 1e9;
+      for (var i = 0; i < src.length - 1; i++) {
+        if (marks.indexOf(src[i]) > -1) {
+          var cut = i + 1;
+          while (cut < src.length && '”’"）)】》'.indexOf(src[cut]) > -1) cut++;
+          var a = src.slice(0, cut).trim(), b = src.slice(cut).trim();
+          if (!a || !b) continue;
+          var diff = Math.abs(cut - mid);
+          if (diff < bestDiff) { bestDiff = diff; best = cut; }
         }
       }
-      if (cur2.trim()) {
-        if (out.length && cur2.trim().length < 4) out[out.length - 1] += cur2.trim();
-        else out.push(cur2.trim());
-      }
-      return out;
+      if (best > 0) return [src.slice(0, best).trim(), src.slice(best).trim()];
+      var arr = Array.from(src), m2 = Math.floor(arr.length / 2);
+      return [arr.slice(0, m2).join('').trim(), arr.slice(m2).join('').trim()];
     }
 
     /* ---- 菜单 DOM ---- */
@@ -13330,7 +13341,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       } else if (k === 'edit') {
         openEdit(idx);
       } else if (k === 'split') {
-        doSplit(idx);
+        openSplit(idx);
       } else if (k === 'multi') {
         enterSelect(idx);
       } else if (k === 'quote') {
@@ -13342,22 +13353,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
       } else if (k === 'del') {
         doDelete(idx);
       }
-    }
-    function doSplit(idx) {
-      var list = curList(); var m = list[idx];
-      if (!m || !m.text) { qToast('这条消息拆不开'); return; }
-      var parts = splitParts(m.text);
-      if (parts.length < 2) { qToast('这条消息拆不开'); return; }
-      var now = Date.now();
-      var rep = parts.map(function (pp, k) {
-        var o = { t: m.t, text: pp, ts: (m.ts || now) + k };
-        if (m.quote && k === 0) o.quote = m.quote;
-        if (m.zh && k === 0) o.zh = m.zh;
-        return o;
-      });
-      Array.prototype.splice.apply(list, [idx, 1].concat(rep));
-      saveCur(list);
-      qToast('已拆分为 ' + parts.length + ' 条');
     }
     function doQuote(idx) {
       var m = curList()[idx]; if (!m) return;
@@ -13443,6 +13438,53 @@ You are a professional fiction writer and actor. You are currently playing a cha
       qToast('已修改');
     });
     editMask.addEventListener('click', function (e) { if (e.target === editMask) closeEdit(); });
+
+    /* ---- 拆分消息：底部编辑面板 ---- */
+    var splitMask = document.createElement('div');
+    splitMask.id = 'ksplitMask';
+    splitMask.innerHTML = '<div id="ksplitSheet">' +
+      '<div id="ksplitTitle">拆分消息</div>' +
+      '<div class="ksplit-field"><div class="ksplit-label">第一条</div><textarea class="ksplit-ta" id="ksplitTa1" autocomplete="off"></textarea></div>' +
+      '<div class="ksplit-field"><div class="ksplit-label">第二条</div><textarea class="ksplit-ta" id="ksplitTa2" autocomplete="off"></textarea></div>' +
+      '<div id="ksplitHint">保存后，原来的这一条会变成两条连续消息。</div>' +
+      '<div id="ksplitAct"><button type="button" id="ksplitCancel">取消</button><button type="button" id="ksplitSave">保存</button></div>' +
+      '</div>';
+    room.appendChild(splitMask);
+    var splitTa1 = splitMask.querySelector('#ksplitTa1');
+    var splitTa2 = splitMask.querySelector('#ksplitTa2');
+    var splitIdx = -1;
+    function closeSplit() { splitIdx = -1; splitMask.classList.remove('on'); }
+    function openSplit(idx) {
+      var list = curList(); var m = list[idx];
+      if (!m || !m.text || (m.kind && m.kind !== 'text') || /^data:image\//.test(String(m.text))) { qToast('这条消息拆不开'); return; }
+      var parts = splitPreview(m.text);
+      if (!parts[1]) { qToast('这条消息拆不开'); return; }
+      splitIdx = idx;
+      splitTa1.value = parts[0];
+      splitTa2.value = parts[1];
+      splitMask.classList.add('on');
+    }
+    splitMask.querySelector('#ksplitCancel').addEventListener('click', function (e) { e.preventDefault(); closeSplit(); });
+    splitMask.addEventListener('click', function (e) { if (e.target === splitMask) closeSplit(); });
+    splitMask.addEventListener('touchmove', function (e) { if (e.target === splitMask) e.preventDefault(); }, { passive: false });
+    splitMask.querySelector('#ksplitSave').addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var idx = splitIdx;
+      var a = String(splitTa1.value || '').trim();
+      var b = String(splitTa2.value || '').trim();
+      if (!a || !b) { qToast('两条内容都要填写'); return; }
+      var list = curList(); var m = list[idx]; if (!m) { closeSplit(); return; }
+      closeSplit();
+      var now = Date.now(), base = m.ts || now;
+      var o1 = {};
+      for (var k in m) o1[k] = m[k];
+      o1.text = a; o1.ts = base;
+      if (o1.zh) delete o1.zh;
+      var o2 = { t: m.t, text: b, ts: base + 1 };
+      Array.prototype.splice.apply(list, [idx, 1].concat([o1, o2]));
+      saveCur(list);
+      qToast('已拆分为 2 条');
+    });
 
     /* ---- 引用预览条 ---- */
     var quoteBar = document.createElement('div');
