@@ -10587,36 +10587,89 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     window.CharImage = {
       ready: function () {
         var c = cfg();
-        return !!(c.base && c.key && c.model);
+        return !!(c.base && c.model);
       },
       face: function (name) { return faceFor(name); },
       defaults: function () { return { prompt: get(K.pos) || '', negative: get(K.neg) || '' }; },
       generate: function (prompt, opts) {
         var c = cfg();
-        if (!(c.base && c.key && c.model)) return Promise.reject(new Error('not-connected'));
+        if (!(c.base && c.model)) return Promise.reject(new Error('not-connected'));
+        opts = opts || {};
         var d = window.CharImage.defaults();
-        var body = Object.assign({
+        var endpoint = /\/images\/generations\/?$/i.test(c.base) ? c.base.replace(/\/+$/, '') : (c.base + '/images/generations');
+        var body = {
           model: c.model,
           prompt: prompt || d.prompt,
           n: 1,
           size: '1024x1024',
           response_format: 'b64_json'
-        }, opts || {});
-        var neg = body.negative_prompt || d.negative;
+        };
+        var neg = d.negative;
         if (neg) body.negative_prompt = neg;
-        var face = faceFor(opts && opts.char);
+        var face = faceFor(opts.char);
         if (face && !body.image) body.image = face;
-        return fetch(c.base + '/images/generations', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.key },
-          body: JSON.stringify(body)
-        }).then(function (r) {
-          if (!r.ok) throw new Error('http-' + r.status);
-          return r.json();
+        var headers = { 'Content-Type': 'application/json' };
+        if (c.key) headers.Authorization = 'Bearer ' + c.key;
+        var timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 60000;
+        var extSignal = opts.signal || null;
+
+        function request(payload) {
+          var ctl = null;
+          try { ctl = new AbortController(); } catch (e) { ctl = null; }
+          return new Promise(function (resolve, reject) {
+            var settled = false, timer = null;
+            function finish(fn, val) {
+              if (settled) return; settled = true;
+              if (timer) { clearTimeout(timer); timer = null; }
+              if (extSignal) { try { extSignal.removeEventListener('abort', onExt); } catch (e) {} }
+              fn(val);
+            }
+            function onExt() {
+              try { if (ctl) ctl.abort(); } catch (e) {}
+              var er = new Error('aborted'); er.name = 'AbortError'; finish(reject, er);
+            }
+            if (extSignal) {
+              if (extSignal.aborted) { onExt(); return; }
+              extSignal.addEventListener('abort', onExt);
+            }
+            timer = setTimeout(function () {
+              try { if (ctl) ctl.abort(); } catch (e) {}
+              finish(reject, new Error('timeout'));
+            }, timeoutMs);
+            var init = { method: 'POST', headers: headers, body: JSON.stringify(payload) };
+            if (ctl) init.signal = ctl.signal;
+            fetch(endpoint, init).then(function (r) {
+              if (!r.ok) {
+                return (r.text ? r.text() : Promise.resolve('')).catch(function () { return ''; }).then(function (tx) {
+                  var er = new Error('http-' + r.status); er.status = r.status; er.detail = String(tx || '').slice(0, 300); throw er;
+                });
+              }
+              return r.json();
+            }).then(function (j) { finish(resolve, j); }, function (e) { finish(reject, e); });
+          });
+        }
+        function pick(j) {
+          if (!j) return '';
+          var item = (j.data && j.data[0]) || (j.images && j.images[0]) || {};
+          if (typeof item === 'string') item = { url: item };
+          var b64 = item.b64_json || item.base64 || item.image || '';
+          var url = item.url || '';
+          if (b64) return /^(data:|https?:)/i.test(String(b64)) ? String(b64) : ('data:image/png;base64,' + String(b64));
+          if (url) return String(url);
+          if (typeof j.image === 'string') return /^(data:|https?:)/i.test(j.image) ? j.image : ('data:image/png;base64,' + j.image);
+          return '';
+        }
+        return request(body).catch(function (er) {
+          if (er && er.status === 400 || er && er.status === 422) {
+            /* 标准 OpenAI 兼容接口不认识扩展字段时，退回最小请求体再试一次 */
+            var plain = { model: c.model, prompt: prompt || d.prompt, n: 1, size: '1024x1024' };
+            return request(plain);
+          }
+          throw er;
         }).then(function (j) {
-          var item = j && j.data && j.data[0];
-          if (!item) throw new Error('empty');
-          return item.b64_json ? ('data:image/png;base64,' + item.b64_json) : item.url;
+          var u = pick(j);
+          if (!u) throw new Error('empty');
+          return u;
         });
       }
     };
@@ -11186,11 +11239,20 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         bodyEl.appendChild(ims);
         if (ro.stk.t) { var capS = document.createElement('div'); capS.className = 'recall-view-cap'; capS.textContent = ro.stk.t; bodyEl.appendChild(capS); }
       } else if (ro.kind === 'image' && ro.img && ro.img.u) {
-        var imi = document.createElement('img');
-        imi.className = 'recall-view-img recall-view-pic';
-        imi.src = ro.img.u; imi.alt = ro.img.desc || '图片';
-        bodyEl.appendChild(imi);
-        if (ro.img.desc) { var capI = document.createElement('div'); capI.className = 'recall-view-cap'; capI.textContent = ro.img.desc; bodyEl.appendChild(capI); }
+        if (ro.img.textCard || ro.text === '[文字画面]') {
+          var rsc = document.createElement('div');
+          rsc.className = 'text-scene-card recall-view-scene';
+          var rsh = document.createElement('div'); rsh.className = 'text-scene-k'; rsh.textContent = '文字画面';
+          var rsb = document.createElement('div'); rsb.className = 'text-scene-t'; rsb.textContent = ro.img.desc || '';
+          rsc.appendChild(rsh); rsc.appendChild(rsb);
+          bodyEl.appendChild(rsc);
+        } else {
+          var imi = document.createElement('img');
+          imi.className = 'recall-view-img recall-view-pic';
+          imi.src = ro.img.u; imi.alt = ro.img.desc || '图片';
+          bodyEl.appendChild(imi);
+          if (ro.img.desc) { var capI = document.createElement('div'); capI.className = 'recall-view-cap'; capI.textContent = ro.img.desc; bodyEl.appendChild(capI); }
+        }
       } else if (ro.kind === 'voice') {
         var vb = document.createElement('div');
         vb.className = 'recall-view-voice';
@@ -11373,11 +11435,25 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         } else if (msg.kind === 'image' && msg.img && msg.img.u) {
           b = document.createElement('div');
           b.className = 'image-bubble';
-          var msgIm = document.createElement('img');
-          msgIm.className = 'msg-img';
-          msgIm.src = msg.img.u;
-          msgIm.alt = '图片';
-          b.appendChild(msgIm);
+          if (msg.img.textCard || msg.text === '[文字画面]') {
+            b.className += ' text-scene';
+            var tsc = document.createElement('div');
+            tsc.className = 'text-scene-card';
+            var tsh = document.createElement('div');
+            tsh.className = 'text-scene-k';
+            tsh.textContent = '文字画面';
+            var tsb = document.createElement('div');
+            tsb.className = 'text-scene-t';
+            tsb.textContent = msg.img.desc || '';
+            tsc.appendChild(tsh); tsc.appendChild(tsb);
+            b.appendChild(tsc);
+          } else {
+            var msgIm = document.createElement('img');
+            msgIm.className = 'msg-img';
+            msgIm.src = msg.img.u;
+            msgIm.alt = '图片';
+            b.appendChild(msgIm);
+          }
         } else if (msg.kind === 'meituanGroup') {
           b = document.createElement('div');
           b.className = 'mt-pay-card';
@@ -11940,7 +12016,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         '1. 文字碎句：一次回复最多可拆成 1～' + replyMax + ' 条独立气泡（上限由用户设定，遵守上限即可，不要凑满）；每条气泡单独占一行，行内不要换行；允许口语、错字、改口、残句，不要写成一大段。\n' +
         '2. 表情包：只能用已绑定合集中的表情，单独一行输出 [[sticker:序号]]（或 [[stk:序号]]）。\n' +
         '3. 语音条：在要作为语音的文字前单独输出 [[VOICE]]，例如一行写「[[VOICE]] 今天好累」。语音文字要自然口语，时长由 App 按字数生成，不要推脱不会发语音。\n' +
-        '4. 主动发图：单独一行输出 [[IMG:画面描述]]，描述要完整可读，App 会真的生成图片；每次回复最多一张。\n' +
+        '4. 主动发图：当你想让 user 看到照片、自拍、生活照、风景或任何画面时，都可以主动发图——单独一行输出 [[IMG:画面描述]]，每次回复最多一张。描述要具体、完整、可独立阅读，写清画面主体、动作、神情、服装、场景、光线和氛围，不要只写几个词，也不要写“一张图片”这类空话。已接入生图接口时，App 会按这段描述生成真实图片发给 user；没有接入生图接口或生成失败时，App 会把你写的这段描述做成「文字画面」图片发给 user，所以描述本身也要写成即使没有画面也能看懂的文字。不要向 user 解释当前有没有生图接口，也不要因此拒绝发图。\n' +
         '5. 聊天截图：单独一行输出 [[CHAT_SHOT:起-止]]（1 开始的聊天记录序号，默认最近 6 条，最多 12 条），App 会截当前聊天内容发给用户。\n' +
         '6. 撤回：单独一行输出 [[RECALL]] 撤回自己最后一条消息，[[RECALL:2]] 撤回倒数第二条；只能撤回自己的消息。撤回后原内容不会被你遗忘：user 撤回的消息你仍然知道内容，可以结合上下文、人设、世界书和记忆在合适时机自然提起；你撤回的旧消息也仍然记得。\n' +
         '7. 引用：在要引用的气泡前单独输出 [[QUOTE:n]]，n 为倒数第 n 条消息（1 为最近一条），可以引用 user 也可以引用自己以前的话，一条回复最多引用一次。\n' +
@@ -12356,13 +12432,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
         /* 文字画面卡片：未配置生图接口或生图失败时使用 */
         function makeTextSceneCard(desc) {
-          var W = 720, pad = 44, fs = 26, lineH = 40;
+          var W = 600, pad = 40;
+          var raw = String(desc || '').trim();
+          var fs = raw.length <= 56 ? 30 : (raw.length <= 140 ? 27 : (raw.length <= 280 ? 24 : 21));
+          var lineH = Math.round(fs * 1.56);
           var cv = document.createElement('canvas');
           var ctx = cv.getContext('2d');
           var font = fs + 'px -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
           ctx.font = font;
           var lines = [];
-          String(desc || '').split(/\n/).forEach(function (par) {
+          raw.split(/\n/).forEach(function (par) {
             var curL = '';
             for (var ci = 0; ci < par.length; ci++) {
               var ch = par.charAt(ci);
@@ -12372,17 +12451,47 @@ You are a professional fiction writer and actor. You are currently playing a cha
             lines.push(curL);
           });
           if (!lines.length) lines = [''];
-          if (lines.length > 28) lines = lines.slice(0, 28);
-          var H = Math.max(360, 150 + lines.length * lineH + pad);
+          if (lines.length > 64) lines = lines.slice(0, 64);
+          var top = 102;
+          var H = Math.max(260, top + lines.length * lineH + pad);
           cv.width = W; cv.height = H;
           ctx = cv.getContext('2d');
-          ctx.fillStyle = '#f5f1e8'; ctx.fillRect(0, 0, W, H);
-          ctx.strokeStyle = '#ddd5c5'; ctx.lineWidth = 2; ctx.strokeRect(18, 18, W - 36, H - 36);
-          ctx.fillStyle = '#9a8f7d'; ctx.font = '600 18px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
-          ctx.fillText('文字画面', pad, 64);
-          ctx.fillStyle = '#2e2a24'; ctx.font = font;
-          lines.forEach(function (ln, idx2) { ctx.fillText(ln, pad, 112 + idx2 * lineH); });
-          return cv.toDataURL('image/jpeg', 0.88);
+          ctx.fillStyle = '#f7f7f8'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#e6e6ea'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
+          ctx.fillStyle = '#9a9aa2'; ctx.font = '600 17px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+          ctx.fillText('文字画面', pad, 48);
+          ctx.strokeStyle = '#e9e9ec'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(pad, 68); ctx.lineTo(W - pad, 68); ctx.stroke();
+          ctx.fillStyle = '#1c1c1e'; ctx.font = font;
+          lines.forEach(function (ln, idx2) { ctx.fillText(ln, pad, top + idx2 * lineH); });
+          return cv.toDataURL('image/jpeg', 0.9);
+        }
+
+        /* 生图结果过大时压成轻量 JPEG，避免本地存储写入失败 */
+        function shrinkImgData(u) {
+          return new Promise(function (resolve) {
+            if (!/^data:image\//i.test(String(u || ''))) { resolve(u); return; }
+            if (String(u).length < 360000) { resolve(u); return; }
+            var im = new Image();
+            im.onload = function () {
+              try {
+                var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+                var maxSide = 900;
+                if (w > maxSide || h > maxSide) {
+                  if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+                  else { w = Math.round(w * maxSide / h); h = maxSide; }
+                }
+                var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+                var cx = cv.getContext('2d');
+                cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, w, h);
+                cx.drawImage(im, 0, 0, w, h);
+                var out = cv.toDataURL('image/jpeg', 0.86);
+                resolve(out && out.length < String(u).length ? out : u);
+              } catch (e) { resolve(u); }
+            };
+            im.onerror = function () { resolve(u); };
+            im.src = u;
+          });
         }
 
         /* 聊天截图：只画聊天记录本身，不含顶栏、设置页 */
@@ -12539,29 +12648,46 @@ You are a professional fiction writer and actor. You are currently playing a cha
           } else if (it.kind === 'img') {
             var descImg = String(it.desc || '').trim();
             if (!descImg) continue;
-            imgTasks.push({ desc: descImg, ts: itemTs() });
+            var cardU = '';
+            try { cardU = makeTextSceneCard(descImg); } catch (efc) { cardU = ''; }
+            if (!cardU) continue;
+            var imgTs = itemTs();
+            pushTo(name, { t: 'c', kind: 'image', text: '[文字画面]', img: { u: cardU, desc: descImg, textCard: true }, ts: imgTs });
+            imgTasks.push({ desc: descImg, ts: imgTs });
             summaryParts.push('[图片]');
           }
         }
 
         if (imgTasks.length) {
           imgTasks.forEach(function (tk) {
-            var pushFallback = function () {
-              var fu = '';
-              try { fu = makeTextSceneCard(tk.desc); } catch (ef) { fu = ''; }
-              if (!fu) return;
-              pushTo(name, { t: 'c', kind: 'image', text: '[文字画面]', img: { u: fu, desc: tk.desc }, ts: tk.ts });
+            if (!window.CharImage || !window.CharImage.ready || !window.CharImage.ready()) return;
+            var applyGen = function (u) {
+              if (!u) return;
+              shrinkImgData(u).then(function (finalU) {
+                if (!finalU) return;
+                var mm = allMsgs();
+                var arr = mm[name] || [];
+                var hit = false;
+                for (var zi = 0; zi < arr.length; zi++) {
+                  var z = arr[zi];
+                  if (z && z.ts === tk.ts && z.kind === 'image' && z.img) {
+                    z.img.u = finalU;
+                    z.img.textCard = false;
+                    try { delete z.img.textCard; } catch (ez) {}
+                    z.text = '[图片]';
+                    hit = true;
+                    break;
+                  }
+                }
+                if (!hit) return;
+                saveMsgs(mm);
+                if (cur === name && room && room.classList.contains('open')) render();
+                if (window.__chatListRefresh) window.__chatListRefresh();
+              });
             };
-            if (!window.CharImage || !window.CharImage.ready || !window.CharImage.ready()) {
-              pushFallback();
-              return;
-            }
             try {
-              window.CharImage.generate(tk.desc, { char: name }).then(function (u) {
-                if (!u) { pushFallback(); return; }
-                pushTo(name, { t: 'c', kind: 'image', text: '[图片]', img: { u: u, desc: tk.desc }, ts: tk.ts });
-              }).catch(function () { pushFallback(); });
-            } catch (eg) { pushFallback(); }
+              window.CharImage.generate(tk.desc, { char: name }).then(applyGen).catch(function () {});
+            } catch (eg) {}
           });
         }
 
@@ -27646,6 +27772,15 @@ You are a professional fiction writer and actor. You are currently playing a cha
 .recall-view-tf-note{font-size:calc(var(--s) * var(--fs,1) * 12.5);opacity:.92;margin-top:calc(var(--s) * 5);line-height:1.4}
 .recall-view-close{flex:0 0 auto;width:100%;border:0;outline:0;background:#141416;color:#fff;border-radius:calc(var(--s) * 14);padding:calc(var(--s) * 12) 0;font-size:calc(var(--s) * var(--fs,1) * 15);font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .recall-view-close:active{opacity:.8}
+</style>
+<style id="text-scene-style">
+#chat-room-screen #crBody .image-bubble.text-scene{background:transparent !important;padding:0 !important;border:none !important;box-shadow:none !important;max-width:calc(var(--s) * 244)}
+#chat-room-screen #crBody .text-scene-card{box-sizing:border-box;background:#f7f7f8;border:1px solid #e6e6ea;border-radius:calc(var(--s) * 13);padding:calc(var(--s) * 11) calc(var(--s) * 13);max-width:calc(var(--s) * 244)}
+#chat-room-screen #crBody .text-scene-k{font-size:calc(var(--s) * var(--fs,1) * 10.5);font-weight:600;letter-spacing:.08em;color:#9a9aa2;line-height:1.2;margin-bottom:calc(var(--s) * 6)}
+#chat-room-screen #crBody .text-scene-t{font-size:calc(var(--s) * var(--fs,1) * 13.5);line-height:1.62;color:#1c1c1e;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.recall-view-body .text-scene-card{max-width:none;width:100%;background:#f6f6f7;border:1px solid #ececef;border-radius:calc(var(--s) * 12);padding:calc(var(--s) * 11) calc(var(--s) * 13);box-sizing:border-box}
+.recall-view-body .text-scene-k{font-size:calc(var(--s) * var(--fs,1) * 10.5);font-weight:600;letter-spacing:.08em;color:#9a9aa2;line-height:1.2;margin-bottom:calc(var(--s) * 6)}
+.recall-view-body .text-scene-t{font-size:calc(var(--s) * var(--fs,1) * 13.5);line-height:1.62;color:#242429;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 </style>
 </body>
 </html>
