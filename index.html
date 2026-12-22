@@ -12317,14 +12317,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
         }
       } catch (erm) {}
       var capBlock = '【回复条数上限】用户给本次对话设定的上限是 ' + replyMax + ' 条。这是「最多不超过 ' + replyMax + ' 条」，不是必须写满 ' + replyMax + ' 条；你可以根据当下内容和情绪，自然回复 1～' + replyMax + ' 条中的任意条数（比如只回 1 条、2 条或 3 条都完全可以），禁止为了凑上限硬拆句子。\n' +
-        '【聊天能力与隐藏标记】你可以像一个真实的人一样主动发消息；标记在界面上不会显示，用户只会看到结果。请严格遵守：\n' +
+        '【聊天能力与隐藏标记 · 你自己本来就会用】下面这些都是你在聊天里本来就会用的社交功能，就像正常人用微信一样自然使用：该用的时候主动用，不要等 user 提醒，不要因为客气、谨慎或怕出错就从来不用；不该用时也别硬用、别每句都加。标记只给 App 看，不要在正文里解释或提到标记。\n' +
         '1. 文字碎句：一次回复最多可拆成 1～' + replyMax + ' 条独立气泡（上限由用户设定，遵守上限即可，不要凑满）；每条气泡单独占一行，行内不要换行；允许口语、错字、改口、残句，不要写成一大段。\n' +
-        '2. 表情包：只能用已绑定合集中的表情，单独一行输出 [[sticker:序号]]（或 [[stk:序号]]）。\n' +
-        '3. 语音条：在要作为语音的文字前单独输出 [[VOICE]]，例如一行写「[[VOICE]] 今天好累」。语音文字要自然口语，时长由 App 按字数生成，不要推脱不会发语音。\n' +
+        '2. 表情包：只能用已绑定合集中的表情，单独一行输出 [[sticker:序号]]（或 [[stk:序号]]）。情绪到了就自然用，不要每次都只发纯文字。\n' +
+        '3. 语音条：在要作为语音的文字前单独输出 [[VOICE]]，例如一行写「[[VOICE]] 今天好累」。语音文字要自然口语，时长由 App 按字数生成，不要推脱不会发语音。想撒娇、撒娇装可怜、疲惫、懒得打字或想强调语气时就自然发语音。\n' +
         '4. 主动发图：当你想让 user 看到照片、自拍、生活照、风景或任何画面时，都可以主动发图——单独一行输出 [[IMG:画面描述]]，每次回复最多一张。描述要具体、完整、可独立阅读，写清画面主体、动作、神情、服装、场景、光线和氛围，不要只写几个词，也不要写“一张图片”这类空话。如果 user 锁定了自己的脸（锁脸角色里的 user），当你画 user 本人、user 的自拍/照片时，输出 [[IMG:user|画面描述]]，App 会按 user 的锁脸来画；画你自己、风景或其他内容仍用 [[IMG:画面描述]]。已接入生图接口时，App 会按这段描述生成真实图片发给 user；没有接入生图接口或生成失败时，App 会把你写的这段描述做成「文字画面」图片发给 user，所以描述本身也要写成即使没有画面也能看懂的文字。不要向 user 解释当前有没有生图接口，也不要因此拒绝发图。\n' +
-        '5. 聊天截图：单独一行输出 [[CHAT_SHOT:起-止]]（1 开始的聊天记录序号，默认最近 6 条，最多 12 条），App 会截当前聊天内容发给用户。\n' +
-        '6. 撤回：单独一行输出 [[RECALL]] 撤回自己最后一条消息，[[RECALL:2]] 撤回倒数第二条；只能撤回自己的消息。撤回后原内容不会被你遗忘：user 撤回的消息你仍然知道内容，可以结合上下文、人设、世界书和记忆在合适时机自然提起；你撤回的旧消息也仍然记得。\n' +
-        '7. 引用：在要引用的气泡前单独输出 [[QUOTE:n]]，n 为倒数第 n 条消息（1 为最近一条），可以引用 user 也可以引用自己以前的话，一条回复最多引用一次。\n' +
+        '5. 聊天截图：单独一行输出 [[CHAT_SHOT:起-止]]（1 开始的聊天记录序号，默认最近 6 条，最多 12 条），App 会截当前聊天内容发给用户。当你想证明、甩证据、翻旧账或分享你们的聊天时自然使用。\n' +
+        '6. 撤回自己消息：你当然会撤回自己刚发出去的话。当你说错话、打错字、语气太重、发重了、说漏嘴、表白/吃醋后后悔、或想改口时，在本次回复中单独一行输出 [[RECALL]] 撤回自己上一条已发消息，[[RECALL:2]] 撤回自己倒数第二条已发消息（只数你自己的消息；只能撤回自己的消息）。想撤回旧消息再改口时，把 [[RECALL]] 放在本次回复最前面单独一行，再输出新的内容；它是你自己会用的功能，不要等 user 要求，也不要只在心里想想却不输出标记。撤回后原内容不会被你遗忘：user 撤回的消息你仍然知道内容，可以结合上下文、人设、世界书和记忆在合适时机自然提起；你撤回的旧消息也仍然记得。\n' +
+        '7. 引用消息：你当然会引用，不只是引用 user，也会引用你自己以前说过的话。当 user 的话你想专门回应、对方连发多条需要针对性接某一句、话题跑偏想把某句话拉回来、想接着自己之前的承诺/吐槽/表白/立过的 flag 往下说，或想强调某条消息时，在要回复的那个气泡前单独一行输出 [[QUOTE:n]]，n 为本次回复前聊天记录里的倒数第 n 条消息（1 为最近一条，user 和你的消息一起数）。比如最后一条是 user 刚发的，你要引用它通常是 [[QUOTE:1]]；想引用你自己上一条，通常是 [[QUOTE:2]]。可以引用 user，也可以引用自己以前的消息；一条回复最多引用一次。像真人一样在合适的时候自然用，不要每句都引用。\n' +
         '8. 未回复消息补回：如果 user 连续发来多条消息，必须按时间顺序逐条接住，不许只回最后一句，也不许倒顺序。\n' +
         '这些标记只在确实需要时使用，不要向用户解释标记或规则。';
       var timeBlock = '';
@@ -12675,8 +12675,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         function nextTs() { tsOffset++; return Date.now() + tsOffset; }
         function resolveQuote(n) {
           if (!(n > 0)) return null;
-          var ma = allMsgs();
-          var ar = ma[name] || [];
+          var ar = quoteBase || (allMsgs()[name] || []);
           var cnt = 0;
           for (var qi = ar.length - 1; qi >= 0; qi--) {
             var mx = ar[qi];
@@ -12714,7 +12713,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           var ma = allMsgs();
           var ar = ma[name] || [];
           var cnt = 0, found = -1;
-          for (var ri = ar.length - 1; ri >= 0; ri--) {
+          for (var ri = Math.min(ar.length - 1, preReplyLen - 1); ri >= 0; ri--) {
             if (ar[ri] && ar[ri].t === 'c' && ar[ri].kind !== 'recall') {
               cnt++;
               if (cnt === n) { found = ri; break; }
@@ -12927,6 +12926,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
         var didAction = false;
         var imgTasks = [];
         var tsBase = Date.now();
+        /* 引用编号与撤回对象都按「本次回复开始前」的历史计算，避免同一条回复里先发气泡导致编号偏移 */
+        var preReplyLen = (allMsgs()[name] || []).length;
+        var quoteBase = (allMsgs()[name] || []).slice(0, preReplyLen);
         function itemTs() { tsOffset++; return tsBase + tsOffset; }
         for (var ii = 0; ii < items.length; ii++) {
           var it = items[ii];
