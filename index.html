@@ -28159,6 +28159,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
 #chat-room-screen .transfer-card .transfer-note::before{content:none !important;display:none !important;background:none !important}
 /* 气泡行占满宽度：原美化的 72% 最大宽度需要完整父容器，否则会缩成很窄导致汉字被挤到下一行 */
 #crBody .message-wrapper .message-bubble-row{width:100% !important;max-width:100% !important}
+/* 引用消息也保留普通消息的 24px 底部间距：避免下一条消息叠上来，也避免作为最后一条时贴着输入栏 */
+#crBody .message-wrapper:has(.quoted-message){margin-bottom:24px !important}
 /* 语音气泡：按原美化一比一复刻——同一张九切片点九图，首条/连续消息翻转规则保持一致；只清掉旧主题残留的 20px 尺寸与旧播放底图 */
 #chat-room-screen .message-wrapper.sent .voice-bubble,
 #chat-room-screen .message-wrapper.received .voice-bubble{
