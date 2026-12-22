@@ -8647,6 +8647,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.12</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">文风 docx 不再截断：去掉读取时的 5000 字上限、输入框 6000 字上限和提示词注入时的 4500 字上限，完整保留并送入设定</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.11</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">修复文风 docx 解析：改从 ZIP 中央目录读取 word/document.xml，支持带数据描述符（本地头压缩大小为 0）的 docx，并在无 DecompressionStream 时回退纯 JS 解压</div>
           </div>
@@ -14805,7 +14809,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (cfg.styleLen) st.push('句长节奏：' + cfg.styleLen);
     if (cfg.styleWord) st.push('用词习惯：' + cfg.styleWord);
     if (cfg.styleDens) st.push('描写密度：' + cfg.styleDens);
-    if (cfg.styleSample) st.push('文风原文要求：\n' + String(cfg.styleSample).slice(0, 4500));
+    if (cfg.styleSample) st.push('文风原文要求：\n' + String(cfg.styleSample));
     parts.push('【四、文风要求】\n' + (st.length ? st.join('\n') : OF_DEFAULT_STYLE));
     var rw = parseInt(cfg.replyWords, 10); if (!isFinite(rw)) rw = 600; rw = Math.max(80, Math.min(4000, rw));
     parts.push('【五、回复字数】\n约 ' + rw + ' 字，上下浮动两成内。');
@@ -15213,7 +15217,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function ofApplyStyleText(text, fileName) {
     ofStyleFileNameCur = fileName || '';
-    var ta = document.getElementById('ofStSample'); if (ta) ta.value = String(text || '').slice(0, 5000);
+    var ta = document.getElementById('ofStSample'); if (ta) ta.value = String(text || '');
     var st = document.getElementById('ofStyleFileTxt'); if (st) st.textContent = '已读取：' + fileName + '（' + String(text || '').length + ' 字）';
     function grab(re) { var m = text.match(re); if (!m) return ''; return String(m[1] || '').replace(/[。；;].*$/, '').trim().slice(0, 40); }
     var pov = grab(/(?:叙述)?视角\s*[:：]\s*([^\n]+)/);
@@ -15322,7 +15326,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           '<div class="of-set-field"><label for="ofStWord">用词习惯</label><input class="of-set-input" id="ofStWord" type="text" maxlength="40" value="' + ofEsc(cfg.styleWord) + '" placeholder="口语、克制、少形容词"></div>' +
           '<div class="of-set-field"><label for="ofStDens">描写密度</label><input class="of-set-input" id="ofStDens" type="text" maxlength="40" value="' + ofEsc(cfg.styleDens) + '" placeholder="高，动作神态细致"></div>' +
         '</div>' +
-        '<div class="of-set-field of-set-sample" style="margin-top:12px"><label for="ofStSample">文风原文 / 补充描述</label><textarea class="of-set-ta" id="ofStSample" maxlength="6000" placeholder="也可以直接粘贴一段你想要的文风说明">' + ofEsc(cfg.styleSample) + '</textarea></div>' +
+        '<div class="of-set-field of-set-sample" style="margin-top:12px"><label for="ofStSample">文风原文 / 补充描述</label><textarea class="of-set-ta" id="ofStSample" placeholder="也可以直接粘贴一段你想要的文风说明">' + ofEsc(cfg.styleSample) + '</textarea></div>' +
         '<div class="of-set-note">上传后会自动读取内容并填入上面的字段；四个字段和文风原文都会写进提示词。</div>' +
       '</div>' +
       '<div class="of-set-sec"><span>回复字数</span><em>会写进提示词「约 N 字，上下浮动两成内」</em></div>' +
