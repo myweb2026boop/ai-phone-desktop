@@ -11528,6 +11528,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         if (msg.kind === 'recall') {
           var tipEl = document.createElement('div');
           tipEl.className = 'kr-tip';
+          tipEl.setAttribute('data-i', String(idx));
           var rOrig = msg.recalled || msg.orig;
           if (rOrig) {
             tipEl.className = 'kr-tip has-orig';
@@ -13273,13 +13274,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var cm0 = curList()[idx];
       var isCplMenu = !!(cm0 && cm0.kind === 'couple');
       var isTransferMenu = !!(cm0 && cm0.kind === 'transfer');
+      var isRecallMenu = !!(cm0 && cm0.kind === 'recall');
       kmGrid.querySelectorAll('.km-it').forEach(function(b){
         var bk = b.getAttribute('data-k');
-        var show = isTransferMenu ? (bk === 'del') : (!isCplMenu || bk === 'del' || bk === 'multi');
+        var show = (isTransferMenu || isRecallMenu) ? (bk === 'del') : (!isCplMenu || bk === 'del' || bk === 'multi');
         b.style.display = show ? '' : 'none';
       });
-      kmGrid.style.gridTemplateColumns = isTransferMenu ? '1fr' : (isCplMenu ? 'repeat(2,1fr)' : '');
-      menuEl.style.width = isTransferMenu ? '98px' : (isCplMenu ? '168px' : '');
+      kmGrid.style.gridTemplateColumns = (isTransferMenu || isRecallMenu) ? '1fr' : (isCplMenu ? 'repeat(2,1fr)' : '');
+      menuEl.style.width = (isTransferMenu || isRecallMenu) ? '98px' : (isCplMenu ? '168px' : '');
       menuMask.classList.add('on');
       menuEl.classList.add('on');
       var r = row.getBoundingClientRect();
@@ -13525,9 +13527,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
     }
     var lpTimer = null, lpStart = null, suppressClickUntil = 0;
     /* 只有按在气泡/头像/卡片这些实体上才算长按消息；按在行内空白、列表空白一律不响应 */
-    var HIT_SEL = '.message-bubble,.message-avatar,.rec-card,.gift-card,.transfer-card,.message-image,.img-bubble,.cpl-card,img,video,audio';
+    var HIT_SEL = '.message-bubble,.message-avatar,.rec-card,.gift-card,.transfer-card,.message-image,.img-bubble,.cpl-card,.kr-tip,img,video,audio';
     function hitFromEvent(target) {
       var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+      var kt0 = el && el.closest ? el.closest('.kr-tip') : null;
+      if (kt0 && body.contains(kt0)) return kt0;
       var hit = null;
       while (el && el !== body) {
         if (!hit && el.matches && el.matches(HIT_SEL)) hit = el;
@@ -13542,7 +13546,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       var idx = parseInt(row.getAttribute('data-i'), 10);
       if (isNaN(idx)) return;
       var msg = curList()[idx];
-      if (!msg || msg.kind === 'recall') return;
+      if (!msg) return;
       lpStart = { x: x, y: y };
       clearTimeout(lpTimer);
       lpTimer = setTimeout(function () {
@@ -28115,7 +28119,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
 </style>
 <style id="chat-timestamp-visible-style">
 #chat-room-screen #crBody .message-timestamp-block{display:flex !important;visibility:visible !important;opacity:1 !important;width:100% !important;justify-content:center !important;align-items:center !important;margin-top:calc(var(--s) * 12) !important;margin-bottom:calc(var(--s) * 6) !important;padding:0 !important;background:transparent !important;border:none !important;box-shadow:none !important}
-#chat-room-screen #crBody .message-timestamp-block .chat-timestamp{display:inline-flex !important;font-size:calc(var(--s) * var(--fs,1) * 11.5) !important;color:#9b9ba3 !important;line-height:1.2 !important;padding:0 !important;background:transparent !important;border:none !important}
+#chat-room-screen #crBody .message-timestamp-block .chat-timestamp{display:inline-flex !important;align-items:center !important;font-size:calc(var(--s) * var(--fs,1) * 11.5) !important;color:#5f5f66 !important;font-weight:500 !important;line-height:1.25 !important;padding:calc(var(--s) * 3) calc(var(--s) * 9) !important;background:rgba(255,255,255,.82) !important;border:1px solid rgba(255,255,255,.72) !important;border-radius:999px !important;box-shadow:0 1px 4px rgba(0,0,0,.07) !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;text-shadow:none !important}
+#crBody .kr-tip{color:#5c5c63 !important;background:rgba(255,255,255,.82) !important;border:1px solid rgba(255,255,255,.72) !important;border-radius:999px !important;box-shadow:0 1px 4px rgba(0,0,0,.07) !important;backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;padding:calc(var(--s) * 4) calc(var(--s) * 11) !important;margin:calc(var(--s) * 5) auto !important;width:fit-content !important;max-width:calc(100% - calc(var(--s) * 36)) !important;font-size:calc(var(--s) * var(--fs,1) * 12) !important;line-height:1.35 !important;letter-spacing:.2px !important;text-shadow:none !important}
 </style>
 <style id="recall-viewer-style">
 .kr-tip.has-orig{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
