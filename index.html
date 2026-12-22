@@ -1561,8 +1561,8 @@
 
   .ca-tabs{
     display:flex;border-top:1px solid #f2f2f4;
-    padding:calc(var(--s) * 9) 0 calc(var(--s) * 12);
-    background:#fff;
+    padding:calc(var(--s) * 9) 0 calc(var(--s) * 12 + env(safe-area-inset-bottom, 0px));
+    background:#fff;box-shadow:none;
   }
   .ca-tab{
     flex:1;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s) * 4);
@@ -7445,6 +7445,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #offlinePage > .of-tabs:before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#fff}
   #ofSetupView .tk-tools-r{gap:9px}
 
+  /* ================= v2.19：主底栏安全区纯白无阴影 ================= */
+  .ca-tabs{background:#fff!important;box-shadow:none!important;position:relative;z-index:5}
+  .chatapp{background:#fff}
+
   @media (max-width:350px){
     .of-handle{font-size:21px}
     .of-av{width:84px;height:84px}
@@ -8858,6 +8862,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.19</span><span class="log-d">2026-12-22</span></div>
+            <div class="log-li">主底栏（主页 / 聊天 / VOOM / Wallet）增加底部安全区留白并固定纯白无阴影</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.18</span><span class="log-d">2026-12-22</span></div>
             <div class="log-li">删除线下设定页封面右上角脚印与加人按钮，仅保留左上编辑与右上菜单</div>
