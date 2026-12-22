@@ -12474,7 +12474,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           var avLines = [];
           avLines.push('【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。这是你自己本来就会做的小动作，像真人换头像一样自然：想换就换，不用等 user 提醒，也不要每次回复都换。');
           avLines.push('你换头像的动机、时机、选哪张照片、用哪个角落，以及换完怎么表达，都必须结合你的完整角色人设、内置提示词、世界书、长期记忆、user 的人设与设定，还有你们此刻的聊天上下文来判断；要符合你的性格、你们的关系和共同经历，不要脱离人设硬换，也不要凭空编造不存在的照片或编号。');
-          avLines.push('· 截 user 头像的边角料：单独一行输出 [[AVATAR:USER]]，App 会随机截取 user 当前头像的一个角落作为你的新头像；想指定角落就写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）。当你想偷偷把 user 头像的一角占为己有，想表达暗恋、占有欲、暧昧、情侣感或纪念意义时，自然使用；选哪个角也要按你们此刻的关系和心情来。');
+          avLines.push('· 截 user 头像的边角料：单独一行输出 [[AVATAR:USER]]，App 会从 user 当前头像里截取一块合适的区域作为你的新头像；如果头像里有玩偶、毛绒玩具或公仔，App 会优先截取玩偶并把主体放正、留好边距，成图会更像一张好看的头像特写。想在没有玩偶时指定角落就写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）；有玩偶时仍优先截玩偶。当你想偷偷把 user 头像的一角占为己有，想表达暗恋、占有欲、暧昧、情侣感或纪念意义时，自然使用；选哪个角也要按你们此刻的关系和心情来。');
           if (avChatPhotos.length) {
             var avChatShowStart = Math.max(0, avChatPhotos.length - 12);
             avLines.push('· 用 user 发给你的照片换头像：单独一行输出 [[AVATAR:CHAT:编号]]，编号见下面【user 发给你的照片】列表；只有列表里存在的编号和数据才能用。当某张 TA 发给你的照片让你想起某个时刻、一段对话或你们的关系时，自然换上它。');
@@ -12851,7 +12851,104 @@ You are a professional fiction writer and actor. You are currently playing a cha
           return '0:' + (sec < 10 ? '0' : '') + sec;
         }
 
-        /* ===== 角色主动换头像：截 user 头像角落 / 生成新头像 / 本地气氛头像兜底 ===== */
+        /* ===== 角色主动换头像：截 user 头像角落（有玩偶优先）/ 选聊天或相册照片 ===== */
+        function avatarNormBox(box, w, h) {
+          if (!box) return null;
+          var arr = Array.isArray(box) ? box : [box.x1 != null ? box.x1 : box.x, box.y1 != null ? box.y1 : box.y, box.x2 != null ? box.x2 : (box.x + box.w), box.y2 != null ? box.y2 : (box.y + box.h)];
+          if (arr.length < 4) return null;
+          var v = [];
+          for (var i = 0; i < 4; i++) { var n = Number(arr[i]); if (!isFinite(n)) return null; v.push(n); }
+          var maxV = Math.max(v[0], v[1], v[2], v[3]);
+          var scale = maxV <= 1.5 ? 1 : 1000;
+          var x1 = v[0] / scale * w, y1 = v[1] / scale * h, x2 = v[2] / scale * w, y2 = v[3] / scale * h;
+          if (x2 < x1) { var tx = x1; x1 = x2; x2 = tx; }
+          if (y2 < y1) { var ty = y1; y1 = y2; y2 = ty; }
+          x1 = Math.max(0, Math.min(w, x1)); y1 = Math.max(0, Math.min(h, y1));
+          x2 = Math.max(0, Math.min(w, x2)); y2 = Math.max(0, Math.min(h, y2));
+          var bw = x2 - x1, bh = y2 - y1;
+          if (bw < 2 || bh < 2) return null;
+          return { x1: x1, y1: y1, x2: x2, y2: y2, bw: bw, bh: bh, cx: (x1 + x2) / 2, cy: (y1 + y2) / 2 };
+        }
+        function avatarCornerScore(im, w, h) {
+          try {
+            var N = 72;
+            var cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+            var cx = cv.getContext('2d');
+            cx.drawImage(im, 0, 0, N, N);
+            var dat = cx.getImageData(0, 0, N, N).data;
+            var sc = { tl: 0, tr: 0, bl: 0, br: 0 };
+            var mid = N / 2;
+            for (var y = 0; y < N; y++) {
+              for (var x = 0; x < N; x++) {
+                var i = (y * N + x) * 4;
+                var r = dat[i], g = dat[i + 1], b = dat[i + 2];
+                var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                var sat = Math.max(r, g, b) - Math.min(r, g, b);
+                var edge = 0;
+                if (x + 1 < N) {
+                  var j = i + 4;
+                  var l2 = 0.299 * dat[j] + 0.587 * dat[j + 1] + 0.114 * dat[j + 2];
+                  edge += Math.abs(lum - l2);
+                }
+                if (y + 1 < N) {
+                  var k = i + N * 4;
+                  var l3 = 0.299 * dat[k] + 0.587 * dat[k + 1] + 0.114 * dat[k + 2];
+                  edge += Math.abs(lum - l3);
+                }
+                var val = sat * 0.55 + edge * 1.2;
+                if (x < mid && y < mid) sc.tl += val;
+                else if (x >= mid && y < mid) sc.tr += val;
+                else if (x < mid && y >= mid) sc.bl += val;
+                else sc.br += val;
+              }
+            }
+            var best = 'tl', bv = -1;
+            ['tl', 'tr', 'bl', 'br'].forEach(function (kk) { if (sc[kk] > bv) { bv = sc[kk]; best = kk; } });
+            return best;
+          } catch (e) { return ''; }
+        }
+        function avatarCropVision(src, cb) {
+          var cache = window.__avatarCropCache || (window.__avatarCropCache = {});
+          var key = '';
+          try {
+            var s = String(src || ''), hv = 0;
+            for (var idx = 0; idx < s.length; idx += 9) hv = ((hv << 5) - hv + s.charCodeAt(idx)) | 0;
+            key = s.length + '_' + hv;
+          } catch (e) {}
+          if (key && cache[key]) { cb(cache[key]); return; }
+          if (!window.CharAPI || !window.CharAPI.chat || !window.CharAPI.ready || !window.CharAPI.ready()) { cb(null); return; }
+          var ctl = null;
+          try { ctl = new AbortController(); } catch (e) {}
+          var settled = false, timer = null;
+          function finish(res) {
+            if (settled) return; settled = true;
+            if (timer) { clearTimeout(timer); timer = null; }
+            if (res && key) { try { cache[key] = res; } catch (e) {} }
+            cb(res || null);
+          }
+          timer = setTimeout(function () {
+            try { if (ctl) ctl.abort(); } catch (e) {}
+            finish(null);
+          }, 9000);
+          var vm = [
+            { role: 'system', content: '你是一个精准的头像裁图分析器。只输出一个 JSON，不要解释、不要 Markdown。' },
+            { role: 'user', content: [
+              { type: 'text', text: '分析这张 user 头像。1）如果画面里有玩偶、毛绒玩具、公仔、布偶、小熊、兔子等陪伴玩偶，找出最适合作为头像特写的玩偶主体框，优先完整包含玩偶的脸和轮廓，不要框进过多无关背景；没有玩偶时 doll 填 null。2）从 tl（左上）、tr（右上）、bl（左下）、br（右下）中选出最有画面感、最适合截一小块做头像的角落 corner；如果有玩偶，优先选玩偶所在的角落。3）focus 填最有辨识度的主体区域。坐标用 0-1000 归一化整数 [x1,y1,x2,y2]，原点左上角。只输出 JSON，例如 {"doll":[600,620,920,920],"focus":[500,500,900,900],"corner":"br"} 或 {"doll":null,"focus":[300,250,750,700],"corner":"tl"}。' },
+              { type: 'image_url', image_url: { url: src } }
+            ] }
+          ];
+          try {
+            Promise.resolve(window.CharAPI.chat(vm, { temperature: 0.1, max_tokens: 260 }, ctl && ctl.signal)).then(function (j) {
+              var raw = '';
+              try { raw = String(j.choices[0].message.content || ''); } catch (e) {}
+              var res = null;
+              var m = /\{[\s\S]*\}/.exec(raw);
+              if (m) { try { res = JSON.parse(m[0]); } catch (e) {} }
+              if (!res) { try { res = JSON.parse(raw); } catch (e) {} }
+              finish(res);
+            }, function () { finish(null); });
+          } catch (e) { finish(null); }
+        }
         function avatarCornerCrop(src, corner, cb) {
           if (!src) { cb(''); return; }
           function load(useCors) {
@@ -12863,15 +12960,54 @@ You are a professional fiction writer and actor. You are currently playing a cha
               try {
                 var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
                 if (!w || !h) { cb(''); return; }
-                var side = Math.max(16, Math.round(Math.min(w, h) * 0.42));
-                var sx = /r$/i.test(corner) ? Math.max(0, w - side) : 0;
-                var sy = /^b/i.test(corner) ? Math.max(0, h - side) : 0;
-                var out = 176;
-                var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
-                var cx = cv.getContext('2d');
-                try { cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; } catch (esm) {}
-                cx.drawImage(im, sx, sy, side, side, 0, 0, out, out);
-                cb(cv.toDataURL('image/jpeg', 0.86) || '');
+                function drawRegion(sx, sy, side) {
+                  try {
+                    side = Math.max(8, Math.min(side, Math.min(w, h)));
+                    sx = Math.max(0, Math.min(w - side, sx));
+                    sy = Math.max(0, Math.min(h - side, sy));
+                    var out = 220;
+                    var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
+                    var cx = cv.getContext('2d');
+                    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, out, out);
+                    try { cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; } catch (esm) {}
+                    cx.drawImage(im, sx, sy, side, side, 0, 0, out, out);
+                    cb(cv.toDataURL('image/jpeg', 0.9) || '');
+                  } catch (e) {
+                    if (useCors) { load(false); return; }
+                    cb('');
+                  }
+                }
+                function cropCorner(cn) {
+                  var minS = Math.min(w, h);
+                  var side = Math.max(24, Math.round(minS * 0.46));
+                  var inset = Math.round(side * 0.04);
+                  var sx = /r$/i.test(cn) ? (w - side - inset) : inset;
+                  var sy = /^b/i.test(cn) ? (h - side - inset) : inset;
+                  drawRegion(sx, sy, side);
+                }
+                function fallbackCrop() {
+                  if (/^(tl|tr|bl|br)$/i.test(corner || '')) { cropCorner(String(corner).toLowerCase()); return; }
+                  var localBest = avatarCornerScore(im, w, h);
+                  cropCorner(/^(tl|tr|bl|br)$/.test(localBest) ? localBest : ['tl', 'tr', 'bl', 'br'][Math.floor(Math.random() * 4)]);
+                }
+                avatarCropVision(src, function (res) {
+                  var dollBox = (res && res.doll) ? avatarNormBox(res.doll, w, h) : null;
+                  if (dollBox && dollBox.bw >= Math.min(w, h) * 0.06 && dollBox.bh >= Math.min(w, h) * 0.06) {
+                    var maxDim = Math.max(dollBox.bw, dollBox.bh);
+                    var want = Math.max(maxDim * 1.55, Math.min(w, h) * 0.30);
+                    var distEdge = Math.min(dollBox.cx, w - dollBox.cx, dollBox.cy, h - dollBox.cy);
+                    var maxCentered = distEdge * 2;
+                    if (maxCentered >= maxDim * 1.12) want = Math.min(want, maxCentered);
+                    var side = Math.min(Math.min(w, h) * 0.88, Math.max(maxDim * 1.12, want));
+                    drawRegion(dollBox.cx - side / 2, dollBox.cy - side / 2, side);
+                    return;
+                  }
+                  if (!/^(tl|tr|bl|br)$/i.test(corner || '') && res && /^(tl|tr|bl|br)$/i.test(res.corner || '')) {
+                    cropCorner(String(res.corner).toLowerCase());
+                    return;
+                  }
+                  fallbackCrop();
+                });
               } catch (e) {
                 if (useCors) { load(false); return; }
                 cb('');
