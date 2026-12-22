@@ -7448,7 +7448,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   /* ================= v2.19：主底栏安全区纯白无阴影 ================= */
   .ca-tabs{background:#fff!important;box-shadow:none!important;position:relative;z-index:5}
   .chatapp{background:#fff}
-  .chatapp.open{z-index:2147483005}
+  .chatapp.open{z-index:50}
 
   /* ================= v2.20：底栏底部安全区强制纯白兜底 ================= */
   .ca-tabs{background:#fff!important;padding-bottom:calc(var(--s)*12 + max(env(safe-area-inset-bottom,0px),24px))!important}
@@ -7457,8 +7457,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #offlinePage > .of-tabs{background:#fff!important}
   html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:max(env(safe-area-inset-bottom,0px),24px);background:transparent;z-index:2147483000;pointer-events:none}
   html.safe-white::after{background:transparent}
-  .chatapp.open::after{content:"";position:fixed;left:0;right:0;bottom:0;height:max(env(safe-area-inset-bottom,0px),24px);background:#fff;z-index:4;pointer-events:none}
-  .chatapp.open .ca-tabs{position:relative;z-index:5}
 
   @media (max-width:350px){
     .of-handle{font-size:21px}
