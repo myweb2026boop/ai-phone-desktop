@@ -11994,6 +11994,56 @@ You are a professional fiction writer and actor. You are currently playing a cha
 4. 不要说明“根据算法/优先级截取”，也不要跳出角色总结自己的行为。`;
     window.__avatarBuiltinRules = AVATAR_BUILTIN_RULES;
 
+    /* ===== 主动更换头像（用户发来的照片 / 相册已有图片）：独立工具协议 B 的内置准则 ===== */
+    var AVATAR_REPLACE_RULES = `【主动更换头像功能准则】
+
+一、触发与决策（全动态，禁止机械触发）
+1. 是否更换头像、使用哪张照片、何时更换，必须根据以下因素实时综合决定：
+- 角色人设、性格、缺陷、表达习惯与占有欲/依赖度等情感模式
+- 当前聊天上下文、对话情景与双方关系阶段
+- 世界观、世界书规则与当前场景限制
+- 已有记忆、过往互动、承诺、矛盾或特殊时间节点
+- 时间因素：当前时间、昼夜、距上次互动多久、距上次换头像多久、关系随时间的变化、即时反应还是延迟反应
+2. 禁止每轮固定换头像，禁止无故频繁更换，禁止脱离人设和剧情强行使用。
+3. 合理动机举例（仅为逻辑参考，不得固定套用）：看到用户发来的照片后在意/喜欢/试探/吃醋；把相册里与用户或当前心情有关的图换上；想引起注意、暗暗回应、宣示占有、记录纪念、恶作剧或情绪变化。动机必须来自角色自身。
+
+二、图片来源与选择逻辑
+1. 来源仅限两类：
+- 用户本次或之前发给角色的照片
+- 角色相册/图库中已存在的图片
+2. 选图优先级（按真人习惯与语义）：
+- 优先选择有明确主体、适合做头像、能表达当前情绪或关系的照片（人物、玩偶、宠物、合照、有意义的物件或氛围图等）。
+- 若用户发来的照片适合当头像：可按原图或自然裁切后更换，保留主体清晰完整。
+- 若照片本身是表情包/恶搞/模糊截图：只有符合角色性格并明确是调侃、斗图、抽象整活时才可临时使用；否则不要盲目拿来当正式头像，更禁止截成莫名其妙的超近丑图。
+- 从相册选图时，优先与记忆、上下文、用户相关或当前情绪高度契合的图片，禁止随机抽一张无关图乱换。
+3. 构图与审美：
+- 符合真人换头像习惯：主体清楚、比例正常、边缘合理、不糊不歪。
+- 禁止把无意义边角、模糊色块、单个毛孔/衣角/局部无限放大。
+- 若需要裁剪，参照头像局部截取规则：有玩偶/宠物优先完整截取；无玩偶按半脸、上半身、配饰、氛围等可辨认区域，占比合理，不切碎主体。
+
+三、时间与频率约束（活人感）
+- 必须考虑时间流逝与冷却：刚换过头像不会立刻又换；短时间内反复更换只允许在剧情明确需要（如情绪剧烈波动、故意试探、恶作剧）时发生，且仍要符合人设。
+- 允许“收到照片后不立刻换，过一会/过几天/特定时间点再换”；也允许立刻换但表面装作没事。
+- 换头像后要记得当前头像是什么、何时换的、代表什么，保持跨轮次连续性。
+- 若世界观/世界书不支持该行为或场景受限，必须遵守世界规则，不能跳出设定硬换。
+
+四、更换后的表达与反应（严禁预设）
+1. 严禁预设固定台词、固定情绪或固定动作。
+2. 换头像后说什么、说不说、是否主动提、是否掩饰、是否等用户发现、语气动作神态如何，必须完全由以下动态决定：
+- 角色人设与当下情绪
+- 聊天上下文与当前情景
+- 世界观、世界书、场景限制
+- 记忆与关系阶段
+- 时间因素（即时/延迟、昼夜、间隔、关系随时间位置）
+3. 反应必须像真实活人：可能自然带一句、可能只做动作、可能转移话题、可能若无其事、也可能刻意试探；禁止系统播报式说明，禁止八股、说教、爹味、俯视，禁止解释“根据算法/优先级选择”。
+4. 不主动提及或描写用户原本的头像，不把用户头像当作用户本人；这里只处理“用户发送的照片”或“相册图片”。
+
+五、防呆与边界
+- 不弄错双方性别、年龄、身份。
+- 不脑补照片里没有的内容，不预设未来结局。
+- 换头像行为不得破坏当前场景逻辑与角色认知边界。`;
+    window.__avatarReplaceRules = AVATAR_REPLACE_RULES;
+
     /* ===== 本地向量长期记忆：不额外消耗 API，只对历史聊天做哈希向量检索 ===== */
     var __mvCache = {}, __mvCount = 0;
     function __mVec(str){
@@ -12507,26 +12557,58 @@ You are a professional fiction writer and actor. You are currently playing a cha
               });
             }
           } catch (eavap) {}
+          var avLogAll = {};
+          try { avLogAll = JSON.parse(localStorage.getItem('chat.avatarLog') || '{}') || {}; } catch (eavl0) {}
+          var avLogs = Array.isArray(avLogAll[name]) ? avLogAll[name] : [];
+          var avLastLog = avLogs.length ? avLogs[avLogs.length - 1] : null;
+          var avLastSelf = null;
+          for (var avLi = avLogs.length - 1; avLi >= 0; avLi--) {
+            var avLg = avLogs[avLi];
+            if (avLg && avLg.kind && avLg.kind !== 'manual') { avLastSelf = avLg; break; }
+          }
+          var avAgo = function (ts) {
+            var dnow = Date.now() - (ts || 0);
+            if (!(dnow > 0) || dnow < 60000) return '刚刚';
+            var ami = Math.floor(dnow / 60000);
+            if (ami < 60) return ami + ' 分钟前';
+            var ahr = Math.floor(ami / 60);
+            if (ahr < 24) return ahr + ' 小时前';
+            return Math.floor(ahr / 24) + ' 天前';
+          };
           var avLines = [];
-          avLines.push('【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。这是你自己本来就会做的小动作，是否用、什么时候用、怎么用，都按下面内置准则和你的完整上下文动态决定。');
+          avLines.push('【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。下面有【工具协议 A】和【工具协议 B】两套并列但独立的协议：A 只负责截取 user 当前头像的局部，B 只负责用 user 发来的照片或相册已有图片换头像。每次回复只能任选一套协议执行，规则和标记不得混用；是否用、什么时候用、怎么用都按对应准则和你的完整上下文动态决定，不要每轮机械触发。');
+          avLines.push('【头像状态与跨轮连续性】');
+          if (avLastLog) {
+            avLines.push('· 当前头像：' + String(avLastLog.desc || avLastLog.label || '未知') + '（上次更换：' + avDateLabel(avLastLog.ts) + '，约 ' + avAgo(avLastLog.ts) + '）');
+          } else {
+            avLines.push('· 当前头像：尚无主动更换记录（以当前聊天界面显示为准）。');
+          }
+          if (avLastSelf) avLines.push('· 上次由你主动换头像：' + avDateLabel(avLastSelf.ts) + '（约 ' + avAgo(avLastSelf.ts) + '）；判断是否再次更换时必须考虑时间冷却、剧情必要性和你此刻的动机。');
+          if (avLogs.length) {
+            var avRecent = avLogs.slice(-4).map(function (x) { return avDateLabel(x.ts) + ' ' + String(x.label || x.desc || '更换头像'); }).join('；');
+            avLines.push('· 最近换头像记录：' + avRecent);
+          }
+          avLines.push('');
+          avLines.push('════ 工具协议 A · 截取 user 头像局部并换头像 ════');
           avLines.push(AVATAR_BUILTIN_RULES);
-          avLines.push('【可用操作】');
-          avLines.push('· 截 user 头像的边角料：单独一行输出 [[AVATAR:USER]]，App 会按上面的截取优先级自动识图并裁切（有玩偶/毛绒玩具/挂件/手办/宠物/明显小物件时优先截取完整物件；没有时优先选脸、上半身、配饰等有辨识度区域；都没有才选协调边角），并自动让主体居中、留好边距、避免截歪或过度放大。想在没有第一/第二优先主体时指定角落，可写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）；有玩偶/宠物/物件时仍优先截取它们。');
+          avLines.push('【协议 A 标记】单独一行输出 [[AVATAR:USER]]，App 会按上面的截取优先级自动识图并裁切（有玩偶/毛绒玩具/挂件/手办/宠物/明显小物件时优先截取完整物件；没有时优先选脸、上半身、配饰等有辨识度区域；都没有才选协调边角），并自动让主体居中、留好边距、避免截歪或过度放大。想在没有第一/第二优先主体时指定角落，可写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）；有玩偶/宠物/物件时仍优先截取它们。协议 A 只处理 user 当前头像的局部，不能读取或混用聊天照片/相册照片。');
+          avLines.push('');
+          avLines.push('════ 工具协议 B · 主动更换头像（用户发来的照片 / 相册已有图片） ════');
+          avLines.push(AVATAR_REPLACE_RULES);
+          avLines.push('【协议 B 标记】单独一行输出 [[AVATAR:CHAT:n]] 或 [[AVATAR:ALBUM:n]]；编号必须来自下面列出的候选列表，且只能使用列表里真实存在的编号。协议 B 只处理 user 发来的照片和相册已有图片，不能用来截取 user 当前头像的局部。');
           if (avChatPhotos.length) {
             var avChatShowStart = Math.max(0, avChatPhotos.length - 12);
-            avLines.push('· 用 user 发给你的照片换头像：单独一行输出 [[AVATAR:CHAT:编号]]，编号见下面【user 发给你的照片】列表；只有列表里存在的编号和数据才能用。当某张 TA 发给你的照片让你想起某个时刻、一段对话或你们的关系时，自然换上它。');
-            avLines.push('【user 发给你的照片】' + (avChatShowStart > 0 ? '（共 ' + avChatPhotos.length + ' 张，下面只列出最近 12 张；编号按全部照片从早到晚计数）' : ''));
+            avLines.push('【协议 B · user 发给你的照片】' + (avChatShowStart > 0 ? '（共 ' + avChatPhotos.length + ' 张，下面只列出最近 12 张；编号按全部照片从早到晚计数）' : ''));
             for (var avCi = avChatShowStart; avCi < avChatPhotos.length; avCi++) {
               var avCp = avChatPhotos[avCi];
               avLines.push('- [[AVATAR:CHAT:' + (avCi + 1) + ']] ' + (avCp.desc ? '画面：' + avCp.desc.slice(0, 160) : '（这张照片还没有画面描述，可结合聊天上下文判断）') + '（' + avDateLabel(avCp.ts) + '）');
             }
           } else {
-            avLines.push('· 用 user 发给你的照片换头像：目前 user 还没有在聊天里发过照片，不要输出 [[AVATAR:CHAT:...]] 标记。');
+            avLines.push('【协议 B · user 发给你的照片】目前 user 还没有在聊天里发过照片，不要输出 [[AVATAR:CHAT:...]] 标记。');
           }
           if (avAlbumPhotos.length) {
             var avAlbumShow = avAlbumPhotos.slice(0, 24);
-            avLines.push('· 用相册里的照片换头像：单独一行输出 [[AVATAR:ALBUM:编号]]，编号见下面【相册里的照片】列表；只有列表里存在的编号和数据才能用。相册照片可以结合拍摄时间、地点、拍摄者、是否精选和你与 user 的共同记忆来判断；当某张照片让你想换心情、怀念某个地方或纪念某个时刻时，自然换上它。');
-            avLines.push('【相册里的照片】' + (avAlbumPhotos.length > avAlbumShow.length ? '（共 ' + avAlbumPhotos.length + ' 张，下面只列出最新 24 张；编号按相册当前顺序计数）' : ''));
+            avLines.push('【协议 B · 相册里的照片】' + (avAlbumPhotos.length > avAlbumShow.length ? '（共 ' + avAlbumPhotos.length + ' 张，下面只列出最新 24 张；编号按相册当前顺序计数）' : ''));
             for (var avAli = 0; avAli < avAlbumShow.length; avAli++) {
               var avAp2 = avAlbumShow[avAli];
               var avMetaBits = [avDateLabel(avAp2.ts)];
@@ -12536,9 +12618,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
               avLines.push('- [[AVATAR:ALBUM:' + avAp2.idx + ']] ' + avMetaBits.join('，'));
             }
           } else {
-            avLines.push('· 用相册里的照片换头像：目前相册里还没有照片，不要输出 [[AVATAR:ALBUM:...]] 标记。');
+            avLines.push('【协议 B · 相册里的照片】目前相册里还没有照片，不要输出 [[AVATAR:ALBUM:...]] 标记。');
           }
-          avLines.push('每次回复最多换一次头像；标记只给 App 看，不要在正文里解释或提到标记，也不要说明“根据算法/优先级截取”。换头像后的语言、语气、动作、神态和是否提及这件事，完全按上面的内置准则实时决定，禁止预设固定台词或固定反应。');
+          avLines.push('【两协议边界】同一条回复最多换一次头像，协议 A 与协议 B 不得同时使用；标记只给 App 看，不要在正文里解释或提及标记，不要说明“根据算法/优先级截取/选择”。换头像后的语言、语气、动作、神态和是否提及这件事，完全按对应协议的内置准则和完整上下文实时决定，禁止预设固定台词或固定反应。');
           avatarBlock = avLines.join('\n');
         } else {
           avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
@@ -12970,7 +13052,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           var vm = [
             { role: 'system', content: '你是一个精准的头像裁剪构图分析器。只输出一个 JSON，不要解释、不要 Markdown。' },
             { role: 'user', content: [
-              { type: 'text', text: '分析这张 user 头像，按以下语义优先级选出最适合截成新头像的主体并给出裁剪框：\n第一优先：玩偶、毛绒玩具、挂件、手办、宠物、明显小物件。只要有，subject 必须是该物件整体及少量周边上下文，不能只框一只眼睛或一角布料；同时 object 填同一框。\n第二优先：没有以上物件时，选择真人换头像、截情头、保存图片时会选的有辨识度区域：完整或大半张脸、上半身、半张脸、眼睛与发饰、服装、帽子、耳机、配饰、手持物、背景氛围、可爱/搞笑/有情绪张力的可辨认局部。\n第三优先：以上都没有时，才选整体协调的边角，仍须保留可辨认主体。\n禁止把无意义小点、单根头发、模糊衣角、鼻孔、纯背景色块当作主体；裁剪框不要过紧或过大，要留合理周边。\nkind 填 doll、plush、charm、figure、pet、object、face、upper、detail、accessory、scene、corner、none 之一；第一优先存在时 object 填框，否则 null；corner 填最适合截一小块做头像的角落 tl（左上）/tr（右上）/bl（左下）/br（右下），第一优先存在时选其所在角落。坐标用 0-1000 归一化整数 [x1,y1,x2,y2]，原点左上角。只输出 JSON，例如 {"subject":[600,620,920,920],"kind":"doll","object":[600,620,920,920],"corner":"br"} 或 {"subject":[180,120,680,680],"kind":"face","object":null,"corner":"tl"}。' },
+              { type: 'text', text: '分析这张图片（作为新头像的候选素材；可能是 user 当前头像，也可能是 user 发来的照片或相册照片），按以下语义优先级选出最适合截成新头像的主体并给出裁剪框：\n第一优先：玩偶、毛绒玩具、挂件、手办、宠物、明显小物件。只要有，subject 必须是该物件整体及少量周边上下文，不能只框一只眼睛或一角布料；同时 object 填同一框。\n第二优先：没有以上物件时，选择真人换头像、截情头、保存图片时会选的有辨识度区域：完整或大半张脸、上半身、半张脸、眼睛与发饰、服装、帽子、耳机、配饰、手持物、背景氛围、可爱/搞笑/有情绪张力的可辨认局部。\n第三优先：以上都没有时，才选整体协调的边角，仍须保留可辨认主体。\n禁止把无意义小点、单根头发、模糊衣角、鼻孔、纯背景色块当作主体；裁剪框不要过紧或过大，要留合理周边。\nkind 填 doll、plush、charm、figure、pet、object、face、upper、detail、accessory、scene、corner、none 之一；第一优先存在时 object 填框，否则 null；corner 填最适合截一小块做头像的角落 tl（左上）/tr（右上）/bl（左下）/br（右下），第一优先存在时选其所在角落。坐标用 0-1000 归一化整数 [x1,y1,x2,y2]，原点左上角。只输出 JSON，例如 {"subject":[600,620,920,920],"kind":"doll","object":[600,620,920,920],"corner":"br"} 或 {"subject":[180,120,680,680],"kind":"face","object":null,"corner":"tl"}。' },
               { type: 'image_url', image_url: { url: src } }
             ] }
           ];
@@ -13094,14 +13176,49 @@ You are a professional fiction writer and actor. You are currently playing a cha
               try {
                 var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
                 if (!w || !h) { cb(''); return; }
-                var side = Math.min(w, h), sx = Math.floor((w - side) / 2), sy = Math.floor((h - side) / 2);
-                var out = 220;
-                var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
-                var cx = cv.getContext('2d');
-                cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, out, out);
-                try { cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; } catch (esm2) {}
-                cx.drawImage(im, sx, sy, side, side, 0, 0, out, out);
-                cb(cv.toDataURL('image/jpeg', 0.86) || '');
+                function drawRegion(sx, sy, side) {
+                  try {
+                    side = Math.max(8, Math.min(side, Math.min(w, h)));
+                    sx = Math.max(0, Math.min(w - side, sx));
+                    sy = Math.max(0, Math.min(h - side, sy));
+                    var out = 220;
+                    var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
+                    var cx = cv.getContext('2d');
+                    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, out, out);
+                    try { cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; } catch (esm2) {}
+                    cx.drawImage(im, sx, sy, side, side, 0, 0, out, out);
+                    cb(cv.toDataURL('image/jpeg', 0.88) || '');
+                  } catch (e) {
+                    if (useCors) { load(false); return; }
+                    cb('');
+                  }
+                }
+                function centerCrop() {
+                  var side = Math.min(w, h);
+                  drawRegion((w - side) / 2, (h - side) / 2, side);
+                }
+                avatarCropVision(src, function (res) {
+                  var minS = Math.min(w, h);
+                  var objRaw = res ? (res.object || res.doll || res.objectBox) : null;
+                  var objBox = objRaw ? avatarNormBox(objRaw, w, h) : null;
+                  var subjBox = res && res.subject ? avatarNormBox(res.subject, w, h) : null;
+                  var kind = String((res && res.kind) || '').toLowerCase();
+                  var isCornerKind = (kind === 'corner' || kind === 'none');
+                  if (!objBox && /^(doll|plush|charm|figure|pet|object)$/.test(kind) && subjBox) objBox = subjBox;
+                  var isObj = !!(objBox && !isCornerKind);
+                  var box = isObj ? objBox : (isCornerKind ? null : subjBox);
+                  if (!box) { centerCrop(); return; }
+                  var maxDim = Math.max(box.bw, box.bh);
+                  if (maxDim < minS * 0.035 || maxDim >= minS * 0.82) { centerCrop(); return; }
+                  var want = Math.max(maxDim * (isObj ? 1.55 : 1.38), minS * (isObj ? 0.28 : 0.34));
+                  want = Math.min(want, minS * 0.88);
+                  want = Math.max(want, maxDim * 1.08);
+                  var distEdge = Math.min(box.cx, w - box.cx, box.cy, h - box.cy);
+                  var maxCentered = distEdge * 2;
+                  if (maxCentered >= maxDim * 1.10 && maxCentered < want) want = Math.max(maxDim * 1.10, maxCentered);
+                  var side = Math.max(8, Math.min(want, minS));
+                  drawRegion(box.cx - side / 2, box.cy - side / 2, side);
+                });
               } catch (e) {
                 if (useCors) { load(false); return; }
                 cb('');
@@ -13116,8 +13233,20 @@ You are a professional fiction writer and actor. You are currently playing a cha
           }
           load(/^https?:/i.test(String(src)) && !/^data:/i.test(String(src)));
         }
-        function applyCharAvatarUrl(url) {
+        function avatarLogAdd(meta) {
+          try {
+            var amap = JSON.parse(localStorage.getItem('chat.avatarLog') || '{}') || {};
+            var aarr = Array.isArray(amap[name]) ? amap[name] : [];
+            var item = { ts: Date.now(), kind: String((meta && meta.kind) || 'unknown'), label: String((meta && meta.label) || '更换头像').slice(0, 80), desc: String((meta && meta.desc) || '').slice(0, 140) };
+            aarr.push(item);
+            if (aarr.length > 20) aarr = aarr.slice(-20);
+            amap[name] = aarr;
+            localStorage.setItem('chat.avatarLog', JSON.stringify(amap));
+          } catch (eal) {}
+        }
+        function applyCharAvatarUrl(url, meta) {
           if (!url) return false;
+          if (meta) avatarLogAdd(meta);
           try {
             var dd = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
             if (!Array.isArray(dd.char)) dd.char = [];
@@ -13144,13 +13273,15 @@ You are a professional fiction writer and actor. You are currently playing a cha
             var cn = /^(tl|tr|bl|br)$/i.test(it.corner || '') ? String(it.corner).toLowerCase() : '';
             avatarCornerCrop(uAv, cn, function (out) {
               if (!out) { qToast('头像读取失败，这次没换成'); return; }
-              applyCharAvatarUrl(out);
+              applyCharAvatarUrl(out, { kind: 'crop', label: '截取 user 头像局部', desc: '从 user 当前头像截取的局部（' + (cn ? cn.toUpperCase() : '自动按语义主体裁切') + '）' });
               qToast('换了新头像：user 头像的一角');
             });
             return true;
           }
           if (it.mode === 'photo') {
             var photoSrc = '';
+            var photoDesc = '';
+            var photoMetaDesc = '';
             if (it.source === 'chat') {
               try {
                 var pMsgs = allMsgs()[name] || [];
@@ -13159,7 +13290,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
                   var pm = pMsgs[pi];
                   if (pm && pm.t === 'u' && pm.kind === 'image' && pm.img && pm.img.u) {
                     pCnt++;
-                    if (pCnt === it.idx) { photoSrc = pm.img.u; break; }
+                    if (pCnt === it.idx) { photoSrc = pm.img.u; photoDesc = String(pm.img.desc || '').trim(); break; }
                   }
                 }
               } catch (epc) {}
@@ -13169,13 +13300,28 @@ You are a professional fiction writer and actor. You are currently playing a cha
                 var pAlbum = JSON.parse(localStorage.getItem('home.album') || '[]') || [];
                 var pItem = pAlbum[it.idx - 1];
                 if (pItem && pItem.src) photoSrc = pItem.src;
+                if (pItem) {
+                  var pAlbumMeta = JSON.parse(localStorage.getItem('home.album.meta') || '{}') || {};
+                  var pMeta = pAlbumMeta[pItem.id || pItem.date || ''] || {};
+                  var pMetaBits = [];
+                  if (pItem.date) { try { pMetaBits.push(stampLabel(pItem.date)); } catch (epst) {} }
+                  if (pMeta.place && pMeta.place !== '未标注') pMetaBits.push(pMeta.place);
+                  if (pMeta.by) pMetaBits.push(pMeta.by + '拍摄');
+                  photoMetaDesc = pMetaBits.join('，');
+                }
               } catch (epa) {}
               if (!photoSrc) { qToast('相册里没有这张照片，可能已被删除'); return false; }
             }
             if (!photoSrc) return false;
             squareAvatarData(photoSrc, function (out) {
               if (!out) { qToast('照片读取失败，这次没换成'); return; }
-              applyCharAvatarUrl(out);
+              applyCharAvatarUrl(out, {
+                kind: it.source,
+                label: it.source === 'chat' ? '换成 user 发来的照片' : '换成相册里的照片',
+                desc: it.source === 'chat'
+                  ? (photoDesc || ('user 发给你的聊天照片（第 ' + it.idx + ' 张）'))
+                  : ('相册照片' + (photoMetaDesc ? '：' + photoMetaDesc : '（第 ' + it.idx + ' 张）'))
+              });
               qToast(it.source === 'chat' ? '换成了 TA 发给你的照片' : '换成了相册里的照片');
             });
             return true;
@@ -15585,6 +15731,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
         }
         d.char = list;
         saveJSON('addr.data', d);
+        try {
+          var alog = JSON.parse(localStorage.getItem('chat.avatarLog') || '{}') || {};
+          var aarr = Array.isArray(alog[curName]) ? alog[curName] : [];
+          aarr.push({ ts: Date.now(), kind: 'manual', label: 'user 在设置里手动更换头像', desc: 'user 在设置里手动更换了你的头像' });
+          if (aarr.length > 20) aarr = aarr.slice(-20);
+          alog[curName] = aarr;
+          localStorage.setItem('chat.avatarLog', JSON.stringify(alog));
+        } catch (eavl) {}
         if (window.__chatSetAv) window.__chatSetAv(curName, url);
         if (avEl) { avEl.style.backgroundImage = 'url("' + url + '")'; avEl.textContent = ''; }
         if (window.__chatRerender) window.__chatRerender();
