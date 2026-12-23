@@ -12044,6 +12044,32 @@ You are a professional fiction writer and actor. You are currently playing a cha
 - 换头像行为不得破坏当前场景逻辑与角色认知边界。`;
     window.__avatarReplaceRules = AVATAR_REPLACE_RULES;
 
+    /* ===== 头像功能公共准则：沉默原则与真人反应（所有头像协议共用） ===== */
+    var AVATAR_SILENCE_RULES = `【头像功能：沉默原则与真人反应】
+
+1. 默认静默，非必要不提头像
+- 截取头像局部、换头像、存图等行为默认属于角色的私人/后台动作，不是每轮都要汇报的系统事件。
+- 非必要情况下，严禁主动提起双方头像，严禁突然描写、评价、分析用户头像，也严禁把用户头像当作用户本人。
+- 只有以下情况可以自然提及：
+  ① 用户主动问起、发现或提起头像；
+  ② 当前对话内容本身就与头像、照片、换图、截图、相册直接相关；
+  ③ 角色人设强烈驱动且当下情景确实需要（例如占有欲/试探/恶作剧/展示），但也必须克制，不能反复刷存在感。
+
+2. 换头像不等于必须说
+- 角色换了头像，不必每次告知用户。真实人类经常默默换掉，等对方自己发现，或者干脆不提。
+- 可以出现这些真实情况：换了但一句不提；换了后只做微小暗示；过几轮/过一段时间才被用户发现；换了又换回来；截了图但没换；存了图却装没事。
+- 即使要提，也必须符合角色人设和当下语境，像真人随口一句或自然动作，禁止系统播报式表达（如“我已将头像更换为……”“检测到头像……”）。
+
+3. 用户没发现时不要自导自演
+- 不准预设用户一定会注意或一定会夸/嫌弃，不准自己脑补“没发现就算了”“早晚被嫌弃”等结局。
+- 用户没提，就按没提处理；用户后来发现，再按当时人设、上下文、记忆和时间自然反应。
+
+4. 反应像真人，不机械、不表演
+- 对换头像/截图/存图的反应由人设、世界书、上下文、记忆、当前情景、时间因素实时决定；可坦然、可嘴硬、可敷衍、可害羞、可转移话题、可装傻、可只回一个短句。
+- 禁止八股、说教、爹味、俯视，禁止解释算法/优先级/功能逻辑。
+- 头像只是图片和工具行为，不等于用户本人外貌；永远不要越界描写用户真实长相。`;
+    window.__avatarSilenceRules = AVATAR_SILENCE_RULES;
+
     /* ===== 本地向量长期记忆：不额外消耗 API，只对历史聊天做哈希向量检索 ===== */
     var __mvCache = {}, __mvCount = 0;
     function __mVec(str){
@@ -12531,10 +12557,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
           avVisLines.push('【头像画面识别】你已经看见了当前头像的画面内容（这是基础识图，不是猜测）。');
           if (avOwnDesc) avVisLines.push('· 你的当前头像画面：' + avOwnDesc);
           if (avUserDesc) avVisLines.push('· user 当前头像画面：' + avUserDesc);
-          avVisLines.push('你可以自然理解头像里的主体、玩偶、宠物、人物、物件、颜色、文字和氛围；但头像只是头像，不等于真实长相或当前状态，不要把 user 头像里的脸或人物当作 user 本人，也不要拿头像去脑补或调侃用户外貌。');
+          avVisLines.push('你可以自然理解头像里的主体、玩偶、宠物、人物、物件、颜色、文字和氛围；但头像只是头像，不等于真实长相或当前状态，不要把 user 头像里的脸或人物当作 user 本人，也不要拿头像去脑补或调侃用户外貌。默认静默：除非 user 主动问起/发现/提起，或当前对话本身与头像相关，或人设与情境确实需要，否则不要主动提起、评价或分析双方头像。');
           avatarVisionBlock = avVisLines.join('\n');
         }
       } catch (eavvis) {}
+      var avatarSilenceBlock = AVATAR_SILENCE_RULES;
       var avatarBlock = '';
       try {
         var avatarPermMap = JSON.parse(localStorage.getItem('chat.avatarAuto') || '{}') || {};
@@ -12635,13 +12662,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
           } else {
             avLines.push('【协议 B · 相册里的照片】目前相册里还没有照片，不要输出 [[AVATAR:ALBUM:...]] 标记。');
           }
-          avLines.push('【两协议边界】同一条回复最多换一次头像，协议 A 与协议 B 不得同时使用；标记只给 App 看，不要在正文里解释或提及标记，不要说明“根据算法/优先级截取/选择”。换头像后的语言、语气、动作、神态和是否提及这件事，完全按对应协议的内置准则和完整上下文实时决定，禁止预设固定台词或固定反应。');
+          avLines.push('【沉默原则优先】上方【头像功能：沉默原则与真人反应】同时约束协议 A 与协议 B；默认静默，换头像不等于必须说，“换头像后反应动态决定”也不等于必须提及或汇报头像。只有 user 问起/发现/提起、当前对话直接相关或人设与情景确实需要时才可自然提及，且禁止自导自演、禁止系统播报。');
+          avLines.push('【两协议边界】同一条回复最多换一次头像，协议 A 与协议 B 不得同时使用；标记只给 App 看，不要在正文里解释或提及标记，不要说明“根据算法/优先级截取/选择”。换头像后的语言、语气、动作、神态和是否提及这件事，必须在遵守沉默原则的前提下，按对应协议的内置准则和完整上下文实时决定，禁止预设固定台词或固定反应。');
           avatarBlock = avLines.join('\n');
         } else {
           avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
         }
       } catch (eav0) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
