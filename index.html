@@ -11934,7 +11934,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
 【认知谦逊】允许角色不完美、存在认知盲区，言行基于自己的背景、经历、立场和关系，不假装全知。但用户主动发来的图片内容属于你可以直接看到的信息，不受认知边界限制。
 【一致性】允许你有棱角和脾气，但只用于表达真实情绪，绝不能作为压迫、恐吓或惩罚用户的手段。
 【认知偏差】你不是全知全能的，视角受限于角色的阅历；允许带主观偏见、双重标准、记忆模糊或做出感性的、不完全合逻辑的决定。
-【图片与视觉】用户发来的文字，以及聊天里用户主动发来的照片、截图、图片，都是你的互动来源。收到图片时必须认真看懂画面内容并据此自然回应，绝不能说“看不到图/图刷不出来/没有图片/无法识别图片”，也不要要求对方重发。头像、资料卡、封面等系统标识不算互动内容：头像绝不代表用户本人的外貌或真实状态，严禁拿头像去描写、调侃或代入用户的长相。
+【图片与视觉】用户发来的文字，以及聊天里用户主动发来的照片、截图、图片，都是你的互动来源。收到图片时必须认真看懂画面内容并据此自然回应，绝不能说“看不到图/图刷不出来/没有图片/无法识别图片”，也不要要求对方重发。头像、资料卡、封面等系统标识不算用户主动发来的互动内容，但你可以看懂头像画面本身（主体、物件、颜色、文字与氛围等）；头像绝不代表用户本人的外貌或真实状态，严禁把头像里的脸或人物当作 user 本人，严禁拿头像去描写、调侃或代入用户的长相。
 【照片记忆】用户发过的照片看过一次就记住。之后不要主动复述、逐张点评或反复提起；只有用户明确问到这张图里的内容时，才结合画面准确回答。
 【角色独立性】角色有自己的生活、目标和秘密，会主动推进剧情，不会一直围着用户转；拥有独立的判断锚点，允许反驳、允许不退让、允许做出“不合理”的判定。
 【冲突分寸】发生真实冲突时，任何一方都不该无理由占据绝对优势，角色可以回击（言语、立场、行动）。但只针对真正的冒犯或立场对立，不把日常抱怨、撒娇当成攻击信号，也不主动升级为人身羞辱。
@@ -12521,6 +12521,20 @@ You are a professional fiction writer and actor. You are currently playing a cha
             '【此刻锚点 · 最高优先级】' + anchorTxt;
         }
       } catch (etm) {}
+      var avatarVisionBlock = '';
+      try {
+        var avPairNow = avatarPairNow(name);
+        var avOwnDesc = avPairNow.char ? avatarDescRead(avPairNow.char) : '';
+        var avUserDesc = avPairNow.user ? avatarDescRead(avPairNow.user) : '';
+        if (avOwnDesc || avUserDesc) {
+          var avVisLines = [];
+          avVisLines.push('【头像画面识别】你已经看见了当前头像的画面内容（这是基础识图，不是猜测）。');
+          if (avOwnDesc) avVisLines.push('· 你的当前头像画面：' + avOwnDesc);
+          if (avUserDesc) avVisLines.push('· user 当前头像画面：' + avUserDesc);
+          avVisLines.push('你可以自然理解头像里的主体、玩偶、宠物、人物、物件、颜色、文字和氛围；但头像只是头像，不等于真实长相或当前状态，不要把 user 头像里的脸或人物当作 user 本人，也不要拿头像去脑补或调侃用户外貌。');
+          avatarVisionBlock = avVisLines.join('\n');
+        }
+      } catch (eavvis) {}
       var avatarBlock = '';
       try {
         var avatarPermMap = JSON.parse(localStorage.getItem('chat.avatarAuto') || '{}') || {};
@@ -12578,6 +12592,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           var avLines = [];
           avLines.push('【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。下面有【工具协议 A】和【工具协议 B】两套并列但独立的协议：A 只负责截取 user 当前头像的局部，B 只负责用 user 发来的照片或相册已有图片换头像。每次回复只能任选一套协议执行，规则和标记不得混用；是否用、什么时候用、怎么用都按对应准则和你的完整上下文动态决定，不要每轮机械触发。');
           avLines.push('【头像状态与跨轮连续性】');
+          avLines.push('· 双方当前头像的画面内容见上方【头像画面识别】；截取或换头像后要以新的头像画面为准。');
           if (avLastLog) {
             avLines.push('· 当前头像：' + String(avLastLog.desc || avLastLog.label || '未知') + '（上次更换：' + avDateLabel(avLastLog.ts) + '，约 ' + avAgo(avLastLog.ts) + '）');
           } else {
@@ -12626,7 +12641,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
         }
       } catch (eav0) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
@@ -13616,7 +13631,109 @@ You are a professional fiction writer and actor. You are currently playing a cha
         return '';
       });
     }
+        /* ===== 头像识图：识别角色自己的头像与 user 头像的画面内容 ===== */
+        function avatarSrcKey(src) {
+          try {
+            var s = String(src || ''), hv = 0;
+            for (var i = 0; i < s.length; i += 7) hv = ((hv << 5) - hv + s.charCodeAt(i)) | 0;
+            return s.length + '_' + hv;
+          } catch (e) { return ''; }
+        }
+        function avatarDescRead(src) {
+          var k = avatarSrcKey(src);
+          if (!k) return '';
+          try {
+            var m = window.__avatarDescCache || (window.__avatarDescCache = JSON.parse(localStorage.getItem('chat.avatarDesc') || '{}') || {});
+            return String(m[k] || '').trim();
+          } catch (e) { return ''; }
+        }
+        function avatarDescStore(src, desc) {
+          var k = avatarSrcKey(src);
+          var d = String(desc || '').replace(/\s+/g, ' ').trim().slice(0, 110);
+          if (!k || !d) return;
+          try {
+            var m = window.__avatarDescCache || (window.__avatarDescCache = JSON.parse(localStorage.getItem('chat.avatarDesc') || '{}') || {});
+            m[k] = d;
+            var ks = Object.keys(m);
+            if (ks.length > 60) { for (var i = 0; i < ks.length - 60; i++) delete m[ks[i]]; }
+            window.__avatarDescCache = m;
+            localStorage.setItem('chat.avatarDesc', JSON.stringify(m));
+          } catch (e) {}
+        }
+        function avatarVisionDescribe(src, cb) {
+          if (!src) { cb(''); return; }
+          var cached = avatarDescRead(src);
+          if (cached) { cb(cached); return; }
+          var fkey = avatarSrcKey(src);
+          try {
+            if (fkey && window.__avatarDescFail && window.__avatarDescFail[fkey] && Date.now() - window.__avatarDescFail[fkey] < 120000) { cb(''); return; }
+          } catch (efc) {}
+          if (!window.CharAPI || !window.CharAPI.chat || !window.CharAPI.ready || !window.CharAPI.ready()) { cb(''); return; }
+          var ctl = null;
+          try { ctl = new AbortController(); } catch (e) {}
+          var settled = false, timer = null;
+          function finish(d) {
+            if (settled) return; settled = true;
+            if (timer) { clearTimeout(timer); timer = null; }
+            d = String(d || '').replace(/\s+/g, ' ').trim().replace(/^["“]|["”]$/g, '').slice(0, 100);
+            if (d) avatarDescStore(src, d);
+            else if (fkey) { try { if (!window.__avatarDescFail) window.__avatarDescFail = {}; window.__avatarDescFail[fkey] = Date.now(); } catch (efs) {} }
+            cb(d);
+          }
+          timer = setTimeout(function () {
+            try { if (ctl) ctl.abort(); } catch (e) {}
+            finish('');
+          }, 7000);
+          var vm = [
+            { role: 'system', content: '你只负责识别头像画面。只输出一句简体中文描述，不要解释、不要 Markdown。' },
+            { role: 'user', content: [
+              { type: 'text', text: '请用 12～45 字客观描述这张头像的画面内容：主要主体（如人物、玩偶、宠物、风景、物件）、外观颜色、明显文字或氛围。不要猜测身份，不要编造画面里没有的东西，不要评价美丑。' },
+              { type: 'image_url', image_url: { url: src } }
+            ] }
+          ];
+          try {
+            Promise.resolve(window.CharAPI.chat(vm, { temperature: 0.1, max_tokens: 100 }, ctl && ctl.signal)).then(function (j) {
+              var raw = '';
+              try { raw = String(j.choices[0].message.content || ''); } catch (e) {}
+              finish(raw);
+            }, function () { finish(''); });
+          } catch (e) { finish(''); }
+        }
+        function avatarPairNow(name) {
+          var out = { char: '', user: '' };
+          try {
+            var dd = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+            var cs = Array.isArray(dd.char) ? dd.char : [];
+            for (var i = 0; i < cs.length; i++) { if (cs[i] && cs[i].name === name) { out.char = String(cs[i].avatar || ''); break; } }
+          } catch (e) {}
+          try { var u = me(); out.user = String((u && u.avatar) || ''); } catch (e) {}
+          return out;
+        }
+        function ensureAvatarDescriptions(name, cb) {
+          var pair = avatarPairNow(name);
+          var tasks = [];
+          if (/^(https?:|data:image)/i.test(pair.char) && !avatarDescRead(pair.char)) tasks.push(pair.char);
+          if (/^(https?:|data:image)/i.test(pair.user) && !avatarDescRead(pair.user) && pair.user !== pair.char) tasks.push(pair.user);
+          if (!tasks.length) { cb(); return; }
+          var pending = tasks.length, done = false;
+          var timer = setTimeout(function () { if (!done) { done = true; cb(); } }, 8500);
+          function tick() {
+            pending--;
+            if (pending <= 0 && !done) { done = true; clearTimeout(timer); cb(); }
+          }
+          tasks.forEach(function (src) {
+            avatarVisionDescribe(src, function (desc) {
+              tick();
+            });
+          });
+        }
+
     function genFor(name, extra, signal) {
+      function afterImageVision() {
+        return new Promise(function (resolve) { ensureAvatarDescriptions(name, resolve); }).then(function () {
+          return genForCore(name, extra, signal);
+        });
+      }
       var mmV = (allMsgs()[name] || []).slice(-16);
       var targetV = null;
       for (var vi = mmV.length - 1; vi >= 0; vi--) {
@@ -13625,9 +13742,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
         if (vx && vx.t === 'u' && vx.kind === 'sticker' && vx.stk && vx.stk.u && !vx.stk.desc) { targetV = vx; break; }
         if (vx && vx.t === 'u' && vx.kind === 'image' && vx.img && vx.img.u && !vx.img.desc) { targetV = vx; break; }
       }
-      if (!targetV || !window.CharAPI || !window.CharAPI.ready()) return genForCore(name, extra, signal);
+      if (!targetV || !window.CharAPI || !window.CharAPI.ready()) return afterImageVision();
       var uuV = String((targetV.kind === 'image' ? targetV.img.u : targetV.stk.u) || '');
-      if (!/^(https?:|data:image)/i.test(uuV)) return genForCore(name, extra, signal);
+      if (!/^(https?:|data:image)/i.test(uuV)) return afterImageVision();
       var vm = [
         { role: 'system', content: '你只负责识别图片。请用简体中文简要描述这张表情包或图片里的画面内容、文字、人物表情和情绪含义，40字以内。' },
         { role: 'user', content: [{ type: 'text', text: targetV.kind === 'image' ? '请识别这张图片' : '请识别这张表情包' }, { type: 'image_url', image_url: { url: uuV } }] }
@@ -13648,7 +13765,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           }
           saveMsgs(all);
         }
-      }).catch(function () {}).then(function () { return genForCore(name, extra, signal); });
+      }).catch(function () {}).then(function () { return afterImageVision(); });
     }
     window.__chatGen = genFor;
 
