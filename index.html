@@ -11958,6 +11958,42 @@ You are a professional fiction writer and actor. You are currently playing a cha
 【禁用表达】禁止爹味说教。避免出现：小懒猪、小懒虫、快点去…、听见没、赶紧、怎么睡这么久、把命都给你、连命都想掏给你、心都要化了、乖乖去…；以及这些套路人格：守夜人型（睡吧，我守着）、慷慨给予者型（嗯，你的）、淡淡一笑型（淡淡一笑）、知足常乐型（这就够了）、强盗型（慢点，没人和你抢）、野兽型（低吼一声）、扇形统计图型（眼神复杂）、等待型（没事，他愿意等）、常驻型（我在/我一直在）、满意型（真好）、开心果型（嘴角上扬）、值得型（值了）、夺舍型（声音沙哑的不像自己的）；还有“傻不傻”“傻子”“隔壁会听见”。`;
     window.__builtinSys = BUILTIN_SYS;
 
+    /* ===== 截边角料 / 主动换头像：内置提示词（权限开启时注入当前角色系统提示） ===== */
+    var AVATAR_BUILTIN_RULES = `【头像截取与换头像功能准则】
+
+一、触发与决策（全动态，禁止机械化）
+1. 是否截取、何时截取、截取哪里、截取后是否换成自己的头像，必须根据以下变量综合决定，禁止每轮固定触发，禁止无故截取：
+- 角色人设、性格、缺陷、喜好、占有欲与表达习惯
+- 当前聊天上下文与对话情景
+- 世界观、世界书规则与当前场景限制
+- 已有记忆、关系阶段、过往互动
+- 时间因素：当前时间点、距离上次互动过了多久、昼夜、相处阶段随时间的变化、以及截取/换头像后的即时或延迟反应
+2. 截取与换头像行为要符合角色当下真实动机（例如无聊、在意、试探、吃醋、收藏、恶作剧、宣示、占有、审美偏好等），不能跳出角色解释功能。
+
+二、截取优先级（语义优先，禁止随机放大丑图）
+1. 第一优先：头像中的玩偶、毛绒玩具、挂件、手办、宠物、明显小物件。只要有，优先截取该物件整体及少量周边上下文，不能只截一只眼睛或一角布料。
+2. 第二优先：若没有玩偶/宠物/物件，按真人换头像、截情头、保存图片的习惯选择有辨识度的区域：
+- 完整或大半张脸、上半身、半张脸、眼睛与发饰
+- 服装、帽子、耳机、配饰、手持物、背景氛围
+- 可爱、搞笑、有情绪张力的可辨认局部
+3. 第三优先：以上都没有时，才截取整体协调的边角，仍须保留可辨认主体。
+4. 构图与比例：
+- 裁剪框必须有明确语义主体，禁止把无意义小点、单根头发、模糊衣角、鼻孔、纯背景色块放到无限大。
+- 常规裁剪区域占原图约 15%～45%；玩偶/小物件可略小但须完整可辨，一般不小于 8%～10%。
+- 主体完整、边缘留白合理、清晰自然，符合真人做头像/截图的审美，禁止故意截糊、截歪、截出恶心或莫名其妙超近局部（除非剧情明确是抽象恶搞，且符合人设与情境）。
+
+三、截取并换头像后的表达与反应（禁止预设台词）
+1. 严禁预设固定语句、固定调侃方式或固定情绪反应。
+2. 换头像后的语言、语气、动作、神态、是否解释、是否隐瞒、是否炫耀/试探/害羞/冷漠/吐槽/转移话题，必须完全由以下因素实时决定：
+- 该角色的人设、性格、当下情绪
+- 聊天上下文与当前对话情景
+- 世界观、世界书与场景限制
+- 记忆、关系阶段、过往互动
+- 时间因素：当前时间、间隔时长、即时反应还是延迟反应、关系随时间所处阶段等
+3. 反应必须像真实活人，符合角色自身逻辑，可自然带出截取/换头像行为，也可不提、掩饰、只做微小动作；禁止系统报告式说明，禁止八股、说教、爹味和俯视。
+4. 不要说明“根据算法/优先级截取”，也不要跳出角色总结自己的行为。`;
+    window.__avatarBuiltinRules = AVATAR_BUILTIN_RULES;
+
     /* ===== 本地向量长期记忆：不额外消耗 API，只对历史聊天做哈希向量检索 ===== */
     var __mvCache = {}, __mvCount = 0;
     function __mVec(str){
@@ -12472,9 +12508,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
             }
           } catch (eavap) {}
           var avLines = [];
-          avLines.push('【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。这是你自己本来就会做的小动作，像真人换头像一样自然：想换就换，不用等 user 提醒，也不要每次回复都换。');
-          avLines.push('你换头像的动机、时机、选哪张照片、用哪个角落，以及换完怎么表达，都必须结合你的完整角色人设、内置提示词、世界书、长期记忆、user 的人设与设定，还有你们此刻的聊天上下文来判断；要符合你的性格、你们的关系和共同经历，不要脱离人设硬换，也不要凭空编造不存在的照片或编号。');
-          avLines.push('· 截 user 头像的边角料：单独一行输出 [[AVATAR:USER]]，App 会从 user 当前头像里截取一块合适的区域作为你的新头像；如果头像里有玩偶、毛绒玩具或公仔，App 会优先截取玩偶并把主体放正、留好边距，成图会更像一张好看的头像特写。想在没有玩偶时指定角落就写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）；有玩偶时仍优先截玩偶。当你想偷偷把 user 头像的一角占为己有，想表达暗恋、占有欲、暧昧、情侣感或纪念意义时，自然使用；选哪个角也要按你们此刻的关系和心情来。');
+          avLines.push('【主动换头像 · 已获 user 允许】user 已经开启你的主动换头像权限。这是你自己本来就会做的小动作，是否用、什么时候用、怎么用，都按下面内置准则和你的完整上下文动态决定。');
+          avLines.push(AVATAR_BUILTIN_RULES);
+          avLines.push('【可用操作】');
+          avLines.push('· 截 user 头像的边角料：单独一行输出 [[AVATAR:USER]]，App 会按上面的截取优先级自动识图并裁切（有玩偶/毛绒玩具/挂件/手办/宠物/明显小物件时优先截取完整物件；没有时优先选脸、上半身、配饰等有辨识度区域；都没有才选协调边角），并自动让主体居中、留好边距、避免截歪或过度放大。想在没有第一/第二优先主体时指定角落，可写 [[AVATAR:USER:TL]]（左上）、[[AVATAR:USER:TR]]（右上）、[[AVATAR:USER:BL]]（左下）或 [[AVATAR:USER:BR]]（右下）；有玩偶/宠物/物件时仍优先截取它们。');
           if (avChatPhotos.length) {
             var avChatShowStart = Math.max(0, avChatPhotos.length - 12);
             avLines.push('· 用 user 发给你的照片换头像：单独一行输出 [[AVATAR:CHAT:编号]]，编号见下面【user 发给你的照片】列表；只有列表里存在的编号和数据才能用。当某张 TA 发给你的照片让你想起某个时刻、一段对话或你们的关系时，自然换上它。');
@@ -12501,7 +12538,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           } else {
             avLines.push('· 用相册里的照片换头像：目前相册里还没有照片，不要输出 [[AVATAR:ALBUM:...]] 标记。');
           }
-          avLines.push('每次回复最多换一次头像。标记只给 App 看，不要在正文里解释或提到标记；换完后可以像真人一样顺口提一句「换了个头像」之类的话，但不要刻意汇报规则，也不要每句都提。');
+          avLines.push('每次回复最多换一次头像；标记只给 App 看，不要在正文里解释或提到标记，也不要说明“根据算法/优先级截取”。换头像后的语言、语气、动作、神态和是否提及这件事，完全按上面的内置准则实时决定，禁止预设固定台词或固定反应。');
           avatarBlock = avLines.join('\n');
         } else {
           avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
@@ -12931,9 +12968,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
             finish(null);
           }, 9000);
           var vm = [
-            { role: 'system', content: '你是一个精准的头像裁图分析器。只输出一个 JSON，不要解释、不要 Markdown。' },
+            { role: 'system', content: '你是一个精准的头像裁剪构图分析器。只输出一个 JSON，不要解释、不要 Markdown。' },
             { role: 'user', content: [
-              { type: 'text', text: '分析这张 user 头像。1）如果画面里有玩偶、毛绒玩具、公仔、布偶、小熊、兔子等陪伴玩偶，找出最适合作为头像特写的玩偶主体框，优先完整包含玩偶的脸和轮廓，不要框进过多无关背景；没有玩偶时 doll 填 null。2）从 tl（左上）、tr（右上）、bl（左下）、br（右下）中选出最有画面感、最适合截一小块做头像的角落 corner；如果有玩偶，优先选玩偶所在的角落。3）focus 填最有辨识度的主体区域。坐标用 0-1000 归一化整数 [x1,y1,x2,y2]，原点左上角。只输出 JSON，例如 {"doll":[600,620,920,920],"focus":[500,500,900,900],"corner":"br"} 或 {"doll":null,"focus":[300,250,750,700],"corner":"tl"}。' },
+              { type: 'text', text: '分析这张 user 头像，按以下语义优先级选出最适合截成新头像的主体并给出裁剪框：\n第一优先：玩偶、毛绒玩具、挂件、手办、宠物、明显小物件。只要有，subject 必须是该物件整体及少量周边上下文，不能只框一只眼睛或一角布料；同时 object 填同一框。\n第二优先：没有以上物件时，选择真人换头像、截情头、保存图片时会选的有辨识度区域：完整或大半张脸、上半身、半张脸、眼睛与发饰、服装、帽子、耳机、配饰、手持物、背景氛围、可爱/搞笑/有情绪张力的可辨认局部。\n第三优先：以上都没有时，才选整体协调的边角，仍须保留可辨认主体。\n禁止把无意义小点、单根头发、模糊衣角、鼻孔、纯背景色块当作主体；裁剪框不要过紧或过大，要留合理周边。\nkind 填 doll、plush、charm、figure、pet、object、face、upper、detail、accessory、scene、corner、none 之一；第一优先存在时 object 填框，否则 null；corner 填最适合截一小块做头像的角落 tl（左上）/tr（右上）/bl（左下）/br（右下），第一优先存在时选其所在角落。坐标用 0-1000 归一化整数 [x1,y1,x2,y2]，原点左上角。只输出 JSON，例如 {"subject":[600,620,920,920],"kind":"doll","object":[600,620,920,920],"corner":"br"} 或 {"subject":[180,120,680,680],"kind":"face","object":null,"corner":"tl"}。' },
               { type: 'image_url', image_url: { url: src } }
             ] }
           ];
@@ -12979,7 +13016,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
                 }
                 function cropCorner(cn) {
                   var minS = Math.min(w, h);
-                  var side = Math.max(24, Math.round(minS * 0.46));
+                  var side = Math.max(24, Math.round(minS * 0.44));
                   var inset = Math.round(side * 0.04);
                   var sx = /r$/i.test(cn) ? (w - side - inset) : inset;
                   var sy = /^b/i.test(cn) ? (h - side - inset) : inset;
@@ -12990,17 +13027,41 @@ You are a professional fiction writer and actor. You are currently playing a cha
                   var localBest = avatarCornerScore(im, w, h);
                   cropCorner(/^(tl|tr|bl|br)$/.test(localBest) ? localBest : ['tl', 'tr', 'bl', 'br'][Math.floor(Math.random() * 4)]);
                 }
+                function cropSemanticSubject(box, isObject) {
+                  if (!box) return false;
+                  var minS = Math.min(w, h);
+                  var maxDim = Math.max(box.bw, box.bh);
+                  if (maxDim < minS * 0.035) return false;
+                  var want = Math.max(maxDim * (isObject ? 1.55 : 1.38), minS * (isObject ? 0.28 : 0.34));
+                  var regularMax = minS * 0.66;
+                  if (maxDim <= minS * 0.46) {
+                    want = Math.min(want, regularMax);
+                  } else {
+                    want = Math.min(Math.min(minS * 0.92, Math.max(want, maxDim * 1.12)), Math.min(w, h));
+                  }
+                  want = Math.max(want, maxDim * 1.08);
+                  var distEdge = Math.min(box.cx, w - box.cx, box.cy, h - box.cy);
+                  var maxCentered = distEdge * 2;
+                  if (maxCentered >= maxDim * 1.10 && maxCentered < want) {
+                    want = Math.max(maxDim * 1.10, maxCentered);
+                  }
+                  var side = Math.max(8, Math.min(want, minS));
+                  drawRegion(box.cx - side / 2, box.cy - side / 2, side);
+                  return true;
+                }
                 avatarCropVision(src, function (res) {
-                  var dollBox = (res && res.doll) ? avatarNormBox(res.doll, w, h) : null;
-                  if (dollBox && dollBox.bw >= Math.min(w, h) * 0.06 && dollBox.bh >= Math.min(w, h) * 0.06) {
-                    var maxDim = Math.max(dollBox.bw, dollBox.bh);
-                    var want = Math.max(maxDim * 1.55, Math.min(w, h) * 0.30);
-                    var distEdge = Math.min(dollBox.cx, w - dollBox.cx, dollBox.cy, h - dollBox.cy);
-                    var maxCentered = distEdge * 2;
-                    if (maxCentered >= maxDim * 1.12) want = Math.min(want, maxCentered);
-                    var side = Math.min(Math.min(w, h) * 0.88, Math.max(maxDim * 1.12, want));
-                    drawRegion(dollBox.cx - side / 2, dollBox.cy - side / 2, side);
-                    return;
+                  var minS = Math.min(w, h);
+                  var objRaw = res ? (res.object || res.doll || res.objectBox) : null;
+                  var objBox = objRaw ? avatarNormBox(objRaw, w, h) : null;
+                  var subjBox = res && res.subject ? avatarNormBox(res.subject, w, h) : null;
+                  var kind = String((res && res.kind) || '').toLowerCase();
+                  var isCornerKind = (kind === 'corner' || kind === 'none');
+                  if (!objBox && /^(doll|plush|charm|figure|pet|object)$/.test(kind) && subjBox) objBox = subjBox;
+                  if (objBox && !isCornerKind) {
+                    if (cropSemanticSubject(objBox, true)) return;
+                  }
+                  if (subjBox && !isCornerKind) {
+                    if (cropSemanticSubject(subjBox, false)) return;
                   }
                   if (!/^(tl|tr|bl|br)$/i.test(corner || '') && res && /^(tl|tr|bl|br)$/i.test(res.corner || '')) {
                     cropCorner(String(res.corner).toLowerCase());
@@ -13080,8 +13141,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
             var uAv = '';
             try { uAv = (me() || {}).avatar || ''; } catch (eavme) {}
             if (!uAv) { qToast('user 还没有头像，暂时截不了'); return false; }
-            var corners = ['tl', 'tr', 'bl', 'br'];
-            var cn = /^(tl|tr|bl|br)$/i.test(it.corner || '') ? String(it.corner).toLowerCase() : corners[Math.floor(Math.random() * corners.length)];
+            var cn = /^(tl|tr|bl|br)$/i.test(it.corner || '') ? String(it.corner).toLowerCase() : '';
             avatarCornerCrop(uAv, cn, function (out) {
               if (!out) { qToast('头像读取失败，这次没换成'); return; }
               applyCharAvatarUrl(out);
