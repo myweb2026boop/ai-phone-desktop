@@ -4959,6 +4959,91 @@ html body #chat-room-header-default #chat-settings-btn {
   .al-empty-plus svg{width:calc(var(--s) * 14);height:calc(var(--s) * 14)}
   .al-empty-t{margin-top:calc(var(--s) * 22);font-size:calc(var(--s) * var(--fs,1) * 16);color:#141416;font-weight:600}
   .al-empty-s{margin-top:calc(var(--s) * 7);font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#a3a3ab}
+  /* ===== 相册 · 相簿文件夹 ===== */
+  .al-folders{margin-top:calc(var(--s) * 12)}
+  .al-fold-head{display:flex;align-items:center;height:calc(var(--s) * 34);padding:0 calc(var(--s) * 16)}
+  .al-fold-title{display:flex;align-items:center;font-size:calc(var(--s) * var(--fs,1) * 23);font-weight:800;color:#141416;letter-spacing:.2px;cursor:pointer;line-height:1}
+  .al-fold-title:after{content:"";width:calc(var(--s) * 8.5);height:calc(var(--s) * 8.5);border-top:calc(var(--s) * 2.5) solid #141416;border-right:calc(var(--s) * 2.5) solid #141416;transform:rotate(45deg);margin-left:calc(var(--s) * 6);border-radius:1px}
+  .al-fold-toggle{margin-left:auto;width:calc(var(--s) * 30);height:calc(var(--s) * 30);border-radius:50%;background:#efeff2;display:flex;align-items:center;justify-content:center;color:#9d9da5;border:0;padding:0;cursor:pointer;transition:transform .22s ease,background .2s}
+  .al-fold-toggle svg{width:calc(var(--s) * 16);height:calc(var(--s) * 16)}
+  .al-fold-toggle.closed{transform:rotate(-90deg)}
+  .al-fold-row{display:flex;gap:calc(var(--s) * 10);padding:calc(var(--s) * 10) calc(var(--s) * 16) calc(var(--s) * 6);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .al-fold-row::-webkit-scrollbar{display:none}
+  .al-fold-card{position:relative;flex:0 0 30%;aspect-ratio:1.45/1;border-radius:calc(var(--s) * 16);overflow:hidden;background:#e8e8ec;cursor:pointer;box-shadow:0 4px 12px rgba(20,20,26,.07);transition:transform .16s ease}
+  .al-fold-card:active{transform:scale(.96)}
+  .al-fold-card img{width:100%;height:100%;object-fit:cover;display:block}
+  .al-fold-card .al-fc-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c4c4cc;background:linear-gradient(145deg,#f0f0f3,#e5e5ea)}
+  .al-fold-card .al-fc-empty svg{width:calc(var(--s) * 30);height:calc(var(--s) * 30)}
+  .al-fold-card .al-fc-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.58) 100%);pointer-events:none}
+  .al-fold-card .al-fc-name{position:absolute;left:calc(var(--s) * 11);right:calc(var(--s) * 9);bottom:calc(var(--s) * 9);color:#fff;font-size:calc(var(--s) * var(--fs,1) * 13.5);font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;pointer-events:none}
+  .al-fold-card .al-fc-count{position:absolute;right:calc(var(--s) * 8);top:calc(var(--s) * 8);padding:calc(var(--s) * 2) calc(var(--s) * 7);border-radius:999px;background:rgba(20,20,26,.34);backdrop-filter:blur(6px);color:#fff;font-size:calc(var(--s) * var(--fs,1) * 9.5);line-height:1.3;pointer-events:none}
+  .al-fold-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s) * 6);background:#fff;border:calc(var(--s) * 1.5) dashed #d7d7de;box-shadow:none;color:#8c8c95;font-size:calc(var(--s) * var(--fs,1) * 12);font-weight:600}
+  .al-fold-add svg{width:calc(var(--s) * 30);height:calc(var(--s) * 30);padding:calc(var(--s) * 6);border-radius:50%;background:#f1f1f4;color:#707078;box-sizing:border-box}
+  .al-folder{position:absolute;inset:0;z-index:34;background:#fff;transform:translateX(100%);transition:transform .32s cubic-bezier(.22,.61,.36,1);display:flex;flex-direction:column;overflow:hidden}
+  .al-folder.open{transform:translateX(0)}
+  .al-fd-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--s) * 92)}
+  .al-fd-hero{position:relative;height:calc(var(--s) * 462);background:#e8e8ec;overflow:hidden}
+  .al-fd-hero>img{width:100%;height:100%;object-fit:cover;display:block}
+  .al-fd-hero.no-cover>img{display:none}
+  .al-fd-hero.no-cover{background:linear-gradient(160deg,#f2f2f5,#e3e3e9);display:flex;align-items:center;justify-content:center}
+  .al-fd-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 48%,rgba(0,0,0,.58) 100%);pointer-events:none}
+  .al-fd-top{position:absolute;left:calc(var(--s) * 15);right:calc(var(--s) * 15);top:calc(env(safe-area-inset-top,0px) + var(--s) * 10);display:flex;align-items:center;z-index:2}
+  .al-fd-actions{margin-left:auto;display:flex;align-items:center;gap:calc(var(--s) * 9)}
+  .al-fd-round{width:calc(var(--s) * 38);height:calc(var(--s) * 38);border-radius:50%;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;color:#141416;border:0;padding:0;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08);flex:0 0 auto}
+  .al-fd-round svg{width:calc(var(--s) * 19);height:calc(var(--s) * 19)}
+  .al-fd-pill{height:calc(var(--s) * 38);padding:0 calc(var(--s) * 17);border-radius:999px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;color:#141416;font-size:calc(var(--s) * var(--fs,1) * 15);font-weight:600;border:0;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .al-fd-pill.danger{color:#e5484d}
+  .al-fd-name{position:absolute;left:calc(var(--s) * 16);right:calc(var(--s) * 16);bottom:calc(var(--s) * 68);color:#fff;font-size:calc(var(--s) * var(--fs,1) * 34);font-weight:800;line-height:1.12;text-shadow:0 2px 14px rgba(0,0,0,.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px}
+  .al-fd-count{position:absolute;left:calc(var(--s) * 17);bottom:calc(var(--s) * 38);display:flex;align-items:center;gap:calc(var(--s) * 5);color:rgba(255,255,255,.94);font-size:calc(var(--s) * var(--fs,1) * 12.5);text-shadow:0 1px 6px rgba(0,0,0,.45)}
+  .al-fd-count svg{width:calc(var(--s) * 11);height:calc(var(--s) * 11)}
+  .al-fd-play{position:absolute;right:calc(var(--s) * 18);bottom:calc(var(--s) * 28);width:calc(var(--s) * 44);height:calc(var(--s) * 44);border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer}
+  .al-fd-play svg{width:calc(var(--s) * 20);height:calc(var(--s) * 20);margin-left:calc(var(--s) * 2)}
+  .al-fd-hero.no-cover .al-fd-name{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.28)}
+  .al-fd-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--s) * 2.5);padding-top:calc(var(--s) * 2.5);background:#fff}
+  .al-fd-cell{position:relative;aspect-ratio:1/1;overflow:hidden;background:#ececf0;cursor:pointer;border-radius:calc(var(--s) * 2)}
+  .al-fd-cell img{width:100%;height:100%;object-fit:cover;display:block}
+  .al-fd-cell:active{opacity:.82}
+  .al-fd-add{display:flex;align-items:center;justify-content:center;background:#eef1f4;color:#0a84ff;border:0;padding:0;cursor:pointer}
+  .al-fd-add svg{width:calc(var(--s) * 24);height:calc(var(--s) * 24)}
+  .al-fd-check{position:absolute;right:calc(var(--s) * 6);bottom:calc(var(--s) * 6);width:calc(var(--s) * 20);height:calc(var(--s) * 20);border-radius:50%;border:calc(var(--s) * 1.8) solid rgba(255,255,255,.95);background:rgba(20,20,26,.25);display:none;align-items:center;justify-content:center;color:#fff}
+  .al-fd-check svg{width:calc(var(--s) * 12);height:calc(var(--s) * 12)}
+  .al-folder.selecting .al-fd-check{display:flex}
+  .al-fd-cell.sel .al-fd-check{background:#0a84ff;border-color:#0a84ff}
+  .al-fd-cell.sel img{transform:scale(.88);border-radius:calc(var(--s) * 8);transition:transform .16s ease,border-radius .16s ease}
+  .al-fd-cell img{transition:transform .16s ease,border-radius .16s ease}
+  .al-fd-empty{padding:calc(var(--s) * 70) calc(var(--s) * 24);text-align:center;color:#9a9aa4;font-size:calc(var(--s) * var(--fs,1) * 13.5);grid-column:1/-1}
+  .al-fd-bottom{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + var(--s) * 12);display:flex;align-items:center;justify-content:center;gap:calc(var(--s) * 10);z-index:3;pointer-events:none}
+  .al-fd-bottom button{pointer-events:auto;background:rgba(255,255,255,.94);box-shadow:0 4px 18px rgba(20,20,26,.14);border:calc(var(--s) * 0.5) solid rgba(20,20,26,.05)}
+  .al-fd-bottom .al-fd-pill{height:calc(var(--s) * 44);padding:0 calc(var(--s) * 24);font-size:calc(var(--s) * var(--fs,1) * 15)}
+  .al-fd-bottom .al-fd-round{width:calc(var(--s) * 44);height:calc(var(--s) * 44)}
+  .al-fd-bulk{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + var(--s) * 12);display:none;align-items:center;justify-content:center;gap:calc(var(--s) * 12);z-index:3;pointer-events:none}
+  .al-fd-bulk button{pointer-events:auto;background:#fff;box-shadow:0 4px 18px rgba(20,20,26,.14);border:calc(var(--s) * 0.5) solid rgba(20,20,26,.05);height:calc(var(--s) * 44);padding:0 calc(var(--s) * 24);font-size:calc(var(--s) * var(--fs,1) * 15)}
+  .al-folder.selecting .al-fd-bottom{display:none}
+  .al-folder.selecting .al-fd-bulk{display:flex}
+  .al-sheet{position:absolute;inset:0;z-index:70;background:rgba(20,20,26,.3);opacity:0;pointer-events:none;transition:opacity .2s ease;display:flex;align-items:flex-end}
+  .al-sheet.on{opacity:1;pointer-events:auto}
+  .al-sheet-box{width:100%;max-height:78%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:calc(var(--s) * 24) calc(var(--s) * 24) 0 0;padding:calc(var(--s) * 8) calc(var(--s) * 16) calc(env(safe-area-inset-bottom,0px) + var(--s) * 18);transform:translateY(24px);transition:transform .24s cubic-bezier(.22,.61,.36,1);box-sizing:border-box}
+  .al-sheet.on .al-sheet-box{transform:none}
+  .al-sheet-box:before{content:"";display:block;width:calc(var(--s) * 36);height:calc(var(--s) * 4);border-radius:99px;background:#d9d9df;margin:0 auto calc(var(--s) * 10)}
+  .al-sheet-t{font-size:calc(var(--s) * var(--fs,1) * 17);font-weight:700;color:#141416;text-align:center;margin-bottom:calc(var(--s) * 12)}
+  .al-sheet-c{font-size:calc(var(--s) * var(--fs,1) * 13.5);color:#5c5c65;line-height:1.55}
+  .al-sheet-btns{display:flex;flex-direction:column;gap:calc(var(--s) * 8);margin-top:calc(var(--s) * 14)}
+  .al-s-btn{width:100%;height:calc(var(--s) * 46);border-radius:calc(var(--s) * 14);background:#f3f3f6;color:#141416;font-size:calc(var(--s) * var(--fs,1) * 15);font-weight:600;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(var(--s) * 7)}
+  .al-s-btn.blue{background:#0a84ff;color:#fff}
+  .al-s-btn.danger{color:#e5484d}
+  .al-s-btn svg{width:calc(var(--s) * 18);height:calc(var(--s) * 18)}
+  .al-s-input{width:100%;height:calc(var(--s) * 46);box-sizing:border-box;border:calc(var(--s) * 1) solid #e0e0e6;border-radius:calc(var(--s) * 13);background:#f7f7f9;padding:0 calc(var(--s) * 14);font-size:calc(var(--s) * var(--fs,1) * 15.5);color:#141416;outline:none;font-family:inherit}
+  .al-s-input:focus{border-color:#0a84ff;background:#fff}
+  .al-s-tip{font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#9a9aa4;margin-top:calc(var(--s) * 8);line-height:1.5}
+  .al-s-list{margin-top:calc(var(--s) * 8);display:flex;flex-direction:column;gap:calc(var(--s) * 6)}
+  .al-s-item{display:flex;align-items:center;gap:calc(var(--s) * 10);padding:calc(var(--s) * 8);border-radius:calc(var(--s) * 12);background:#f7f7f9;cursor:pointer;text-align:left;border:0;width:100%}
+  .al-s-item img{width:calc(var(--s) * 42);height:calc(var(--s) * 42);border-radius:calc(var(--s) * 8);object-fit:cover;flex:0 0 auto;background:#e5e5ea}
+  .al-s-item span{font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#4b4b54;line-height:1.4;min-width:0}
+  .al-s-empty{text-align:center;color:#a0a0a8;padding:calc(var(--s) * 16) 0;font-size:calc(var(--s) * var(--fs,1) * 13)}
+  .al-sum-row{padding:calc(var(--s) * 9) 0;border-bottom:calc(var(--s) * 0.6) solid #efeff2}
+  .al-sum-row:last-child{border-bottom:0}
+  .al-sum-row b{display:block;font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#141416;font-weight:600;margin-bottom:calc(var(--s) * 2)}
+  .al-sum-row span{font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#73737c}
   #alBack, #alViewClose{
     background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 18'%3E%3Cpath d='M8.4 1.3 1.7 9l6.7 7.7' fill='none' stroke='%233A3A42' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
@@ -9198,6 +9283,20 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.78</span><span class="log-d">2026-12-24</span></div>
+            <div class="log-li">内置 [Photo Sharing Protocol] 照片分享规则：角色发照片与从相册给 user 发照片时，严格按人设、记忆、上下文、世界观与时机自然决定，保持真实随手拍质感，不机械刷屏、不预设 user 反应</div>
+            <div class="log-li">换头像候选相簿更灵活：名字带「头像」的相簿自动优先；自定义名字的相簿可在相簿菜单里手动「设为换头像候选相簿」</div>
+            <div class="log-li">角色生成照片的专属相簿按角色独立隔离，即使用户有同名相簿也不会混放；相册发图列表会区分「由 user 上传」与「由你生成」</div>
+          </div>
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.77</span><span class="log-d">2026-12-24</span></div>
+            <div class="log-li">相册新增「相簿」：可新建并自定义名字（比如「头像」），把照片上传到指定相簿；相簿支持重命名、删除（照片保留在全部照片）、多选移出、显示摘要与搜索</div>
+            <div class="log-li">相簿详情页参考图复刻：顶部大封面、相簿名与项目数、方形缩略图网格与添加入口，底部悬浮菜单 / 显示摘要 / 搜索</div>
+            <div class="log-li">角色换头像联动相簿：可从相簿照片里挑选，「头像」相簿会作为优先候选，仍然遵循沉默原则并按人设与情境动态决定</div>
+            <div class="log-li">聊天中可自然把相册照片发给 user：由人设、上下文、氛围、剧情走向、内置提示词、世界书与记忆决定是否发、发哪张，每次最多一张</div>
+            <div class="log-li">角色生图成功后自动存进以角色名字命名的专属相簿，不同角色不会混放；相册照片上传后自动识别画面描述</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.76</span><span class="log-d">2026-12-24</span></div>
             <div class="log-li">音乐 App 支持后台播放：返回桌面、切换到其他 App 或把手机切到后台后不会暂停，回来时自动同步当前歌曲与播放进度</div>
             <div class="log-li">接入系统媒体控制（锁屏 / 控制中心 / 媒体键）：显示歌曲名、歌手与封面，支持播放 / 暂停、上一首 / 下一首与拖动进度</div>
@@ -9968,6 +10067,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <span class="fapp-act" id="alAdd">添加</span>
     </div>
     <div class="fapp-body">
+      <div class="al-folders" id="alFolders" style="display:none">
+        <div class="al-fold-head">
+          <span class="al-fold-title" id="alFoldTitle">相簿</span>
+          <button class="al-fold-toggle" id="alFoldToggle" aria-label="展开或收起相簿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="al-fold-row" id="alFoldRow"></div>
+      </div>
       <div class="al-hero" id="alHero" style="display:none">
         <img id="alHeroImg" alt="">
         <div class="al-hero-mask"></div>
@@ -9992,6 +10098,41 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         </div>
         <div class="al-empty-t">相册是空的</div>
         <div class="al-empty-s">保存的照片会在这里展示</div>
+      </div>
+    </div>
+    <div class="al-folder" id="alFolder">
+      <div class="al-fd-scroll" id="alFdScroll">
+        <div class="al-fd-hero" id="alFdHero">
+          <img id="alFdCover" alt="">
+          <div class="al-fd-grad"></div>
+          <div class="al-fd-top">
+            <button class="al-fd-round" id="alFdBack" aria-label="返回相簿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="al-fd-actions">
+              <button class="al-fd-round" id="alFdMore" aria-label="更多"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+              <button class="al-fd-pill" id="alFdSelect">选择</button>
+            </div>
+          </div>
+          <div class="al-fd-name" id="alFdName"></div>
+          <div class="al-fd-count" id="alFdCount"></div>
+          <button class="al-fd-play" id="alFdPlay" aria-label="查看照片"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+        </div>
+        <div class="al-fd-grid" id="alFdGrid"></div>
+      </div>
+      <div class="al-fd-bottom" id="alFdBottom">
+        <button class="al-fd-round" id="alFdMenu" aria-label="相簿操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button>
+        <button class="al-fd-pill" id="alFdSummary">显示摘要</button>
+        <button class="al-fd-round" id="alFdSearch" aria-label="搜索相簿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6L20 20"/></svg></button>
+      </div>
+      <div class="al-fd-bulk" id="alFdBulk">
+        <button class="al-fd-pill" id="alFdRemove">移出相簿</button>
+        <button class="al-fd-pill danger" id="alFdDelete">删除</button>
+      </div>
+    </div>
+    <div class="al-sheet" id="alSheet">
+      <div class="al-sheet-box">
+        <div class="al-sheet-t" id="alSheetT"></div>
+        <div class="al-sheet-c" id="alSheetC"></div>
+        <div class="al-sheet-btns" id="alSheetBtns"></div>
       </div>
     </div>
   </div>
@@ -12443,6 +12584,15 @@ You are a professional fiction writer and actor. You are currently playing a cha
 - 头像只是图片和工具行为，不等于用户本人外貌；永远不要越界描写用户真实长相。`;
     window.__avatarSilenceRules = AVATAR_SILENCE_RULES;
 
+    /* ===== 角色发图 / 相册照片分享：Photo Sharing Protocol ===== */
+    var PHOTO_SHARING_RULES = `[Photo Sharing Protocol]
+Stay in character when sharing photos. Only send photos when it naturally fits the character's personality, memory, current context, world setting, and timing; never spam or mechanically trigger.
+Photos should feel like real phone snapshots—casual, imperfect, believable for this character's age, identity, and location. Selfies, daily-life shots, and photos taken by others must respect in-world logic and relationship stage.
+Separate image content from short chat text like real messaging apps. Do not write system reports, moralize, or use polished poetic clichés.
+Never assume how the user will react, never fish for compliments with repeated questions, and never pre-script rejection. If the user ignores it, let it pass naturally.
+Remember past photos, timing, and continuity across turns. Do not mention or treat the user's avatar as the user.`;
+    window.__photoSharingRules = PHOTO_SHARING_RULES;
+
     /* ===== 本地向量长期记忆：不额外消耗 API，只对历史聊天做哈希向量检索 ===== */
     var __mvCache = {}, __mvCount = 0;
     function __mVec(str){
@@ -12827,6 +12977,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
         '7. 引用消息：你当然会引用，不只是引用 user，也会引用你自己以前说过的话。当 user 的话你想专门回应、对方连发多条需要针对性接某一句、话题跑偏想把某句话拉回来、想接着自己之前的承诺/吐槽/表白/立过的 flag 往下说，或想强调某条消息时，在要回复的那个气泡前单独一行输出 [[QUOTE:n]]，n 为本次回复前聊天记录里的倒数第 n 条消息（1 为最近一条，user 和你的消息一起数）。比如最后一条是 user 刚发的，你要引用它通常是 [[QUOTE:1]]；想引用你自己上一条，通常是 [[QUOTE:2]]。可以引用 user，也可以引用自己以前的消息；一条回复最多引用一次。像真人一样在合适的时候自然用，不要每句都引用。\n' +
         '8. 未回复消息补回：如果 user 连续发来多条消息，必须按时间顺序逐条接住，不许只回最后一句，也不许倒顺序。\n' +
         '这些标记只在确实需要时使用，不要向用户解释标记或规则。';
+      var albumShareBlock = '';
+      try { if (window.__albumSharePrompt) albumShareBlock = String(window.__albumSharePrompt() || ''); } catch (eash) {}
       var timeBlock = '';
       try {
         var tmSense = JSON.parse(localStorage.getItem('chat.timeSense') || '{}') || {};
@@ -12954,7 +13106,18 @@ You are a professional fiction writer and actor. You are currently playing a cha
             }
           } catch (eavcp) {}
           var avAlbumPhotos = [];
+          var avAlbumFolders = [];
+          var avFolderMap = {};
+          var avFolderAvatarMap = {};
           try {
+            avAlbumFolders = JSON.parse(localStorage.getItem('home.album.folders') || '[]') || [];
+            for (var avFi = 0; avFi < avAlbumFolders.length; avFi++) {
+              var avFd = avAlbumFolders[avFi];
+              if (avFd && avFd.id) {
+                avFolderMap[avFd.id] = String(avFd.name || '');
+                avFolderAvatarMap[avFd.id] = !!(avFd.avatar || /头像/.test(String(avFd.name || '')));
+              }
+            }
             var avAlbumRaw = JSON.parse(localStorage.getItem('home.album') || '[]') || [];
             var avAlbumMeta = JSON.parse(localStorage.getItem('home.album.meta') || '{}') || {};
             var avCoverId = localStorage.getItem('home.album.cover') || '';
@@ -12966,6 +13129,10 @@ You are a professional fiction writer and actor. You are currently playing a cha
                 idx: avAi + 1,
                 place: String(avAm.place || '').trim(),
                 by: String(avAm.by || '').trim(),
+                folder: avFolderMap[avAp.folder] || '',
+                avatarFolder: !!avFolderAvatarMap[avAp.folder],
+                desc: String(avAp.desc || '').trim(),
+                origin: String(avAp.origin || ''),
                 ts: avAp.date || 0,
                 cover: !!(avCoverId && avAp.id === avCoverId)
               });
@@ -13022,14 +13189,31 @@ You are a professional fiction writer and actor. You are currently playing a cha
             avLines.push('【协议 B · user 发给你的照片】目前 user 还没有在聊天里发过照片，不要输出 [[AVATAR:CHAT:...]] 标记。');
           }
           if (avAlbumPhotos.length) {
-            var avAlbumShow = avAlbumPhotos.slice(0, 24);
-            avLines.push('【协议 B · 相册里的照片】' + (avAlbumPhotos.length > avAlbumShow.length ? '（共 ' + avAlbumPhotos.length + ' 张，下面只列出最新 24 张；编号按相册当前顺序计数）' : ''));
+            var avAvatarFolderNames = [];
+            for (var avAf = 0; avAf < avAlbumFolders.length; avAf++) {
+              var avAfObj = avAlbumFolders[avAf] || {};
+              var avAfName = String(avAfObj.name || '');
+              if ((avAfObj.avatar || /头像/.test(avAfName)) && avAfName && avAvatarFolderNames.indexOf(avAfName) < 0) avAvatarFolderNames.push(avAfName);
+            }
+            var avPriorPhotos = [], avRestPhotos = [];
+            for (var avPr = 0; avPr < avAlbumPhotos.length; avPr++) {
+              if (avAlbumPhotos[avPr].avatarFolder) avPriorPhotos.push(avAlbumPhotos[avPr]);
+              else avRestPhotos.push(avAlbumPhotos[avPr]);
+            }
+            var avAlbumShow = avPriorPhotos.concat(avRestPhotos).slice(0, 24);
+            if (avAvatarFolderNames.length) {
+              avLines.push('【换头像候选相簿优先】user 在相册里准备了对你有意义的专属相簿：' + avAvatarFolderNames.map(function (x) { return '「' + x + '」'; }).join('、') + '（名字带「头像」或由 user 标记为换头像候选），里面是 user 留给你当头像的候选照片。按准则决定要换头像时，优先从这些相簿里的照片中挑选（仍需结合画面描述、你的审美、人设、上下文、时间冷却和剧情必要性动态决定，不要机械每次都换，也不要因为有候选相簿就无脑选）。');
+            }
+            avLines.push('【协议 B · 相册里的照片】' + (avAlbumPhotos.length > avAlbumShow.length ? '（共 ' + avAlbumPhotos.length + ' 张，下面' + (avAvatarFolderNames.length ? '优先列出换头像候选相簿的照片，再列出最新照片，' : '只列出最新 24 张，') + '最多 24 张；编号按相册当前顺序计数）' : ''));
             for (var avAli = 0; avAli < avAlbumShow.length; avAli++) {
               var avAp2 = avAlbumShow[avAli];
               var avMetaBits = [avDateLabel(avAp2.ts)];
+              if (avAp2.folder) avMetaBits.push('相簿「' + avAp2.folder + '」' + (avAp2.avatarFolder ? '（换头像候选相簿）' : ''));
               if (avAp2.place && avAp2.place !== '未标注') avMetaBits.push('地点：' + avAp2.place);
-              if (avAp2.by) avMetaBits.push('由 ' + avAp2.by + ' 拍摄');
+              if (avAp2.by && avAp2.origin !== 'char') avMetaBits.push('由 ' + avAp2.by + ' 拍摄');
+              if (avAp2.origin === 'char') avMetaBits.push('由你生成并存进相册');
               if (avAp2.cover) avMetaBits.push('相册精选');
+              if (avAp2.desc) avMetaBits.push('画面：' + avAp2.desc.slice(0, 80));
               avLines.push('- [[AVATAR:ALBUM:' + avAp2.idx + ']] ' + avMetaBits.join('，'));
             }
           } else {
@@ -13042,7 +13226,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
         }
       } catch (eav0) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
+      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
@@ -13225,7 +13409,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           if (!line.trim()) continue;
           var localVoice = voiceNext;
           voiceNext = false;
-          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|avatar)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
+          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|avatar|send)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
           var lastPos = 0, mtk;
           var addPlain = function (str) {
             var clean = String(str || '').trim();
@@ -13275,6 +13459,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
               var rn0 = parseInt(val, 10);
               if (!(rn0 > 0)) rn0 = 1;
               items.push({ kind: 'recall', n: Math.min(20, rn0) });
+            } else if (tk === 'send') {
+              var seHit = /^album\s*[:：|｜-]\s*(\d+)\s*$/i.exec(val);
+              if (seHit) items.push({ kind: 'albumSend', idx: Math.max(1, parseInt(seHit[1], 10)) });
             } else if (tk === 'avatar') {
               if (val) {
                 var avCropHit = /^user(?:\s*[:：|｜-]\s*(tl|tr|bl|br))?$/i.exec(val);
@@ -13697,6 +13884,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
           if (it.mode === 'photo') {
             var photoSrc = '';
             var photoDesc = '';
+            var photoFolderName = '';
             var photoMetaDesc = '';
             if (it.source === 'chat') {
               try {
@@ -13719,10 +13907,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
                 if (pItem) {
                   var pAlbumMeta = JSON.parse(localStorage.getItem('home.album.meta') || '{}') || {};
                   var pMeta = pAlbumMeta[pItem.id || pItem.date || ''] || {};
+                  photoDesc = String(pItem.desc || '').trim();
+                  try {
+                    var pFolders = JSON.parse(localStorage.getItem('home.album.folders') || '[]') || [];
+                    for (var pfi = 0; pfi < pFolders.length; pfi++) {
+                      if (pFolders[pfi] && pFolders[pfi].id === pItem.folder) { photoFolderName = String(pFolders[pfi].name || ''); break; }
+                    }
+                  } catch (epf) {}
                   var pMetaBits = [];
                   if (pItem.date) { try { pMetaBits.push(stampLabel(pItem.date)); } catch (epst) {} }
+                  if (photoFolderName) pMetaBits.push('相簿「' + photoFolderName + '」');
                   if (pMeta.place && pMeta.place !== '未标注') pMetaBits.push(pMeta.place);
                   if (pMeta.by) pMetaBits.push(pMeta.by + '拍摄');
+                  if (photoDesc) pMetaBits.push('画面：' + photoDesc.slice(0, 100));
                   photoMetaDesc = pMetaBits.join('，');
                 }
               } catch (epa) {}
@@ -13918,6 +14115,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         var payUsed = false;
         var didAction = false;
         var didAvatar = false;
+        var didAlbumSend = false;
         var avatarAllowed = false;
         try {
           var avPermNow = JSON.parse(localStorage.getItem('chat.avatarAuto') || '{}') || {};
@@ -13939,11 +14137,29 @@ You are a professional fiction writer and actor. You are currently playing a cha
           }
           if (it.kind === 'tfaction') { if (applyTransferAction(it.status)) didAction = true; continue; }
           if (it.kind === 'recall') { if (doCharRecall(it.n || 1)) didAction = true; continue; }
-          if (it.kind === 'text' || it.kind === 'voice' || it.kind === 'sticker' || it.kind === 'shot' || it.kind === 'img') {
+          if (it.kind === 'text' || it.kind === 'voice' || it.kind === 'sticker' || it.kind === 'shot' || it.kind === 'img' || it.kind === 'albumSend') {
             if (shownCount >= replyMax) continue;
             shownCount++;
           }
-          if (it.kind === 'text') {
+          if (it.kind === 'albumSend') {
+            if (didAlbumSend) { shownCount--; continue; }
+            var sAl = [];
+            try { sAl = JSON.parse(localStorage.getItem('home.album') || '[]') || []; } catch (esal) { sAl = []; }
+            var sPhoto = sAl[it.idx - 1];
+            if (!sPhoto || !sPhoto.src) { shownCount--; continue; }
+            didAlbumSend = true;
+            var sFn = '';
+            try {
+              var sFolders = JSON.parse(localStorage.getItem('home.album.folders') || '[]') || [];
+              for (var sFi = 0; sFi < sFolders.length; sFi++) {
+                if (sFolders[sFi] && sFolders[sFi].id === sPhoto.folder) { sFn = String(sFolders[sFi].name || ''); break; }
+              }
+            } catch (esaf) {}
+            var sDesc = String(sPhoto.desc || '').replace(/\s+/g, ' ').trim();
+            var sFallback = '相册照片' + (sFn ? ' · 相簿「' + sFn + '」' : '');
+            pushTo(name, { t: 'c', kind: 'image', text: '[相册照片]', img: { u: sPhoto.src, desc: sDesc || sFallback, fromAlbum: true, albumFolder: sFn, albumId: sPhoto.id || '', albumDate: sPhoto.date || 0 }, ts: itemTs() });
+            summaryParts.push('[图片]');
+          } else if (it.kind === 'text') {
             var mTxt = { t: 'c', text: it.text, ts: itemTs() };
             if (zh && !zhUsed) { mTxt.zh = zh; zhUsed = true; }
             if (payIntent && !payUsed) { mTxt.payIntent = payIntent; payUsed = true; }
@@ -14011,6 +14227,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
                 }
                 if (!hit) return;
                 saveMsgs(mm);
+                if (window.__albumAddCharPhoto) { try { window.__albumAddCharPhoto(name, finalU, tk.desc); } catch (eacp) {} }
                 if (cur === name && room && room.classList.contains('open')) render();
                 if (window.__chatListRefresh) window.__chatListRefresh();
               });
@@ -14131,7 +14348,12 @@ You are a professional fiction writer and actor. You are currently playing a cha
 
     function genFor(name, extra, signal) {
       function afterImageVision() {
-        return new Promise(function (resolve) { ensureAvatarDescriptions(name, resolve); }).then(function () {
+        var albumReady = Promise.resolve();
+        try { if (window.__albumEnsureDescs) albumReady = Promise.resolve(window.__albumEnsureDescs()).catch(function () {}); } catch (eab) {}
+        return Promise.all([
+          new Promise(function (resolve) { ensureAvatarDescriptions(name, resolve); }),
+          albumReady
+        ]).then(function () {
           return genForCore(name, extra, signal);
         });
       }
@@ -23099,9 +23321,550 @@ You are a professional fiction writer and actor. You are currently playing a cha
     return (d.getMonth() + 1) + '/' + d.getDate();
   }
 
+  /* ===== 相册 · 相簿文件夹 / 画面描述 / 角色联动 ===== */
+  var ALF = 'home.album.folders';
+  var ALSTATE = { folder: '', foldersCollapsed: false, selecting: false, sel: {} };
+  var alFoldersEl = $('alFolders'), alFoldRow = $('alFoldRow'), alFoldToggle = $('alFoldToggle'), alFoldTitle = $('alFoldTitle');
+  var alFolderEl = $('alFolder'), alFdScroll = $('alFdScroll'), alFdHero = $('alFdHero'), alFdCover = $('alFdCover');
+  var alFdName = $('alFdName'), alFdCount = $('alFdCount'), alFdGrid = $('alFdGrid'), alFdSelect = $('alFdSelect');
+  var alSheet = $('alSheet');
+
+  function alEsc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function alUid(pre){ return (pre || 'p') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function alFolders(){
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem(ALF) || '[]') || []; } catch(e){ arr = []; }
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function(f){ return f && f.id && f.name; }).map(function(f){
+      return { id: String(f.id), name: String(f.name), createdAt: f.createdAt || 0, charOwned: !!f.charOwned, avatar: !!f.avatar };
+    });
+  }
+  function alFoldersSave(arr){
+    try { localStorage.setItem(ALF, JSON.stringify(arr || [])); } catch(e){}
+  }
+  function alFolderById(id){
+    if (!id) return null;
+    var arr = alFolders();
+    for (var i = 0; i < arr.length; i++){ if (arr[i].id === id) return arr[i]; }
+    return null;
+  }
+  function alFolderByName(name){
+    name = String(name || '').trim();
+    if (!name) return null;
+    var arr = alFolders();
+    for (var i = 0; i < arr.length; i++){ if (arr[i].name === name) return arr[i]; }
+    return null;
+  }
+  function alEnsureCharFolder(name){
+    name = String(name || '').trim();
+    if (!name) return null;
+    var arr = alFolders();
+    var cid = 'char:' + name;
+    for (var i = 0; i < arr.length; i++){ if (arr[i].id === cid) return arr[i]; }
+    for (var j = 0; j < arr.length; j++){ if (arr[j].charOwned && arr[j].name === name) return arr[j]; }
+    var f = { id: cid, name: name, createdAt: Date.now(), charOwned: true };
+    arr.push(f); alFoldersSave(arr);
+    return f;
+  }
+  function alPhotoFolderName(p){
+    if (!p || !p.folder) return '';
+    var f = alFolderById(p.folder);
+    return f ? f.name : '';
+  }
+
+  /* 底部面板 */
+  function alOpenSheet(title, content, buttons){
+    if (!alSheet) return;
+    $('alSheetT').textContent = title || '';
+    $('alSheetC').innerHTML = content || '';
+    var bc = $('alSheetBtns');
+    bc.innerHTML = '';
+    (buttons || []).forEach(function(b){
+      var btn = document.createElement('button');
+      btn.className = 'al-s-btn' + (b.cls ? ' ' + b.cls : '');
+      btn.textContent = b.label || '';
+      btn.addEventListener('click', function(){
+        if (b.keep !== true) alCloseSheet();
+        if (typeof b.fn === 'function') b.fn();
+      });
+      bc.appendChild(btn);
+    });
+    alSheet.classList.add('on');
+  }
+  function alCloseSheet(){ if (alSheet) alSheet.classList.remove('on'); }
+  if (alSheet) alSheet.addEventListener('click', function(e){ if (e.target === alSheet) alCloseSheet(); });
+
+  function alPromptNewFolder(){
+    alOpenSheet('新建相簿',
+      '<input class="al-s-input" id="alNewFolderName" placeholder="给相簿起个名字，比如「头像」" maxlength="16"><div class="al-s-tip">相簿可以按用途整理照片，名字之后还能改；名字带「头像」会自动作为角色换头像候选，其他名字也能在相簿菜单里手动设为候选。</div>',
+      [{ label: '创建相簿', cls: 'blue', keep: true, fn: function(){
+        var inp = $('alNewFolderName');
+        var name = (inp ? inp.value : '').trim();
+        if (!name){ toast('请先输入相簿名称'); return; }
+        if (name.length > 16) name = name.slice(0, 16);
+        var arr = alFolders();
+        var dup = false;
+        for (var i = 0; i < arr.length; i++){ if (arr[i].name === name){ dup = true; break; } }
+        if (dup){ toast('已经有同名相簿了'); return; }
+        arr.push({ id: alUid('f'), name: name, createdAt: Date.now() });
+        alFoldersSave(arr);
+        alCloseSheet();
+        ALSTATE.foldersCollapsed = false;
+        alRender();
+        toast('已创建相簿「' + name + '」');
+      }}]);
+    setTimeout(function(){ var i = $('alNewFolderName'); if (i) { try { i.focus(); } catch(e){} } }, 200);
+  }
+
+  /* 相簿卡片行 */
+  function alRenderFolders(list){
+    if (!alFoldersEl || !alFoldRow) return;
+    var folders = alFolders();
+    var show = folders.length > 0 || (list && list.length > 0);
+    alFoldersEl.style.display = show ? 'block' : 'none';
+    if (!show) return;
+    alFoldRow.style.display = ALSTATE.foldersCollapsed ? 'none' : 'flex';
+    if (alFoldToggle) alFoldToggle.classList.toggle('closed', ALSTATE.foldersCollapsed);
+    alFoldRow.innerHTML = '';
+    folders.forEach(function(f){
+      var photos = (list || []).filter(function(p){ return p && p.folder === f.id; });
+      var card = document.createElement('div');
+      card.className = 'al-fold-card';
+      card.setAttribute('data-fid', f.id);
+      if (photos.length){
+        var im = document.createElement('img');
+        im.src = photos[0].src; im.alt = ''; im.loading = 'lazy';
+        card.appendChild(im);
+      } else {
+        var em = document.createElement('div');
+        em.className = 'al-fc-empty';
+        em.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="8.6" cy="9.8" r="1.4"/><path d="M4.5 16.2l4.4-4.1 3.2 3 2.7-2.4 4.7 4.1"/></svg>';
+        card.appendChild(em);
+      }
+      var gr = document.createElement('div'); gr.className = 'al-fc-grad'; card.appendChild(gr);
+      var nm = document.createElement('div'); nm.className = 'al-fc-name'; nm.textContent = f.name; card.appendChild(nm);
+      var ct = document.createElement('div'); ct.className = 'al-fc-count'; ct.textContent = photos.length; card.appendChild(ct);
+      card.addEventListener('click', function(){ alOpenFolder(f.id); });
+      alFoldRow.appendChild(card);
+    });
+    var add = document.createElement('div');
+    add.className = 'al-fold-card al-fold-add';
+    add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>新建相簿</span>';
+    add.addEventListener('click', alPromptNewFolder);
+    alFoldRow.appendChild(add);
+  }
+  if (alFoldToggle) alFoldToggle.addEventListener('click', function(){
+    ALSTATE.foldersCollapsed = !ALSTATE.foldersCollapsed;
+    alRenderFolders(alLoad());
+  });
+  if (alFoldTitle) alFoldTitle.addEventListener('click', function(){
+    ALSTATE.foldersCollapsed = !ALSTATE.foldersCollapsed;
+    alRenderFolders(alLoad());
+  });
+
+  /* 相簿详情 */
+  function alOpenFolder(id){
+    var f = alFolderById(id);
+    if (!f){ toast('相簿不存在'); return; }
+    ALSTATE.folder = id;
+    ALSTATE.selecting = false;
+    ALSTATE.sel = {};
+    if (alFolderEl) alFolderEl.classList.add('open');
+    alRenderFolder();
+    if (alFdScroll) alFdScroll.scrollTop = 0;
+  }
+  function alCloseFolder(){
+    if (alFolderEl) alFolderEl.classList.remove('open', 'selecting');
+    ALSTATE.folder = '';
+    ALSTATE.selecting = false;
+    ALSTATE.sel = {};
+    alRender();
+  }
+  function alOpenPhotoById(id){
+    var list = alLoad();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++){ if (list[i] && list[i].id === id){ idx = i; break; } }
+    if (idx >= 0) alOpen(idx);
+  }
+  function alOpenInfoById(id){
+    var list = alLoad();
+    for (var i = 0; i < list.length; i++){ if (list[i] && list[i].id === id){ alOpenInfo(i); return; } }
+  }
+  function alRenderFolder(){
+    if (!alFolderEl || !alFolderEl.classList.contains('open')) return;
+    var f = alFolderById(ALSTATE.folder);
+    if (!f){ alCloseFolder(); return; }
+    var list = alLoad();
+    var photos = list.filter(function(p){ return p && p.folder === ALSTATE.folder; });
+    if (alFdName) alFdName.textContent = f.name;
+    if (alFdCover) alFdCover.src = photos.length ? photos[0].src : '';
+    if (alFdHero) alFdHero.classList.toggle('no-cover', !photos.length);
+    if (alFdCount) alFdCount.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="13" rx="2.6"/><path d="M8 3.5h8"/><path d="M4.5 16l4.4-3.9 3.2 2.8 2.6-2.3 4.6 4"/></svg><span>' + photos.length + ' 个项目</span>';
+    if (alFdSelect) alFdSelect.textContent = ALSTATE.selecting ? '完成' : '选择';
+    alFolderEl.classList.toggle('selecting', ALSTATE.selecting);
+    if (!alFdGrid) return;
+    alFdGrid.innerHTML = '';
+    if (!photos.length){
+      var emp = document.createElement('div');
+      emp.className = 'al-fd-empty';
+      emp.textContent = '这个相簿还是空的，点下面的 + 添加第一张照片';
+      alFdGrid.appendChild(emp);
+    }
+    photos.forEach(function(p){
+      var cell = document.createElement('div');
+      cell.className = 'al-fd-cell' + (ALSTATE.sel[p.id] ? ' sel' : '');
+      var im = document.createElement('img');
+      im.src = p.src; im.alt = ''; im.loading = 'lazy';
+      cell.appendChild(im);
+      var chk = document.createElement('div');
+      chk.className = 'al-fd-check';
+      chk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.6L19 6.8"/></svg>';
+      cell.appendChild(chk);
+      var lpTimer = null, lpFired = 0, sx = 0, sy = 0;
+      cell.addEventListener('pointerdown', function(e){
+        if (ALSTATE.selecting) return;
+        if (e.button != null && e.button !== 0) return;
+        sx = e.clientX; sy = e.clientY;
+        clearTimeout(lpTimer);
+        lpTimer = setTimeout(function(){
+          lpTimer = null; lpFired = Date.now();
+          try { if (navigator.vibrate) navigator.vibrate(12); } catch(_){}
+          alOpenInfoById(p.id);
+        }, 480);
+      });
+      cell.addEventListener('pointermove', function(e){
+        if (lpTimer && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)){ clearTimeout(lpTimer); lpTimer = null; }
+      });
+      ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+        cell.addEventListener(ev, function(){ clearTimeout(lpTimer); lpTimer = null; });
+      });
+      cell.addEventListener('contextmenu', function(e){ e.preventDefault(); if (!ALSTATE.selecting) alOpenInfoById(p.id); });
+      cell.addEventListener('click', function(){
+        if (Date.now() - lpFired < 500) return;
+        if (ALSTATE.selecting){
+          if (ALSTATE.sel[p.id]) delete ALSTATE.sel[p.id]; else ALSTATE.sel[p.id] = true;
+          alRenderFolder();
+          return;
+        }
+        alOpenPhotoById(p.id);
+      });
+      alFdGrid.appendChild(cell);
+    });
+    var add = document.createElement('button');
+    add.className = 'al-fd-cell al-fd-add';
+    add.setAttribute('aria-label', '上传照片到这个相簿');
+    add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    add.addEventListener('click', function(){ alUploadTo(ALSTATE.folder); });
+    alFdGrid.appendChild(add);
+  }
+
+  function alOpenFolderActions(){
+    var f = alFolderById(ALSTATE.folder);
+    if (!f) return;
+    var btns = [
+      { label: '上传照片到这个相簿', cls: 'blue', fn: function(){ alUploadTo(ALSTATE.folder); } },
+      { label: '重命名相簿', fn: function(){ setTimeout(alPromptRenameFolder, 140); } }
+    ];
+    if (!/头像/.test(f.name)) {
+      btns.push({ label: f.avatar ? '取消换头像候选相簿' : '设为换头像候选相簿', fn: function(){
+        var arr = alFolders();
+        var next = false;
+        for (var i = 0; i < arr.length; i++){ if (arr[i].id === f.id){ arr[i].avatar = !arr[i].avatar; next = !!arr[i].avatar; break; } }
+        alFoldersSave(arr);
+        alRenderFolder(); alRender();
+        toast(next ? '已设为换头像候选相簿' : '已取消换头像候选相簿');
+      } });
+    }
+    btns.push({ label: '删除相簿（保留照片）', cls: 'danger', fn: function(){ setTimeout(alConfirmDeleteFolder, 140); } });
+    alOpenSheet('相簿「' + f.name + '」', '<div class="al-s-tip" style="margin-top:0">管理这个相簿，或继续往里面添加照片。</div>', btns);
+  }
+  function alPromptRenameFolder(){
+    var f = alFolderById(ALSTATE.folder);
+    if (!f) return;
+    alOpenSheet('重命名相簿',
+      '<input class="al-s-input" id="alRenameFolderName" placeholder="相簿名称" maxlength="16" value="' + alEsc(f.name) + '"><div class="al-s-tip">只改名字，里面的照片不会动。</div>',
+      [{ label: '保存', cls: 'blue', keep: true, fn: function(){
+        var inp = $('alRenameFolderName');
+        var name = (inp ? inp.value : '').trim();
+        if (!name){ toast('相簿名称不能为空'); return; }
+        if (name.length > 16) name = name.slice(0, 16);
+        var arr = alFolders();
+        for (var i = 0; i < arr.length; i++){
+          if (arr[i].id !== f.id && arr[i].name === name){ toast('已经有同名相簿了'); return; }
+        }
+        for (var j = 0; j < arr.length; j++){
+          if (arr[j].id === f.id){ arr[j].name = name; break; }
+        }
+        alFoldersSave(arr);
+        alCloseSheet();
+        alRenderFolder();
+        alRender();
+        toast('已重命名为「' + name + '」');
+      }}]);
+    setTimeout(function(){ var i = $('alRenameFolderName'); if (i) { try { i.focus(); i.select(); } catch(e){} } }, 200);
+  }
+  function alConfirmDeleteFolder(){
+    var f = alFolderById(ALSTATE.folder);
+    if (!f) return;
+    var photos = alLoad().filter(function(p){ return p && p.folder === f.id; });
+    alOpenSheet('删除相簿「' + f.name + '」',
+      '<div class="al-s-tip" style="margin-top:0">只会删除这个相簿，里面的 ' + photos.length + ' 张照片会保留在「全部照片」里，不会被删除。</div>',
+      [{ label: '删除相簿（保留照片）', cls: 'danger', fn: function(){
+        alFoldersSave(alFolders().filter(function(x){ return x.id !== f.id; }));
+        var list = alLoad();
+        list.forEach(function(p){ if (p && p.folder === f.id) p.folder = ''; });
+        alSave(list);
+        alCloseFolder();
+        toast('已删除相簿，照片已保留');
+      }}, { label: '取消' }]);
+  }
+  function alOpenFolderSummary(){
+    var f = alFolderById(ALSTATE.folder);
+    if (!f) return;
+    var photos = alLoad().filter(function(p){ return p && p.folder === f.id; });
+    var rows = '';
+    photos.forEach(function(p, i){
+      var bits = [];
+      if (p.origin === 'char') bits.push('由 ' + (p.byChar || '角色') + ' 生成');
+      else bits.push('由我上传');
+      if (p.date) bits.push(alFmtDate(p.date));
+      var ds = String(p.desc || '').replace(/\s+/g, ' ').trim();
+      rows += '<div class="al-sum-row"><b>' + alEsc('第 ' + (i + 1) + ' 张 · ' + bits.join(' · ')) + '</b><span>' + alEsc(ds || '暂无画面描述，点开照片可以查看') + '</span></div>';
+    });
+    if (!photos.length) rows = '<div class="al-s-empty">这个相簿还没有照片。</div>';
+    alOpenSheet(f.name + ' · 摘要', '<div class="al-s-tip" style="margin-top:0">共 ' + photos.length + ' 个项目</div><div class="al-s-list">' + rows + '</div>', [{ label: '知道了' }]);
+  }
+  function alOpenFolderSearch(){
+    var f = alFolderById(ALSTATE.folder);
+    if (!f) return;
+    var photos = alLoad().filter(function(p){ return p && p.folder === f.id; });
+    alOpenSheet('在「' + f.name + '」中搜索',
+      '<input class="al-s-input" id="alFdSearchInput" placeholder="搜索描述、日期或来源"><div class="al-s-list" id="alFdSearchRes"></div>',
+      [{ label: '关闭' }]);
+    function renderRes(q){
+      q = String(q || '').trim().toLowerCase();
+      var res = photos.filter(function(p){
+        if (!q) return true;
+        var hay = ((p.desc || '') + ' ' + alFmtDate(p.date) + ' ' + (p.origin === 'char' ? ('由 ' + (p.byChar || '角色') + ' 生成') : '由我上传')).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      }).slice(0, 20);
+      var box = $('alFdSearchRes');
+      if (!box) return;
+      box.innerHTML = res.length ? '' : '<div class="al-s-empty">没有找到匹配的照片</div>';
+      res.forEach(function(p){
+        var b = document.createElement('button');
+        b.className = 'al-s-item';
+        var im = document.createElement('img'); im.src = p.src; im.alt = ''; b.appendChild(im);
+        var sp = document.createElement('span');
+        sp.textContent = String(p.desc || '').trim() || ('第 ' + (photos.indexOf(p) + 1) + ' 张 · ' + (alFmtDate(p.date) || '照片'));
+        b.appendChild(sp);
+        b.addEventListener('click', function(){ alCloseSheet(); alOpenPhotoById(p.id); });
+        box.appendChild(b);
+      });
+    }
+    renderRes('');
+    setTimeout(function(){
+      var i = $('alFdSearchInput');
+      if (i) i.addEventListener('input', function(){ renderRes(i.value); });
+    }, 60);
+  }
+
+  /* 相簿内查找 / 批量选择 / 互动 */
+  if ($('alFdBack')) $('alFdBack').addEventListener('click', alCloseFolder);
+  if ($('alFdMore')) $('alFdMore').addEventListener('click', alOpenFolderActions);
+  if ($('alFdMenu')) $('alFdMenu').addEventListener('click', alOpenFolderActions);
+  if ($('alFdSummary')) $('alFdSummary').addEventListener('click', alOpenFolderSummary);
+  if ($('alFdSearch')) $('alFdSearch').addEventListener('click', alOpenFolderSearch);
+  if ($('alFdPlay')) $('alFdPlay').addEventListener('click', function(){
+    var photos = alLoad().filter(function(p){ return p && p.folder === ALSTATE.folder; });
+    if (!photos.length){ toast('这个相簿还没有照片'); return; }
+    alOpenPhotoById(photos[0].id);
+  });
+  if (alFdSelect) alFdSelect.addEventListener('click', function(){
+    if (!ALSTATE.selecting){
+      var photos = alLoad().filter(function(p){ return p && p.folder === ALSTATE.folder; });
+      if (!photos.length){ toast('这个相簿还没有照片'); return; }
+      ALSTATE.selecting = true; ALSTATE.sel = {};
+    } else {
+      ALSTATE.selecting = false; ALSTATE.sel = {};
+    }
+    alRenderFolder();
+  });
+  if ($('alFdRemove')) $('alFdRemove').addEventListener('click', function(){
+    var ids = Object.keys(ALSTATE.sel || {});
+    if (!ids.length){ toast('先选择要移出的照片'); return; }
+    var list = alLoad();
+    list.forEach(function(p){ if (p && ids.indexOf(p.id) >= 0) p.folder = ''; });
+    alSave(list);
+    ALSTATE.selecting = false; ALSTATE.sel = {};
+    alRenderFolder(); alRender();
+    toast('已移出相簿，照片还在「全部照片」里');
+  });
+  if ($('alFdDelete')) $('alFdDelete').addEventListener('click', function(){
+    var ids = Object.keys(ALSTATE.sel || {});
+    if (!ids.length){ toast('先选择要删除的照片'); return; }
+    alOpenSheet('删除选中的照片？', '<div class="al-s-tip" style="margin-top:0">选中的 ' + ids.length + ' 张照片会从相册里永久删除，无法恢复。</div>', [
+      { label: '删除', cls: 'danger', fn: function(){
+        var list = alLoad();
+        var coverId = alGetCover();
+        var removedCover = false;
+        var kept = [];
+        list.forEach(function(p){
+          if (p && ids.indexOf(p.id) >= 0){ if (p.id === coverId) removedCover = true; return; }
+          kept.push(p);
+        });
+        if (removedCover) alSetCover('');
+        alSave(kept);
+        ALSTATE.selecting = false; ALSTATE.sel = {};
+        alRenderFolder(); alRender();
+        toast('已删除照片');
+      }}, { label: '取消' }]);
+  });
+
+  /* 相片画面描述：上传后自动生成，角色发图/选头像时可用 */
+  var alDescQueue = [], alDescActive = 0, alDescPending = {};
+  function alDescAvailable(){
+    try { return !!(window.CharAPI && window.CharAPI.chat && (!window.CharAPI.ready || window.CharAPI.ready())); } catch(e){ return false; }
+  }
+  function alDescribePhoto(p, cb){
+    if (!p || !p.id || !p.src){ if (cb) cb(''); return; }
+    if (p.desc){ if (cb) cb(String(p.desc)); return; }
+    if (p.descTriedAt && Date.now() - p.descTriedAt < 10 * 60 * 1000){ if (cb) cb(''); return; }
+    if (!alDescAvailable()){ if (cb) cb(''); return; }
+    if (alDescPending[p.id]){ if (cb) alDescPending[p.id].cbs.push(cb); return; }
+    alDescPending[p.id] = { cbs: cb ? [cb] : [] };
+    alDescQueue.push({ id: p.id, src: p.src });
+    if (alDescActive < 2) alDescPump();
+  }
+  function alDescPump(){
+    while (alDescActive < 2 && alDescQueue.length){
+      alDescActive++;
+      alDescRun(alDescQueue.shift());
+    }
+  }
+  function alDescRun(job){
+    var finished = false;
+    var timer = setTimeout(function(){ finish(''); }, 8500);
+    function finish(txt){
+      if (finished) return;
+      finished = true; clearTimeout(timer);
+      txt = String(txt || '').replace(/\s+/g, ' ').trim().replace(/^["“]|["”]$/g, '').slice(0, 140);
+      try {
+        var list = alLoad();
+        for (var i = 0; i < list.length; i++){
+          if (list[i] && list[i].id === job.id){
+            if (txt) list[i].desc = txt;
+            else if (!list[i].desc) list[i].descTriedAt = Date.now();
+            break;
+          }
+        }
+        alSave(list);
+      } catch(e){}
+      var pend = alDescPending[job.id];
+      delete alDescPending[job.id];
+      if (pend && pend.cbs) pend.cbs.forEach(function(fn){ try { fn(txt); } catch(e){} });
+      alDescActive = Math.max(0, alDescActive - 1);
+      setTimeout(alDescPump, 60);
+    }
+    var ctl = null;
+    try { ctl = new AbortController(); } catch(e){}
+    var vm = [
+      { role: 'system', content: '你是客观的相册画面识别助手。只输出一句简体中文描述，不要解释、不要 Markdown，不猜人物身份、不编造、不评价美丑。' },
+      { role: 'user', content: [
+        { type: 'text', text: '请用 12～60 字客观描述这张照片的画面内容：主要主体（如人物、玩偶、宠物、物件、风景、截图、表情包）、外观颜色、明显文字、动作或氛围。不要猜测身份，不要编造画面里没有的东西。' },
+        { type: 'image_url', image_url: { url: job.src } }
+      ] }
+    ];
+    try {
+      Promise.resolve(window.CharAPI.chat(vm, { temperature: 0.1, max_tokens: 100 }, ctl && ctl.signal)).then(function(j){
+        var raw = '';
+        try { raw = String(j.choices[0].message.content || ''); } catch(e){}
+        finish(raw);
+      }, function(){ finish(''); });
+    } catch(e){ finish(''); }
+  }
+  function alEnsureDescs(limit, cb){
+    var list = alLoad();
+    var folders = alFolders();
+    var avatarIds = {};
+    folders.forEach(function(f){ if (f.avatar || /头像/.test(f.name)) avatarIds[f.id] = 1; });
+    var pri = [], other = [];
+    list.forEach(function(p){
+      if (!p || !p.src || !p.id || p.desc) return;
+      if (p.descTriedAt && Date.now() - p.descTriedAt < 10 * 60 * 1000) return;
+      if (p.folder && avatarIds[p.folder]) pri.push(p); else other.push(p);
+    });
+    var missing = pri.concat(other).slice(0, limit || 6);
+    if (!missing.length || !alDescAvailable()){ if (cb) cb(); return; }
+    var pending = missing.length, done = false;
+    var timer = setTimeout(finish, 7000);
+    function finish(){ if (done) return; done = true; clearTimeout(timer); if (cb) cb(); }
+    missing.forEach(function(p){
+      alDescribePhoto(p, function(){
+        pending--;
+        if (pending <= 0) finish();
+      });
+    });
+  }
+  window.__albumEnsureDescs = function(){
+    return new Promise(function(resolve){ alEnsureDescs(6, resolve); });
+  };
+  window.__albumSharePrompt = function(){
+    var list = alLoad();
+    if (!list.length) return '';
+    var folders = alFolders();
+    var fmap = {};
+    folders.forEach(function(f){ fmap[f.id] = f.name; });
+    var counts = {};
+    list.forEach(function(p){ if (p && p.folder && fmap[p.folder]) counts[p.folder] = (counts[p.folder] || 0) + 1; });
+    var lines = [];
+    lines.push('【相册照片 · 聊天中发给 user】user 的相册里保存着一些照片：有 user 自己上传的，也有你之前通过生图功能生成、自动存进你名字相簿的照片。你可以在聊天中自然地把其中某张照片发给 user 看。');
+    if (folders.length){
+      lines.push('相簿：' + folders.map(function(f){ return '「' + f.name + '」' + (counts[f.id] || 0) + ' 张'; }).join('、') + '。');
+    }
+    lines.push('可用照片（编号 n 只用于标记，是系统内部编号，不要向 user 说编号）：');
+    var max = 30;
+    list.slice(0, max).forEach(function(p, i){
+      if (!p || !p.src) return;
+      var fn = fmap[p.folder] || '';
+      var bits = ['第 ' + (i + 1) + ' 张'];
+      bits.push(fn ? '相簿「' + fn + '」' : '未分类');
+      if (p.date) bits.push(alFmtDate(p.date));
+      if (p.origin === 'char') bits.push('由你生成');
+      else bits.push('由 user 上传');
+      var ds = String(p.desc || '').replace(/\s+/g, ' ').trim();
+      bits.push('画面：' + (ds ? ds.slice(0, 80) : '（暂未识别，只知是一张图片）'));
+      lines.push('[[SEND:ALBUM:' + (i + 1) + ']] ' + bits.join('｜'));
+    });
+    if (list.length > max) lines.push('（只列出最新 ' + max + ' 张）');
+    lines.push('发送说明：是否发送、发哪一张、什么时候发，必须遵守 [Photo Sharing Protocol] 规则并结合角色人设、当前聊天上下文、当前氛围、剧情走向、内置提示词、世界书与记忆动态决定；不要随机发、不要每轮都发、不要为了展示功能而发。每次回复最多发一张。想发时，在回复正文中单独一行写 [[SEND:ALBUM:n]]（n 换成上面照片的编号），正文只说你当下会说的话，图片和短文字分开，不要解释标记或系统规则；没有合适的照片就不要发。头像只是图片，不要因为看到照片就越界描写 user 的真实长相。');
+    return lines.join('\n');
+  };
+  window.__albumAddCharPhoto = function(charName, src, desc){
+    charName = String(charName || '').trim();
+    if (!charName || !src) return null;
+    var folder = alEnsureCharFolder(charName);
+    if (!folder) return null;
+    var list = alLoad();
+    var photo = {
+      id: alUid('g'), src: src, date: Date.now(), folder: folder.id,
+      origin: 'char', byChar: charName, desc: String(desc || '').replace(/\s+/g, ' ').trim().slice(0, 160)
+    };
+    list.unshift(photo);
+    alSave(list);
+    try { alMetaSet(photo, 'AI 生成', charName); } catch(e){}
+    try { if (alGrid) alRender(); } catch(e){}
+    return photo;
+  };
+
   function alRender(){
     if (!alGrid) return;
     var list = alLoad();
+    alRenderFolders(list);
     alGrid.innerHTML = '';
     if (alEmpty) alEmpty.style.display = list.length ? 'none' : 'flex';
     if (alHero) alHero.style.display = list.length ? 'block' : 'none';
@@ -23143,6 +23906,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
       });
       alGrid.appendChild(c);
     });
+    if (alFolderEl && alFolderEl.classList.contains('open')) alRenderFolder();
   }
   if (alHero) alHero.addEventListener('click', function(){
     var list = alLoad();
@@ -23161,7 +23925,11 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if (alViewTitle) alViewTitle.textContent = (i + 1) + ' / ' + list.length;
     if (alViewDate) alViewDate.textContent = alFmtDate(list[i].date);
     var metaEl = $('alViewMeta');
-    if (metaEl){ var mm = alMetaGet(list[i]); metaEl.textContent = mm.place + ' · 由 ' + mm.by + ' 拍摄'; }
+    if (metaEl){
+      var mm = alMetaGet(list[i]);
+      if (list[i].origin === 'char') metaEl.textContent = 'AI 生成 · 由 ' + (list[i].byChar || mm.by || '角色') + ' 生成';
+      else metaEl.textContent = mm.place + ' · 由 ' + mm.by + ' 拍摄';
+    }
     if (alCoverBtn){
       var isC = list[i].id === alGetCover();
       alCoverBtn.classList.toggle('on', isC);
@@ -23231,13 +23999,28 @@ You are a professional fiction writer and actor. You are currently playing a cha
   alInput.id = 'alInput';
   alInput.type = 'file'; alInput.accept = 'image/*'; alInput.multiple = true; alInput.style.display = 'none';
   document.body.appendChild(alInput);
-  if ($('alAdd')) $('alAdd').addEventListener('click', function(){ alInput.click(); });
+  var ALUPLOAD_FOLDER = '';
+  function alUploadTo(fid){ ALUPLOAD_FOLDER = fid || ''; try { alInput.value = ''; } catch(e){} alInput.click(); }
+  if ($('alAdd')) $('alAdd').addEventListener('click', function(){
+    alOpenSheet('添加到相册',
+      '<div class="al-s-tip" style="margin-top:0">上传的照片会放进「全部照片」；想分类的话，可以先建一个专属相簿。</div>',
+      [
+        { label: '上传照片', cls: 'blue', fn: function(){ alUploadTo(''); } },
+        { label: '新建相簿', fn: function(){ setTimeout(alPromptNewFolder, 140); } }
+      ]);
+  });
   alInput.addEventListener('change', function(){
     var files = Array.prototype.slice.call(alInput.files || []);
     alInput.value = '';
     if (!files.length) return;
+    var folderId = ALUPLOAD_FOLDER || '';
+    ALUPLOAD_FOLDER = '';
+    var folder = alFolderById(folderId);
+    if (!folder) folderId = '';
+    var folderName = folder ? folder.name : '';
     var list = alLoad();
     var pending = files.length;
+    var newPhotos = [];
     files.forEach(function(f){
       var rd = new FileReader();
       rd.onload = function(){
@@ -23251,9 +24034,16 @@ You are a professional fiction writer and actor. You are currently playing a cha
           cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
           var isPng = f.type === 'image/png';
           var out = isPng ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.93);
-          list.unshift({ id: String(Date.now()) + Math.random().toString(36).slice(2,6), src: out, date: Date.now() });
+          var photo = { id: String(Date.now()) + Math.random().toString(36).slice(2,6), src: out, date: Date.now(), folder: folderId, origin: 'user' };
+          list.unshift(photo);
+          newPhotos.push(photo);
           pending--;
-          if (pending === 0){ alSave(list); alRender(); toast('已添加图片'); }
+          if (pending === 0){
+            alSave(list);
+            alRender();
+            toast(folderName ? ('已添加到「' + folderName + '」') : '已添加图片');
+            newPhotos.forEach(function(np){ try { alDescribePhoto(np); } catch(e){} });
+          }
         };
         im.src = rd.result;
       };
@@ -23279,6 +24069,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
     alSave(list); alRender();
     if (alView) alView.classList.remove('open');
     alCur = -1; toast('已删除图片');
+  });
+  document.querySelectorAll('[data-hk="dock2"]').forEach(function(el){
+    el.addEventListener('click', function(){
+      if (alFolderEl) alFolderEl.classList.remove('open', 'selecting');
+      ALSTATE.folder = ''; ALSTATE.selecting = false; ALSTATE.sel = {};
+      if (alSheet) alSheet.classList.remove('on');
+      alRender();
+    });
   });
   alRender();
 
