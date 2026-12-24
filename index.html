@@ -8132,7 +8132,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       Object.keys(al).forEach(function (k) { if (al[k] === oldName) al[k] = newName; });
       al[oldName] = newName;
       save('chat.alias', al);
-      ['chat.msgs', 'chat.bg', 'chat.bind', 'chat.lang', 'chat.replyMax', 'chat.avatarAuto', 'chat.avatarLog', 'chat.avatarDesc', 'chat.stkBind', 'chat.drafts', 'chat.timeSense', 'chat.memoryArchive'].forEach(function (k) { migrateObjKey(k, oldName, newName); });
+      ['chat.msgs', 'chat.bg', 'chat.bind', 'chat.lang', 'chat.replyMax', 'chat.avatarAuto', 'chat.avatarLog', 'chat.avatarDesc', 'chat.stkBind', 'chat.drafts', 'chat.timeSense', 'chat.memoryArchive', 'chat.bookBind'].forEach(function (k) { migrateObjKey(k, oldName, newName); });
       ['chat.pins'].forEach(function (k) { migrateArrayKey(k, oldName, newName); });
       var rs = rows(), hit = false, dup = false, i;
       for (i = 0; i < rs.length; i++) if (rs[i] && rs[i].n === newName) dup = true;
@@ -9597,6 +9597,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.89</span><span class="log-d">2026-12-25</span></div>
+            <div class="log-li">「char 局部绑定世界书」功能移到 聊天设置 → 权限设置 → 局部绑定世界书：可给当前角色多选绑定世界书，被绑定的世界书只对该角色生效，未绑定任何角色的世界书保持全局生效</div>
+            <div class="log-li">世界书全屏编辑页移除「作用范围」选择，只保留标题、关键词、注入位置与内容；旧版设置为「局部」的世界书会自动迁移成对应角色的局部绑定，不会丢失</div>
+            <div class="log-li">角色改名时同步迁移局部绑定的世界书；世界书列表仍会显示每本当前是全局还是局部绑定了哪些角色</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.88</span><span class="log-d">2026-12-25</span></div>
             <div class="log-li">世界书列表点任意一本都进入全屏编辑页：大标题、关键词、注入位置、作用范围和正文一页完成，正文编辑区大幅加高，保存 / 返回都在顶部，删除在底部</div>
@@ -17587,6 +17593,65 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     });
   }
 
+  function bookBindMap() { try { var v = JSON.parse(localStorage.getItem('chat.bookBind') || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
+  function bookBindIdsOf(name) { var v = bookBindMap()[name]; return Array.isArray(v) ? v.filter(Boolean) : []; }
+  function bookBindData() {
+    try { if (window.__bookBindData) return window.__bookBindData() || []; } catch (e) {}
+    try {
+      var a = JSON.parse(localStorage.getItem('book.entries') || '[]') || [];
+      return Array.isArray(a) ? a.filter(function (e) { return e && typeof e === 'object'; }).map(function (e, i) { return { id: e.id || ('bk_' + i), title: String(e.title || '未命名条目'), on: e.on !== false }; }) : [];
+    } catch (e) { return []; }
+  }
+  function bookBindLabel() {
+    var nm = curName || window.__curRoom || '';
+    var ids = bookBindIdsOf(nm), data = bookBindData(), names = [];
+    ids.forEach(function (id) {
+      for (var i = 0; i < data.length; i++) if (data[i].id === id) { names.push(data[i].title || '未命名条目'); break; }
+    });
+    return names.length ? names.join('、') : '未绑定';
+  }
+  function openBookBindChooser() {
+    var nm = curName || window.__curRoom || '';
+    var books = bookBindData();
+    var bm = bookBindMap();
+    var cur = bookBindIdsOf(nm);
+    openInfo('局部绑定世界书', function (box) {
+      var note = document.createElement('div');
+      note.className = 'ci-note';
+      note.textContent = books.length ? ('选中的世界书只对「' + (nm || '这个角色') + '」生效，不再对其它角色全局生效；未绑定任何角色的世界书才全局生效。可以多选，再点一次取消。') : '还没有世界书。先回到桌面打开「世界书」新建一本，再回来绑定。';
+      box.appendChild(note);
+      books.forEach(function (b) {
+        var r = document.createElement('div');
+        r.className = 'ci-row tap';
+        var k = document.createElement('span');
+        k.className = 'ci-k';
+        k.textContent = b.title || '未命名条目';
+        r.appendChild(k);
+        if (!b.on) {
+          var st = document.createElement('span');
+          st.className = 'ci-v';
+          st.textContent = '已关闭';
+          r.appendChild(st);
+        }
+        var tick = document.createElement('span');
+        tick.className = 'ci-v';
+        tick.style.width = '18px';
+        tick.style.textAlign = 'right';
+        tick.textContent = cur.indexOf(b.id) >= 0 ? '✓' : '';
+        r.appendChild(tick);
+        r.addEventListener('click', function () {
+          var pos = cur.indexOf(b.id);
+          if (pos >= 0) cur.splice(pos, 1); else cur.push(b.id);
+          if (cur.length) bm[nm] = cur.slice(); else delete bm[nm];
+          try { localStorage.setItem('chat.bookBind', JSON.stringify(bm)); } catch (e) {}
+          tick.textContent = cur.indexOf(b.id) >= 0 ? '✓' : '';
+          toast(cur.indexOf(b.id) >= 0 ? '已局部绑定：' + (b.title || '未命名条目') : '已取消绑定：' + (b.title || '未命名条目'));
+        });
+        box.appendChild(r);
+      });
+    });
+  }
+
   function privIco(svg, bg) {
     var a = document.createElement('span');
     a.className = 'ci-av ci-ico';
@@ -17621,6 +17686,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var icoStk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><circle cx="9.3" cy="10" r="0.9" fill="currentColor" stroke="none"/><circle cx="14.7" cy="10" r="0.9" fill="currentColor" stroke="none"/><path d="M8.6 14.3c2 1.7 4.8 1.7 6.8 0"/></svg>';
       var icoCam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6h3.1L8.5 6.4h7l1.4 2.2H20v10H4z"/><circle cx="12" cy="13.3" r="3"/></svg>';
       var icoLang = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.5 2.3 3.8 5 3.8 8.2s-1.3 5.9-3.8 8.2c-2.5-2.3-3.8-5-3.8-8.2s1.3-5.9 3.8-8.2z"/></svg>';
+      var icoBook = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.4A2.4 2.4 0 0 1 6.9 3H19.5v15.6H6.9a2.4 2.4 0 0 0-2.4 2.4z"/><path d="M4.5 18.6A2.4 2.4 0 0 1 6.9 16h12.6M8 7.4h7"/></svg>';
 
       /* 绑定专属 user */
       box.appendChild(privRow(privIco(icoUser, b && b.u && b.u.avatar ? b.u.avatar : ''), '绑定专属 user', b ? (b.u.nick || b.u.name || '') : '未绑定', openBindChooser));
@@ -17654,6 +17720,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
       /* 绑定专属表情包 */
       box.appendChild(privRow(privIco(icoStk, ''), '绑定专属表情包', stkBindLabel(), openStkBindChooser));
+
+      /* 局部绑定世界书 */
+      box.appendChild(privRow(privIco(icoBook, ''), '局部绑定世界书', bookBindLabel(), openBookBindChooser));
 
       /* 回复语言 */
       box.appendChild(privRow(privIco(icoLang, ''), '回复语言', langLabel(langMap()[curName]), openLangChooser));
@@ -22390,7 +22459,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   });
 
   /* ---------- 数据和存储：Whats 数据导出 / 导入 ---------- */
-  var CHAT_KEYS = ['chat.rows', 'chat.msgs', 'chat.pins', 'chat.bg', 'chat.drafts'];
+  var CHAT_KEYS = ['chat.rows', 'chat.msgs', 'chat.pins', 'chat.bg', 'chat.drafts', 'chat.bookBind'];
   var toastEl = null, toastTimer = null;
   function meToast(t) {
     if (!toastEl) {
@@ -24830,6 +24899,24 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     return String(e.keys || '').split(/[,，、\s]+/).filter(Boolean);
   }
   var BK_POS_LABEL = { before: '人设前', middle: '人设中', after: '人设后' };
+  var BK_BKEY = 'chat.bookBind';
+  function bkNewId(){ return 'bk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+  function bkBindMap(){
+    try {
+      var m = JSON.parse(localStorage.getItem(BK_BKEY) || '{}');
+      return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+    } catch (e) { return {}; }
+  }
+  function bkBindSave(m){ try { localStorage.setItem(BK_BKEY, JSON.stringify(m)); } catch (e) {} }
+  function bkBindersOf(id, map){
+    var bm = map || bkBindMap(), out = [];
+    if (!id) return out;
+    Object.keys(bm).forEach(function(nm){
+      var ids = Array.isArray(bm[nm]) ? bm[nm] : [];
+      if (ids.indexOf(id) >= 0) out.push(nm);
+    });
+    return out;
+  }
   function bkPosOf(e){
     var p = e && e.pos;
     if (p === 'before' || p === 'middle' || p === 'after') return p;
@@ -24846,22 +24933,53 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (!t || t === 'all' || t === '全局' || t === '全部角色') return [];
     return t.split(/\s*[,，、]\s*/).filter(Boolean);
   }
-  function bkScopeMatch(e, chName){
-    var ns = bkScopeNames(e);
-    if (!ns.length) return true;
-    var nm = String(chName || '');
-    if (!nm) return false;
-    return ns.indexOf(nm) >= 0;
-  }
   function bkPosLabel(e){ return BK_POS_LABEL[bkPosOf(e)] || '人设后'; }
   function bkScopeLabel(e){
+    var bs = bkBindersOf(e && e.id);
+    return bs.length ? ('局部（' + bs.join('、') + '）') : '全局';
+  }
+  /* 确保每本世界书都有稳定 id，并把旧版「作用范围=局部」迁移为角色权限里的局部绑定 */
+  function bkMigrateScopes(){
+    var a = bkList(), bm = bkBindMap(), changed = false, bindChanged = false;
+    a.forEach(function(e){
+      if (!e.id) { e.id = bkNewId(); changed = true; }
+      var ns = bkScopeNames(e);
+      if (ns.length) {
+        ns.forEach(function(nm){
+          if (!Array.isArray(bm[nm])) bm[nm] = [];
+          if (bm[nm].indexOf(e.id) < 0) { bm[nm].push(e.id); bindChanged = true; }
+        });
+        e.scope = 'all'; e.scopeMode = 'global'; changed = true;
+      } else {
+        if (e.scope !== 'all') { e.scope = 'all'; changed = true; }
+        if (e.scopeMode !== 'global') { e.scopeMode = 'global'; changed = true; }
+      }
+    });
+    var valid = {};
+    a.forEach(function(e){ valid[e.id] = 1; });
+    Object.keys(bm).forEach(function(nm){
+      var arr = Array.isArray(bm[nm]) ? bm[nm] : [];
+      var f = arr.filter(function(id){ return valid[id]; });
+      if (f.length !== arr.length) {
+        if (f.length) bm[nm] = f; else delete bm[nm];
+        bindChanged = true;
+      }
+    });
+    if (changed) bkSave(a);
+    if (bindChanged) bkBindSave(bm);
+    return a;
+  }
+  function bkEntryAllowed(e, chName, bm){
+    var binders = bkBindersOf(e && e.id, bm);
+    if (binders.length) return binders.indexOf(String(chName || '')) >= 0;
     var ns = bkScopeNames(e);
-    return ns.length ? ('局部（' + ns.join('、') + '）') : '全局';
+    if (ns.length) return ns.indexOf(String(chName || '')) >= 0;
+    return true;
   }
 
   function renderBook(){
     paintHomeWidgets();
-    var arr = bkList();
+    var arr = bkMigrateScopes();
     var t = thGet();
     var on = arr.filter(function(e){ return e.on !== false; });
     var always = arr.filter(function(e){ return !keysOf(e).length && e.on !== false; });
@@ -24975,8 +25093,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var e = isNew ? (preset || { title: '', keys: '', content: '', on: true, scope: 'all', scopeMode: 'global', pos: 'after' }) : arr[idx];
     if (!e) return;
     var pickedPos = bkPosOf(e);
-    var pickedScopes = bkScopeNames(e).slice();
-    var pickedMode = pickedScopes.length ? 'local' : 'global';
     var oldOn = e.on !== false, oldHits = e.hits || 0;
 
     closeAllSheets();
@@ -25050,60 +25166,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     });
     c2.appendChild(segPos);
     c2.appendChild(posHint);
+    c2.appendChild(makeHint('只对某个角色生效：请到 聊天设置 → 权限设置 → 局部绑定世界书 里设置。'));
     wrap.appendChild(c2);
-
-    /* 作用范围：全局 / 局部 */
-    var c3 = makeCard();
-    c3.appendChild(makeLabel('作用范围'));
-    var segScope = document.createElement('div');
-    segScope.className = 'bk-seg';
-    var scopeHint = makeHint('');
-    var scopeChips = document.createElement('div');
-    scopeChips.className = 'bk-scope-chips';
-    var scopeBtns = [];
-    function paintScope(){
-      scopeBtns.forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v') === pickedMode); });
-      scopeChips.innerHTML = '';
-      if (pickedMode === 'global') {
-        scopeChips.style.display = 'none';
-        scopeHint.textContent = '全局：所有角色聊天时都会读到这本世界书。';
-        return;
-      }
-      scopeChips.style.display = 'flex';
-      scopeHint.textContent = '局部：只有选中的角色会读到这本世界书，可多选。';
-      var names = [];
-      chars().forEach(function(c){ if (c && c.name && names.indexOf(c.name) < 0) names.push(c.name); });
-      pickedScopes.forEach(function(n){ if (names.indexOf(n) < 0) names.push(n); });
-      if (!names.length) {
-        var em = document.createElement('span');
-        em.className = 'bk-edit-hint';
-        em.style.margin = '0';
-        em.textContent = '还没有角色，先在通讯录里添加角色再选择局部生效。';
-        scopeChips.appendChild(em);
-        return;
-      }
-      names.forEach(function(nm){
-        var c = chip(nm, pickedScopes.indexOf(nm) >= 0, function(){
-          var at = pickedScopes.indexOf(nm);
-          if (at >= 0) pickedScopes.splice(at, 1); else pickedScopes.push(nm);
-          paintScope();
-        });
-        scopeChips.appendChild(c);
-      });
-    }
-    [['global', '全局'], ['local', '局部']].forEach(function(o){
-      var b = document.createElement('span');
-      b.className = 'bk-seg-i';
-      b.setAttribute('data-v', o[0]);
-      b.textContent = o[1];
-      b.addEventListener('click', function(){ pickedMode = o[0]; paintScope(); });
-      scopeBtns.push(b);
-      segScope.appendChild(b);
-    });
-    c3.appendChild(segScope);
-    c3.appendChild(scopeChips);
-    c3.appendChild(scopeHint);
-    wrap.appendChild(c3);
 
     /* 正文：占满剩余全屏空间 */
     var c4 = makeCard('grow');
@@ -25135,14 +25199,14 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var keys = i2.value.replace(/^\s+|\s+$/g, '');
       var content = i3.value.replace(/^\s+$/, '');
       if (!title && !content) { toast('标题或内容写一个'); return; }
-      if (pickedMode === 'local' && !pickedScopes.length) { toast('选一个局部生效的角色'); return; }
       var o = {
+        id: e.id || bkNewId(),
         title: title,
         keys: keys,
         content: content,
         on: oldOn,
-        scope: pickedMode === 'local' ? pickedScopes.join(',') : 'all',
-        scopeMode: pickedMode === 'local' ? 'local' : 'global',
+        scope: 'all',
+        scopeMode: 'global',
         pos: pickedPos,
         hits: oldHits,
         at: Date.now()
@@ -25156,7 +25220,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     };
     page._onBack = function(){ closeSheet(page); };
     paintPos();
-    paintScope();
     page.classList.add('open');
   }
 
@@ -25470,7 +25533,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     openSheet($('anySheet'), '导入 / 导出', function(box){
       var hint = document.createElement('div');
       hint.className = 'cset-phint';
-      hint.textContent = '导出的是一整本世界书（含关键词、注入位置、作用范围、开关），可以发给别人导入；也支持直接导入 JSON / DOCX / TXT 文件，TXT / DOCX 会以文件名为标题存成一条常驻设定。';
+      hint.textContent = '导出的是一整本世界书（含关键词、注入位置、开关），可以发给别人导入；也支持直接导入 JSON / DOCX / TXT 文件，TXT / DOCX 会以文件名为标题存成一条常驻设定。';
       var ta = document.createElement('textarea');
       ta.className = 'cset-ptext';
       ta.style.height = 'calc(var(--s) * 120)';
@@ -25511,8 +25574,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           fileBtn.textContent = oldTxt;
           if (!got.length) { toast('没有从文件里读到可用内容'); return; }
           var cur = bkList();
-          got.forEach(function(e){ cur.push(e); });
-          bkSave(cur); renderBook(); closeSheet($('anySheet'));
+          got.forEach(function(e, gi){ e.id = bkNewId(); e.at = Date.now() + gi; cur.push(e); });
+          bkSave(cur); bkMigrateScopes(); renderBook(); closeSheet($('anySheet'));
           toast('从 ' + okFiles + ' 个文件导入了 ' + got.length + ' 条' + (fails.length ? '，' + fails.length + ' 个没读到' : ''));
         });
       });
@@ -25540,8 +25603,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           var add = bkFromJson(rawObj, '');
           if (!add.length) { toast('里面没有可用条目'); return; }
           var cur = bkList();
-          add.forEach(function(e){ e.at = Date.now(); cur.push(e); });
-          bkSave(cur); renderBook(); closeSheet($('anySheet'));
+          add.forEach(function(e, ai){ e.id = bkNewId(); e.at = Date.now() + ai; cur.push(e); });
+          bkSave(cur); bkMigrateScopes(); renderBook(); closeSheet($('anySheet'));
           toast('导入了 ' + add.length + ' 条');
         } catch (err) { toast('这段代码不对'); }
       });
@@ -25580,13 +25643,15 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
   /* 注入给模型：命中关键词的条目 + 记录触发次数 */
   window.__bookSelect = function(ctxText, chName, noCount){
-    var arr = bkList().filter(function(e){ return e && e.on !== false && e.content; });
+    var all = bkMigrateScopes();
+    var arr = all.filter(function(e){ return e && e.on !== false && e.content; });
     if (!arr.length) return [];
     var ctx = String(ctxText || '').toLowerCase();
     var nm = String(chName || '');
-    var out = [], changed = false, all = bkList();
+    var bm = bkBindMap();
+    var out = [], changed = false;
     arr.forEach(function(e){
-      if (!bkScopeMatch(e, nm)) return;
+      if (!bkEntryAllowed(e, nm, bm)) return;
       var ks = keysOf(e);
       var hit = !ks.length;
       if (!hit) {
@@ -25599,7 +25664,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       out.push(e);
       if (!noCount) {
         for (var j = 0; j < all.length; j++) {
-          if (all[j].at === e.at && all[j].title === e.title) { all[j].hits = (all[j].hits || 0) + 1; changed = true; }
+          if (all[j] && all[j].id === e.id) { all[j].hits = (all[j].hits || 0) + 1; changed = true; }
         }
       }
     });
@@ -25666,7 +25731,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     return window.__bookFormat(out, false);
   };
   window.__bookRefresh = function(){ try { renderBook(); } catch (e) {} };
+  window.__bookBindData = function(){
+    var a = bkMigrateScopes();
+    return a.map(function(e){ return { id: e.id, title: String(e.title || '未命名条目'), on: e.on !== false }; });
+  };
 
+  /* 启动时先把旧版局部作用范围迁移到 权限设置 的局部绑定世界书 */
+  try { bkMigrateScopes(); } catch (e0) {}
   if ($('appBook')) $('appBook').addEventListener('click', function(){ renderBook(); $('bookApp').classList.add('open'); });
   if ($('bkBack')) $('bkBack').addEventListener('click', function(){ $('bookApp').classList.remove('open'); });
   if ($('bkEditBack')) $('bkEditBack').addEventListener('click', function(){
