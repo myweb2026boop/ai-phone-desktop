@@ -9573,6 +9573,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.83</span><span class="log-d">2026-12-24</span></div>
+            <div class="log-li">修复聊天中的图片被美化样式放大铺满屏幕的问题：图片消息固定限制在 190×250 以内，表情包固定 96×96，不再被主题样式撑大</div>
+            <div class="log-li">译文修复改为只读整理：不改写、不删除已保存的聊天记录，历史 &lt;zh&gt; 译文只在显示时隐藏并跟随对应消息，点气泡仍可查看</div>
+            <div class="log-li">新收到的外语消息仍按每条对应译文正常保存；聊天列表继续按最后一条消息时间排序</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.82</span><span class="log-d">2026-12-24</span></div>
             <div class="log-li">修复角色回复里出现裸露的 &lt;zh&gt; 标签：一条回复中有多段译文时，每条译文会正确跟随并隐藏到对应消息气泡里，不再单独变成气泡</div>
             <div class="log-li">自动把历史消息里被拆成独立气泡的 &lt;zh&gt; 译文合并回上一条角色消息，点气泡即可查看对应简体中文，聊天列表预览也不再显示标签</div>
@@ -12320,44 +12326,47 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       return String(pullZhBlocks(s).text || '').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
     };
     window.__pullZhBlocks = pullZhBlocks;
-    /* 清理历史消息里被拆成独立气泡的 <zh> 译文：合并回上一条角色消息的译文，避免出现裸露标签 */
-    function cleanAllZhMsgs() {
-      var mm = allMsgs(), any = false;
-      Object.keys(mm).forEach(function (n) {
-        var arr = mm[n];
-        if (!Array.isArray(arr) || !arr.length) return;
-        var out = [], changed = false;
-        for (var i = 0; i < arr.length; i++) {
-          var m = arr[i];
-          if (!m || m.t !== 'c' || typeof m.text !== 'string' || (m.kind && m.kind !== 'text' && m.kind !== 'voice') || !/<\s*\/?\s*zh/i.test(m.text)) {
-            out.push(m); continue;
-          }
-          var p = pullZhBlocks(m.text);
-          if (!p.zh.length && p.text === m.text) { out.push(m); continue; }
-          changed = true;
-          var clean = p.text.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
-          if (!clean) {
-            var tr = p.zh[0] || '';
-            for (var j = out.length - 1; j >= 0; j--) {
-              var pv = out[j];
-              if (pv && pv.t === 'c' && pv.kind !== 'recall' && pv.kind !== 'sticker' && pv.kind !== 'image' && pv.kind !== 'transfer') {
-                if (tr) pv.zh = tr;
-                if (m.ts && Number(m.ts) > Number(pv.ts || 0)) pv.ts = m.ts;
-                break;
-              }
-            }
-            continue;
-          }
-          m.text = clean;
-          if (!m.zh && p.zh.length) m.zh = p.zh.join('\n');
-          out.push(m);
+    /* 只用于显示的译文整理：不修改、不删除已保存的聊天记录，也不回写 localStorage */
+    function zhViewList(arr) {
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      for (var i = 0; i < arr.length; i++) {
+        var m = arr[i];
+        if (!m || m.t !== 'c' || typeof m.text !== 'string' || (m.kind && m.kind !== 'text' && m.kind !== 'voice') || !/<\s*\/?\s*zh/i.test(m.text)) {
+          out.push(m); continue;
         }
-        if (changed) { mm[n] = out; any = true; }
-      });
-      if (any) saveMsgs(mm);
-      return any;
+        var p = pullZhBlocks(m.text);
+        if (!p.zh.length && p.text === m.text) { out.push(m); continue; }
+        var clean = p.text.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
+        if (!clean) {
+          var tr = p.zh[0] || '';
+          for (var j = out.length - 1; j >= 0; j--) {
+            var pv = out[j];
+            if (pv && pv.t === 'c' && !pv.__zhHidden && pv.kind !== 'recall' && pv.kind !== 'sticker' && pv.kind !== 'image' && pv.kind !== 'transfer') {
+              var cp = {};
+              for (var k in pv) cp[k] = pv[k];
+              if (tr) cp.zh = tr;
+              if (m.ts && Number(m.ts) > Number(cp.ts || 0)) cp.ts = m.ts;
+              out[j] = cp;
+              break;
+            }
+          }
+          var hidden = {};
+          for (var hk in m) hidden[hk] = m[hk];
+          hidden.__zhHidden = true;
+          hidden.text = '';
+          out.push(hidden);
+          continue;
+        }
+        var nm = {};
+        for (var nk in m) nm[nk] = m[nk];
+        nm.text = clean;
+        if (!nm.zh && p.zh.length) nm.zh = p.zh.join('\n');
+        out.push(nm);
+      }
+      return out;
     }
-    window.__cleanZhMsgs = cleanAllZhMsgs;
+    window.__zhViewList = zhViewList;
 
     function clock(ts) {
       var d = new Date(ts), h = d.getHours(), mi = d.getMinutes();
@@ -12495,12 +12504,14 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     function render() {
       paintBg();
       paintSub(cur);
-      var m = allMsgs()[cur] || [];
+      var rawList = allMsgs()[cur] || [];
+      var m = window.__zhViewList ? window.__zhViewList(rawList) : rawList;
       var c = charOf(cur);
       var u = me();
       body.innerHTML = '';
       var prev = 0;
       m.forEach(function (msg, idx) {
+        if (msg && msg.__zhHidden) return;
         if (msg.kind === 'couple') {
           var cp = msg.cpl || {};
           var ct = cp.type || 'touch';
@@ -12614,6 +12625,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           stkIm.className = 'stk-msg-img';
           stkIm.src = msg.stk.u;
           stkIm.alt = msg.stk.t || '表情';
+          stkIm.style.setProperty('width', '96px', 'important');
+          stkIm.style.setProperty('height', '96px', 'important');
+          stkIm.style.setProperty('max-width', '96px', 'important');
+          stkIm.style.setProperty('max-height', '96px', 'important');
+          stkIm.style.setProperty('object-fit', 'contain', 'important');
           b.appendChild(stkIm);
         } else if (msg.kind === 'image' && msg.img && msg.img.u) {
           b = document.createElement('div');
@@ -12635,6 +12651,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
             msgIm.className = 'msg-img';
             msgIm.src = msg.img.u;
             msgIm.alt = '图片';
+            msgIm.style.setProperty('max-width', '190px', 'important');
+            msgIm.style.setProperty('max-height', '250px', 'important');
+            msgIm.style.setProperty('width', 'auto', 'important');
+            msgIm.style.setProperty('height', 'auto', 'important');
+            msgIm.style.setProperty('object-fit', 'cover', 'important');
+            msgIm.style.setProperty('display', 'block', 'important');
             b.appendChild(msgIm);
           }
         } else if (msg.kind === 'meituanGroup') {
@@ -15619,8 +15641,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var m = JSON.parse(localStorage.getItem('chat.msgs') || 'null') || {};
         var arr = m[name];
         if (!arr || !arr.length) return '';
+        if (window.__zhViewList) arr = window.__zhViewList(arr);
         for (var i = arr.length - 1; i >= 0; i--) {
           var last = arr[i];
+          if (!last || last.__zhHidden) continue;
           var raw = String((last && last.text) || '');
           var txt = window.__stripZhText ? window.__stripZhText(raw) : raw;
           txt = txt.replace(/\s+/g, ' ').trim();
@@ -15666,7 +15690,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }
 
     function renderChat() {
-      try { if (window.__cleanZhMsgs) window.__cleanZhMsgs(); } catch (ec0) {}
       fri.innerHTML = '';
       if (pinWrap) pinWrap.innerHTML = '';
       var q = query.trim().toLowerCase();
@@ -15679,8 +15702,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var n = r && r.n ? r.n : '';
         if (Object.prototype.hasOwnProperty.call(tsCache, n)) return tsCache[n];
         var t = 0, arr = msgMap[n];
+        if (Array.isArray(arr) && window.__zhViewList) arr = window.__zhViewList(arr);
         if (Array.isArray(arr)) {
           for (var i = arr.length - 1; i >= 0; i--) {
+            if (!arr[i] || arr[i].__zhHidden) continue;
             var v = Number(arr[i] && arr[i].ts);
             if (isFinite(v) && v > 0) { t = v; break; }
           }
