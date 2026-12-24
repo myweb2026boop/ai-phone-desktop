@@ -9573,6 +9573,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.85</span><span class="log-d">2026-12-25</span></div>
+            <div class="log-li">修复表情包面板里部分动图表情缩略图变成细长竖条的问题：缩略图改为只取动图首帧，不再把全部帧拼成一张长图；已经存下的长条坏缓存会自动识别并重新加载</div>
+            <div class="log-li">优化发送表情包的显示速度：点击后聊天里先用已加载好的缩略图立即显示，原图（含动图）在后台加载完成后再无缝替换，不用再等远程图片下载</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.84</span><span class="log-d">2026-12-25</span></div>
             <div class="log-li">修复聊天输入栏下方一直露出「表情包 / 图片 / 转账」「收起」按钮条的问题：表情包面板关闭时强制完全隐藏，只在点笑脸按钮后展开</div>
             <div class="log-li">表情包面板展开时固定显示完整面板内容，不再被美化样式压扁成只剩顶部按钮条</div>
@@ -12628,7 +12633,18 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           b.className = 'sticker-bubble';
           var stkIm = document.createElement('img');
           stkIm.className = 'stk-msg-img';
-          stkIm.src = msg.stk.u;
+          var stkThumb = '';
+          try { stkThumb = window.__stkThumbOf ? window.__stkThumbOf(msg.stk.u) : ''; } catch (eStkTh) {}
+          if (stkThumb) {
+            stkIm.src = stkThumb;
+            var stkPre = new Image();
+            stkIm.__pre = stkPre;
+            stkPre.onload = function () { stkIm.__pre = null; try { if (stkIm.isConnected) stkIm.src = msg.stk.u; } catch (eStkP) {} };
+            stkPre.onerror = function () { stkIm.__pre = null; };
+            stkPre.src = msg.stk.u;
+          } else {
+            stkIm.src = msg.stk.u;
+          }
           stkIm.alt = msg.stk.t || '表情';
           stkIm.style.setProperty('width', '96px', 'important');
           stkIm.style.setProperty('height', '96px', 'important');
@@ -21291,6 +21307,25 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       try { db.transaction('img', 'readwrite').objectStore('img').put(d, u); } catch (e) {}
     });
   }
+  function skDbDel(u) {
+    skDbOpen().then(function (db) {
+      if (!db) return;
+      try { db.transaction('img', 'readwrite').objectStore('img').delete(u); } catch (e) {}
+    });
+  }
+  /* 旧版把动图所有帧纵向拼成一张长条缓存；比例异常的缓存一律作废 */
+  function skThumbOk(d) {
+    return new Promise(function (res) {
+      if (!d || typeof d !== 'string' || d.indexOf('data:image/') !== 0) return res(false);
+      var im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth || 0, h = im.naturalHeight || 0;
+        res(!!w && !!h && h / w <= 2.4 && w / h <= 4);
+      };
+      im.onerror = function () { res(false); };
+      try { im.src = d; } catch (e) { res(false); }
+    });
+  }
   function skPaint(u) {
     if (!SKIMG[u]) return;
     var imgs = document.querySelectorAll('img[data-u]');
@@ -21307,7 +21342,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function skProxyS(u) {
     try {
       return 'https://wsrv.nl/?url=' + encodeURIComponent(String(u).replace(/^http:\/\//i, 'https://')) +
-        '&w=200&h=200&fit=inside&output=jpg&bg=ffffff&q=68&n=-1';
+        '&w=200&h=200&fit=inside&output=jpg&bg=ffffff&q=68&n=1';
     } catch (e) { return u; }
   }
   function skPhoton(u) {
@@ -21347,7 +21382,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function skFetchData(u) {
     var list = [skProxyS(u)];
     try {
-      list.push('https://wsrv.nl/?url=' + encodeURIComponent(String(u).replace(/^http:\/\//i, 'https://')) + '&w=240&output=webp&n=-1');
+      list.push('https://wsrv.nl/?url=' + encodeURIComponent(String(u).replace(/^http:\/\//i, 'https://')) + '&w=240&output=webp&n=1');
     } catch (e) {}
     var i = 0;
     var next = function () {
@@ -21386,7 +21421,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     im.__cached = 1;
     try {
       var w = im.naturalWidth, h = im.naturalHeight;
-      if (!w || !h) return;
+      if (!w || !h || h / w > 2.4 || w / h > 4) return;
       var S = 260, sc = Math.min(S / w, S / h, 1);
       var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
       var cv2 = document.createElement('canvas');
@@ -21427,7 +21462,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           }
           return blobToImg(bl).then(function (img) {
             var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-            if (!w || !h) return '';
+            if (!w || !h || h / w > 2.4 || w / h > 4) return '';
             var S = 260, sc = Math.min(S / w, S / h, 1);
             var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
             var cv2 = document.createElement('canvas');
@@ -21469,12 +21504,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     im.alt = '';
     im.setAttribute('data-u', u);
     cell.appendChild(im);
-    if (SKIMG[u]) {
-      im.src = SKIMG[u];
-      im.classList.add('ok');
-      skNoteOk(u);
-      return im;
-    }
     var host = skHostKey(u);
     var base = String(u).replace(/^http:\/\//i, 'https://');
     var chain = [];
@@ -21510,7 +21539,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       im.__tm = setTimeout(function () {
         if (im.__px === 1 && host) skProxyBad[host] = 1;
         fire();
-      }, idx === 0 ? 8000 : 8000);
+      }, 8000);
     };
     im.addEventListener('load', function () {
       clearTimeout(im.__tm);
@@ -21539,16 +21568,30 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       });
       skStartGo();
     };
+    function useCached(d) {
+      SKIMG[u] = d;
+      im.src = d;
+      im.classList.add('ok');
+      cell.classList.remove('bad');
+      skNoteOk(u);
+    }
+    if (SKIMG[u]) {
+      var memD = SKIMG[u];
+      skThumbOk(memD).then(function (ok) {
+        if (!im.isConnected) return;
+        if (ok) useCached(memD);
+        else { delete SKIMG[u]; skDbDel(u); begin(); }
+      });
+      return im;
+    }
     skDbGet(u).then(function (d) {
-      if (d) {
-        SKIMG[u] = d;
-        im.src = d;
-        im.classList.add('ok');
-        cell.classList.remove('bad');
-        skNoteOk(u);
-        return;
-      }
-      begin();
+      if (!im.isConnected) return;
+      if (!d) { begin(); return; }
+      skThumbOk(d).then(function (ok) {
+        if (!im.isConnected) return;
+        if (ok) useCached(d);
+        else { skDbDel(u); begin(); }
+      });
     });
     return im;
   }
@@ -21643,7 +21686,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function skProxy(u) {
     try {
       var raw = String(u).replace(/^http:\/\//i, 'https://');
-      return 'https://wsrv.nl/?url=' + encodeURIComponent(raw) + '&w=260&output=webp&n=-1';
+      return 'https://wsrv.nl/?url=' + encodeURIComponent(raw) + '&w=260&output=webp&n=1';
     } catch (e) { return u; }
   }
   function skImg(u) {
@@ -31469,7 +31512,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   try{ syncStkPanel(); }catch(e){}
   try{ if(window.MutationObserver) new MutationObserver(syncStkPanel).observe(panel,{attributes:true,attributeFilter:['class']}); }catch(e){}
 
-  /* 与表情包管理页共用 stkdb 缓存；未缓存时直接请求压缩缩略图 */
+  /* 与表情包管理页共用 stkdb 缓存；未缓存时直接请求压缩缩略图（只取首帧，避免动图被拼成长条） */
   var memImg={}, dbPromise=null;
   function openDb(){
     if(dbPromise) return dbPromise;
@@ -31481,14 +31524,26 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
   function idbGet(u){ return openDb().then(function(db){ return new Promise(function(res){ if(!db||!u) return res(''); try{ var rq=db.transaction('img','readonly').objectStore('img').get(u); rq.onsuccess=function(){ res(rq.result||''); }; rq.onerror=function(){ res(''); }; }catch(e){ res(''); } }); }); }
   function idbPut(u,d){ openDb().then(function(db){ if(!db||!d) return; try{ db.transaction('img','readwrite').objectStore('img').put(d,u); }catch(e){} }); }
+  function idbDel(u){ openDb().then(function(db){ if(!db||!u) return; try{ db.transaction('img','readwrite').objectStore('img').delete(u); }catch(e){} }); }
+  function thumbGoodSize(w,h){ return !!w&&!!h&&h/w<=2.4&&w/h<=4; }
+  function thumbUsable(d){
+    return new Promise(function(res){
+      if(!d||typeof d!=='string'||d.indexOf('data:image/')!==0) return res(false);
+      var t=new Image();
+      t.onload=function(){ res(thumbGoodSize(t.naturalWidth||0,t.naturalHeight||0)); };
+      t.onerror=function(){ res(false); };
+      try{ t.src=d; }catch(e){ res(false); }
+    });
+  }
   function proxyUrl(u){
     if(!u||u.indexOf('data:')===0) return u;
     var base=String(u).replace(/^http:\/\//i,'https://');
-    return 'https://wsrv.nl/?url='+encodeURIComponent(base)+'&w=130&h=130&fit=inside&output=jpg&bg=ffffff&q=58&n=-1';
+    return 'https://wsrv.nl/?url='+encodeURIComponent(base)+'&w=130&h=130&fit=inside&output=jpg&bg=ffffff&q=58&n=1';
   }
   function cacheThumb(im,u){
     try{
-      var w=im.naturalWidth||120,h=im.naturalHeight||120;
+      var w=im.naturalWidth||0,h=im.naturalHeight||0;
+      if(!thumbGoodSize(w,h)) return;
       var sc=Math.min(1,160/Math.max(w,h));
       var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(h*sc));
       var ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(im,0,0,c.width,c.height);
@@ -31501,20 +31556,35 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if(!u){ im.style.opacity='0'; return; }
     if(u.indexOf('data:')===0){ im.src=u; return; }
     if(memImg[u]){ im.src=memImg[u]; return; }
-    var proxy=proxyUrl(u);
-    idbGet(u).then(function(d){
-      if(d&&d.length>300){ memImg[u]=d; im.src=d; return; }
+    function startNet(){
+      if(!im.isConnected) return;
       var started=false;
       function startProxy(){
         if(started) return; started=true;
         im.crossOrigin='anonymous';
-        im.onload=function(){ im.onerror=null; if(im.crossOrigin) cacheThumb(im,u); };
+        im.onload=function(){
+          im.onerror=null;
+          if(im.crossOrigin){
+            if(thumbGoodSize(im.naturalWidth||0,im.naturalHeight||0)) cacheThumb(im,u);
+            else { try{ im.removeAttribute('crossorigin'); }catch(e){} im.src=u; }
+          }
+        };
         im.onerror=function(){ im.onerror=null; try{ im.removeAttribute('crossorigin'); }catch(e){} im.src=u; };
-        im.src=proxy;
+        im.src=proxyUrl(u);
       }
       startProxy();
+    }
+    idbGet(u).then(function(d){
+      if(!im.isConnected) return;
+      if(!d) return startNet();
+      thumbUsable(d).then(function(ok){
+        if(!im.isConnected) return;
+        if(ok){ memImg[u]=d; im.src=d; return; }
+        idbDel(u); startNet();
+      });
     });
   }
+  window.__stkThumbOf=function(u){ return memImg[u]||''; };
   function loadPacks(){ try{ var a=JSON.parse(localStorage.getItem('stk.packs')||'[]'); return Array.isArray(a)?a.filter(function(p){return p&&p.id&&(p.items||[]).length>0;}):[]; }catch(e){ return []; } }
   function saveActive(id){ try{ localStorage.setItem('stk.pickerActive',id||''); }catch(e){} }
   function renderGrid(){
