@@ -9573,6 +9573,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.84</span><span class="log-d">2026-12-25</span></div>
+            <div class="log-li">修复聊天输入栏下方一直露出「表情包 / 图片 / 转账」「收起」按钮条的问题：表情包面板关闭时强制完全隐藏，只在点笑脸按钮后展开</div>
+            <div class="log-li">表情包面板展开时固定显示完整面板内容，不再被美化样式压扁成只剩顶部按钮条</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.83</span><span class="log-d">2026-12-24</span></div>
             <div class="log-li">修复聊天中的图片被美化样式放大铺满屏幕的问题：图片消息固定限制在 190×250 以内，表情包固定 96×96，不再被主题样式撑大</div>
             <div class="log-li">译文修复改为只读整理：不改写、不删除已保存的聊天记录，历史 &lt;zh&gt; 译文只在显示时隐藏并跟随对应消息，点气泡仍可查看</div>
@@ -31438,6 +31443,31 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   if(!btn||!panel) return;
   var tabsEl=document.getElementById('stkPanelTabs'), gridEl=document.getElementById('stkPanelGrid'), closeBtn=document.getElementById('stkPanelClose');
   var packs=[], activeId='', curTab='stk';
+  /* 表情包面板挂在输入栏下方：用内联 !important 强制按打开状态显示/隐藏，避免被美化样式覆盖后一直露在外面 */
+  function syncStkPanel(){
+    var on=panel.classList.contains('on');
+    if(on){
+      panel.style.setProperty('display','flex','important');
+      panel.style.setProperty('flex-direction','column','important');
+      panel.style.setProperty('height','220px','important');
+      panel.style.setProperty('max-height','42%','important');
+      panel.style.setProperty('min-height','0','important');
+      panel.style.setProperty('overflow','hidden','important');
+      panel.style.setProperty('background','#fff','important');
+      panel.style.setProperty('border-top','1px solid #ececef','important');
+      panel.style.setProperty('box-sizing','border-box','important');
+    }else{
+      panel.style.setProperty('display','none','important');
+      panel.style.setProperty('height','0','important');
+      panel.style.setProperty('max-height','0','important');
+      panel.style.setProperty('min-height','0','important');
+      panel.style.setProperty('overflow','hidden','important');
+      panel.style.setProperty('border-top','0','important');
+      panel.style.setProperty('padding','0','important');
+    }
+  }
+  try{ syncStkPanel(); }catch(e){}
+  try{ if(window.MutationObserver) new MutationObserver(syncStkPanel).observe(panel,{attributes:true,attributeFilter:['class']}); }catch(e){}
 
   /* 与表情包管理页共用 stkdb 缓存；未缓存时直接请求压缩缩略图 */
   var memImg={}, dbPromise=null;
