@@ -9198,6 +9198,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.76</span><span class="log-d">2026-12-24</span></div>
+            <div class="log-li">音乐 App 支持后台播放：返回桌面、切换到其他 App 或把手机切到后台后不会暂停，回来时自动同步当前歌曲与播放进度</div>
+            <div class="log-li">接入系统媒体控制（锁屏 / 控制中心 / 媒体键）：显示歌曲名、歌手与封面，支持播放 / 暂停、上一首 / 下一首与拖动进度</div>
+            <div class="log-li">与后台保活音频协同：音乐播放时不会抢占系统媒体卡片、不会出现双音频；暂停后按需恢复保活</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.75</span><span class="log-d">2026-12-24</span></div>
             <div class="log-li">桌面第二页原「记录」位置改为「音乐」App：白底界面 1:1 复刻参考图，去掉外围灰色背景</div>
             <div class="log-li">接入 GD 音乐聚合平台：热歌榜、搜索（网易云 / JOOX 自动兜底）、真实封面与歌词同步</div>
@@ -15518,6 +15524,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function startKeepAlive() {
     try {
+      if (window.__musicActive && window.__musicActive()) return;
       if (!kaAudio) {
         kaAudio = new Audio(silentUrl());
         kaAudio.loop = true;
@@ -15594,6 +15601,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
   function setMediaMeta() {
     try {
       if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+      if ((window.__musicActive && window.__musicActive()) || (window.__musicHasTrack && window.__musicHasTrack())) return;
       var art = [];
       try {
         var icon = localStorage.getItem('icon.data');
@@ -15740,6 +15748,8 @@ You are a professional fiction writer and actor. You are currently playing a cha
   };
   window.__ringDb = { put: dbPut, get: dbGet, del: dbDel, play: playRing };
   window.__keepGet = function () { return !!cfg.keep; };
+  window.__kaPause = stopKeepAlive;
+  window.__kaResumeIfNeeded = function () { if (cfg.keep) startKeepAlive(); };
   window.__keepSet = function (v) {
     cfg.keep = !!v; saveCfg(); applyKeep();
     if (cfg.keep) askNotify();
@@ -26083,7 +26093,9 @@ You are a professional fiction writer and actor. You are currently playing a cha
     urlKey: '',
     playSeq: 0,
     modalBuilt: false,
-    needScrollActive: false
+    needScrollActive: false,
+    msSetup: false,
+    lastPosSync: 0
   };
   if(MU.index < 0 || MU.index >= MU.playlist.length) MU.index = MU.playlist.length ? 0 : -1;
   var muAudio = null;
@@ -26187,7 +26199,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(MU.coverPending[key]) return MU.coverPending[key];
     var p = muApi({types:'pic', source:tr.source || 'netease', id:tr.pic_id, size:500}).then(function(d){
       var u = d && d.url ? String(d.url).replace(/^http:/, 'https:') : '';
-      if(u){ MU.coverCache[key] = u; tr.cover = u; }
+      if(u){ MU.coverCache[key] = u; tr.cover = u; var cur = muCur(); if(cur && muKey(cur) === key) muUpdateMediaInfo(); }
       return u;
     }).catch(function(){ return ''; }).then(function(u){ delete MU.coverPending[key]; return u; });
     MU.coverPending[key] = p;
@@ -26539,6 +26551,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
         MU.currentTime = muAudio.currentTime || 0;
         if(muAudio.duration && isFinite(muAudio.duration)) MU.duration = muAudio.duration;
         muPaintProgress(); muSyncLyric(false);
+        if(Date.now() - (MU.lastPosSync || 0) > 900){ MU.lastPosSync = Date.now(); muUpdateMediaPosition(); }
       });
       muAudio.addEventListener('loadedmetadata', function(){
         if(!muAudio || MU.unlocking || muIsSilent()) return;
@@ -26548,24 +26561,125 @@ You are a professional fiction writer and actor. You are currently playing a cha
           MU.duration = d;
           var tr = muCur();
           if(tr && (!tr.duration || Math.abs(tr.duration - d) > 1)){ tr.duration = Math.round(d); muSave(); }
-          muPaintProgress();
+          muPaintProgress(); muUpdateMediaPosition();
         }
       });
       muAudio.addEventListener('durationchange', function(){
         if(MU.unlocking || muIsSilent()) return;
-        if(muAudio && muAudio.duration && isFinite(muAudio.duration)){ MU.duration = muAudio.duration; muPaintProgress(); }
+        if(muAudio && muAudio.duration && isFinite(muAudio.duration)){ MU.duration = muAudio.duration; muPaintProgress(); muUpdateMediaPosition(); }
       });
-      muAudio.addEventListener('play', function(){ if(MU.unlocking || muIsSilent()) return; MU.playing = true; MU.loading = false; muUpdatePlayUI(); });
-      muAudio.addEventListener('pause', function(){ if(MU.unlocking || muIsSilent()) return; MU.playing = false; if(!MU.loading) muUpdatePlayUI(); });
-      muAudio.addEventListener('playing', function(){ if(MU.unlocking || muIsSilent()) return; MU.loading = false; MU.playing = true; muUpdatePlayUI(); });
+      muAudio.addEventListener('seeked', function(){
+        if(MU.unlocking || muIsSilent() || !muAudio) return;
+        MU.currentTime = muAudio.currentTime || 0;
+        muPaintProgress(); if(state.app === 'music') muSyncLyric(false);
+        muUpdateMediaPosition();
+      });
+      muAudio.addEventListener('play', function(){ if(MU.unlocking || muIsSilent()) return; MU.playing = true; MU.loading = false; muUpdatePlayUI(); muSyncMediaState(); muSyncKeepAlive(); muUpdateMediaInfo(); muUpdateMediaPosition(); });
+      muAudio.addEventListener('pause', function(){ if(MU.unlocking || muIsSilent()) return; MU.playing = false; if(!MU.loading) muUpdatePlayUI(); muSyncMediaState(); muSyncKeepAlive(); });
+      muAudio.addEventListener('playing', function(){ if(MU.unlocking || muIsSilent()) return; MU.loading = false; MU.playing = true; muUpdatePlayUI(); muSyncMediaState(); muSyncKeepAlive(); muUpdateMediaPosition(); });
       muAudio.addEventListener('ended', function(){ if(MU.unlocking || muIsSilent()) return; muOnEnded(); });
       muAudio.addEventListener('error', function(){
         if(MU.unlocking || muIsSilent() || !MU.loading) return;
-        MU.loading = false; MU.playing = false; muUpdatePlayUI(); muToast('音频加载失败，请重试');
+        MU.loading = false; MU.playing = false; muUpdatePlayUI(); muSyncMediaState(); muSyncKeepAlive(); muToast('音频加载失败，请重试');
       });
     }
+    muSetupMediaSession();
     return muAudio;
   }
+  /* 切出音乐 App / 切到其他软件时的后台播放与系统媒体控制 */
+  function muMs(action, fn){
+    try{ if('mediaSession' in navigator) navigator.mediaSession.setActionHandler(action, fn); }catch(e){}
+  }
+  function muHasTrackSession(){ return !!(MU.playlist.length && MU.index >= 0 && MU.urlKey && !muIsSilent()); }
+  function muSetupMediaSession(){
+    if(MU.msSetup) return;
+    if(!('mediaSession' in navigator)) return;
+    MU.msSetup = true;
+    muMs('play', function(){ muMediaPlay(); });
+    muMs('pause', function(){ muMediaPause(); });
+    muMs('previoustrack', function(){ muSkip(-1); });
+    muMs('nexttrack', function(){ muSkip(1); });
+    muMs('seekto', function(d){ if(d && typeof d.seekTime === 'number') muSeekTo(d.seekTime); });
+    muMs('seekbackward', function(d){ muSeekBy(-((d && d.seekOffset) || 10)); });
+    muMs('seekforward', function(d){ muSeekBy((d && d.seekOffset) || 10); });
+    muMs('stop', function(){ muMediaPause(); });
+  }
+  function muMediaPlay(){
+    if(!MU.playlist.length || MU.loading) return;
+    var tr = muCur(); if(!tr) return;
+    var audio = muAudioEl();
+    if(MU.urlKey === muKey(tr) && audio.src && !muIsSilent()){
+      audio.volume = MU.volume;
+      if(audio.ended || (audio.duration && audio.currentTime >= audio.duration - 0.05)){ try{ audio.currentTime = 0; }catch(e){} }
+      var p; try{ p = audio.play(); }catch(e){ p = Promise.reject(e); }
+      if(p && p.catch) p.catch(function(){ MU.playing = false; muUpdatePlayUI(); muSyncMediaState(); });
+      return;
+    }
+    muPlayIndex(MU.index, true);
+  }
+  function muMediaPause(){
+    if(muAudio && !muAudio.paused){ try{ muAudio.pause(); }catch(e){} }
+    MU.playing = false; muUpdatePlayUI(); muSyncMediaState(); muSyncKeepAlive();
+  }
+  function muSeekTo(sec){
+    var d = MU.duration > 0 ? MU.duration : (muAudio && isFinite(muAudio.duration) ? muAudio.duration : 0);
+    sec = Number(sec);
+    if(!(sec >= 0)) return;
+    if(d > 0) sec = Math.max(0, Math.min(d, sec));
+    MU.currentTime = sec;
+    var audio = muAudioEl();
+    if(MU.urlKey === muKey(muCur()) && audio.src && audio.readyState >= 1){ try{ audio.currentTime = sec; }catch(e){} }
+    muPaintProgress(); if(state.app === 'music') muSyncLyric(false);
+    muUpdateMediaPosition();
+  }
+  function muSeekBy(delta){ muSeekTo((MU.currentTime || 0) + (Number(delta) || 0)); }
+  function muSyncMediaState(){
+    if(!('mediaSession' in navigator)) return;
+    try{ navigator.mediaSession.playbackState = MU.loading ? 'none' : (MU.playing ? 'playing' : 'paused'); }catch(e){}
+  }
+  function muUpdateMediaPosition(){
+    try{
+      if(!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+      var dur = MU.duration > 0 && isFinite(MU.duration) ? MU.duration : 0;
+      if(!dur) return;
+      var pos = Math.max(0, Math.min(dur, MU.currentTime || 0));
+      navigator.mediaSession.setPositionState({duration: dur, playbackRate: 1, position: pos});
+    }catch(e){}
+  }
+  function muUpdateMediaInfo(){
+    try{
+      if(!('mediaSession' in navigator)) return;
+      muSetupMediaSession();
+      var tr = muCur(); if(!tr) return;
+      var art = tr.cover || MU.coverCache[muKey(tr)] || '';
+      var artwork = [];
+      if(art){
+        try{ artwork = [{src: new URL(String(art), location.href).href}]; }catch(e){}
+      }
+      if(window.MediaMetadata){
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: tr.name || '未知歌曲',
+          artist: muArtists(tr) || 'GD 音乐',
+          album: tr.album || 'GD 音乐聚合',
+          artwork: artwork
+        });
+      }
+      muSyncMediaState(); muUpdateMediaPosition();
+    }catch(e){}
+  }
+  function muSyncKeepAlive(){
+    try{
+      if(MU.playing || MU.loading || MU.unlocking){
+        if(window.__kaPause) window.__kaPause();
+      }else if(window.__kaResumeIfNeeded){
+        window.__kaResumeIfNeeded();
+      }
+    }catch(e){}
+  }
+  try{
+    window.__musicActive = function(){ return !!(MU.playing || MU.loading || MU.unlocking); };
+    window.__musicHasTrack = muHasTrackSession;
+  }catch(e){}
   function muUpdatePlayUI(){
     var btn = document.getElementById('muPlay'); if(!btn) return;
     btn.classList.toggle('loading', !!MU.loading);
@@ -26614,6 +26728,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     MU.urlKey = '';
     var seq = ++MU.playSeq;
     MU.loading = !!autoplay;
+    if(autoplay){ muSyncKeepAlive(); muSyncMediaState(); muUpdateMediaInfo(); }
     muSave();
     if(state.app === 'music'){ paint(true); muAfterRender(); }
     if(!autoplay){ MU.loading = false; muUpdatePlayUI(); return; }
@@ -26637,17 +26752,18 @@ You are a professional fiction writer and actor. You are currently playing a cha
       MU.unlocking = false;
       audio.src = url; audio.volume = MU.volume;
       MU.urlKey = muKey(tr);
+      muUpdateMediaInfo(); muUpdateMediaPosition();
       var p;
       try{ p = audio.play(); }catch(e){ p = Promise.reject(e); }
       if(p && p.catch) p.catch(function(err){
         if(seq !== MU.playSeq) return;
-        MU.loading = false; MU.playing = false; muUpdatePlayUI();
+        MU.loading = false; MU.playing = false; muUpdatePlayUI(); muSyncMediaState(); muSyncKeepAlive();
         if(err && err.name === 'NotAllowedError') muToast('再点一次播放');
         else muToast('播放失败，请重试');
       });
     }).catch(function(){
       if(seq !== MU.playSeq) return;
-      MU.loading = false; MU.playing = false; muUpdatePlayUI(); muToast('播放地址获取失败');
+      MU.loading = false; MU.playing = false; muUpdatePlayUI(); muSyncMediaState(); muSyncKeepAlive(); muToast('播放地址获取失败');
     });
   }
   function muTogglePlay(){
@@ -26662,7 +26778,7 @@ You are a professional fiction writer and actor. You are currently playing a cha
     var audio = muAudioEl();
     if(MU.playing){
       try{ audio.pause(); }catch(e){}
-      MU.playing = false; muUpdatePlayUI(); return;
+      MU.playing = false; muUpdatePlayUI(); muSyncMediaState(); muSyncKeepAlive(); return;
     }
     if(MU.urlKey === muKey(tr) && audio.src){
       audio.volume = MU.volume;
@@ -26751,14 +26867,19 @@ You are a professional fiction writer and actor. You are currently playing a cha
     else MU.index = -1;
     MU.urlKey = ''; MU.playing = false; MU.loading = false; MU.currentTime = 0;
     MU.duration = MU.playlist.length ? (muCur().duration || 0) : 0;
+    if(MU.playlist.length){
+      muUpdateMediaInfo();
+    } else {
+      try{
+        if('mediaSession' in navigator){ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }
+      }catch(e){}
+    }
+    muSyncKeepAlive();
     muSave(); if(state.app === 'music'){ paint(true); muAfterRender(); }
     muToast('已从播放列表移除');
   }
   function muCloseApp(){
     muCloseOverlays();
-    MU.playSeq++; MU.unlocking = false;
-    if(muAudio && !muAudio.paused){ try{ muAudio.pause(); }catch(e){} }
-    MU.playing = false; MU.loading = false;
     closeLife();
   }
   function muBack(){
@@ -26829,7 +26950,14 @@ You are a professional fiction writer and actor. You are currently playing a cha
   }
   function muOnOpen(){
     muEnsureModals();
+    muSetupMediaSession();
+    if(muAudio && MU.urlKey && !muIsSilent()){
+      MU.currentTime = muAudio.currentTime || 0;
+      if(muAudio.duration && isFinite(muAudio.duration)) MU.duration = muAudio.duration;
+      MU.playing = !muAudio.paused;
+    }
     if(!MU.playlist.length && !MU.chartLoading) muLoadChart(false);
+    muUpdatePlayUI(); muPaintProgress(); muSyncLyric(false); muUpdateMediaInfo(); muSyncKeepAlive();
   }
 
   /* ============ 视图状态 ============ */
@@ -27229,9 +27357,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(state.call){ clearCallTimers(); state.call = null; appEl.classList.remove('calling'); body.classList.remove('calling-body'); }
     if(state.app==='music' && app!=='music'){
       muCloseOverlays();
-      MU.playSeq++; MU.unlocking = false;
-      if(muAudio && !muAudio.paused){ try{ muAudio.pause(); }catch(e){} }
-      MU.playing = false; MU.loading = false;
     }
     state.app = app;
     state.thread = null; state.note = null; state.noteNew = false; state.q = null; state.post = null; state.newPost = false;
@@ -27247,9 +27372,6 @@ You are a professional fiction writer and actor. You are currently playing a cha
     if(state.call){ clearCallTimers(); state.call = null; }
     if(state.app==='music'){
       muCloseOverlays();
-      MU.playSeq++; MU.unlocking = false;
-      if(muAudio && !muAudio.paused){ try{ muAudio.pause(); }catch(e){} }
-      MU.playing = false; MU.loading = false;
     }
     appEl.classList.remove('open'); appEl.classList.remove('calling'); appEl.classList.remove('music-on'); appEl.classList.remove('mu-modal-open'); body.classList.remove('calling-body'); state.app = '';
   }
