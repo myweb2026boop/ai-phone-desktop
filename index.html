@@ -5252,6 +5252,24 @@ html body #chat-room-header-default #chat-settings-btn {
     border:1px solid #ededf0;
   }
 
+  /* 世界书 · 全屏编辑 */
+  #bkEdit{z-index:47;background:#f2f2f3}
+  .bk-edit-body{display:flex;flex-direction:column;padding:calc(var(--s) * 10) calc(var(--s) * 12) calc(env(safe-area-inset-bottom, 0px) + var(--s) * 18)}
+  .bk-edit-wrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:calc(var(--s) * 8)}
+  .bk-edit-card{background:#fff;border-radius:calc(var(--s) * 16);padding:calc(var(--s) * 12) calc(var(--s) * 14);box-shadow:0 6px 20px rgba(20,20,26,.05)}
+  .bk-edit-card.grow{display:flex;flex-direction:column;flex:1 1 auto;min-height:calc(var(--s) * 320)}
+  .bk-edit-label{font-size:calc(var(--s) * var(--fs,1) * 12.5);font-weight:600;color:#7b7b85;letter-spacing:.2px;margin:0 0 calc(var(--s) * 6) calc(var(--s) * 2)}
+  .bk-edit-hint{font-size:calc(var(--s) * var(--fs,1) * 11.5);color:#a0a0a6;line-height:1.55;margin:calc(var(--s) * 7) calc(var(--s) * 2) 0}
+  .bk-edit-in{display:block;width:100%;box-sizing:border-box;border:0;outline:0;background:#f5f6f7;border-radius:calc(var(--s) * 11);padding:calc(var(--s) * 10) calc(var(--s) * 12);font-family:inherit;font-size:calc(var(--s) * var(--fs,1) * 15);color:#141416;line-height:1.45}
+  .bk-edit-in::placeholder,.bk-edit-ta::placeholder{color:#b7b7be}
+  .bk-seg{display:flex;gap:calc(var(--s) * 6);background:#f4f4f6;border-radius:calc(var(--s) * 11);padding:calc(var(--s) * 4)}
+  .bk-seg-i{flex:1;text-align:center;padding:calc(var(--s) * 8) 0;border-radius:calc(var(--s) * 8);font-size:calc(var(--s) * var(--fs,1) * 13.5);font-weight:600;color:#60606a;cursor:pointer;transition:background .15s,color .15s}
+  .bk-seg-i.on{background:#fff;color:#141416;box-shadow:0 1px 4px rgba(20,20,26,.12)}
+  .bk-scope-chips{display:flex;flex-wrap:wrap;gap:calc(var(--s) * 7);margin-top:calc(var(--s) * 10)}
+  .bk-scope-chips .x-chip{font-size:calc(var(--s) * var(--fs,1) * 12.5);padding:calc(var(--s) * 6) calc(var(--s) * 12)}
+  .bk-edit-ta{display:block;width:100%;box-sizing:border-box;border:0;outline:0;resize:none;background:#f5f6f7;border-radius:calc(var(--s) * 12);padding:calc(var(--s) * 12);font-family:inherit;font-size:calc(var(--s) * var(--fs,1) * 15);line-height:1.65;color:#141416;flex:1 1 auto;min-height:calc(var(--s) * 240)}
+  .bk-edit-del{flex:0 0 auto;text-align:center;padding:calc(var(--s) * 12) 0;border-radius:calc(var(--s) * 14);background:#fff;color:#e5484d;font-size:calc(var(--s) * var(--fs,1) * 14.5);font-weight:600;cursor:pointer;margin-top:calc(var(--s) * 2);border:1px solid #f1d6d7}
+
   /* 推特（X 浅色） */
   #xApp{background:#fff}
   #xApp .fapp-body{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + var(--s) * 86)}
@@ -9580,6 +9598,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.88</span><span class="log-d">2026-12-25</span></div>
+            <div class="log-li">世界书列表点任意一本都进入全屏编辑页：大标题、关键词、注入位置、作用范围和正文一页完成，正文编辑区大幅加高，保存 / 返回都在顶部，删除在底部</div>
+            <div class="log-li">世界书新增「注入位置」可选人设前 / 人设中 / 人设后，聊天、角色功能与线下长剧情都会按所选位置真正插入角色人设；「作用范围」支持全局或局部（可多选角色），旧的「全部角色 / 单个角色」数据自动兼容</div>
+            <div class="log-li">导入导出现在会保留每条世界书的注入位置与作用范围，导入旧版 JSON 时默认人设后、全局</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.87</span><span class="log-d">2026-12-25</span></div>
             <div class="log-li">世界书「导入 / 导出」新增从文件导入：支持选择 JSON、DOCX、TXT 文件，可一次多选；JSON 按世界书条目导入，DOCX / TXT 以文件名为标题存成一条常驻设定</div>
             <div class="log-li">DOCX 会直接读取文档正文（支持表格与换行，不依赖网络解析）；TXT 自动识别 UTF-8 / GBK；若 TXT / DOCX 里是 JSON 世界书内容也会按条目解析</div>
@@ -10508,13 +10532,14 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     <div id="alViewMeta"></div>
   </div>
 
-  <!-- 世界书编辑 -->
-  <div class="cset-sheet" id="bkEdit">
-    <div class="cset-pbox">
-      <div class="cset-ptitle" id="bkEditTitle">新建条目</div>
-      <div class="sheet-body" id="bkEditBody"></div>
-      <div class="cset-pbtns"><span class="cset-pbtn ok" id="bkEditDone">完成</span></div>
+  <!-- 世界书全屏编辑 -->
+  <div class="fapp" id="bkEdit">
+    <div class="fapp-top">
+      <i class="fapp-back" id="bkEditBack"></i>
+      <span class="fapp-title" id="bkEditTitle">编辑世界书</span>
+      <span class="fapp-act" id="bkEditDone">保存</span>
     </div>
+    <div class="fapp-body bk-edit-body" id="bkEditBody"></div>
   </div>
 
   <!-- 发推 -->
@@ -13329,31 +13354,35 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       opts = opts || {};
       var c = charOf(name);
       var out = [];
-      /* 1. 角色人设：完整读取，不截断 */
-      out.push(__charPersonaText(name, c));
+      /* 先准备 user 设定与最近聊天，供世界书关键词命中与位置注入 */
+      var ub = __charUserBlock(name);
+      var chatCtx = opts.includeChat === false ? '' : __charChatContextText(name, opts.maxChat || 12);
+      var bookCtx = [((c && c.name) || name || ''), (c && c.info) ? String(c.info) : '', ub || '', chatCtx].join('\n');
+      var personaTxt = __charPersonaText(name, c);
+      var bkReview = '';
+      /* 1. 角色人设：完整读取；世界书按「人设前 / 人设中 / 人设后」插入 */
+      try {
+        var bkEntries = window.__bookSelect ? (window.__bookSelect(bookCtx, name, opts.countBookHits === false) || []) : [];
+        if (window.__bookCompose) {
+          var bkComp = window.__bookCompose(personaTxt, bkEntries);
+          if (bkComp && bkComp.text) personaTxt = bkComp.text;
+          bkReview = (bkComp && bkComp.review) || '';
+        } else if (window.__bookFormat && bkEntries.length) {
+          personaTxt += '\n\n' + window.__bookFormat(bkEntries, false);
+          bkReview = window.__bookFormat(bkEntries, true);
+        } else if (window.__bookBlock) {
+          var bk0 = window.__bookBlock(bookCtx, name);
+          if (bk0) personaTxt += '\n\n' + bk0;
+        }
+      } catch (eb) {}
+      out.push(personaTxt);
       /* 2. 内置提示词：用户自定义优先，否则系统内置 */
       var sp = '';
       try { sp = localStorage.getItem('sys.prompt') || ''; } catch (e) {}
       var base = (sp || BUILTIN_SYS || '').split('[Character Name]').join(name || (c && c.name) || '这个角色');
       if (base) out.push('【系统内置提示词 · 必须遵守】\n' + base);
       /* 3. user 设定 */
-      var ub = __charUserBlock(name);
       if (ub) out.push(ub);
-      /* 4. 世界书：正常注入 + 末尾复核 */
-      var chatCtx = opts.includeChat === false ? '' : __charChatContextText(name, opts.maxChat || 12);
-      var bookCtx = [((c && c.name) || name || ''), (c && c.info) ? String(c.info) : '', ub || '', chatCtx].join('\n');
-      try {
-        if (window.__bookSelect) {
-          var entries = window.__bookSelect(bookCtx, name, opts.countBookHits === false) || [];
-          if (window.__bookFormat && entries.length) {
-            out.push(window.__bookFormat(entries, false));
-            out.push(window.__bookFormat(entries, true));
-          }
-        } else if (window.__bookBlock) {
-          var bk0 = window.__bookBlock(bookCtx, name);
-          if (bk0) out.push(bk0);
-        }
-      } catch (eb) {}
       /* 5. 长期记忆（聊天记忆检索 + 线下/归档记忆） */
       var mem = '';
       try { mem = window.__charMemoryBlock(name, opts.memoryQuery || ''); } catch (em) {}
@@ -13362,6 +13391,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (chatCtx) out.push('【最近聊天上下文】\n' + chatCtx);
       /* 7. 匿名箱/留言板近况（若有） */
       try { if (window.__interactContext) { var ic = window.__interactContext(name); if (ic) out.push(ic); } } catch (ei) {}
+      /* 世界书末尾复核：无论注入在人设前 / 中 / 后，都再做一次最高优先级复核 */
+      if (bkReview) out.push(bkReview);
       /* 8. 本次任务 */
       if (opts.scene) {
         out.push('【本次任务 · 必须完成】\n' + opts.scene +
@@ -13447,6 +13478,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       }
       var bkBlock = '';
       var wbReview = '';
+      var wbEntriesChat = [];
       try {
         var bkLines = m.map(function (x) {
           if (!x) return '';
@@ -13464,6 +13496,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var wbEntries = [];
         if (window.__bookSelect) {
           wbEntries = window.__bookSelect(bkCtx, (c && c.name) || '', false) || [];
+          wbEntriesChat = wbEntries;
           if (window.__bookFormat) {
             bkBlock = window.__bookFormat(wbEntries, false);
             wbReview = window.__bookFormat(wbEntries, true);
@@ -13782,7 +13815,17 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
         }
       } catch (eav0) {}
-      msgs.push({ role: 'system', content: base + (sys ? '\n\n' + sys : '') + (uBlock ? '\n\n' + uBlock : '') + (bkBlock ? '\n\n' + bkBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
+      var sysWithBook = sys;
+      try {
+        if (window.__bookCompose && wbEntriesChat.length) {
+          var wbComp = window.__bookCompose(sys, wbEntriesChat);
+          if (wbComp && wbComp.text) sysWithBook = wbComp.text;
+          if (wbComp && wbComp.review) wbReview = wbComp.review;
+        } else if (bkBlock) {
+          sysWithBook = sys ? (sys + '\n\n' + bkBlock) : bkBlock;
+        }
+      } catch (wbE) {}
+      msgs.push({ role: 'system', content: base + (sysWithBook ? '\n\n' + sysWithBook : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
@@ -18545,17 +18588,27 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       parts.push('【一、专属世界书 · 最高优先级】\n本次没有绑定专属世界书；请严格遵循角色人设与常规世界书。');
     }
     var bk = '', bkReview = '';
+    var ofEntries = [];
+    var ofPersonaTxt = ofChatCharProfile(rn);
+    var ofPersonaWithBook = ofPersonaTxt;
     try {
-      var ofBookCtx = ofChatCharProfile(rn) + '\n' + ofChatUserInfo();
-      if (window.__bookSelect && window.__bookFormat) {
-        var ofEntries = window.__bookSelect(ofBookCtx, rn, false) || [];
-        bk = window.__bookFormat(ofEntries, false);
-        bkReview = window.__bookFormat(ofEntries, true);
-      } else if (window.__bookBlock) {
-        bk = window.__bookBlock(ofBookCtx, rn) || '';
+      var ofBookCtx = ofPersonaTxt + '\n' + ofChatUserInfo();
+      if (window.__bookSelect) ofEntries = window.__bookSelect(ofBookCtx, rn, false) || [];
+      if (window.__bookCompose) {
+        var ofComp = window.__bookCompose(ofPersonaTxt, ofEntries);
+        if (ofComp && ofComp.text) ofPersonaWithBook = ofComp.text;
+        bkReview = (ofComp && ofComp.review) || '';
+      } else {
+        if (window.__bookFormat && ofEntries.length) {
+          bk = window.__bookFormat(ofEntries, false);
+          bkReview = window.__bookFormat(ofEntries, true);
+        } else if (window.__bookBlock) {
+          bk = window.__bookBlock(ofBookCtx, rn) || '';
+        }
+        if (bk) ofPersonaWithBook = ofPersonaTxt + '\n\n' + bk;
       }
     } catch (e) {}
-    parts.push('【二、角色人设与世界书（前 / 中 / 后段）】\n你扮演「' + rn + '」。\n' + ofChatCharProfile(rn) + (bk ? '\n\n' + bk : ''));
+    parts.push('【二、角色人设与世界书（前 / 中 / 后段）】\n你扮演「' + rn + '」。\n' + ofPersonaWithBook);
     parts.push('【三、用户（user）人设】\n' + ofChatUserInfo());
     var ofMemBlock = '';
     try { if (window.__charMemoryBlock) ofMemBlock = window.__charMemoryBlock(rn) || ''; } catch (eM) {}
@@ -24776,6 +24829,35 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function keysOf(e){
     return String(e.keys || '').split(/[,，、\s]+/).filter(Boolean);
   }
+  var BK_POS_LABEL = { before: '人设前', middle: '人设中', after: '人设后' };
+  function bkPosOf(e){
+    var p = e && e.pos;
+    if (p === 'before' || p === 'middle' || p === 'after') return p;
+    if (p === '前') return 'before';
+    if (p === '中') return 'middle';
+    return 'after';
+  }
+  function bkScopeNames(e){
+    if (e && e.scopeMode === 'global') return [];
+    var raw = e && e.scope;
+    if (Array.isArray(raw)) return raw.map(function(x){ return String(x || '').trim(); }).filter(Boolean);
+    if (typeof raw !== 'string') return [];
+    var t = raw.replace(/^\s+|\s+$/g, '');
+    if (!t || t === 'all' || t === '全局' || t === '全部角色') return [];
+    return t.split(/\s*[,，、]\s*/).filter(Boolean);
+  }
+  function bkScopeMatch(e, chName){
+    var ns = bkScopeNames(e);
+    if (!ns.length) return true;
+    var nm = String(chName || '');
+    if (!nm) return false;
+    return ns.indexOf(nm) >= 0;
+  }
+  function bkPosLabel(e){ return BK_POS_LABEL[bkPosOf(e)] || '人设后'; }
+  function bkScopeLabel(e){
+    var ns = bkScopeNames(e);
+    return ns.length ? ('局部（' + ns.join('、') + '）') : '全局';
+  }
 
   function renderBook(){
     paintHomeWidgets();
@@ -24879,8 +24961,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
       var meta = document.createElement('div');
       meta.className = 'bk-meta';
-      meta.textContent = (e.scope && e.scope !== 'all' ? '只对 ' + e.scope + ' 生效 · ' : '全部角色 · ') +
-        '被触发 ' + (e.hits || 0) + ' 次';
+      meta.textContent = bkPosLabel(e) + ' · ' + bkScopeLabel(e) + ' · 被触发 ' + (e.hits || 0) + ' 次';
       card.appendChild(meta);
 
       card.addEventListener('click', function(){ editEntry(idx); });
@@ -24891,91 +24972,192 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function editEntry(idx, preset){
     var isNew = (idx == null || idx < 0);
     var arr = bkList();
-    var e = isNew ? (preset || { title: '', keys: '', content: '', on: true, scope: 'all' }) : arr[idx];
-    var picked = e.scope || 'all';
+    var e = isNew ? (preset || { title: '', keys: '', content: '', on: true, scope: 'all', scopeMode: 'global', pos: 'after' }) : arr[idx];
+    if (!e) return;
+    var pickedPos = bkPosOf(e);
+    var pickedScopes = bkScopeNames(e).slice();
+    var pickedMode = pickedScopes.length ? 'local' : 'global';
+    var oldOn = e.on !== false, oldHits = e.hits || 0;
 
-    openSheet($('bkEdit'), isNew ? '新建条目' : '编辑条目', function(box){
-      function lab(txt, mt){
-        var d = document.createElement('div');
-        d.className = 'cset-plabel';
-        d.style.marginTop = mt ? 'calc(var(--s) * 10)' : '0';
-        d.textContent = txt;
-        return d;
-      }
-      var i1 = document.createElement('input');
-      i1.className = 'cset-pinput';
-      i1.setAttribute('placeholder', '比如：世界观、宠物店老板');
-      i1.value = e.title || '';
+    closeAllSheets();
+    var page = $('bkEdit'), body = $('bkEditBody');
+    if (!page || !body) return;
+    $('bkEditTitle').textContent = isNew ? '新建世界书' : '编辑世界书';
+    $('bkEditDone').textContent = '保存';
+    body.innerHTML = '';
+    body.scrollTop = 0;
+    var wrap = document.createElement('div');
+    wrap.className = 'bk-edit-wrap';
+    body.appendChild(wrap);
 
-      var i2 = document.createElement('input');
-      i2.className = 'cset-pinput';
-      i2.setAttribute('placeholder', '留空 = 每轮都生效');
-      i2.value = e.keys || '';
+    function makeCard(cls){
+      var d = document.createElement('div');
+      d.className = 'bk-edit-card' + (cls ? ' ' + cls : '');
+      return d;
+    }
+    function makeLabel(txt, mt){
+      var d = document.createElement('div');
+      d.className = 'bk-edit-label';
+      if (mt) d.style.marginTop = 'calc(var(--s) * 13)';
+      d.textContent = txt;
+      return d;
+    }
+    function makeHint(txt){
+      var d = document.createElement('div');
+      d.className = 'bk-edit-hint';
+      d.textContent = txt;
+      return d;
+    }
 
-      var i3 = document.createElement('textarea');
-      i3.className = 'cset-ptext';
-      i3.style.height = 'calc(var(--s) * 120)';
-      i3.setAttribute('placeholder', '写清楚这条设定，角色会照着演');
-      i3.value = e.content || '';
+    /* 标题 / 关键词 */
+    var c1 = makeCard();
+    c1.appendChild(makeLabel('标题'));
+    var i1 = document.createElement('input');
+    i1.className = 'bk-edit-in';
+    i1.setAttribute('placeholder', '比如：世界观、宠物店老板');
+    i1.value = e.title || '';
+    c1.appendChild(i1);
+    c1.appendChild(makeLabel('关键词（逗号分隔）', 1));
+    var i2 = document.createElement('input');
+    i2.className = 'bk-edit-in';
+    i2.setAttribute('placeholder', '留空 = 每轮都生效');
+    i2.value = e.keys || '';
+    c1.appendChild(i2);
+    c1.appendChild(makeHint('留空时每轮都常驻生效；多个关键词用逗号分隔。'));
+    wrap.appendChild(c1);
 
-      box.appendChild(lab('标题'));
-      box.appendChild(i1);
-      box.appendChild(lab('关键词（逗号分隔）', 1));
-      box.appendChild(i2);
-      box.appendChild(lab('内容', 1));
-      box.appendChild(i3);
-
-      box.appendChild(lab('作用角色', 1));
-      var wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:calc(var(--s)*7);margin-bottom:calc(var(--s)*10)';
-      var opts = [{ k: 'all', n: '全部角色' }].concat(chars().map(function(c){ return { k: c.name, n: c.name }; }));
-      var chips = [];
-      opts.forEach(function(o){
-        var c = chip(o.n, picked === o.k);
-        c.addEventListener('click', function(){
-          picked = o.k;
-          chips.forEach(function(x){ x.classList.remove('on'); });
-          c.classList.add('on');
-        });
-        chips.push(c);
-        wrap.appendChild(c);
-      });
-      box.appendChild(wrap);
-
-      if (!isNew) {
-        var delRow = document.createElement('div');
-        delRow.style.cssText = 'display:flex;gap:calc(var(--s)*8);margin-top:calc(var(--s)*10)';
-        var del = document.createElement('span');
-        del.className = 'cset-pbtn bad';
-        del.textContent = '删除这条';
-        del.addEventListener('click', function(){
-          var a = bkList(); a.splice(idx, 1); bkSave(a);
-          closeSheet($('bkEdit')); renderBook();
-          toast('已删除');
-        });
-        delRow.appendChild(del);
-        box.appendChild(delRow);
-      }
-
-      box._save = function(){
-        var o = {
-          title: i1.value.replace(/^\s+|\s+$/g, ''),
-          keys: i2.value.replace(/^\s+|\s+$/g, ''),
-          content: i3.value.replace(/^\s+$/, ''),
-          on: e.on !== false,
-          scope: picked || 'all',
-          hits: e.hits || 0,
-          at: Date.now()
-        };
-        if (!o.title && !o.content) { toast('标题或内容写一个'); return false; }
-        var a = bkList();
-        if (isNew) a.push(o); else a[idx] = o;
-        bkSave(a); renderBook();
-        return true;
-      };
-    }, isNew ? '添加' : '保存', function(box){
-      if (box && box._save) return box._save() === false ? false : true;
+    /* 注入位置 */
+    var c2 = makeCard();
+    c2.appendChild(makeLabel('注入位置'));
+    var segPos = document.createElement('div');
+    segPos.className = 'bk-seg';
+    var posHint = makeHint('');
+    var posOpts = [['before', '人设前'], ['middle', '人设中'], ['after', '人设后']];
+    var posBtns = [];
+    function paintPos(){
+      posBtns.forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v') === pickedPos); });
+      posHint.textContent = pickedPos === 'before' ? '放在角色人设之前，作为最先读到的世界规则。' :
+        (pickedPos === 'middle' ? '插在角色人设中段，和角色设定一起生效。' : '放在角色人设之后，作为人设的补充与延展（默认）。');
+    }
+    posOpts.forEach(function(o){
+      var b = document.createElement('span');
+      b.className = 'bk-seg-i';
+      b.setAttribute('data-v', o[0]);
+      b.textContent = o[1];
+      b.addEventListener('click', function(){ pickedPos = o[0]; paintPos(); });
+      posBtns.push(b);
+      segPos.appendChild(b);
     });
+    c2.appendChild(segPos);
+    c2.appendChild(posHint);
+    wrap.appendChild(c2);
+
+    /* 作用范围：全局 / 局部 */
+    var c3 = makeCard();
+    c3.appendChild(makeLabel('作用范围'));
+    var segScope = document.createElement('div');
+    segScope.className = 'bk-seg';
+    var scopeHint = makeHint('');
+    var scopeChips = document.createElement('div');
+    scopeChips.className = 'bk-scope-chips';
+    var scopeBtns = [];
+    function paintScope(){
+      scopeBtns.forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v') === pickedMode); });
+      scopeChips.innerHTML = '';
+      if (pickedMode === 'global') {
+        scopeChips.style.display = 'none';
+        scopeHint.textContent = '全局：所有角色聊天时都会读到这本世界书。';
+        return;
+      }
+      scopeChips.style.display = 'flex';
+      scopeHint.textContent = '局部：只有选中的角色会读到这本世界书，可多选。';
+      var names = [];
+      chars().forEach(function(c){ if (c && c.name && names.indexOf(c.name) < 0) names.push(c.name); });
+      pickedScopes.forEach(function(n){ if (names.indexOf(n) < 0) names.push(n); });
+      if (!names.length) {
+        var em = document.createElement('span');
+        em.className = 'bk-edit-hint';
+        em.style.margin = '0';
+        em.textContent = '还没有角色，先在通讯录里添加角色再选择局部生效。';
+        scopeChips.appendChild(em);
+        return;
+      }
+      names.forEach(function(nm){
+        var c = chip(nm, pickedScopes.indexOf(nm) >= 0, function(){
+          var at = pickedScopes.indexOf(nm);
+          if (at >= 0) pickedScopes.splice(at, 1); else pickedScopes.push(nm);
+          paintScope();
+        });
+        scopeChips.appendChild(c);
+      });
+    }
+    [['global', '全局'], ['local', '局部']].forEach(function(o){
+      var b = document.createElement('span');
+      b.className = 'bk-seg-i';
+      b.setAttribute('data-v', o[0]);
+      b.textContent = o[1];
+      b.addEventListener('click', function(){ pickedMode = o[0]; paintScope(); });
+      scopeBtns.push(b);
+      segScope.appendChild(b);
+    });
+    c3.appendChild(segScope);
+    c3.appendChild(scopeChips);
+    c3.appendChild(scopeHint);
+    wrap.appendChild(c3);
+
+    /* 正文：占满剩余全屏空间 */
+    var c4 = makeCard('grow');
+    c4.appendChild(makeLabel('内容'));
+    var i3 = document.createElement('textarea');
+    i3.className = 'bk-edit-ta';
+    i3.setAttribute('placeholder', '写清楚这条设定，角色会照着演…');
+    i3.value = e.content || '';
+    c4.appendChild(i3);
+    wrap.appendChild(c4);
+
+    if (!isNew) {
+      var del = document.createElement('div');
+      del.className = 'bk-edit-del';
+      del.textContent = '删除这本世界书';
+      del.addEventListener('click', function(){
+        var a = bkList();
+        if (idx >= 0 && idx < a.length) a.splice(idx, 1);
+        bkSave(a);
+        renderBook();
+        closeSheet(page);
+        toast('已删除');
+      });
+      wrap.appendChild(del);
+    }
+
+    page._onSave = function(){
+      var title = i1.value.replace(/^\s+|\s+$/g, '');
+      var keys = i2.value.replace(/^\s+|\s+$/g, '');
+      var content = i3.value.replace(/^\s+$/, '');
+      if (!title && !content) { toast('标题或内容写一个'); return; }
+      if (pickedMode === 'local' && !pickedScopes.length) { toast('选一个局部生效的角色'); return; }
+      var o = {
+        title: title,
+        keys: keys,
+        content: content,
+        on: oldOn,
+        scope: pickedMode === 'local' ? pickedScopes.join(',') : 'all',
+        scopeMode: pickedMode === 'local' ? 'local' : 'global',
+        pos: pickedPos,
+        hits: oldHits,
+        at: Date.now()
+      };
+      var a = bkList();
+      if (isNew) a.push(o); else a[idx] = o;
+      bkSave(a);
+      renderBook();
+      closeSheet(page);
+      toast(isNew ? '已新建' : '已保存');
+    };
+    page._onBack = function(){ closeSheet(page); };
+    paintPos();
+    paintScope();
+    page.classList.add('open');
   }
 
   var TEMPLATES = [
@@ -25183,7 +25365,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function bkEntryFromRaw(e, fallbackTitle) {
     if (typeof e === 'string') {
       var st = e.trim(); if (!st) return null;
-      return { title: String(fallbackTitle || '').slice(0, 60), keys: '', content: st, on: true, scope: 'all', hits: 0 };
+      return { title: String(fallbackTitle || '').slice(0, 60), keys: '', content: st, on: true, scope: 'all', scopeMode: 'global', pos: 'after', hits: 0 };
     }
     if (!e || typeof e !== 'object') return null;
     var kRaw = e.keys != null ? e.keys : (e.key != null ? e.key : (e.keywords != null ? e.keywords : ''));
@@ -25192,11 +25374,23 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var content = typeof cRaw === 'string' ? cRaw : (cRaw == null ? '' : JSON.stringify(cRaw));
     var title = e.title || e.name || e.comment || e.memo || fallbackTitle || '';
     if (!String(content).trim() && !String(title).trim()) return null;
+    var scRaw = e.scope != null ? e.scope : (e.local != null ? e.local : (e.characters != null ? e.characters : ''));
+    var scNames = [];
+    if (Array.isArray(scRaw)) scNames = scRaw.map(function(x){ return String(x || '').trim(); }).filter(Boolean);
+    else if (typeof scRaw === 'string') {
+      var scTxt = scRaw.trim();
+      if (scTxt && scTxt !== 'all' && scTxt !== '全局' && scTxt !== '全部角色') scNames = scTxt.split(/\s*[,，、]\s*/).filter(Boolean);
+    }
+    var scLocal = (e.scopeMode === 'local' || (e.scopeMode !== 'global' && scNames.length > 0)) && scNames.length > 0;
+    var pv = e.pos != null ? e.pos : (e.position != null ? e.position : (e.place != null ? e.place : e.placement));
+    var posNorm = (pv === 'before' || pv === '前' || pv === '人设前') ? 'before' : ((pv === 'middle' || pv === '中' || pv === '人设中') ? 'middle' : 'after');
     return {
       title: String(title).slice(0, 60), keys: keys,
       content: String(content || ''),
       on: e.on !== false && e.enabled !== false && e.disable !== true,
-      scope: (typeof e.scope === 'string' && e.scope) ? e.scope : 'all',
+      scope: scLocal ? scNames.join(',') : 'all',
+      scopeMode: scLocal ? 'local' : 'global',
+      pos: posNorm,
       hits: 0
     };
   }
@@ -25238,7 +25432,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         if (es.length) return es;
       } catch (e) {}
     }
-    return [{ title: String(base || '导入设定').slice(0, 60), keys: '', content: t, on: true, scope: 'all', hits: 0 }];
+    return [{ title: String(base || '导入设定').slice(0, 60), keys: '', content: t, on: true, scope: 'all', scopeMode: 'global', pos: 'after', hits: 0 }];
   }
   function bkReadWorldFile(f) {
     var nm = String(f.name || ''), base = nm.replace(/\.[^.]+$/, '').trim() || '导入设定';
@@ -25276,7 +25470,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     openSheet($('anySheet'), '导入 / 导出', function(box){
       var hint = document.createElement('div');
       hint.className = 'cset-phint';
-      hint.textContent = '导出的是一整本世界书（含关键词、作用角色、开关），可以发给别人导入；也支持直接导入 JSON / DOCX / TXT 文件，TXT / DOCX 会以文件名为标题存成一条常驻设定。';
+      hint.textContent = '导出的是一整本世界书（含关键词、注入位置、作用范围、开关），可以发给别人导入；也支持直接导入 JSON / DOCX / TXT 文件，TXT / DOCX 会以文件名为标题存成一条常驻设定。';
       var ta = document.createElement('textarea');
       ta.className = 'cset-ptext';
       ta.style.height = 'calc(var(--s) * 120)';
@@ -25392,7 +25586,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var nm = String(chName || '');
     var out = [], changed = false, all = bkList();
     arr.forEach(function(e){
-      if (e.scope && e.scope !== 'all' && e.scope !== nm) return;
+      if (!bkScopeMatch(e, nm)) return;
       var ks = keysOf(e);
       var hit = !ks.length;
       if (!hit) {
@@ -25412,15 +25606,60 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (changed) bkSave(all);
     return out;
   };
-  window.__bookFormat = function(entries, review){
-    var out = entries || [];
+  window.__bookFormat = function(entries, review, pos){
+    var out = (entries || []).filter(function(e){ return e && (!pos || bkPosOf(e) === pos); });
     if (!out.length) return '';
+    if (!pos) {
+      out = out.slice().sort(function(a, b){
+        var order = { before: 0, middle: 1, after: 2 };
+        var pa = bkPosOf(a), pb = bkPosOf(b);
+        var oa = (pa === 'before' || pa === 'middle') ? order[pa] : 2;
+        var ob = (pb === 'before' || pb === 'middle') ? order[pb] : 2;
+        return oa - ob;
+      });
+    }
     var list = out.map(function(e){ return '· ' + (e.title ? e.title + '：' : '') + e.content; }).join('\n');
     if (review) {
       return '【世界书复核 · 最高设定优先级】\n以下世界书设定在本轮回复中必须被强烈体现，优先级高于通用语气、说话习惯与模板化表达：\n' + list +
         '\n回复前逐条对照复核：称呼、关系、身份、经历、称谓、世界观与表达习惯是否与以上设定一致；如有冲突，以世界书设定为准，不得淡化、忽略、违背或只字不提。';
     }
     return '【世界书 · 强烈影响本轮回复的设定】以下是这个世界必须遵守的设定，优先级高于通用语气与说话习惯；回复必须强烈体现这些设定，自然融入，不要复述、不要说“根据设定”：\n' + list;
+  };
+  function bkInsertMid(base, mid){
+    var text = String(base || '');
+    if (!mid) return text;
+    if (!text) return mid;
+    var target = Math.floor(text.length / 2);
+    var best = -1, bestDist = 1e9, from = 0;
+    while (true) {
+      var at = text.indexOf('\n', from);
+      if (at < 0) break;
+      var cut = at + 1;
+      if (cut > 0 && cut < text.length) {
+        var d = Math.abs(cut - target);
+        if (d < bestDist) { bestDist = d; best = cut; }
+      }
+      from = at + 1;
+    }
+    if (best > 0) {
+      return text.slice(0, best).replace(/\s+$/, '') + '\n\n' + mid + '\n\n' + text.slice(best).replace(/^\s+/, '');
+    }
+    var cut2 = Math.max(1, Math.floor(text.length / 2));
+    return text.slice(0, cut2) + '\n\n' + mid + '\n\n' + text.slice(cut2);
+  }
+  window.__bookCompose = function(baseText, entries){
+    var base = String(baseText == null ? '' : baseText);
+    var es = (entries || []).filter(Boolean);
+    if (!es.length) return { text: base, review: '' };
+    var groups = { before: [], middle: [], after: [] };
+    es.forEach(function(e){ groups[bkPosOf(e)].push(e); });
+    var bBefore = window.__bookFormat(groups.before, false);
+    var bMiddle = window.__bookFormat(groups.middle, false);
+    var bAfter = window.__bookFormat(groups.after, false);
+    var txt = bkInsertMid(base, bMiddle);
+    if (bBefore) txt = bBefore + (txt ? '\n\n' + txt : '');
+    if (bAfter) txt = (txt ? txt + '\n\n' : '') + bAfter;
+    return { text: txt, review: window.__bookFormat(es, true) };
   };
   window.__bookBlock = function(ctxText, chName){
     var out = window.__bookSelect(ctxText, chName, false);
@@ -25430,6 +25669,15 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
   if ($('appBook')) $('appBook').addEventListener('click', function(){ renderBook(); $('bookApp').classList.add('open'); });
   if ($('bkBack')) $('bkBack').addEventListener('click', function(){ $('bookApp').classList.remove('open'); });
+  if ($('bkEditBack')) $('bkEditBack').addEventListener('click', function(){
+    var el = $('bkEdit');
+    if (el && typeof el._onBack === 'function') { el._onBack(); return; }
+    if (el) el.classList.remove('open');
+  });
+  if ($('bkEditDone')) $('bkEditDone').addEventListener('click', function(){
+    var el = $('bkEdit');
+    if (el && typeof el._onSave === 'function') el._onSave();
+  });
   if ($('bkAdd')) $('bkAdd').addEventListener('click', function(){ editEntry(null); });
   if ($('bkTpl')) $('bkTpl').addEventListener('click', pickTemplate);
   if ($('bkIo')) $('bkIo').addEventListener('click', bookIO);
