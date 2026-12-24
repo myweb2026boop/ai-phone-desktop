@@ -7805,6 +7805,33 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     .of-hl-plus,.of-hl-av{height:58px}
   }
 </style>
+<script id="desk-boot-css">
+/* 首屏即刻样式：桌面 DOM 尚未解析完、后续大脚本尚未执行前，先用 CSS 把主题图标与照片格背景画出来。
+   JS 接管后会加上 body.desk-visual-ready 让这层样式自动失效，避免之后换图标/重置时残留旧图。 */
+(function () {
+  function esc(u) { return String(u || '').replace(/["\\\n\r]/g, function (c) { return c === '"' ? '%22' : (c === '\\' ? '%5C' : ''); }); }
+  function paint() {
+    var t = {}; try { t = JSON.parse(localStorage.getItem('home.theme') || '{}') || {}; } catch (e) {}
+    var css = '';
+    var icons = t.icons || {};
+    Object.keys(icons).forEach(function (k) {
+      if (!k || !icons[k]) return;
+      css += 'body:not(.desk-visual-ready) [data-hk="' + k + '"] .tile,body:not(.desk-visual-ready) [data-hk="' + k + '"] .dockicon{background-image:url("' + esc(icons[k]) + '");background-size:cover;background-position:center}';
+    });
+    if (t.bg) css += 'html,body{background:' + t.bg + '}#phone{background-color:' + t.bg + '}';
+    if (t.bgImg) css += 'body:not(.desk-visual-ready) #phone{background-image:url("' + esc(t.bgImg) + '");background-size:cover;background-position:center}';
+    ['p1', 'p2', 'p3', 'p4', 'p5'].forEach(function (p) {
+      var s = ''; try { s = localStorage.getItem('desk.slot.' + p) || ''; } catch (e) {}
+      if (s) css += 'body:not(.desk-visual-ready) .thumb[data-slot="' + p + '"]{background-image:url("' + esc(s) + '");background-size:cover;background-position:center}';
+    });
+    var st = document.getElementById('deskBootCss');
+    if (!st) { st = document.createElement('style'); st.id = 'deskBootCss'; document.head.appendChild(st); }
+    st.textContent = css;
+  }
+  window.__deskBootCssPaint = paint;
+  try { paint(); } catch (e) {}
+})();
+</script>
 <script id="phone-durable-storage-boot">
 /* 持久化存储层：localStorage 作为同步缓存，IndexedDB 作为不受 5MB 配额限制的主存储。
    任何键在 localStorage 写满时自动转入内存 + IndexedDB，读取无感；刷新后自动恢复。 */
@@ -9546,6 +9573,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.81</span><span class="log-d">2026-12-24</span></div>
+            <div class="log-li">修复每次打开桌面 App 后图标与小组件照片长时间停在灰色占位的问题：首屏样式会在页面最开始就还原主题图标、壁纸和照片格，不再等聊天等大脚本全部加载完才显示</div>
+            <div class="log-li">本地存储较满、主题或照片被转入 IndexedDB 备份时，恢复完成后会立刻重新应用桌面主题并补回全部小组件照片</div>
+            <div class="log-li">首屏渲染脚本与后续图标/照片加载共用同一套节点，切换或恢复默认图标后不会残留旧图，桌面图标与照片加载更稳定</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.80</span><span class="log-d">2026-12-24</span></div>
             <div class="log-li">聊天设置中移除「他的线索」与「加入黑名单」两条入口</div>
             <div class="log-li">个人页「常见问题」改为 API 报错原因查询：支持按状态码或关键词搜索、快捷筛选，点击条目展开查看常见原因与排查建议</div>
@@ -10473,6 +10506,107 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
 </div>
 
+<script id="desktop-first-paint">
+/* 首屏加速：在进入体积较大的聊天/应用脚本之前，先把桌面主题图标、壁纸与小组件照片画出来，
+   避免刚打开时长时间停在灰色占位骨架。 */
+(function () {
+  var APPS = [
+    { k: 'whats', n: 'Whats' }, { k: 'addr', n: 'Address' },
+    { k: 'book', n: '世界书' }, { k: 'x', n: '推特' },
+    { k: 'dock1', n: '设置' }, { k: 'dock2', n: '相册' }, { k: 'dock3', n: '美化' },
+    { k: 'life-phone', n: '通讯' }, { k: 'life-journal', n: '音乐' }, { k: 'life-life', n: '生活' }
+  ];
+  function paintDesk() {
+    var t = null;
+    try { t = JSON.parse(localStorage.getItem('home.theme') || '{}') || {}; } catch (e) { t = {}; }
+    t.names = t.names || {}; t.icons = t.icons || {};
+    if (typeof t.radius !== 'number') t.radius = 24;
+    if (typeof t.size !== 'number') t.size = 100;
+    if (typeof t.labels !== 'boolean') t.labels = true;
+    if (!t.bg) t.bg = '#f2f2f3';
+    if (typeof t.bgImg !== 'string') t.bgImg = '';
+    if (typeof t.css !== 'string') t.css = '';
+    try {
+      var st = document.getElementById('userCss');
+      if (!st) { st = document.createElement('style'); st.id = 'userCss'; document.head.appendChild(st); }
+      if (st.textContent !== t.css) st.textContent = t.css || '';
+    } catch (e0) {}
+    APPS.forEach(function (a) {
+      var hosts = document.querySelectorAll('[data-hk="' + a.k + '"]');
+      if (!hosts.length) return;
+      Array.prototype.forEach.call(hosts, function (host) {
+        var ic = host.querySelector('.tile') || host.querySelector('.dockicon');
+        var lb = host.querySelector('.label') || host.querySelector('.dock-label');
+        if (lb) lb.textContent = a.k === 'life-journal' ? '音乐' : (t.names[a.k] || a.n);
+        if (!ic) return;
+        ic.style.borderRadius = t.radius + '%';
+        if (ic.classList.contains('dockicon')) {
+          ic.style.width = 'calc(var(--icon) * ' + (t.size / 100) + ')';
+          ic.style.height = 'calc(var(--icon) * ' + (t.size / 100) + ')';
+        } else {
+          ic.style.width = t.size + '%';
+        }
+        if (t.icons[a.k]) {
+          var u = 'url("' + t.icons[a.k] + '")';
+          if (ic.style.backgroundImage !== u) ic.style.backgroundImage = u;
+          ic.style.backgroundSize = 'cover';
+          ic.style.backgroundPosition = 'center';
+          ic.classList.add('hasimg');
+        } else {
+          ic.style.backgroundImage = '';
+          ic.classList.remove('hasimg');
+        }
+      });
+    });
+    document.body.classList.toggle('hide-labels', !t.labels);
+    var ph = document.getElementById('phone');
+    if (ph) {
+      if (t.bgImg) {
+        ph.style.backgroundImage = 'url("' + t.bgImg + '")';
+        ph.style.backgroundSize = 'cover';
+        ph.style.backgroundPosition = 'center';
+      } else if (ph.style.backgroundImage) {
+        ph.style.backgroundImage = '';
+      }
+      ph.style.backgroundColor = t.bg;
+    }
+    document.documentElement.style.background = t.bg;
+    document.body.style.background = t.bg;
+
+    /* 桌面第 1 页的 5 个照片格先恢复，后续脚本会复用同一个 img */
+    var cells = document.querySelectorAll('[data-slot]');
+    Array.prototype.forEach.call(cells, function (el) {
+      var key = 'desk.slot.' + el.getAttribute('data-slot');
+      var saved = '';
+      try { saved = localStorage.getItem(key) || ''; } catch (e1) {}
+      var img = el.querySelector('.slotimg');
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'slotimg';
+        img.alt = '';
+        el.appendChild(img);
+      }
+      if (saved) {
+        if (img.getAttribute('src') !== saved) img.src = saved;
+        el.classList.add('has-img');
+      } else if (!img.getAttribute('src')) {
+        el.classList.remove('has-img');
+      }
+    });
+    document.body.classList.add('desk-visual-ready');
+  }
+  window.__deskFirstPaint = paintDesk;
+  try { paintDesk(); } catch (e) {}
+  /* 本地存储较大时会分批从 IndexedDB 恢复，恢复完成后立刻重画一次 */
+  window.addEventListener('phone-store-ready', function () {
+    try { paintDesk(); } catch (e) {}
+    try { if (window.__deskBootCssPaint) window.__deskBootCssPaint(); } catch (e0) {}
+    try { if (window.__applyHomeTheme) window.__applyHomeTheme(); } catch (e2) {}
+    try { if (window.__reloadDeskSlots) window.__reloadDeskSlots(); } catch (e3) {}
+  });
+})();
+</script>
+
 <script>
 (function(){
   var phone = document.getElementById('phone');
@@ -10649,6 +10783,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     }
 
     var cells = [].slice.call(document.querySelectorAll('[data-slot], [data-wid]'));
+    var slotLoaders = [];
     cells.forEach(function (el) {
       var wid = el.getAttribute('data-wid') || '';
       var targetEl = el;
@@ -10658,16 +10793,24 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       var key = el.hasAttribute('data-slot')
         ? 'desk.slot.' + el.getAttribute('data-slot')
         : 'desk.wid.' + wid;
-      var img = document.createElement('img');
-      img.className = targetEl.hasAttribute('data-slot') ? 'slotimg' : 'wpick';
-      img.alt = '';
-      if (targetEl.hasAttribute('data-slot')) targetEl.appendChild(img);
-      else targetEl.insertBefore(img, targetEl.firstChild);
-
-      try {
-        var saved = localStorage.getItem(key);
-        if (saved) apply(targetEl, saved);
-      } catch (e) {}
+      var sel = targetEl.hasAttribute('data-slot') ? '.slotimg' : '.wpick';
+      var img = targetEl.querySelector(sel);
+      if (!img) {
+        img = document.createElement('img');
+        img.className = sel.slice(1);
+        img.alt = '';
+        if (targetEl.hasAttribute('data-slot')) targetEl.appendChild(img);
+        else targetEl.insertBefore(img, targetEl.firstChild);
+      }
+      function loadSlot() {
+        try {
+          var saved = localStorage.getItem(key);
+          if (saved) apply(targetEl, saved);
+          else if (!img.getAttribute('src')) apply(targetEl, '');
+        } catch (e) {}
+      }
+      loadSlot();
+      slotLoaders.push(loadSlot);
 
       el.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -10675,6 +10818,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         input.click();
       });
     });
+    window.__reloadDeskSlots = function () {
+      slotLoaders.forEach(function (fn) { try { fn(); } catch (e) {} });
+    };
 
     input.addEventListener('change', function () {
       var file = input.files && input.files[0];
