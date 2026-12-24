@@ -7867,6 +7867,157 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   });
 })();
 </script>
+<script>
+/* ===== 角色头像统一解析与同步（v2.79）
+   解决：聊天室名称与 Address 角色名存在空格/全半角差异、角色改名、或只写入 chat.rows 时，
+   聊天设置页头像读不到的问题；同时统一 addr.data / chat.rows / chat.avatarMap 三处数据。 */
+(function () {
+  if (window.__charAvatar) return;
+  function norm(s) {
+    s = String(s == null ? '' : s).trim();
+    try { s = s.normalize('NFKC'); } catch (e) {}
+    return s.replace(/[\s\u00a0\u200b-\u200d\ufeff]+/g, '').toLowerCase();
+  }
+  function load(k, d) {
+    try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function addr() {
+    var d = load('addr.data', { char: [], user: [] });
+    if (!d || typeof d !== 'object') d = { char: [], user: [] };
+    if (!Array.isArray(d.char)) d.char = [];
+    if (!Array.isArray(d.user)) d.user = [];
+    return d;
+  }
+  function rows() { var r = load('chat.rows', []); return Array.isArray(r) ? r : []; }
+  function aliasMap() {
+    var m = load('chat.alias', {});
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }
+  function resolveChar(name, d) {
+    if (!name) return null;
+    d = d || addr();
+    var cs = d.char || [], i, target = String(name);
+    for (i = 0; i < cs.length; i++) if (cs[i] && cs[i].name === target) return { char: cs[i], idx: i, name: cs[i].name };
+    var al = aliasMap(), seen = {};
+    while (al[target] && !seen[target]) { seen[target] = 1; target = String(al[target]); }
+    if (target !== String(name)) {
+      for (i = 0; i < cs.length; i++) if (cs[i] && cs[i].name === target) return { char: cs[i], idx: i, name: cs[i].name, viaAlias: true };
+    }
+    var nn = norm(name);
+    if (nn) {
+      for (i = 0; i < cs.length; i++) {
+        if (cs[i] && norm(cs[i].name) === nn) return { char: cs[i], idx: i, name: cs[i].name, viaNorm: true };
+      }
+      /* 兼容历史改名：如聊天室仍叫「车允真 (차윤진)」，Address 里已改成「车允真」。
+         只在唯一候选、且双方都至少 2 个字符时才兜底，避免误配。 */
+      if (nn.length >= 2) {
+        var cands = [];
+        for (i = 0; i < cs.length; i++) {
+          if (!cs[i] || !cs[i].name) continue;
+          var cn = norm(cs[i].name);
+          if (!cn || cn.length < 2) continue;
+          if (cn.indexOf(nn) === 0 || nn.indexOf(cn) === 0) cands.push({ char: cs[i], idx: i, name: cs[i].name, viaPrefix: true });
+        }
+        if (cands.length === 1) return cands[0];
+      }
+    }
+    return null;
+  }
+  function get(name) {
+    if (!name) return '';
+    var d = addr(), hit = resolveChar(name, d);
+    if (hit && hit.char.avatar) return hit.char.avatar;
+    var am = load('chat.avatarMap', {});
+    if (am && typeof am === 'object' && !Array.isArray(am)) {
+      if (am[name]) return am[name];
+      if (hit && am[hit.name]) return am[hit.name];
+      var al = aliasMap(), t = String(name), seen = {};
+      while (al[t] && !seen[t]) {
+        seen[t] = 1; t = String(al[t]);
+        if (am[t]) return am[t];
+        var h2 = resolveChar(t, d);
+        if (h2 && h2.char.avatar) return h2.char.avatar;
+      }
+    }
+    var rs = rows(), i;
+    for (i = 0; i < rs.length; i++) {
+      if (rs[i] && rs[i].n === name && rs[i].av) return rs[i].av;
+    }
+    if (hit) {
+      for (i = 0; i < rs.length; i++) if (rs[i] && rs[i].n === hit.name && rs[i].av) return rs[i].av;
+    }
+    return '';
+  }
+  function set(name, url) {
+    if (!name || !url) return false;
+    var d = addr(), hit = resolveChar(name, d), target = hit ? hit.name : String(name);
+    if (hit) { hit.char.avatar = url; save('addr.data', d); }
+    var am = load('chat.avatarMap', {});
+    if (!am || typeof am !== 'object' || Array.isArray(am)) am = {};
+    am[name] = url;
+    if (target) am[target] = url;
+    save('chat.avatarMap', am);
+    var rs = rows(), changed = false, i;
+    for (i = 0; i < rs.length; i++) {
+      if (rs[i] && (rs[i].n === name || (hit && rs[i].n === target))) { rs[i].av = url; changed = true; }
+    }
+    if (changed) save('chat.rows', rs);
+    return !!hit;
+  }
+  function migrateObjKey(k, oldN, newN) {
+    var m = load(k, null);
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+    if (!Object.prototype.hasOwnProperty.call(m, oldN)) return;
+    if (!Object.prototype.hasOwnProperty.call(m, newN)) m[newN] = m[oldN];
+    delete m[oldN];
+    save(k, m);
+  }
+  function migrateArrayKey(k, oldN, newN) {
+    var a = load(k, null);
+    if (!Array.isArray(a)) return;
+    var hit = false, i;
+    for (i = 0; i < a.length; i++) if (a[i] === oldN) { a[i] = newN; hit = true; }
+    if (hit) save(k, a);
+  }
+  function syncAfterAddrSave(oldName, newName, avatar) {
+    oldName = String(oldName || ''); newName = String(newName || ''); avatar = String(avatar || '');
+    if (!newName) return;
+    if (oldName && oldName !== newName) {
+      var al = aliasMap();
+      Object.keys(al).forEach(function (k) { if (al[k] === oldName) al[k] = newName; });
+      al[oldName] = newName;
+      save('chat.alias', al);
+      ['chat.msgs', 'chat.bg', 'chat.bind', 'chat.lang', 'chat.replyMax', 'chat.avatarAuto', 'chat.avatarLog', 'chat.avatarDesc', 'chat.stkBind', 'chat.drafts', 'chat.timeSense', 'chat.memoryArchive'].forEach(function (k) { migrateObjKey(k, oldName, newName); });
+      ['chat.pins'].forEach(function (k) { migrateArrayKey(k, oldName, newName); });
+      var rs = rows(), hit = false, dup = false, i;
+      for (i = 0; i < rs.length; i++) if (rs[i] && rs[i].n === newName) dup = true;
+      if (!dup) {
+        for (i = 0; i < rs.length; i++) {
+          if (rs[i] && rs[i].n === oldName) { rs[i].n = newName; if (avatar) rs[i].av = avatar; hit = true; }
+        }
+        if (hit) save('chat.rows', rs);
+      }
+      if (window.__curRoom === oldName) window.__curRoom = newName;
+    }
+    if (avatar) set(newName, avatar);
+    else if (oldName && oldName !== newName) {
+      var am = load('chat.avatarMap', {});
+      if (am && typeof am === 'object' && !Array.isArray(am)) {
+        if (am[oldName]) { am[newName] = am[oldName]; save('chat.avatarMap', am); }
+      }
+    }
+  }
+  window.__charAvatar = {
+    norm: norm,
+    get: get,
+    set: set,
+    resolveChar: resolveChar,
+    syncAfterAddrSave: syncAfterAddrSave,
+    aliasMap: aliasMap
+  };
+})();
+</script>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -9282,6 +9433,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.79</span><span class="log-d">2026-12-24</span></div>
+            <div class="log-li">修复聊天设置页顶部角色头像不显示：角色名有空格、全半角括号差异，或 Address 里改过名字时，也能正确匹配到角色头像</div>
+            <div class="log-li">头像统一同步到 Address、聊天列表与本地头像备份；在聊天设置里上传更换头像后会稳定保存，退出重进、刷新页面都不会丢</div>
+            <div class="log-li">在 Address 里修改角色名字时，自动同步聊天列表并迁移聊天记录、置顶、备注、权限设置等数据，不再出现聊天与角色断联</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.78</span><span class="log-d">2026-12-24</span></div>
             <div class="log-li">内置 [Photo Sharing Protocol] 照片分享规则：角色发照片与从相册给 user 发照片时，严格按人设、记忆、上下文、世界观与时机自然决定，保持真实随手拍质感，不机械刷屏、不预设 user 反应</div>
@@ -11770,6 +11927,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     document.getElementById('adSave').addEventListener('click', function () {
       var name = document.getElementById('adName').value.trim();
       if (!name) { toast('先填名字'); return; }
+      var oldName = (curIdx >= 0 && data[tab][curIdx]) ? String(data[tab][curIdx].name || '') : '';
       var ge = document.querySelector('#adGender .ad-chip.on');
       var obj = {
         name: name,
@@ -11786,6 +11944,17 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       } catch (err) {
         toast('存不下：人设太多或头像太大');
         return;
+      }
+      if (tab === 'char') {
+        try { if (window.__charAvatar && window.__charAvatar.syncAfterAddrSave) window.__charAvatar.syncAfterAddrSave(oldName, obj.name, obj.avatar); } catch (es) {}
+        try { if (window.__chatListRefresh) window.__chatListRefresh(); } catch (ec) {}
+        try { if (window.__chatRerender) window.__chatRerender(); } catch (er) {}
+        try {
+          var csAv2 = document.getElementById('csetAv');
+          if (csAv2 && window.__curRoom && (window.__curRoom === obj.name || (oldName && window.__curRoom === oldName))) {
+            if (obj.avatar) { csAv2.style.backgroundImage = 'url("' + obj.avatar + '")'; csAv2.textContent = ''; }
+          }
+        } catch (ea) {}
       }
       closeEditor();
       renderList();
@@ -12095,6 +12264,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         var av = document.createElement('div');
         av.className = 'message-avatar avatar';
         var src = msg.t === 'u' ? u.avatar : (c && c.avatar);
+        if (!src && msg.t !== 'u') { try { src = window.__charAvatar ? window.__charAvatar.get(cur) : ''; } catch (eav00) {} }
         if (msg.t === 'c') {
           var gm = groupMembers(cur);
           if (gm && gm.length) {
@@ -13851,18 +14021,22 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           if (!url) return false;
           if (meta) avatarLogAdd(meta);
           try {
-            var dd = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
-            if (!Array.isArray(dd.char)) dd.char = [];
-            for (var ci = 0; ci < dd.char.length; ci++) {
-              if (dd.char[ci] && dd.char[ci].name === name) { dd.char[ci].avatar = url; break; }
+            if (window.__charAvatar) {
+              window.__charAvatar.set(name, url);
+            } else {
+              var dd = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+              if (!Array.isArray(dd.char)) dd.char = [];
+              for (var ci = 0; ci < dd.char.length; ci++) {
+                if (dd.char[ci] && dd.char[ci].name === name) { dd.char[ci].avatar = url; break; }
+              }
+              try { localStorage.setItem('addr.data', JSON.stringify(dd)); } catch (esv) {}
             }
-            try { localStorage.setItem('addr.data', JSON.stringify(dd)); } catch (esv) {}
           } catch (eavd) {}
           try { if (window.__chatSetAv) window.__chatSetAv(name, url); } catch (eavs) {}
           try { if (window.__addrReload) window.__addrReload(); } catch (eavr) {}
           try {
             var csAv = document.getElementById('csetAv');
-            if (csAv) { csAv.style.backgroundImage = 'url("' + url + '")'; csAv.textContent = ''; }
+            if (csAv) { csAv.style.backgroundImage = 'url("' + url + '")'; csAv.style.backgroundSize = 'cover'; csAv.style.backgroundPosition = 'center'; csAv.textContent = ''; }
           } catch (eavc) {}
           if (cur === name && room.classList.contains('open')) render();
           try { if (window.__chatRerender) window.__chatRerender(); } catch (eavre) {}
@@ -15111,7 +15285,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
     function rowEl(r) {
       var c = live(r.n);
-      var p = c ? { name: c.name, avatar: c.avatar } : { name: r.n, avatar: r.av };
+      var fallbackAv = r.av || '';
+      if (!fallbackAv) { try { fallbackAv = window.__charAvatar ? window.__charAvatar.get(r.n) : ''; } catch (e0) {} }
+      var p = c ? { name: c.name, avatar: c.avatar || fallbackAv } : { name: r.n, avatar: fallbackAv };
       if (!c && r.group && !p.avatar && r.members && r.members.length) {
         var m0 = live(r.members[0]);
         if (m0 && m0.avatar) p.avatar = m0.avatar;
@@ -16044,20 +16220,42 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   function charOf(n) {
+    try {
+      var hit = window.__charAvatar && window.__charAvatar.resolveChar(n);
+      if (hit && hit.char) return hit.char;
+    } catch (e0) {}
     var d = loadJSON('addr.data', { char: [], user: [] });
     var list = Array.isArray(d.char) ? d.char : [];
     for (var i = 0; i < list.length; i++) if (list[i].name === n) return list[i];
     return null;
   }
 
+  function paintSetAvatar(c) {
+    if (!avEl) return;
+    var src = (c && c.avatar) || '';
+    if (!src) {
+      try { src = window.__charAvatar ? window.__charAvatar.get(curName) : ''; } catch (e0) {}
+    }
+    if (src) {
+      /* 历史数据里可能只有 chat.rows.av 或 avatarMap，读到后顺手补回 addr.data */
+      if (c && !c.avatar) { try { if (window.__charAvatar) window.__charAvatar.set(curName, src); } catch (e1) {} }
+      avEl.style.backgroundImage = 'url("' + src + '")';
+      avEl.style.backgroundSize = 'cover';
+      avEl.style.backgroundPosition = 'center';
+      avEl.textContent = '';
+    } else {
+      avEl.style.backgroundImage = '';
+      avEl.style.backgroundSize = '';
+      avEl.style.backgroundPosition = '';
+      avEl.textContent = (curName || '?').slice(0, 1);
+    }
+  }
+
   function open() {
     curName = window.__curRoom || '';
     var c = charOf(curName);
     if (nameEl) nameEl.textContent = curName || '聊天';
-    if (avEl) {
-      avEl.style.backgroundImage = (c && c.avatar) ? 'url("' + c.avatar + '")' : '';
-      avEl.textContent = (!c || !c.avatar) ? ((curName || '?').slice(0, 1)) : '';
-    }
+    paintSetAvatar(c);
     var pins = loadJSON('chat.pins', []);
     if (pinSw) pinSw.classList.toggle('on', pins.indexOf(curName) > -1);
     var r = rowOf(curName);
@@ -16468,23 +16666,35 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
         var url;
         try { url = cv.toDataURL('image/jpeg', 0.85); } catch (e) { toast('图片无法处理'); return; }
-        var d = loadJSON('addr.data', { char: [], user: [] });
-        var list = Array.isArray(d.char) ? d.char : [];
-        for (var i = 0; i < list.length; i++) {
-          if (list[i].name === curName) list[i].avatar = url;
-        }
-        d.char = list;
-        saveJSON('addr.data', d);
+        var resolvedName = curName;
+        try {
+          var hAv = window.__charAvatar && window.__charAvatar.resolveChar(curName);
+          if (hAv && hAv.name) resolvedName = hAv.name;
+          if (window.__charAvatar) {
+            window.__charAvatar.set(curName, url);
+          } else {
+            var d = loadJSON('addr.data', { char: [], user: [] });
+            var list = Array.isArray(d.char) ? d.char : [];
+            for (var i = 0; i < list.length; i++) {
+              if (list[i].name === curName) list[i].avatar = url;
+            }
+            d.char = list;
+            saveJSON('addr.data', d);
+          }
+        } catch (eavset) {}
         try {
           var alog = JSON.parse(localStorage.getItem('chat.avatarLog') || '{}') || {};
-          var aarr = Array.isArray(alog[curName]) ? alog[curName] : [];
-          aarr.push({ ts: Date.now(), kind: 'manual', label: 'user 在设置里手动更换头像', desc: 'user 在设置里手动更换了你的头像' });
-          if (aarr.length > 20) aarr = aarr.slice(-20);
-          alog[curName] = aarr;
+          [curName, resolvedName].forEach(function (nm) {
+            if (!nm) return;
+            var aarr = Array.isArray(alog[nm]) ? alog[nm] : [];
+            aarr.push({ ts: Date.now(), kind: 'manual', label: 'user 在设置里手动更换头像', desc: 'user 在设置里手动更换了你的头像' });
+            if (aarr.length > 20) aarr = aarr.slice(-20);
+            alog[nm] = aarr;
+          });
           localStorage.setItem('chat.avatarLog', JSON.stringify(alog));
         } catch (eavl) {}
         if (window.__chatSetAv) window.__chatSetAv(curName, url);
-        if (avEl) { avEl.style.backgroundImage = 'url("' + url + '")'; avEl.textContent = ''; }
+        if (avEl) { avEl.style.backgroundImage = 'url("' + url + '")'; avEl.style.backgroundSize = 'cover'; avEl.style.backgroundPosition = 'center'; avEl.textContent = ''; }
         if (window.__chatRerender) window.__chatRerender();
         toast('头像已更新');
       };
