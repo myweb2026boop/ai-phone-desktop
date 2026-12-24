@@ -7008,6 +7008,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #chat-room-screen #chat-room-header-default{
     top:0 !important;
     height:calc(env(safe-area-inset-top, 0px) + 62px) !important;
+    transform:translateY(calc(env(safe-area-inset-top, 0px) - 47px)) !important;
     background:#ffffff !important;
     background-color:#ffffff !important;
     box-sizing:border-box !important;
@@ -7016,6 +7017,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #chat-room-screen #chat-room-header-default .title-container{top:calc(env(safe-area-inset-top, 0px) + 33px) !important}
   #chat-room-screen #chat-room-header-default #chat-search-btn{top:calc(env(safe-area-inset-top, 0px) + 19px) !important}
   html body #chat-room-screen #chat-room-header-default #chat-settings-btn{top:calc(env(safe-area-inset-top, 0px) + 20px) !important}
+</style>
+<style id="chat-bottombar-safe-shift">
+  /* 底栏整体再往下贴一点；有底部安全区时才下移，避免无安全区的机型被裁切；表情包面板展开时保持原位不压面板 */
+  :root{--cr-bottom-drop:min(10px, max(0px, calc(env(safe-area-inset-bottom, 0px) - 6px)))}
+  #chat-room-screen .chat-input-wrapper{transform:translateY(var(--cr-bottom-drop)) !important}
+  #chat-room-screen:has(#stkPanel.on) .chat-input-wrapper{transform:none !important}
 </style>
 <style id="couple-card-v2">
   .couple-wrapper{display:flex!important;justify-content:flex-end;align-items:flex-start;padding:calc(var(--s) * 4) calc(var(--s) * 8) calc(var(--s) * 4) calc(var(--s) * 48)!important;background:transparent!important;margin:0!important}
@@ -9572,6 +9579,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.86</span><span class="log-d">2026-12-25</span></div>
+            <div class="log-li">聊天页顶栏整体上移一点，返回键、标题和搜索/菜单按钮一起上移，顶栏高度与点击区域保持不变</div>
+            <div class="log-li">聊天页底栏整体往下贴近屏幕底部一点；表情包面板展开时底栏自动留在面板上方，不遮挡表情列表</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.85</span><span class="log-d">2026-12-25</span></div>
             <div class="log-li">修复表情包面板里部分动图表情缩略图变成细长竖条的问题：缩略图改为只取动图首帧，不再把全部帧拼成一张长图；已经存下的长条坏缓存会自动识别并重新加载</div>
