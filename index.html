@@ -1128,6 +1128,98 @@
     margin:calc(var(--s) * 12) calc(var(--s) * 20) 0;
     font-size:calc(var(--s) * var(--fs,1) * 12);color:#9A9AA2;line-height:1.6;
   }
+  /* ===== 常见问题 · API 报错查询 ===== */
+  .mep.ahp{background:#F2F2F3}
+  .ahp-body{
+    flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:calc(var(--s) * 6) calc(var(--s) * 16) calc(env(safe-area-inset-bottom,0px) + calc(var(--s) * 28));
+  }
+  .ahp-intro{margin:calc(var(--s) * 4) calc(var(--s) * 4) calc(var(--s) * 13)}
+  .ahp-intro h2{margin:0 0 calc(var(--s) * 5);font-size:calc(var(--s) * var(--fs,1) * 22);font-weight:800;color:#141416;letter-spacing:-.2px}
+  .ahp-intro p{margin:0;font-size:calc(var(--s) * var(--fs,1) * 13);color:#7D7D86;line-height:1.55}
+  .ahp-search{position:relative;margin:0 0 calc(var(--s) * 11)}
+  .ahp-search input{
+    width:100%;box-sizing:border-box;height:calc(var(--s) * 43);
+    border:1.5px solid transparent;border-radius:calc(var(--s) * 13);background:#fff;
+    padding:0 calc(var(--s) * 40) 0 calc(var(--s) * 14);
+    font-size:calc(var(--s) * var(--fs,1) * 15);color:#141416;outline:none;font-family:inherit;
+    -webkit-appearance:none;appearance:none;
+  }
+  .ahp-search input:focus{border-color:#BFDFFF;box-shadow:0 0 0 calc(var(--s) * 3) rgba(47,155,255,.10)}
+  .ahp-search input::placeholder{color:#B3B3BB}
+  .ahp-search svg{
+    position:absolute;right:calc(var(--s) * 13);top:50%;transform:translateY(-50%);
+    width:calc(var(--s) * 17);height:calc(var(--s) * 17);color:#A6A6AF;pointer-events:none;
+  }
+  .ahp-chips{
+    display:flex;gap:calc(var(--s) * 7);overflow-x:auto;
+    margin:0 calc(var(--s) * -16) calc(var(--s) * 12);padding:0 calc(var(--s) * 16) calc(var(--s) * 2);
+    scrollbar-width:none;
+  }
+  .ahp-chips::-webkit-scrollbar{display:none}
+  .ahp-chip{
+    flex:0 0 auto;padding:calc(var(--s) * 6) calc(var(--s) * 11);border-radius:999px;
+    background:#fff;border:1px solid #E8E8EC;
+    font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#5B5B63;cursor:pointer;white-space:nowrap;
+  }
+  .ahp-chip.on{background:#EAF4FF;border-color:#BFDFFF;color:#1677D2;font-weight:600}
+  .ahp-list{display:flex;flex-direction:column;gap:calc(var(--s) * 10)}
+  .ahp-item{
+    background:#fff;border-radius:calc(var(--s) * 15);border:1px solid #EFEFF1;
+    box-shadow:0 calc(var(--s) * 2) calc(var(--s) * 10) rgba(16,16,20,.035);
+    overflow:hidden;
+  }
+  .ahp-head{
+    display:flex;align-items:center;gap:calc(var(--s) * 11);
+    padding:calc(var(--s) * 13) calc(var(--s) * 14);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ahp-head:active{background:#FAFAFB}
+  .ahp-code{
+    flex:0 0 auto;min-width:calc(var(--s) * 50);box-sizing:border-box;text-align:center;
+    padding:calc(var(--s) * 5) calc(var(--s) * 8);border-radius:calc(var(--s) * 9);
+    font-size:calc(var(--s) * var(--fs,1) * 13.5);font-weight:700;font-variant-numeric:tabular-nums;
+    background:#FFF4E6;color:#C56A00;
+  }
+  .ahp-code.c4{background:#FFF1E8;color:#C2581A}
+  .ahp-code.c5{background:#F1EEFF;color:#6549C2}
+  .ahp-code.cn{background:#EAF5FF;color:#1F7DD4}
+  .ahp-code.c2{background:#EAF7EF;color:#23844D}
+  .ahp-t{
+    flex:1 1 auto;min-width:0;font-size:calc(var(--s) * var(--fs,1) * 15);
+    font-weight:600;color:#141416;line-height:1.35;
+  }
+  .ahp-chev{
+    flex:0 0 auto;width:calc(var(--s) * 8);height:calc(var(--s) * 8);
+    border-right:calc(var(--s) * 1.7) solid #B9B9C0;border-bottom:calc(var(--s) * 1.7) solid #B9B9C0;
+    transform:rotate(45deg);transition:transform .22s;margin-right:calc(var(--s) * 3);
+  }
+  .ahp-item.open .ahp-chev{transform:rotate(-135deg);margin-top:calc(var(--s) * 4)}
+  .ahp-detail{
+    display:none;padding:calc(var(--s) * 12) calc(var(--s) * 14) calc(var(--s) * 14);
+    border-top:1px solid #F2F2F4;margin-top:calc(var(--s) * -1);
+  }
+  .ahp-item.open .ahp-detail{display:block}
+  .ahp-desc{margin:0 0 calc(var(--s) * 10);font-size:calc(var(--s) * var(--fs,1) * 13.5);color:#44444C;line-height:1.62}
+  .ahp-sec{font-size:calc(var(--s) * var(--fs,1) * 12);font-weight:700;color:#9A9AA2;letter-spacing:.04em;margin:0 0 calc(var(--s) * 5)}
+  .ahp-ul{list-style:none;margin:0 0 calc(var(--s) * 10);padding:0}
+  .ahp-ul li{
+    position:relative;padding-left:calc(var(--s) * 13);
+    font-size:calc(var(--s) * var(--fs,1) * 13);color:#5C5C63;line-height:1.62;
+    margin:0 0 calc(var(--s) * 3);
+  }
+  .ahp-ul li::before{
+    content:'';position:absolute;left:0;top:calc(var(--s) * 8.5);
+    width:calc(var(--s) * 4.5);height:calc(var(--s) * 4.5);border-radius:50%;background:#BFC0C8;
+  }
+  .ahp-tip{
+    background:#F7F9FC;border-radius:calc(var(--s) * 10);
+    padding:calc(var(--s) * 9) calc(var(--s) * 11);
+    font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#59616C;line-height:1.58;
+  }
+  .ahp-tip b{color:#2F9BFF;font-weight:600}
+  .ahp-empty{display:none;text-align:center;color:#9A9AA2;font-size:calc(var(--s) * var(--fs,1) * 13.5);padding:calc(var(--s) * 40) 0}
+  .ahp-foot{margin:calc(var(--s) * 14) calc(var(--s) * 4) 0;font-size:calc(var(--s) * var(--fs,1) * 12);color:#9A9AA2;line-height:1.6}
   .me-ic{flex:0 0 auto;width:calc(var(--s) * 24);height:calc(var(--s) * 24);display:flex;align-items:center;justify-content:center;color:#2F9BFF}
   .me-ic svg{width:100%;height:100%}
   .me-toast{
@@ -8373,18 +8465,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
 
       <div class="cset-card">
-        <div class="cset-row tap" id="sClueRow">
-          <span class="cset-name">他的线索</span>
-          <i class="dp-chev"></i>
-        </div>
-        <div class="cset-line"></div>
-        <div class="cset-row">
-          <span class="cset-name">加入黑名单</span>
-          <span class="dp-switch" id="sBlock"><i></i></span>
-        </div>
-      </div>
-
-      <div class="cset-card">
         <div class="cset-row tap" id="sDelRow" style="justify-content:center">
           <span class="cset-name" style="flex:0 0 auto;color:#e5484d">删除好友</span>
         </div>
@@ -9194,6 +9274,38 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         <div class="mep-note" id="vxMsgNote"></div>
       </div>
     </div>
+
+    <!-- API 报错原因查询（常见问题入口） -->
+    <div class="mep ahp" id="apiHelpPage">
+      <div class="mep-head">
+        <span class="mep-l" id="ahpBack">返回</span>
+        <span class="mep-t">API 报错查询</span>
+        <span class="mep-r"></span>
+      </div>
+      <div class="ahp-body" id="ahpBody">
+        <div class="ahp-intro">
+          <h2>API 报错原因查询</h2>
+          <p>输入状态码或关键词，点开就能看常见原因与排查方向。</p>
+        </div>
+        <div class="ahp-search">
+          <input id="ahpSearch" placeholder="搜索 403、429、超时、Key…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.7 15.7 4.1 4.1"/></svg>
+        </div>
+        <div class="ahp-chips" id="ahpChips">
+          <span class="ahp-chip on" data-q="">全部</span>
+          <span class="ahp-chip" data-q="401">401</span>
+          <span class="ahp-chip" data-q="403">403</span>
+          <span class="ahp-chip" data-q="404">404</span>
+          <span class="ahp-chip" data-q="429">429</span>
+          <span class="ahp-chip" data-q="5xx">5xx</span>
+          <span class="ahp-chip" data-q="超时">超时</span>
+          <span class="ahp-chip" data-q="网络">网络</span>
+        </div>
+        <div class="ahp-list" id="ahpList"></div>
+        <div class="ahp-empty" id="ahpEmpty">没有找到相关报错，试试 403、401、429 或「超时」</div>
+        <div class="ahp-foot">不同服务商的状态码含义可能略有差异，最终以接口返回的错误信息为准。</div>
+      </div>
+    </div>
   </div>
 
   <!-- ================= 设置 App ================= -->
@@ -9433,6 +9545,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.80</span><span class="log-d">2026-12-24</span></div>
+            <div class="log-li">聊天设置中移除「他的线索」与「加入黑名单」两条入口</div>
+            <div class="log-li">个人页「常见问题」改为 API 报错原因查询：支持按状态码或关键词搜索、快捷筛选，点击条目展开查看常见原因与排查建议</div>
+            <div class="log-li">内置经典 API 报错参考：400、401、402、403、404、413、422、429、500、502、503、504，以及网络错误与 200 解析失败等情况</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.79</span><span class="log-d">2026-12-24</span></div>
             <div class="log-li">修复聊天设置页顶部角色头像不显示：角色名有空格、全半角括号差异，或 Address 里改过名字时，也能正确匹配到角色头像</div>
@@ -22181,7 +22299,16 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }
     if (meG3 && !meG3.__built) {
       meG3.__built = true;
-      meG3.appendChild(rowEl(IC.help, T('rowHelp'), '', function () { openInSettings('rowAbout'); }));
+      meG3.appendChild(rowEl(IC.help, T('rowHelp'), '', function () {
+        var hp = document.getElementById('apiHelpPage');
+        if (hp) {
+          hp.classList.add('open');
+          var hb = document.getElementById('ahpBody');
+          if (hb) hb.scrollTop = 0;
+          var hi = document.getElementById('ahpSearch');
+          if (hi) { try { hi.blur(); } catch (e) {} }
+        }
+      }));
     }
   }
 
@@ -31302,5 +31429,339 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 #chat-room-screen .message-wrapper.sent .voice-bubble::after{content:none !important;display:none !important;background:none !important}
 #chat-room-screen .message-wrapper.received .voice-bubble::after{width:auto !important;height:auto !important;right:auto !important;bottom:auto !important;background-image:none !important;background-color:transparent !important;border:none !important;-webkit-mask-image:none !important;mask-image:none !important;transform:none !important}
 </style>
+<script>
+/* ===== 常见问题：API 报错原因查询 ===== */
+(function () {
+  var page = document.getElementById('apiHelpPage');
+  var listEl = document.getElementById('ahpList');
+  var emptyEl = document.getElementById('ahpEmpty');
+  var inputEl = document.getElementById('ahpSearch');
+  var chipsEl = document.getElementById('ahpChips');
+  var backEl = document.getElementById('ahpBack');
+  if (!page || !listEl) return;
+
+  var DATA = [
+    {
+      code: '400', cat: '4xx', title: 'Bad Request · 请求参数有误',
+      keys: '400 bad request 参数 格式 参数错误 模型名 上下文 太长 context length temperature max tokens base64 图片 格式 不支持',
+      desc: '请求本身格式或参数不符合接口要求，服务端无法理解或拒绝处理。',
+      causes: [
+        '模型名称写错，或当前服务商没有这个模型。',
+        '接口地址缺少 /v1、路径拼错，或把聊天接口填成了生图接口。',
+        '上下文太长，超过模型上限（错误信息里常出现 maximum context length）。',
+        'temperature、max_tokens 等参数超出允许范围，或缺少必填字段。',
+        '图片、音频的 base64 损坏，或格式不被该模型支持。'
+      ],
+      tips: [
+        '先只发一条很短的中文消息测试，排除上下文和附件的影响。',
+        '对照服务商文档逐字检查 Base URL、模型名和参数名。',
+        '缩短对话历史或调小 max_tokens 后再试；仍报错就看返回里的 error.message 具体写了什么。'
+      ]
+    },
+    {
+      code: '401', cat: '4xx', title: 'Unauthorized · API Key 无效',
+      keys: '401 unauthorized api key 密钥 未认证 认证失败 token 过期 无效 漏字符',
+      desc: '身份认证没有通过，服务端不认这个 API Key。',
+      causes: [
+        '没有填写 Key，或复制时漏了字符、多了空格/换行。',
+        'Key 已经过期、被删除、被重置，或复制了旧 Key。',
+        '把别家服务商的 Key 填到了当前接口地址上。',
+        '认证格式不对，例如缺少 Bearer 前缀或请求头写错。'
+      ],
+      tips: [
+        '到服务商控制台重新生成并复制完整的 Key。',
+        '确认「接口地址」和「Key」属于同一个服务商。',
+        '检查 Key 前后有没有空格，以及中转站文档要求的认证格式。'
+      ]
+    },
+    {
+      code: '402', cat: '4xx', title: 'Payment Required · 余额或额度不足',
+      keys: '402 payment required 余额不足 欠费 额度 用完 套餐 到期 充值 计费',
+      desc: '不少 API 服务商或中转站会用 402 表示账户余额、套餐或调用额度已经用完。',
+      causes: [
+        '账户余额不足，或免费体验额度已经耗尽。',
+        '套餐到期、当月额度用完，或超出了当前套餐的限额。',
+        '使用中转站时，中转站账户欠费或额度用尽。'
+      ],
+      tips: [
+        '去服务商控制台查看余额、账单和用量。',
+        '充值或换一个还有额度的 Key 再试。',
+        '确认购买的是当前接口地址对应的服务商，而不是另一个平台。'
+      ]
+    },
+    {
+      code: '403', cat: '4xx', title: 'Forbidden · 没有权限或访问被拒',
+      keys: '403 forbidden 无权限 禁止 拒绝访问 权限 地区 ip 封禁 冻结 风控 内容审核 中转 cloudflare 防盗链 模型未开通',
+      desc: '403 表示服务端收到了请求，但拒绝让你访问。它不一定代表 Key 填错了。',
+      causes: [
+        'Key 没有开通该模型或接口权限，或模型需要单独申请/实名认证。',
+        '账号被限流、冻结、封禁，或账户状态异常。',
+        '当前网络所在地区/IP 被服务商限制。',
+        '中转站或网关拦截：域名白名单、Referer、Cloudflare 验证、防盗链等。',
+        '请求内容触发内容审核/风控，或模型不支持该类请求。',
+        'Base URL 指向了不允许直接访问的地址，或把接口地址填成了网页地址。'
+      ],
+      tips: [
+        '先在服务商控制台确认：Key 有对应模型权限、账号状态正常、余额充足。',
+        '核对 Base URL 和模型名是否与服务商文档一致；能换官方地址就先用官方地址试。',
+        '换一个网络/关闭代理再试，排除地区或 IP 限制；如果用了中转站，确认它支持当前模型。',
+        '如果是聊天内容触发审核，换一句普通内容测试；仍然 403 就联系服务商确认账号权限。'
+      ]
+    },
+    {
+      code: '404', cat: '4xx', title: 'Not Found · 接口或模型不存在',
+      keys: '404 not found 地址错误 路径 模型不存在 base url v1 models 接口 不存在',
+      desc: '请求的地址或资源找不到，常见于接口地址或模型名写错。',
+      causes: [
+        'Base URL 多了或少了 /v1，或路径拼写错误。',
+        '模型名称拼错，或该模型已经下线/改名。',
+        '服务商不支持这种接口，例如把生图接口当成聊天接口。',
+        '接口域名写错，或地址末尾多了斜杠、少了路径。'
+      ],
+      tips: [
+        '对照服务商文档逐字检查 Base URL，例如常见结尾是否为 /v1。',
+        '在设置里重新选择或复制官方模型名，不要手写猜测。',
+        '换一个明确支持的对话模型做最小测试。'
+      ]
+    },
+    {
+      code: '413', cat: '4xx', title: 'Payload Too Large · 请求内容太大',
+      keys: '413 payload too large 文件 太大 请求体 图片 上传 超限 token',
+      desc: '图片、附件或整个请求体超过了服务端允许的大小。',
+      causes: [
+        '一次上传的图片/附件太大，或数量太多。',
+        '一次性塞入太多历史消息、世界书或记忆，导致请求体过大。',
+        'base64 图片会比原文件更大，容易触发体积限制。'
+      ],
+      tips: [
+        '压缩图片或减少一次发送的附件数量。',
+        '减少带入的历史消息/世界书内容，把大文件拆开。',
+        '把生图/识图任务换到支持较大请求的模型，或降低图片分辨率。'
+      ]
+    },
+    {
+      code: '422', cat: '4xx', title: 'Unprocessable Entity · 参数无法处理',
+      keys: '422 unprocessable entity 参数类型 字段 缺失 不支持 参数值 校验',
+      desc: '请求是合法 JSON，但某些字段的类型或取值不被服务端接受。',
+      causes: [
+        '参数类型不对，例如该填数字却填了字符串。',
+        '缺少必填字段，或字段名与该服务商的格式不一致。',
+        '模型不支持某个参数，或参数值超出允许范围。',
+        '图片链接无法访问，或数组/对象格式不符合要求。'
+      ],
+      tips: [
+        '先用最小请求测试（只保留模型和一条消息）。',
+        '逐个检查参数名、类型和取值范围，删掉不确定的参数。',
+        '换成服务商明确支持的模型和标准 OpenAI 兼容参数。'
+      ]
+    },
+    {
+      code: '429', cat: '4xx', title: 'Too Many Requests · 请求太频繁或超限',
+      keys: '429 too many requests 限流 频率 太快 并发 rpm tpm 额度 配额 重试',
+      desc: '触发了频率限制或调用配额上限，短时间内请求太多。',
+      causes: [
+        '短时间请求过多，超过 RPM（每分钟请求数）或并发限制。',
+        '每分钟 Token 用量超过 TPM 限制。',
+        '当日/当月额度用完，或免费额度达到上限。',
+        '多个窗口或多个任务共用同一个 Key，叠加后触发限流。',
+        '中转站对当前 Key 限流，或上游服务临时拥挤。'
+      ],
+      tips: [
+        '等 10–60 秒再试，不要连续快速点击。',
+        '减少一次带入的上下文和附件，降低单次 Token 消耗。',
+        '检查控制台用量；必要时换一个 Key/模型，或关闭其他正在占用额度的地方。'
+      ]
+    },
+    {
+      code: '500', cat: '5xx', title: 'Internal Server Error · 服务端内部错误',
+      keys: '500 internal server error 服务端 内部错误 崩溃 模型异常 5xx 故障',
+      desc: '服务端处理请求时发生内部错误，通常不是你的参数写错。',
+      causes: [
+        '上游模型或服务临时故障。',
+        '当前请求内容让服务端处理异常。',
+        '中转站转发异常，或模型本身报错。',
+        '服务商正在升级、维护或遇到突发故障。'
+      ],
+      tips: [
+        '稍等几秒到几分钟后重试。',
+        '换一个模型或服务商测试，确认是不是单个模型故障。',
+        '如果反复出现，把错误信息里的 request id 记下来反馈给服务商。'
+      ]
+    },
+    {
+      code: '502', cat: '5xx', title: 'Bad Gateway · 网关或上游异常',
+      keys: '502 bad gateway 网关 上游 代理 中转 节点 5xx 故障',
+      desc: '网关/中转从上游收到了无效响应，通常是链路或上游问题。',
+      causes: [
+        '中转站或代理节点异常、暂时不可用。',
+        'Base URL 配错，或接口地址临时维护。',
+        '服务商上游故障，或请求被中间层拦截。'
+      ],
+      tips: [
+        '换官方地址或换一个节点重试。',
+        '核对 Base URL 是否完整、是否多了路径。',
+        '稍等一会儿再试；持续出现就联系中转站/服务商。'
+      ]
+    },
+    {
+      code: '503', cat: '5xx', title: 'Service Unavailable · 服务暂不可用',
+      keys: '503 service unavailable 过载 维护 不可用 排队 5xx 模型暂时不可用',
+      desc: '服务当前过载、维护中，或该模型暂时不可用。',
+      causes: [
+        '高峰期模型排队或服务过载。',
+        '服务商正在维护，或当前模型临时下线。',
+        '当前地区节点异常，或该模型暂时没有可用容量。'
+      ],
+      tips: [
+        '等一会儿再重试。',
+        '换一个模型或服务商；如果只有某个模型 503，优先换模型。',
+        '避开高峰时段，或稍后再试。'
+      ]
+    },
+    {
+      code: '504', cat: '5xx', title: 'Gateway Timeout · 网关超时',
+      keys: '504 gateway timeout 超时 等待 上游 网络 5xx 太长 生成 慢',
+      desc: '网关在限定时间内没有等到上游响应，请求超时了。',
+      causes: [
+        '请求内容太长或生成字数太多，导致处理时间过长。',
+        '网络不稳定、代理延迟高，或上游服务拥堵。',
+        '中转站设置的超时时间较短。'
+      ],
+      tips: [
+        '减少上下文和回复长度后再试。',
+        '换更稳定的网络或节点；稍后重试。',
+        '如果每次都超时，换一个更快的模型/服务商。'
+      ]
+    },
+    {
+      code: '网络', cat: 'net', title: '网络错误 / Failed to fetch / CORS',
+      keys: '网络错误 failed to fetch cors 跨域 混合内容 https http 证书 断网 连接 失败 超时 timeout 接口不可达',
+      desc: '请求还没有拿到服务端的状态码就失败了，多与网络、地址或跨域有关。',
+      causes: [
+        '设备没有网络、网络不稳定，或接口地址无法访问。',
+        'https 页面请求 http 接口，被浏览器当作混合内容拦截。',
+        '服务端没有允许浏览器跨域访问（CORS 限制）。',
+        '接口地址填错、域名无法解析、证书异常，或服务商屏蔽了当前网络。',
+        '代理/加速节点异常，或接口需要登录/额外鉴权。'
+      ],
+      tips: [
+        '确认接口地址能正常打开，优先使用 https 地址。',
+        '切换网络或关闭异常代理后再试。',
+        '如果是服务商限制浏览器直连，改用支持跨域的官方地址或中转地址。'
+      ]
+    },
+    {
+      code: '200', cat: 'ok', title: '返回 200 但解析失败 / 空回复',
+      keys: '200 解析失败 空回复 返回空 json html 格式 不兼容 登录页 验证码 openai 兼容',
+      desc: 'HTTP 状态是成功，但 App 没有解析到正常的回答内容。',
+      causes: [
+        '接口地址返回的是 HTML 网页、登录页或验证码页，不是 JSON。',
+        'Base URL 缺少 /v1 或路径不对，返回了错误页面。',
+        '模型返回了空内容，或内容被安全策略过滤。',
+        '服务商返回格式不是 OpenAI 兼容格式。',
+        '接口限流/欠费页面以 200 返回，但正文不是正常回答。'
+      ],
+      tips: [
+        '确认接口是 OpenAI 兼容格式，并检查 Base URL 是否以 /v1 结尾。',
+        '换常用对话模型测试，并把回复长度放宽一点。',
+        '查看服务商文档里的 Base URL 示例，确认没有误填网页地址。'
+      ]
+    }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  function clsOf(cat) {
+    if (cat === '4xx') return 'c4';
+    if (cat === '5xx') return 'c5';
+    if (cat === 'net') return 'cn';
+    if (cat === 'ok') return 'c2';
+    return '';
+  }
+
+  var items = [];
+  DATA.forEach(function (d, idx) {
+    var el = document.createElement('div');
+    el.className = 'ahp-item';
+    el.setAttribute('data-idx', String(idx));
+    var causes = (d.causes || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    var tips = (d.tips || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    el.innerHTML =
+      '<div class="ahp-head" role="button" tabindex="0" aria-expanded="false">' +
+        '<span class="ahp-code ' + clsOf(d.cat) + '">' + esc(d.code) + '</span>' +
+        '<span class="ahp-t">' + esc(d.title) + '</span>' +
+        '<span class="ahp-chev"></span>' +
+      '</div>' +
+      '<div class="ahp-detail">' +
+        '<p class="ahp-desc">' + esc(d.desc) + '</p>' +
+        '<div class="ahp-sec">常见原因</div>' +
+        '<ul class="ahp-ul">' + causes + '</ul>' +
+        '<div class="ahp-sec">可以这样排查</div>' +
+        '<ul class="ahp-ul" style="margin-bottom:0">' + tips + '</ul>' +
+      '</div>';
+    var head = el.querySelector('.ahp-head');
+    function toggle() {
+      var open = el.classList.toggle('open');
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); }
+    });
+    el.__hay = [d.code, d.title, d.keys, d.desc, (d.causes || []).join(' '), (d.tips || []).join(' ')].join(' ').toLowerCase();
+    listEl.appendChild(el);
+    items.push(el);
+  });
+
+  function applyFilter(q) {
+    q = String(q || '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (el) {
+      var hit = !q || el.__hay.indexOf(q) > -1;
+      el.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    if (emptyEl) emptyEl.style.display = shown ? 'none' : 'block';
+  }
+
+  if (inputEl) {
+    inputEl.addEventListener('input', function () {
+      var v = inputEl.value;
+      if (chipsEl) {
+        Array.prototype.forEach.call(chipsEl.querySelectorAll('.ahp-chip'), function (c) {
+          var cq = c.getAttribute('data-q') || '';
+          c.classList.toggle('on', cq === v.trim().toLowerCase() || (!v.trim() && !cq));
+        });
+      }
+      applyFilter(v);
+    });
+    inputEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { inputEl.value = ''; applyFilter(''); }
+    });
+  }
+  if (chipsEl) {
+    chipsEl.addEventListener('click', function (ev) {
+      var chip = ev.target && ev.target.closest ? ev.target.closest('.ahp-chip') : null;
+      if (!chip) return;
+      var q = chip.getAttribute('data-q') || '';
+      Array.prototype.forEach.call(chipsEl.querySelectorAll('.ahp-chip'), function (c) { c.classList.toggle('on', c === chip); });
+      if (inputEl) inputEl.value = q;
+      applyFilter(q);
+      var body = document.getElementById('ahpBody');
+      if (body) body.scrollTop = 0;
+    });
+  }
+  if (backEl) {
+    backEl.addEventListener('click', function () {
+      page.classList.remove('open');
+      if (inputEl) { try { inputEl.blur(); } catch (e) {} }
+    });
+  }
+})();
+</script>
 </body>
 </html>
