@@ -9580,6 +9580,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.87</span><span class="log-d">2026-12-25</span></div>
+            <div class="log-li">世界书「导入 / 导出」新增从文件导入：支持选择 JSON、DOCX、TXT 文件，可一次多选；JSON 按世界书条目导入，DOCX / TXT 以文件名为标题存成一条常驻设定</div>
+            <div class="log-li">DOCX 会直接读取文档正文（支持表格与换行，不依赖网络解析）；TXT 自动识别 UTF-8 / GBK；若 TXT / DOCX 里是 JSON 世界书内容也会按条目解析</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.86</span><span class="log-d">2026-12-25</span></div>
             <div class="log-li">聊天页顶栏整体上移一点，返回键、标题和搜索/菜单按钮一起上移，顶栏高度与点击区域保持不变</div>
             <div class="log-li">聊天页底栏整体往下贴近屏幕底部一点；表情包面板展开时底栏自动留在面板上方，不遮挡表情列表</div>
@@ -25007,15 +25012,317 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }, '取消', function(){});
   }
 
+  /* ============================================================
+     世界书文件导入：JSON / TXT / DOCX
+     ============================================================ */
+  function bkZipEntries(buf, test) {
+    var dv = new DataView(buf), len = buf.byteLength, eocd = -1;
+    for (var i = len - 22; i >= Math.max(0, len - 66000); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) return [];
+    var p = dv.getUint32(eocd + 16, true), cnt = dv.getUint16(eocd + 10, true), out = [];
+    for (var k = 0; k < cnt && p + 46 <= len; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      var method = dv.getUint16(p + 10, true);
+      var csize = dv.getUint32(p + 20, true);
+      var nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+      var lho = dv.getUint32(p + 42, true);
+      var nm = new TextDecoder().decode(new Uint8Array(buf, p + 46, nlen));
+      if (!test || test(nm)) {
+        var lnlen = dv.getUint16(lho + 26, true), lelen = dv.getUint16(lho + 28, true);
+        var st = lho + 30 + lnlen + lelen;
+        if (st + csize <= len) out.push({ name: nm, method: method, data: new Uint8Array(buf, st, csize) });
+      }
+      p += 46 + nlen + elen + clen;
+    }
+    return out;
+  }
+  function bkInflateRawJS(src) {
+    var pos = 0, bitbuf = 0, bitcnt = 0, out = new Uint8Array(Math.max(1024, src.length * 4)), olen = 0;
+    function need(n) {
+      olen += n;
+      if (olen > out.length) { var nb = new Uint8Array(Math.max(out.length * 2, olen + 1024)); nb.set(out); out = nb; }
+    }
+    function bits(n) {
+      var val = bitbuf;
+      while (bitcnt < n) { if (pos >= src.length) throw new Error('eof'); val |= src[pos++] << bitcnt; bitcnt += 8; }
+      bitbuf = val >>> n; bitcnt -= n;
+      return val & ((1 << n) - 1);
+    }
+    function build(lens) {
+      var counts = new Array(16); for (var i = 0; i < 16; i++) counts[i] = 0;
+      for (var j = 0; j < lens.length; j++) counts[lens[j]]++;
+      counts[0] = 0;
+      var offs = new Array(16), sum = 0;
+      for (var len = 1; len < 16; len++) { offs[len] = sum; sum += counts[len]; }
+      var sym = new Array(sum);
+      for (var x = 0; x < lens.length; x++) if (lens[x]) sym[offs[lens[x]]++] = x;
+      return { counts: counts, sym: sym };
+    }
+    function decode(h) {
+      var code = 0, first = 0, index = 0;
+      for (var len = 1; len <= 15; len++) {
+        code |= bits(1);
+        var count = h.counts[len];
+        if (code - first < count) return h.sym[index + (code - first)];
+        index += count; first = (first + count) << 1; code <<= 1;
+      }
+      throw new Error('badcode');
+    }
+    var LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+    var LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    var DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+    var DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+    var fin = 0;
+    while (!fin) {
+      fin = bits(1);
+      var type = bits(2), lencode, distcode;
+      if (type === 0) {
+        bitbuf = 0; bitcnt = 0;
+        if (pos + 4 > src.length) throw new Error('eof');
+        var ln = src[pos] | (src[pos + 1] << 8); pos += 4;
+        need(ln); out.set(src.subarray(pos, pos + ln), olen - ln); pos += ln;
+        continue;
+      }
+      if (type === 1) {
+        var fl = new Array(288), i;
+        for (i = 0; i < 144; i++) fl[i] = 8;
+        for (; i < 256; i++) fl[i] = 9;
+        for (; i < 280; i++) fl[i] = 7;
+        for (; i < 288; i++) fl[i] = 8;
+        lencode = build(fl);
+        var fd = new Array(30); for (var k = 0; k < 30; k++) fd[k] = 5;
+        distcode = build(fd);
+      } else if (type === 2) {
+        var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+        var order = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+        var cl = new Array(19); for (var q = 0; q < 19; q++) cl[q] = 0;
+        for (var r = 0; r < hclen; r++) cl[order[r]] = bits(3);
+        var clcode = build(cl), lens = [], n = hlit + hdist;
+        while (lens.length < n) {
+          var sym = decode(clcode);
+          if (sym < 16) { lens.push(sym); continue; }
+          var rep, val = 0;
+          if (sym === 16) { if (!lens.length) throw new Error('bad'); val = lens[lens.length - 1]; rep = bits(2) + 3; }
+          else if (sym === 17) { rep = bits(3) + 3; }
+          else { rep = bits(7) + 11; }
+          while (rep-- > 0) lens.push(val);
+        }
+        lencode = build(lens.slice(0, hlit));
+        distcode = build(lens.slice(hlit));
+      } else throw new Error('badblock');
+      for (;;) {
+        var s2 = decode(lencode);
+        if (s2 < 256) { need(1); out[olen - 1] = s2; continue; }
+        if (s2 === 256) break;
+        s2 -= 257;
+        if (s2 >= 29) throw new Error('badlen');
+        var len = LB[s2] + bits(LE[s2]);
+        var dsi = decode(distcode);
+        if (dsi >= 30) throw new Error('baddist');
+        var dist = DB[dsi] + bits(DE[dsi]);
+        need(len);
+        var start = olen - len - dist;
+        for (var c = 0; c < len; c++) out[olen - len + c] = out[start + c];
+      }
+    }
+    return out.subarray(0, olen);
+  }
+  function bkInflateEntry(entry) {
+    if (entry.method === 0) return Promise.resolve(entry.data);
+    var js = function () {
+      try { return Promise.resolve(new Uint8Array(bkInflateRawJS(entry.data))); }
+      catch (e) { return Promise.resolve(null); }
+    };
+    if (typeof DecompressionStream === 'undefined') return js();
+    try {
+      var ds = new DecompressionStream('deflate-raw');
+      return new Response(new Blob([entry.data]).stream().pipeThrough(ds))
+        .arrayBuffer().then(function (b) { return new Uint8Array(b); }).catch(function () { return js(); });
+    } catch (e) { return js(); }
+  }
+  function bkXmlDec(s) {
+    return String(s)
+      .replace(/&#x([0-9a-f]+);/gi, function (_, h) { try { return String.fromCodePoint(parseInt(h, 16)); } catch (e) { return ''; } })
+      .replace(/&#(\d+);/g, function (_, n) { try { return String.fromCodePoint(parseInt(n, 10)); } catch (e) { return ''; } })
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  }
+  function bkXmlToText(xml) {
+    var re = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\b[^>]*\/>|<w:br\b[^>]*\/?>|<\/w:p>|<\/w:tc>|<\/w:tr>/gi, m, out = '';
+    while ((m = re.exec(xml))) {
+      if (m[1] !== undefined) out += bkXmlDec(m[1]);
+      else if (/^<w:tab/i.test(m[0])) out += '\t';
+      else if (/^<\/w:tc/i.test(m[0])) out += '\t';
+      else out += '\n';
+    }
+    return out
+      .replace(/\u0000/g, '')
+      .replace(/\n\t/g, '\t')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+  function bkFileBuffer(f) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(fr.result); };
+      fr.onerror = function () { rej(new Error('read')); };
+      fr.readAsArrayBuffer(f);
+    });
+  }
+  function bkDecodeText(buf) {
+    var t = '';
+    try { t = new TextDecoder('utf-8').decode(buf); } catch (e) { t = ''; }
+    if (t.indexOf('\uFFFD') > -1) {
+      try { var g = new TextDecoder('gbk').decode(buf); if (g && g.indexOf('\uFFFD') < 0) t = g; } catch (e) {}
+    }
+    return String(t || '').replace(/^\uFEFF/, '');
+  }
+  function bkEntryFromRaw(e, fallbackTitle) {
+    if (typeof e === 'string') {
+      var st = e.trim(); if (!st) return null;
+      return { title: String(fallbackTitle || '').slice(0, 60), keys: '', content: st, on: true, scope: 'all', hits: 0 };
+    }
+    if (!e || typeof e !== 'object') return null;
+    var kRaw = e.keys != null ? e.keys : (e.key != null ? e.key : (e.keywords != null ? e.keywords : ''));
+    var keys = Array.isArray(kRaw) ? kRaw.join(',') : String(kRaw == null ? '' : kRaw);
+    var cRaw = e.content != null ? e.content : (e.text != null ? e.text : (e.description != null ? e.description : (e.prompt != null ? e.prompt : '')));
+    var content = typeof cRaw === 'string' ? cRaw : (cRaw == null ? '' : JSON.stringify(cRaw));
+    var title = e.title || e.name || e.comment || e.memo || fallbackTitle || '';
+    if (!String(content).trim() && !String(title).trim()) return null;
+    return {
+      title: String(title).slice(0, 60), keys: keys,
+      content: String(content || ''),
+      on: e.on !== false && e.enabled !== false && e.disable !== true,
+      scope: (typeof e.scope === 'string' && e.scope) ? e.scope : 'all',
+      hits: 0
+    };
+  }
+  function bkFromJson(o, fallbackTitle) {
+    if (o == null) return [];
+    if (Array.isArray(o)) {
+      return o.map(function (e) { return bkEntryFromRaw(e, fallbackTitle); }).filter(Boolean);
+    }
+    if (typeof o === 'object') {
+      if (Array.isArray(o.entries)) return bkFromJson(o.entries, fallbackTitle);
+      if (o.entries && typeof o.entries === 'object') return bkFromJson(o.entries, fallbackTitle);
+      if (Array.isArray(o.items)) return bkFromJson(o.items, fallbackTitle);
+      if (o.data && typeof o.data === 'object') {
+        var fromData = bkFromJson(o.data, fallbackTitle);
+        if (fromData.length) return fromData;
+      }
+      if (o.content != null || o.text != null || o.prompt != null || o.description != null) {
+        var one = bkEntryFromRaw(o, fallbackTitle);
+        return one ? [one] : [];
+      }
+      var vals = Object.keys(o).map(function (k) { return o[k]; }).filter(function (v) {
+        return v && typeof v === 'object' && !Array.isArray(v) &&
+          (v.content != null || v.text != null || v.prompt != null || v.description != null || v.keys != null || v.key != null);
+      });
+      return vals.map(function (e) { return bkEntryFromRaw(e, fallbackTitle); }).filter(Boolean);
+    }
+    if (typeof o === 'string') {
+      var r = bkEntryFromRaw(o, fallbackTitle); return r ? [r] : [];
+    }
+    return [];
+  }
+  function bkTextToEntries(txt, base) {
+    var t = String(txt || '').trim();
+    if (!t) return [];
+    if (/^[\[{]/.test(t)) {
+      try {
+        var o = JSON.parse(t);
+        var es = bkFromJson(o, base);
+        if (es.length) return es;
+      } catch (e) {}
+    }
+    return [{ title: String(base || '导入设定').slice(0, 60), keys: '', content: t, on: true, scope: 'all', hits: 0 }];
+  }
+  function bkReadWorldFile(f) {
+    var nm = String(f.name || ''), base = nm.replace(/\.[^.]+$/, '').trim() || '导入设定';
+    var low = nm.toLowerCase();
+    return bkFileBuffer(f).then(function (buf) {
+      if (/\.docx$/i.test(low)) {
+        var ent = bkZipEntries(buf, function (n) { return /^word\/document\.xml$/i.test(n); })[0];
+        if (!ent) throw new Error('docx');
+        return bkInflateEntry(ent).then(function (bytes) {
+          if (!bytes || !bytes.length) throw new Error('docx');
+          var xml = new TextDecoder('utf-8').decode(bytes);
+          var txt = bkXmlToText(xml);
+          if (!txt) throw new Error('empty');
+          var es = bkTextToEntries(txt, base);
+          if (!es.length) throw new Error('empty');
+          return es;
+        });
+      }
+      var txt2 = bkDecodeText(buf).trim();
+      if (!txt2) throw new Error('empty');
+      if (/\.json$/i.test(low)) {
+        var o;
+        try { o = JSON.parse(txt2); } catch (e) { throw new Error('json'); }
+        var es2 = bkFromJson(o, base);
+        if (!es2.length) throw new Error('empty');
+        return es2;
+      }
+      var es3 = bkTextToEntries(txt2, base);
+      if (!es3.length) throw new Error('empty');
+      return es3;
+    });
+  }
+
   function bookIO(){
     openSheet($('anySheet'), '导入 / 导出', function(box){
       var hint = document.createElement('div');
       hint.className = 'cset-phint';
-      hint.textContent = '导出的是一整本世界书（含关键词、作用角色、开关），可以发给别人导入。';
+      hint.textContent = '导出的是一整本世界书（含关键词、作用角色、开关），可以发给别人导入；也支持直接导入 JSON / DOCX / TXT 文件，TXT / DOCX 会以文件名为标题存成一条常驻设定。';
       var ta = document.createElement('textarea');
       ta.className = 'cset-ptext';
       ta.style.height = 'calc(var(--s) * 120)';
       ta.setAttribute('placeholder', '把世界书代码粘到这里，点下面的「导入」');
+      var rFile = document.createElement('div');
+      rFile.style.cssText = 'margin-bottom:calc(var(--s)*8)';
+      var fileBtn = document.createElement('span');
+      fileBtn.className = 'cset-pbtn';
+      fileBtn.style.cssText = 'display:block;flex:none;margin:0;width:100%';
+      fileBtn.textContent = '从文件导入（JSON / DOCX / TXT）';
+      var fileInp = document.createElement('input');
+      fileInp.type = 'file';
+      fileInp.multiple = true;
+      fileInp.accept = '.json,.docx,.txt,application/json,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      fileInp.style.display = 'none';
+      fileBtn.addEventListener('click', function(){
+        if (fileBtn.__busy) return;
+        fileInp.value = '';
+        fileInp.click();
+      });
+      fileInp.addEventListener('change', function(){
+        var fs = Array.prototype.slice.call(fileInp.files || []);
+        fileInp.value = '';
+        if (!fs.length) return;
+        fileBtn.__busy = true;
+        var oldTxt = fileBtn.textContent;
+        fileBtn.textContent = '正在读取…';
+        var got = [], fails = [], okFiles = 0;
+        fs.reduce(function(chain, f){
+          return chain.then(function(){
+            return bkReadWorldFile(f).then(function(es){
+              okFiles++;
+              es.forEach(function(e){ e.at = Date.now(); got.push(e); });
+            }).catch(function(){ fails.push(f.name || '文件'); });
+          });
+        }, Promise.resolve()).then(function(){
+          fileBtn.__busy = false;
+          fileBtn.textContent = oldTxt;
+          if (!got.length) { toast('没有从文件里读到可用内容'); return; }
+          var cur = bkList();
+          got.forEach(function(e){ cur.push(e); });
+          bkSave(cur); renderBook(); closeSheet($('anySheet'));
+          toast('从 ' + okFiles + ' 个文件导入了 ' + got.length + ' 条' + (fails.length ? '，' + fails.length + ' 个没读到' : ''));
+        });
+      });
+      rFile.appendChild(fileBtn); rFile.appendChild(fileInp);
       var r1 = document.createElement('div');
       r1.style.cssText = 'display:flex;gap:calc(var(--s)*8);margin-bottom:calc(var(--s)*8)';
       var ex = document.createElement('span');
@@ -25035,16 +25342,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var raw = ta.value;
         if (!raw || !raw.replace(/\s/g, '')) { toast('先粘贴内容'); return; }
         try {
-          var o = JSON.parse(raw);
-          var add = safeArr(o && o.entries ? o.entries : o);
-          if (!add.length) { toast('里面没有条目'); return; }
+          var rawObj = JSON.parse(raw);
+          var add = bkFromJson(rawObj, '');
+          if (!add.length) { toast('里面没有可用条目'); return; }
           var cur = bkList();
-          add.forEach(function(e){
-            cur.push({
-              title: e.title || '', keys: e.keys || '', content: e.content || '',
-              on: e.on !== false, scope: e.scope || 'all', hits: 0, at: Date.now()
-            });
-          });
+          add.forEach(function(e){ e.at = Date.now(); cur.push(e); });
           bkSave(cur); renderBook(); closeSheet($('anySheet'));
           toast('导入了 ' + add.length + ' 条');
         } catch (err) { toast('这段代码不对'); }
@@ -25077,7 +25379,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         bkSave([]); renderBook(); closeSheet($('anySheet')); toast('已清空');
       });
       r2.appendChild(r2b);
-      box.appendChild(hint); box.appendChild(ta); box.appendChild(r1);
+      box.appendChild(hint); box.appendChild(ta); box.appendChild(rFile); box.appendChild(r1);
       box.appendChild(rAll); box.appendChild(r2);
     }, '关闭', function(){});
   }
