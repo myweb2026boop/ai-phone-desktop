@@ -9573,6 +9573,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.82</span><span class="log-d">2026-12-24</span></div>
+            <div class="log-li">修复角色回复里出现裸露的 &lt;zh&gt; 标签：一条回复中有多段译文时，每条译文会正确跟随并隐藏到对应消息气泡里，不再单独变成气泡</div>
+            <div class="log-li">自动把历史消息里被拆成独立气泡的 &lt;zh&gt; 译文合并回上一条角色消息，点气泡即可查看对应简体中文，聊天列表预览也不再显示标签</div>
+            <div class="log-li">优化多语言回复的译文提示词：每条外语消息依次跟随自己的中文译文，避免模型把译文当成新的聊天内容发送</div>
+            <div class="log-li">聊天列表按最后一条消息的发送时间由新到旧排列（置顶分组内也按时间排序），刚发过消息的联系人会自动排到前面</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.81</span><span class="log-d">2026-12-24</span></div>
             <div class="log-li">修复每次打开桌面 App 后图标与小组件照片长时间停在灰色占位的问题：首屏样式会在页面最开始就还原主题图标、壁纸和照片格，不再等聊天等大脚本全部加载完才显示</div>
             <div class="log-li">本地存储较满、主题或照片被转入 IndexedDB 备份时，恢复完成后会立刻重新应用桌面主题并补回全部小组件照片</div>
@@ -12297,6 +12304,60 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       try { return JSON.parse(localStorage.getItem('chat.msgs') || '{}') || {}; } catch (e) { return {}; }
     }
     function saveMsgs(m) { try { localStorage.setItem('chat.msgs', JSON.stringify(m)); } catch (e) {} }
+    /* 解析 <zh> 译文块：兼容一条回复里有多段译文、标签单独占一行、大小写或空格差异 */
+    function pullZhBlocks(s) {
+      var out = [];
+      var txt = String(s == null ? '' : s);
+      txt = txt.replace(/<\s*zh(?:\s[^>]*)?>([\s\S]*?)<\s*\/\s*zh\s*>/gi, function (all, inner) {
+        var v = String(inner == null ? '' : inner).trim();
+        if (v) out.push(v);
+        return '\n';
+      });
+      txt = txt.replace(/<\s*\/?\s*zh(?:\s*[^>]*)?>/gi, '');
+      return { text: txt, zh: out };
+    }
+    window.__stripZhText = function (s) {
+      return String(pullZhBlocks(s).text || '').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
+    };
+    window.__pullZhBlocks = pullZhBlocks;
+    /* 清理历史消息里被拆成独立气泡的 <zh> 译文：合并回上一条角色消息的译文，避免出现裸露标签 */
+    function cleanAllZhMsgs() {
+      var mm = allMsgs(), any = false;
+      Object.keys(mm).forEach(function (n) {
+        var arr = mm[n];
+        if (!Array.isArray(arr) || !arr.length) return;
+        var out = [], changed = false;
+        for (var i = 0; i < arr.length; i++) {
+          var m = arr[i];
+          if (!m || m.t !== 'c' || typeof m.text !== 'string' || (m.kind && m.kind !== 'text' && m.kind !== 'voice') || !/<\s*\/?\s*zh/i.test(m.text)) {
+            out.push(m); continue;
+          }
+          var p = pullZhBlocks(m.text);
+          if (!p.zh.length && p.text === m.text) { out.push(m); continue; }
+          changed = true;
+          var clean = p.text.replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
+          if (!clean) {
+            var tr = p.zh[0] || '';
+            for (var j = out.length - 1; j >= 0; j--) {
+              var pv = out[j];
+              if (pv && pv.t === 'c' && pv.kind !== 'recall' && pv.kind !== 'sticker' && pv.kind !== 'image' && pv.kind !== 'transfer') {
+                if (tr) pv.zh = tr;
+                if (m.ts && Number(m.ts) > Number(pv.ts || 0)) pv.ts = m.ts;
+                break;
+              }
+            }
+            continue;
+          }
+          m.text = clean;
+          if (!m.zh && p.zh.length) m.zh = p.zh.join('\n');
+          out.push(m);
+        }
+        if (changed) { mm[n] = out; any = true; }
+      });
+      if (any) saveMsgs(mm);
+      return any;
+    }
+    window.__cleanZhMsgs = cleanAllZhMsgs;
 
     function clock(ts) {
       var d = new Date(ts), h = d.getHours(), mi = d.getMinutes();
@@ -12748,7 +12809,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
           }
           var tx = document.createElement('span');
           tx.className = 'bubble-tx';
-          var dispTxt = msg.text || '';
+          var dispTxt = window.__stripZhText ? window.__stripZhText(msg.text || '') : (msg.text || '');
           if (msg.t === 'c' && /\[\[stk:\d+\]\]/.test(dispTxt)) {
             try {
               var sbAll = JSON.parse(localStorage.getItem('chat.stkBind') || '{}') || {};
@@ -12777,7 +12838,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
             b.appendChild(zu);
           }
           /* 对方消息：点气泡展开/收起简体中文译文（微信式），只在需要时调一次翻译 */
-          if (msg.t === 'c' && msg.text && !/^\s*[\u4e00-\u9fa5\s，。！？、…—～""''：；（）《》]+$/.test(msg.text)) {
+          if (msg.t === 'c' && dispTxt && !/^\s*[\u4e00-\u9fa5\s，。！？、…—～""''：；（）《》]+$/.test(dispTxt)) {
             var zdiv = document.createElement('div');
             zdiv.className = 'bubble-zh';
             zdiv.textContent = msg.zh || '';
@@ -13318,9 +13379,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (langName) {
         lBlock = '【回复语言】无论对方用什么语言，你都必须用' + langName + '回复，保持角色语气与内容，不得改用其他语言。';
         if (langCode !== 'zh') {
-          lBlock += '\n【译文】在你要说的话后面，另起一行输出一个简体中文译文，用 <zh> 和 </zh> 包住，' +
-            '这一段不算你说的话，只供用户点气泡查看，不要加解释、不要加括号。格式示例：\n' +
-            '（你的' + langName + '回复）\n<zh>（这段回复的简体中文翻译）</zh>';
+          lBlock += '\n【译文】你发出的每一条文字消息（或语音对应的文字）后面，另起一行输出这一条对应的简体中文译文，用 <zh> 和 </zh> 包住；' +
+            '每条译文必须紧跟它翻译的那条消息，不要把译文当成一条新的聊天消息，不要加解释、括号或额外文字。没有对应文字时不要输出 <zh>。格式示例：\n' +
+            '（你的' + langName + '消息）\n<zh>（这一条消息的简体中文翻译）</zh>\n' +
+            '（你的下一条' + langName + '消息）\n<zh>（这一条消息的简体中文翻译）</zh>';
         }
       }
       var bkBlock = '';
@@ -13747,12 +13809,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         try { txt = j.choices[0].message.content || ''; } catch (e) {}
         txt = String(txt).trim();
         if (!txt) return '';
-        var zh = '';
-        var mt = /<zh>([\s\S]*?)<\/zh>/i.exec(txt);
-        if (mt) {
-          zh = String(mt[1]).replace(/^\s+|\s+$/g, '');
-          txt = txt.replace(mt[0], '').replace(/\s+$/g, '');
-        }
         var payIntent = '';
         var pm = /<pay>\s*(yes|no)\s*<\/pay>/i.exec(txt);
         if (pm) {
@@ -13835,12 +13891,29 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         /* 把角色回复解析为按顺序排列的消息片段（支持 [[sticker:n]] / [[VOICE]] / [[IMG:]] / [[CHAT_SHOT:]] / [[TRANSFER:]] / [[RECALL]] / [[QUOTE:n]]） */
         var items = [];
         var pendingQuote = null;
+        var pendingZh = [];
         var voiceNext = false;
         var imgSeen = false;
+        function attachZhBack(z) {
+          if (!z) return;
+          for (var zi = items.length - 1; zi >= 0; zi--) {
+            if (items[zi] && (items[zi].kind === 'text' || items[zi].kind === 'voice')) {
+              items[zi].zh = z;
+              return;
+            }
+          }
+          pendingZh.push(z);
+        }
         var lines = txt.replace(/\r/g, '').split('\n');
         for (var li = 0; li < lines.length; li++) {
-          var line = lines[li] || '';
-          if (!line.trim()) continue;
+          var pulledLine = pullZhBlocks(lines[li] || '');
+          var lineZh = pulledLine.zh;
+          var line = pulledLine.text;
+          if (!line.trim()) {
+            lineZh.forEach(attachZhBack);
+            continue;
+          }
+          var itemsBeforeLine = items.length;
           var localVoice = voiceNext;
           voiceNext = false;
           var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|avatar|send)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
@@ -13856,6 +13929,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             } else {
               items.push({ kind: 'text', text: clean, quoteN: qn });
             }
+            if (pendingZh.length) items[items.length - 1].zh = pendingZh.shift();
           };
           while ((mtk = reTok.exec(line))) {
             var pre = line.slice(lastPos, mtk.index);
@@ -13920,6 +13994,14 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
               if (items[zi].kind === 'voice') { conv = true; break; }
             }
             if (!conv) voiceNext = true;
+          }
+          if (lineZh.length) {
+            var zhTarget = null;
+            for (var zj = items.length - 1; zj >= itemsBeforeLine; zj--) {
+              if (items[zj] && (items[zj].kind === 'text' || items[zj].kind === 'voice')) { zhTarget = items[zj]; break; }
+            }
+            if (zhTarget) zhTarget.zh = zhTarget.zh ? (zhTarget.zh + '\n' + lineZh.join('\n')) : lineZh.join('\n');
+            else lineZh.forEach(attachZhBack);
           }
         }
         legacyTfs.forEach(function (tf) {
@@ -14549,7 +14631,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
         var shownCount = 0;
         var summaryParts = [];
-        var zhUsed = false;
         var payUsed = false;
         var didAction = false;
         var didAvatar = false;
@@ -14599,7 +14680,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             summaryParts.push('[图片]');
           } else if (it.kind === 'text') {
             var mTxt = { t: 'c', text: it.text, ts: itemTs() };
-            if (zh && !zhUsed) { mTxt.zh = zh; zhUsed = true; }
+            if (it.zh) mTxt.zh = it.zh;
             if (payIntent && !payUsed) { mTxt.payIntent = payIntent; payUsed = true; }
             if (it.quoteN) { var qx = resolveQuote(it.quoteN); if (qx) mTxt.quote = qx; }
             pushTo(name, mTxt);
@@ -14608,6 +14689,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             var vTxt = String(it.text || '').trim();
             if (!vTxt) continue;
             var mV = { t: 'c', kind: 'voice', text: vTxt, transcript: vTxt, duration: voiceDur(vTxt), ts: itemTs() };
+            if (it.zh) mV.zh = it.zh;
             if (it.quoteN) { var qv = resolveQuote(it.quoteN); if (qv) mV.quote = qv; }
             pushTo(name, mV);
             summaryParts.push(vTxt);
@@ -15537,8 +15619,14 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var m = JSON.parse(localStorage.getItem('chat.msgs') || 'null') || {};
         var arr = m[name];
         if (!arr || !arr.length) return '';
-        var last = arr[arr.length - 1];
-        return String((last && last.text) || '').replace(/\s+/g, ' ').trim();
+        for (var i = arr.length - 1; i >= 0; i--) {
+          var last = arr[i];
+          var raw = String((last && last.text) || '');
+          var txt = window.__stripZhText ? window.__stripZhText(raw) : raw;
+          txt = txt.replace(/\s+/g, ' ').trim();
+          if (txt) return txt;
+        }
+        return '';
       } catch (e) { return ''; }
     }
 
@@ -15578,11 +15666,28 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }
 
     function renderChat() {
+      try { if (window.__cleanZhMsgs) window.__cleanZhMsgs(); } catch (ec0) {}
       fri.innerHTML = '';
       if (pinWrap) pinWrap.innerHTML = '';
       var q = query.trim().toLowerCase();
       var pins = [];
       try { pins = JSON.parse(localStorage.getItem('chat.pins') || '[]') || []; } catch (e) {}
+      var msgMap = {};
+      try { msgMap = JSON.parse(localStorage.getItem('chat.msgs') || '{}') || {}; } catch (em) {}
+      var tsCache = {};
+      function lastTs(r) {
+        var n = r && r.n ? r.n : '';
+        if (Object.prototype.hasOwnProperty.call(tsCache, n)) return tsCache[n];
+        var t = 0, arr = msgMap[n];
+        if (Array.isArray(arr)) {
+          for (var i = arr.length - 1; i >= 0; i--) {
+            var v = Number(arr[i] && arr[i].ts);
+            if (isFinite(v) && v > 0) { t = v; break; }
+          }
+        }
+        tsCache[n] = t;
+        return t;
+      }
       var list = rows.filter(function (r) {
         if (!q) return true;
         var hay = String(r.n || '') + ' ' + String(r.note || '');
@@ -15590,6 +15695,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       });
       var top = list.filter(function (r) { return pins.indexOf(r.n) > -1; });
       var rest = list.filter(function (r) { return pins.indexOf(r.n) < 0; });
+      top.sort(function (a, b) { return lastTs(b) - lastTs(a); });
+      rest.sort(function (a, b) { return lastTs(b) - lastTs(a); });
       top.forEach(function (r) { if (pinWrap) pinWrap.appendChild(rowEl(r)); });
       rest.forEach(function (r) { fri.appendChild(rowEl(r)); });
       if (pinSec) pinSec.style.display = top.length ? 'flex' : 'none';
