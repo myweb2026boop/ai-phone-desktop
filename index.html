@@ -9600,6 +9600,12 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.94</span><span class="log-d">2026-12-26</span></div>
+            <div class="log-li">增强角色回复的人设贴合度：角色人设与世界书改为排在系统提示最前面，并在全部功能规则之后追加「角色本人最终校验」，重新强调完整人设原文、性格、称呼、语气、口癖与关系立场</div>
+            <div class="log-li">明确通用碎句、表情包、语音、发图、时间与世界书规则只是表达工具，不能把角色语气磨平；世界书只约束当下能做什么、处于什么场景，怎么理解与怎么反应仍由角色本人决定，避免回复变成模板化的温柔助手</div>
+            <div class="log-li">该人设校验同步用于聊天、匿名箱 / 留言板、角色主动消息与线下长剧情等全部角色向功能</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.93</span><span class="log-d">2026-12-25</span></div>
             <div class="log-li">聊天页顶栏在 2.92 基础上继续上提 10px：返回键、标题、搜索键与菜单键更靠近状态栏，同时仍避开时间、刘海和灵动岛；聊天消息区同步上提，无顶部安全区的设备也不会被顶出屏幕</div>
           </div>
@@ -13325,6 +13331,31 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       });
       return bits.join('\n');
     }
+    /* 角色锚点：把完整人设的核心原文与「像不像本人」的校验放到系统提示最后，避免被大量功能规则和通用写法带偏 */
+    function __charPersonaExcerpt(c, maxLen) {
+      var t = String((c && (c.info || c.desc || c.persona || c.setting || c.personality || c.background)) || '').replace(/\r/g, '').trim();
+      if (!t) return '';
+      var m = maxLen || 900;
+      if (t.length <= m) return t;
+      var a = Math.floor(m * 0.62), b = Math.floor(m * 0.38);
+      return t.slice(0, a).replace(/\s+$/, '') + '\n……（中段略，完整人设见上方）……\n' + t.slice(-b).replace(/^\s+/, '');
+    }
+    function __charPersonaAnchor(name, c) {
+      c = c || charOf(name);
+      var nm = (c && c.name) || name || '这个角色';
+      var lines = ['【角色本人 · 输出前最终校验（高于通用写法与全部功能提示）】',
+        '你是「' + nm + '」本人，不是通用聊天助手。' + (c && c.role ? '你的身份：' + c.role + '。' : '')];
+      var ex = __charPersonaExcerpt(c, 900);
+      if (ex) lines.push('【回归人设原文 · 必须守住的核心】\n' + ex);
+      lines.push('每说一句之前先自检：');
+      lines.push('· 这句话像「' + nm + '」会说的吗？把名字换成别的角色是否也成立？如果换成谁都成立，就是模板化，必须按完整人设重写。');
+      lines.push('· 性格、情绪反应、好恶、底线、与 user 的关系立场、称呼、用词、句长、口癖、标点和语气，全部以完整人设原文为准。不得为了讨好 user、配合剧情或使用功能，把角色写得比人设更温顺、更懂事、更黏人或更冷淡。');
+      lines.push('· 世界书与现实规则只决定“当下能不能做、处于什么场景”；怎么理解、怎么反应、怎么说仍由角色本人的人设决定。碎句、表情包、语音、发图、时间等只是表达工具，不能把角色语气磨平。');
+      lines.push('· 人设没要求的亲密、卖萌、撒娇、说教、总结、确认需求或长篇解释不要自行添加；人设要求的克制、傲娇、嘴硬、年纪感、身份感、距离感必须保留。');
+      return lines.join('\n');
+    }
+    window.__charPersonaAnchor = __charPersonaAnchor;
+
     function __charUserBlock(name) {
       var ui = null;
       try {
@@ -13425,6 +13456,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       try { if (window.__interactContext) { var ic = window.__interactContext(name); if (ic) out.push(ic); } } catch (ei) {}
       /* 世界书末尾复核：无论注入在人设前 / 中 / 后，都再做一次最高优先级复核 */
       if (bkReview) out.push(bkReview);
+      /* 角色本人最终校验：放在所有规则最后，防止通用模板与功能说明压过人设 */
+      try { var pAnchorRich = __charPersonaAnchor(name, c); if (pAnchorRich) out.push(pAnchorRich); } catch (ePan) {}
       /* 8. 本次任务 */
       if (opts.scene) {
         out.push('【本次任务 · 必须完成】\n' + opts.scene +
@@ -13849,6 +13882,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           avatarBlock = '【主动换头像 · 未开启】user 目前没有开启你的主动换头像权限，你不能主动改自己的头像，也不要输出 [[AVATAR:...]] 标记；user 问起时自然说现在不能自己换就好，不要解释权限设置。';
         }
       } catch (eav0) {}
+      var personaAnchor = '';
+      try { personaAnchor = __charPersonaAnchor((c && c.name) || name, c); } catch (ePan0) {}
       var sysWithBook = sys;
       try {
         if (window.__bookCompose && wbEntriesChat.length) {
@@ -13859,7 +13894,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           sysWithBook = sys ? (sys + '\n\n' + bkBlock) : bkBlock;
         }
       } catch (wbE) {}
-      msgs.push({ role: 'system', content: base + (sysWithBook ? '\n\n' + sysWithBook : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') });
+      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
@@ -18726,6 +18761,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     parts.push('【六、回复条数上限】\n每次只输出 1 条连续的小说正文，不要分条、不要分点、不要写成即时聊天的短句。');
     parts.push('【长剧情写法（必须遵守）】\n1. 这不是即时聊天，而是一段在现实中持续发生的长剧情：把环境、动作、神态、心理与对白交织在一起，像小说一样自然推进，不许写成条列、清单或剧情总结。\n2. 必须接住上文已经出现的人物、时间、地点、道具与情绪，不跳轴、不重复交代已经说过的信息。\n3. 可以主动推进场景与情绪，但不能替用户做决定，也不能替用户写心理活动、动作或台词。\n4. 只输出故事正文，不出现「作为 AI」「设定」「提示词」「系统」之类的元话语；不要以角色名标题或章节名开头。\n5. 保持「' + rn + '」的性别、年龄、身份与口吻一致，与用户保持真实互动。\n6. 直接承接用户最后的动作或对白，把这次回复停在自然处。');
     if (bkReview) parts.push(bkReview);
+    try { var ofAnchor = window.__charPersonaAnchor ? window.__charPersonaAnchor(rn, ofCharRaw(rn)) : ''; if (ofAnchor) parts.push(ofAnchor); } catch (eOfAnchor) {}
     return parts.join('\n\n');
   }
 
