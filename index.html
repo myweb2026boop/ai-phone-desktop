@@ -7023,22 +7023,24 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #cpHtmlView.dark #cpHtmlFrame{background:#111}
 </style>
 <style id="chat-topbar-safe-fix">
+  /* 顶栏上移：页面已声明 viewport-fit=cover，可占用状态栏下方的安全区；只保留 4px 间隙，避免顶进状态栏时间 */
   #chat-room-screen #chat-room-header-default{
     top:0 !important;
-    height:calc(env(safe-area-inset-top, 0px) + 62px) !important;
-    transform:translateY(calc(env(safe-area-inset-top, 0px) - 47px)) !important;
+    height:calc(env(safe-area-inset-top, 0px) + 48px) !important;
+    transform:none !important;
     background:#ffffff !important;
     background-color:#ffffff !important;
     box-sizing:border-box !important;
   }
-  #chat-room-screen #chat-room-header-default .back-btn{top:calc(env(safe-area-inset-top, 0px) + 16px) !important}
-  #chat-room-screen #chat-room-header-default .title-container{top:calc(env(safe-area-inset-top, 0px) + 33px) !important}
-  #chat-room-screen #chat-room-header-default #chat-search-btn{top:calc(env(safe-area-inset-top, 0px) + 19px) !important}
-  html body #chat-room-screen #chat-room-header-default #chat-settings-btn{top:calc(env(safe-area-inset-top, 0px) + 20px) !important}
+  #chat-room-screen #chat-room-header-default .back-btn{top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
+  #chat-room-screen #chat-room-header-default .title-container{top:calc(env(safe-area-inset-top, 0px) + 21px) !important}
+  #chat-room-screen #chat-room-header-default #chat-search-btn{top:calc(env(safe-area-inset-top, 0px) + 7px) !important}
+  html body #chat-room-screen #chat-room-header-default #chat-settings-btn{top:calc(env(safe-area-inset-top, 0px) + 8px) !important}
+  #chat-room-screen #crBody{padding-top:calc(env(safe-area-inset-top, 0px) + 50px) !important}
 </style>
 <style id="chat-bottombar-safe-shift">
-  /* 底栏整体再往下贴一点；有底部安全区时才下移，避免无安全区的机型被裁切；表情包面板展开时保持原位不压面板 */
-  :root{--cr-bottom-drop:min(10px, max(0px, calc(env(safe-area-inset-bottom, 0px) - 6px)))}
+  /* 底栏下移：占用底部安全区的大部分空白，仍给 Home 指示条留出空间；表情包面板展开时恢复原位不压面板 */
+  :root{--cr-bottom-drop:min(20px, max(0px, calc(env(safe-area-inset-bottom, 0px) - 4px)))}
   #chat-room-screen .chat-input-wrapper{transform:translateY(var(--cr-bottom-drop)) !important}
   #chat-room-screen:has(#stkPanel.on) .chat-input-wrapper{transform:none !important}
 </style>
@@ -9597,6 +9599,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.92</span><span class="log-d">2026-12-25</span></div>
+            <div class="log-li">聊天页顶栏整体上移：不再把状态栏安全区叠加两遍，顶栏内容贴近状态栏下方（保留 4px 间隙），聊天消息区同步上提，顶部不再留一大块空白</div>
+            <div class="log-li">聊天页底栏继续下移：输入胶囊更贴近屏幕底部，同时仍为 Home 指示条留出空间；表情包面板展开时保持原位、不压住面板</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.91</span><span class="log-d">2026-12-25</span></div>
             <div class="log-li">世界书注入改为「条件约束」规则：只激活与当前场景/输入/记忆/时间相关的条目，常驻核心始终约束；按硬世界规则 > 人设核心 > 记忆关系 > 当前场景 > 次要背景处理冲突，禁止全量倾倒与设定集朗读</div>
