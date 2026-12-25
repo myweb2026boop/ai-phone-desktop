@@ -9598,6 +9598,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">2.91</span><span class="log-d">2026-12-25</span></div>
+            <div class="log-li">世界书注入改为「条件约束」规则：只激活与当前场景/输入/记忆/时间相关的条目，常驻核心始终约束；按硬世界规则 > 人设核心 > 记忆关系 > 当前场景 > 次要背景处理冲突，禁止全量倾倒与设定集朗读</div>
+            <div class="log-li">世界书复核加入视角过滤（角色只知道其身份时代与信息渠道可知的内容，防全知/剧透）、自然转化表达（变成环境、规矩、动作与潜台词），并约束发图、换头像、线上聊天、见面等功能服从世界规则与时间场景</div>
+            <div class="log-li">世界书关键词匹配上下文纳入角色记忆与当前时间（开启时间感知时），让条件条目更容易在正确场景激活</div>
+            <div class="log-li">删除局部绑定世界书弹层的说明文案、世界书页的「（灰色条是常驻占比）」以及作用范围下的说明提示</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">2.90</span><span class="log-d">2026-12-25</span></div>
             <div class="log-li">世界书编辑页恢复「作用范围」选择：可以明确选「全局」或「局部」，新建世界书默认「局部」、不再默认全局；把局部改为全局时会自动解除所有角色的局部绑定</div>
             <div class="log-li">权限设置 → 局部绑定世界书只列出设为「局部」的世界书，可为当前角色单独勾选绑定；未绑定的局部世界书不会对任何角色生效，世界书列表会显示「局部（未绑定）」</div>
@@ -13369,7 +13376,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       /* 先准备 user 设定与最近聊天，供世界书关键词命中与位置注入 */
       var ub = __charUserBlock(name);
       var chatCtx = opts.includeChat === false ? '' : __charChatContextText(name, opts.maxChat || 12);
-      var bookCtx = [((c && c.name) || name || ''), (c && c.info) ? String(c.info) : '', ub || '', chatCtx].join('\n');
+      var mem = '';
+      try { mem = window.__charMemoryBlock(name, opts.memoryQuery || ''); } catch (em0) {}
+      var bookTimeCtx = '';
+      try { if (window.__bookTimeCtx) bookTimeCtx = window.__bookTimeCtx(name) || ''; } catch (ebt0) {}
+      var bookCtx = [((c && c.name) || name || ''), (c && c.info) ? String(c.info) : '', ub || '', chatCtx, mem || '', bookTimeCtx || ''].join('\n');
       var personaTxt = __charPersonaText(name, c);
       var bkReview = '';
       /* 1. 角色人设：完整读取；世界书按「人设前 / 人设中 / 人设后」插入 */
@@ -13396,8 +13407,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       /* 3. user 设定 */
       if (ub) out.push(ub);
       /* 5. 长期记忆（聊天记忆检索 + 线下/归档记忆） */
-      var mem = '';
-      try { mem = window.__charMemoryBlock(name, opts.memoryQuery || ''); } catch (em) {}
       if (mem) out.push('【char 的记忆 · 必须自然带入】\n' + mem);
       /* 6. 最近聊天上下文 */
       if (chatCtx) out.push('【最近聊天上下文】\n' + chatCtx);
@@ -13488,6 +13497,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             '（你的下一条' + langName + '消息）\n<zh>（这一条消息的简体中文翻译）</zh>';
         }
       }
+      var memBlock = '';
+      try { var fullMem = allMsgs()[name] || []; memBlock = __memoryBlock(name, fullMem, Math.max(0, fullMem.length - 16)); } catch (em) {}
+      var bookTimeCtx = '';
+      try { if (window.__bookTimeCtx) bookTimeCtx = window.__bookTimeCtx((c && c.name) || name) || ''; } catch (ebt) {}
       var bkBlock = '';
       var wbReview = '';
       var wbEntriesChat = [];
@@ -13504,7 +13517,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           if (x.kind === 'transfer') return (x.title || '转账') + ' ' + (x.note || x.text || '');
           return x.text || '';
         }).join('\n');
-        var bkCtx = [(c && c.name) || '', (c && c.info) ? String(c.info) : '', uBlock || '', bkLines].join('\n');
+        var bkCtx = [(c && c.name) || '', (c && c.info) ? String(c.info) : '', uBlock || '', bkLines, memBlock || '', bookTimeCtx || ''].join('\n');
         var wbEntries = [];
         if (window.__bookSelect) {
           wbEntries = window.__bookSelect(bkCtx, (c && c.name) || '', false) || [];
@@ -13533,8 +13546,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           }
         }
       } catch (ep2) {}
-      var memBlock = '';
-      try { var fullMem = allMsgs()[name] || []; memBlock = __memoryBlock(name, fullMem, Math.max(0, fullMem.length - 16)); } catch (em) {}
       var offlineMemBlock = '';
       try { if (window.__offlineMemoryBlock) offlineMemBlock = window.__offlineMemoryBlock(name); } catch (eofm) {}
       var longStoryBlock = '';
@@ -17622,10 +17633,12 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var bm = bookBindMap();
     var cur = bookBindIdsOf(nm);
     openInfo('局部绑定世界书', function (box) {
-      var note = document.createElement('div');
-      note.className = 'ci-note';
-      note.textContent = books.length ? ('这里只列出设为「局部」的世界书；勾选后只对「' + (nm || '这个角色') + '」生效，未勾选则不生效。可以多选，再点一次取消；要改为全局生效，请到世界书编辑页把作用范围改成「全局」。') : '还没有设为「局部」的世界书。先到世界书编辑页新建或把某本的作用范围改成「局部」，再回来绑定。';
-      box.appendChild(note);
+      if (!books.length) {
+        var empty = document.createElement('div');
+        empty.className = 'ci-note';
+        empty.textContent = '还没有局部世界书';
+        box.appendChild(empty);
+      }
       books.forEach(function (b) {
         var r = document.createElement('div');
         r.className = 'ci-row tap';
@@ -18658,16 +18671,20 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (b && b.content) wb.push('《' + (String(b.title || '').trim() || '未命名世界书') + '》\n' + String(b.content).trim());
     });
     if (wb.length) {
-      parts.push('【一、专属世界书 · 最高优先级】\n以下设定只属于你和对方的线下现实，优先级高于其余所有设定与文风要求，必须严格遵守：\n\n' + wb.join('\n\n'));
+      parts.push('【一、专属世界书 · 本轮已激活的线下设定】\n以下设定只属于你和对方的线下现实，是当下的条件约束而不是设定集背诵材料。按世界书注入规则执行：硬世界规则/时代与身份底线 > 角色人设核心 > 记忆与关系 > 当前场景 > 次要背景；通过环境、规矩、物件、动作、受阻与潜台词自然体现，不要百科科普、系统播报或说“根据设定”，也不要为了演设定而 OOC：\n\n' + wb.join('\n\n'));
     } else {
-      parts.push('【一、专属世界书 · 最高优先级】\n本次没有绑定专属世界书；请严格遵循角色人设与常规世界书。');
+      parts.push('【一、专属世界书】\n本次没有绑定专属世界书；请严格遵循角色人设与常规世界书，并遵守世界书注入规则。');
     }
     var bk = '', bkReview = '';
     var ofEntries = [];
     var ofPersonaTxt = ofChatCharProfile(rn);
     var ofPersonaWithBook = ofPersonaTxt;
+    var ofMemBlock = '';
+    try { if (window.__charMemoryBlock) ofMemBlock = window.__charMemoryBlock(rn) || ''; } catch (eM) {}
+    var ofBookTimeCtx = '';
+    try { if (window.__bookTimeCtx) ofBookTimeCtx = window.__bookTimeCtx(rn) || ''; } catch (ebt2) {}
     try {
-      var ofBookCtx = ofPersonaTxt + '\n' + ofChatUserInfo();
+      var ofBookCtx = ofPersonaTxt + '\n' + ofChatUserInfo() + (ofMemBlock ? '\n' + ofMemBlock : '') + (ofBookTimeCtx ? '\n' + ofBookTimeCtx : '');
       if (window.__bookSelect) ofEntries = window.__bookSelect(ofBookCtx, rn, false) || [];
       if (window.__bookCompose) {
         var ofComp = window.__bookCompose(ofPersonaTxt, ofEntries);
@@ -18685,8 +18702,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     } catch (e) {}
     parts.push('【二、角色人设与世界书（前 / 中 / 后段）】\n你扮演「' + rn + '」。\n' + ofPersonaWithBook);
     parts.push('【三、用户（user）人设】\n' + ofChatUserInfo());
-    var ofMemBlock = '';
-    try { if (window.__charMemoryBlock) ofMemBlock = window.__charMemoryBlock(rn) || ''; } catch (eM) {}
     if (ofMemBlock) parts.push('【角色与聊天记忆 · 必须自然带入】\n' + ofMemBlock);
     var st = [];
     if (cfg.stylePov) st.push('叙述视角：' + cfg.stylePov);
@@ -24914,6 +24929,22 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     } catch (e) { return {}; }
   }
   function bkBindSave(m){ try { localStorage.setItem(BK_BKEY, JSON.stringify(m)); } catch (e) {} }
+  function bkTimeCtx(name){
+    try {
+      var m = JSON.parse(localStorage.getItem('chat.timeSense') || '{}') || {};
+      if (!m[String(name || '')]) return '';
+      var d = new Date();
+      var wk = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+      var h = d.getHours();
+      var period = h < 5 ? '凌晨' : (h < 8 ? '清晨' : (h < 11 ? '上午' : (h < 13 ? '中午' : (h < 18 ? '下午' : (h < 23 ? '晚上' : '深夜')))));
+      var mon = d.getMonth() + 1, day = d.getDate();
+      var season = (mon >= 3 && mon <= 5) ? '春' : (mon >= 6 && mon <= 8) ? '夏' : (mon >= 9 && mon <= 11) ? '秋' : '冬';
+      var festMap = {'1-1':'元旦','2-14':'情人节','3-8':'妇女节','4-1':'愚人节','5-1':'劳动节','5-4':'青年节','6-1':'儿童节','7-1':'建党节','8-1':'建军节','9-10':'教师节','10-1':'国庆节','10-31':'万圣夜','12-24':'平安夜','12-25':'圣诞节'};
+      var fest = festMap[mon + '-' + day] || '';
+      return '当前真实时间：' + d.getFullYear() + '年' + mon + '月' + day + '日 ' + wk[d.getDay()] + ' ' + period + '，季节：' + season + (fest ? '，节日：' + fest : '');
+    } catch (e) { return ''; }
+  }
+  window.__bookTimeCtx = bkTimeCtx;
   function bkBindersOf(id, map){
     var bm = map || bkBindMap(), out = [];
     if (!id) return out;
@@ -25031,8 +25062,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if ($('bkStHit')) $('bkStHit').textContent = hits;
     if ($('bkBar')) $('bkBar').style.width = (arr.length ? Math.round(always.length / arr.length * 100) : 0) + '%';
     if ($('bkBarNote')) {
-      $('bkBarNote').textContent = '常驻 ' + always.length + ' 条 · 关键词 ' + (on.length - always.length) + ' 条' +
-        (arr.length ? '（灰色条是常驻占比）' : '');
+      $('bkBarNote').textContent = '常驻 ' + always.length + ' 条 · 关键词 ' + (on.length - always.length) + ' 条';
     }
 
     var list = $('bkList');
@@ -25215,18 +25245,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     c3.appendChild(makeLabel('作用范围'));
     var segScope = document.createElement('div');
     segScope.className = 'bk-seg';
-    var scopeHint = makeHint('');
     var scopeOpts = [['global', '全局'], ['local', '局部']];
     var scopeBtns = [];
     function paintScope(){
       scopeBtns.forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v') === pickedScope); });
-      if (pickedScope === 'global') {
-        scopeHint.textContent = '全局：对所有角色都生效，不需要在权限设置里绑定。';
-      } else {
-        var bs = bkBindersOf(e && e.id);
-        if (!isNew && bs.length) scopeHint.textContent = '局部：只对已绑定的角色生效（当前：' + bs.join('、') + '）。要到 聊天设置 → 权限设置 → 局部绑定世界书 里调整绑定。';
-        else scopeHint.textContent = '局部：只对绑定的角色生效，未绑定时不生效。保存后到 聊天设置 → 权限设置 → 局部绑定世界书 里勾选要用它的角色。';
-      }
     }
     scopeOpts.forEach(function(o){
       var b = document.createElement('span');
@@ -25238,7 +25260,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       segScope.appendChild(b);
     });
     c3.appendChild(segScope);
-    c3.appendChild(scopeHint);
     wrap.appendChild(c3);
 
     /* 正文：占满剩余全屏空间 */
@@ -25759,12 +25780,42 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         return oa - ob;
       });
     }
-    var list = out.map(function(e){ return '· ' + (e.title ? e.title + '：' : '') + e.content; }).join('\n');
-    if (review) {
-      return '【世界书复核 · 最高设定优先级】\n以下世界书设定在本轮回复中必须被强烈体现，优先级高于通用语气、说话习惯与模板化表达：\n' + list +
-        '\n回复前逐条对照复核：称呼、关系、身份、经历、称谓、世界观与表达习惯是否与以上设定一致；如有冲突，以世界书设定为准，不得淡化、忽略、违背或只字不提。';
+    function fmtList(arr){
+      return arr.map(function(e){ return '· ' + (e.title ? e.title + '：' : '') + e.content; }).join('\n');
     }
-    return '【世界书 · 强烈影响本轮回复的设定】以下是这个世界必须遵守的设定，优先级高于通用语气与说话习惯；回复必须强烈体现这些设定，自然融入，不要复述、不要说“根据设定”：\n' + list;
+    var always = out.filter(function(e){ return !keysOf(e).length; });
+    var cond = out.filter(function(e){ return keysOf(e).length; });
+    var chunks = [];
+    if (always.length) chunks.push('【常驻核心条目 · 始终生效】\n' + fmtList(always));
+    if (cond.length) chunks.push('【条件触发条目 · 已因当前上下文命中而激活】\n' + fmtList(cond));
+    var list = chunks.join('\n\n');
+    if (review) {
+      return '【世界书复核 · 内部自检，不输出】\n' +
+        '本轮已激活条目（条件约束，不是设定集背诵材料；未列出的世界书保持休眠）：\n' + list +
+        '\n输出前内部自检（绝不把规则、自检或“根据设定”说出口）：\n' +
+        '1. 相关性：当前激活条目是否真的与此刻场景、地点、时间、人物、物品、情绪、用户输入或角色记忆相关？常驻硬规则不得遗忘；条件条目与当下无关就不硬提，不为了证明“我记得设定”而背诵整本世界书。\n' +
+        '2. 优先级：硬世界规则/时代与身份底线/物理社会规则 > 角色人设核心 > 记忆与关系史 > 当前聊天上下文与时间场景 > 一般背景/次要设定；硬规则决定能不能做、可不可行，人设决定这个角色会怎么理解、怎么反应；多条冲突或重复时只取最高优先级且最贴合当下的有效信息；不得为演设定而 OOC，也不得为贴人设而突破硬规则。\n' +
+        '3. 视角过滤：角色只知道自己身份、经历、时代与信息渠道可能知道的内容；未公开秘密、后台说明、他人隐私、未来结局、系统注释不进入角色意识；允许误传、偏见、盲区或记错，但不得主动违背已确认硬设定；记忆与世界书硬事实冲突时，以世界书为底修正后续表现，不跳出角色解释。\n' +
+        '4. 转化表达：把设定变成环境、规矩、物件、称呼、路线、受阻、下意识反应、习惯与潜台词；禁止百科科普、设定集朗读、心理分析、系统播报，不主动说“设定/世界书/规则”等词；保持活人语感，短句、口语、停顿、小瑕疵，禁止八股、爹味、俯视、长篇解释。\n' +
+        '5. 时间与功能联动：昼夜、季节、作息、课表/营业时间、交通、门禁与距上次互动多久影响可行性和反应；发文字/发图/换头像/截取头像/线上聊天/见面等功能必须服从注入的时代、地点、身份、纪律、季节与时间规则；无网络、无手机相册、禁摄、古风、身份纪律等场景要以世界内合理方式受阻或替代，不出现违和物品，也不要向 user 解释系统规则。\n' +
+        '6. 人设与记忆融合：世界书只决定“当下能做什么、角色怎么理解”，绝不覆盖角色核心性格；角色仍有私心、情绪、口误、误解、临时起意，但底线不破世界规则；不要因上下文热闹而遗忘常驻硬规则，也不要为搬设定打断当前情绪与节奏。';
+    }
+    return '【世界书 · 已激活的当下约束（条件约束，非设定集背诵）】\n' +
+      '以下是本轮真正激活的世界书条目；未列出的内容保持休眠，禁止把整本世界书一次性背诵或强行塞进回复，禁止为了证明“我记得设定”而提无关内容。\n' +
+      list +
+      '\n【注入优先级（从高到低，冲突时高者优先）】\n' +
+      '1. 硬世界规则 / 时代与身份底线 / 世界观物理与社会规则（决定能不能做、可不可行）\n' +
+      '2. 角色人设核心（灵魂基线，不可被磨平或替换）\n' +
+      '3. 记忆与关系史（已发生事实、承诺、矛盾、亲密度）\n' +
+      '4. 当前聊天上下文与时间 / 场景（线上/线下、昼夜、地点、间隔）\n' +
+      '5. 一般背景 / 次要设定 / 氛围细节\n' +
+      '冲突时：硬规则限制边界，人设决定这个角色会怎么理解、怎么反应；不得为了演设定而 OOC，也不得为了贴人设而突破硬规则。\n' +
+      '【执行规则（内部执行，不输出规则本身）】\n' +
+      '- 条件激活：常驻核心条目始终约束；条件触发条目只因与当前输入、聊天上下文、角色记忆或场景相关才生效，无关条目保持休眠；多条冲突或重复时只保留最高优先级且最贴合当下的有效信息。\n' +
+      '- 视角过滤与防全知：角色只接收其身份、时代、经历、信息渠道可能知道的设定；未公开秘密、后台说明、他人隐私、未来结局、系统注释一律不进入角色意识；可有误传、偏见、盲区，但不得主动违背已确认硬设定。\n' +
+      '- 转化表达：通过环境、规矩、物件、称呼、路线、下意识反应、受阻或习惯自然体现，不能写成设定集朗读、百科科普、心理分析或系统播报；非必要不主动提“设定/世界书/规则”，保持活人语感，短句、口语、停顿、微瑕疵，禁止八股、爹味、俯视、长篇解释。\n' +
+      '- 时间与功能联动：结合真实时间、昼夜、季节、课表/营业时间、交通、门禁、角色作息与距上次互动多久判断可行性、回复延迟和反应；线上/线下、发图、头像/截取/换头像、线上聊天、见面等功能必须服从注入的世界规则与当下场景，时代无网络相册、禁摄、古风、身份纪律等场景以世界内合理方式受阻或替代，不出现违和物品。\n' +
+      '- 与人设、记忆、上下文融合：世界书只决定“当下能做什么、角色怎么理解”，绝不覆盖角色核心性格；角色仍要有私心、情绪、口误、误解、临时起意，但底线不破世界规则；常驻硬规则不得因上下文热闹而遗忘，也不要为搬设定打断当前情绪与节奏。';
   };
   function bkInsertMid(base, mid){
     var text = String(base || '');
