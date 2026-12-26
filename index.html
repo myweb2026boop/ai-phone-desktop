@@ -8703,6 +8703,133 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   #ofArchiving .of-arch-spin{border-color:#e1dfd8!important;border-top-color:#1f1f1d!important;border-right-color:#1f1f1d!important}
   #ofArchiving .of-arch-t{color:#1c1c1a!important;font-family:var(--ofx-sans);font-weight:600;letter-spacing:.4px}
   #ofArchiving .of-arch-s{color:#96948d!important;font-family:var(--ofx-mono);font-size:10px!important}
+
+  /* ================= v3.00：按「小小日记·心」参考图补齐顶栏 / 工具栏 / 日期天气条 / 配图 / 悬浮球 ================= */
+  #offlinePage .ofx-top{
+    height:calc(env(safe-area-inset-top,0px) + 48px)!important;
+    padding:calc(env(safe-area-inset-top,0px) + 2px) 10px 0 8px!important;
+    justify-content:flex-start!important;gap:1px;
+  }
+  #offlinePage .ofx-tt{
+    position:static!important;left:auto!important;top:auto!important;height:auto!important;transform:none!important;
+    margin-left:3px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+    pointer-events:none;flex:0 1 auto;max-width:calc(100% - 142px);min-width:0;
+  }
+  #offlinePage .ofx-tt b{font-size:17.5px!important;letter-spacing:-.1px!important;line-height:1.15}
+  #offlinePage .ofx-tt span{display:none!important}
+  #offlinePage .ofx-topics{display:flex;align-items:center;gap:14px;margin-left:auto;padding-right:4px;flex:0 0 auto}
+  #offlinePage .ofx-ticon{width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#1f1f1d;opacity:.92}
+  #offlinePage .ofx-ticon svg{width:20px;height:20px;display:block}
+  #offlinePage .ofx-tsave{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #offlinePage .ofx-tsave:active{opacity:.4}
+
+  #offlinePage .ofx-diarybar{
+    position:absolute;top:calc(env(safe-area-inset-top,0px) + 48px);left:0;right:0;z-index:45;
+    padding:6px 14px 8px;box-sizing:border-box;background:#fcfcfa!important;border-bottom:1px solid #e8e6e0;
+  }
+  #offlinePage .ofx-diary-card{
+    border:1px solid #dcdad3!important;border-radius:12px!important;background:#fff!important;
+    overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.02);box-sizing:border-box;
+  }
+  #offlinePage .ofx-tools{display:flex;align-items:center;height:39px;padding:0 9px 0 8px;border-bottom:1px solid #efede8;box-sizing:border-box}
+  #offlinePage .ofx-tool{
+    width:35px;height:35px;flex:0 0 35px;padding:0;border:0;border-radius:0;background:transparent;
+    display:grid;place-items:center;color:#3a3935;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  #offlinePage .ofx-tool:active{opacity:.4}
+  #offlinePage .ofx-tool svg{width:20px;height:20px;display:block}
+  #offlinePage .ofx-iglyph{font-family:var(--ofx-sans);font-size:18px;line-height:1;font-weight:800;color:#2b2a27;letter-spacing:0}
+  #offlinePage .ofx-count{
+    margin-left:auto;min-width:35px;height:22px;padding:0 8px;box-sizing:border-box;
+    display:inline-flex;align-items:center;justify-content:center;border-radius:6px;
+    background:#f1f1ef;color:#55534e;font-family:var(--ofx-mono);font-size:10px;line-height:1;font-weight:600;letter-spacing:.2px;
+  }
+  #offlinePage .ofx-metastrip{display:flex;align-items:center;gap:7px;padding:8px 8px 9px;min-height:40px;box-sizing:border-box}
+  #offlinePage .ofx-pill{
+    display:inline-flex;align-items:center;height:30px;padding:0 9px;box-sizing:border-box;
+    border-radius:7px;background:#f2f2f0;color:#242422;font-family:var(--ofx-sans);font-size:11px;line-height:1;font-weight:600;
+    letter-spacing:-.05px;white-space:nowrap;
+  }
+  #offlinePage #ofxTimePill{padding:0 8px}
+  #offlinePage .ofx-weather{margin-left:auto;width:30px;height:30px;display:grid;place-items:center;color:#2d2c29}
+  #offlinePage .ofx-weather svg{width:21px;height:21px;display:block}
+  #offlinePage .ofx-weather .wx-moon{display:none}
+  #offlinePage .ofx-weather.night .wx-sun{display:none}
+  #offlinePage .ofx-weather.night .wx-moon{display:block}
+
+  #offlinePage > .ofx-scroll{padding-top:calc(env(safe-area-inset-top,0px) + 146px)!important}
+  #offlinePage .ofx-datechip{display:none!important}
+  #offlinePage .ofx-hero{
+    margin:11px 0 0!important;padding:0 0 11px!important;gap:10px!important;border-bottom:1px solid #e0ded8!important;align-items:center!important;
+  }
+  #offlinePage .ofx-hero:after{top:2px!important;font-size:11.5px!important;color:#77756f!important}
+  #offlinePage .ofx-hero-av{flex:0 0 38px!important;width:38px!important;height:38px!important}
+  #offlinePage .ofx-hero-main{padding-top:0!important}
+  #offlinePage .ofx-hero-main:before{content:none!important}
+  #offlinePage .ofx-hero-top b{font-size:18px!important}
+  #offlinePage .ofx-live{padding:1.5px 5px!important;font-size:7.5px!important}
+  #offlinePage .ofx-hero-sub{display:none!important}
+  #offlinePage .ofx-hero-meta{margin-top:3px!important;font-family:var(--ofx-sans)!important;font-size:10px!important;color:#8d8b84!important;letter-spacing:.02em!important}
+
+  #offlinePage .ofx-cover{display:flex;align-items:stretch;gap:9px;margin:14px 0 6px}
+  #offlinePage .ofx-cover-frame{flex:1 1 auto;min-width:0;padding:6px;background:#fff;border:1px solid #e3e1da;box-sizing:border-box}
+  #offlinePage .ofx-cover-art{display:block;width:100%;height:auto;aspect-ratio:360/190}
+  #offlinePage .ofx-cover-cap{flex:0 0 22px;width:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0 3px;box-sizing:border-box}
+  #offlinePage .ofx-cover-cap span{writing-mode:vertical-rl;font-family:var(--ofx-sans);font-size:9.5px;line-height:1;letter-spacing:.24em;color:#77756f}
+  #offlinePage .ofx-cover-cap i{display:block;width:1px;flex:0 0 18px;background:#d5d2cb}
+  #offlinePage .ofx-cover-cap em{font-family:var(--ofx-mono);font-style:normal;font-size:6.5px;line-height:1;letter-spacing:.14em;color:#9f9d96;writing-mode:vertical-rl;transform:rotate(180deg)}
+
+  #offlinePage .ofx-empty{padding:10px 0 6px!important;align-items:flex-start!important}
+  #offlinePage .ofx-empty-art{display:none!important}
+  #offlinePage .ofx-empty-kicker{
+    font-family:var(--ofx-serif)!important;font-size:12px!important;line-height:1.4!important;font-weight:400!important;
+    color:#222220!important;letter-spacing:.02em!important;text-transform:none!important;margin-bottom:11px;
+  }
+  #offlinePage .ofx-empty b{
+    display:inline-block!important;margin-top:0!important;padding:5px 8px;border:1px solid #d3d1ca;background:#fbfbf9;
+    font-family:var(--ofx-sans)!important;font-size:15.5px!important;line-height:1.5!important;font-weight:500!important;
+    font-style:italic;color:#1e1e1c!important;letter-spacing:.12em;
+  }
+  #offlinePage .ofx-empty p{margin:14px 0 0!important;font-family:var(--ofx-sans)!important;font-size:12.8px!important;line-height:1.95!important;color:#272725!important;letter-spacing:.05em!important}
+  #offlinePage .ofx-empty-en{margin-top:8px;font-family:var(--ofx-sans);font-size:11.5px;line-height:1.85;color:#8e8c86;letter-spacing:.015em}
+  #offlinePage .ofx-empty-en:before{content:"• "}
+  #offlinePage .ofx-empty-note{margin-top:17px!important}
+  #offlinePage .ofx-empty-arrow{display:none}
+
+  #offlinePage .ofx-entry:first-child{border-top:0!important;padding-top:8px!important}
+  #offlinePage .ofx-entry{padding-top:15px!important}
+
+  #offlinePage .ofx-fab{
+    position:absolute;right:9px;top:58%;top:max(58%, calc(env(safe-area-inset-top, 0px) + 436px));transform:translateY(-50%);z-index:46;
+    width:37px;height:37px;padding:0;border-radius:50%!important;border:2px solid #fcfcfa!important;
+    background:#1d1d1b!important;color:#fff!important;display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.22)!important;-webkit-tap-highlight-color:transparent;
+  }
+  #offlinePage .ofx-fab:active{transform:translateY(-50%) scale(.93)}
+  #offlinePage .ofx-fab svg{width:20px;height:20px;display:block;opacity:.95}
+  #offlinePage .ofx-reply:disabled{opacity:1!important;background:#d3d0c8!important;color:#fff!important}
+
+  /* 设定 / 菜单 / 弹层：向参考图的圆角控件靠拢 */
+  #offlinePage .ofx-card,#offlinePage .ofx-mem-card,#offlinePage .ofx-mem-add,#offlinePage .ofx-field-card,#offlinePage .of-mem-add,#offlinePage .of-mem-card{
+    border-radius:10px!important;
+  }
+  #offlinePage .ofx-ta-field,#offlinePage .ofx-num-box,#offlinePage .of-field input,#offlinePage .of-field textarea,#offlinePage .of-compose-ta{border-radius:8px!important}
+  #offlinePage .ofx-vsave,#offlinePage .ofx-primary,#offlinePage .ofx-btn-soft,#offlinePage .ofx-style-head .ofx-btn-soft{border-radius:7px!important}
+  #offlinePage .of-switch{border-radius:999px!important}
+  #offlinePage .of-switch i{border-radius:50%!important}
+  #offlinePage .of-mem-add button,#offlinePage .ofx-mem-add button{border-radius:7px!important}
+  #ofSheet.of-sheet{border-radius:14px 14px 0 0!important}
+  #ofConfirm .of-modal{border-radius:12px!important}
+  #ofConfirm .of-modal-btn{border-radius:8px!important}
+  #ofSub .of-sub-act,#ofSub .of-btn,#ofSub .of-follow-btn{border-radius:7px!important}
+  #ofSub .of-field input,#ofSub .of-field textarea,#ofSub .of-compose-ta,#ofSub .of-story-card{border-radius:8px!important}
+
+  @media (max-width:350px){
+    #offlinePage .ofx-pill{font-size:10px;padding:0 7px}
+    #offlinePage .ofx-tools{padding:0 6px}
+    #offlinePage .ofx-tool{width:32px;flex-basis:32px}
+    #offlinePage .ofx-topics{gap:10px}
+  }
 </style>
 </head>
 <body>
@@ -9316,8 +9443,33 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     <div class="ofx-top" id="ofxTop">
       <button class="ofx-tbtn ofx-tback" id="ofBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
       <div class="ofx-tt"><b>Write Diary</b><span id="ofxTopSub">现实时间线</span></div>
-      <button class="ofx-tbtn ofx-tmore" id="ofMenu" type="button" aria-label="更多"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      <div class="ofx-topics" aria-hidden="true">
+        <span class="ofx-ticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 5 11l4 4"/><path d="M5 11h8.5a5 5 0 0 1 5 5v1"/></svg></span>
+        <span class="ofx-ticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l4 4-4 4"/><path d="M19 11h-8.5a5 5 0 0 0-5 5v1"/></svg></span>
+        <button class="ofx-ticon ofx-tsave" id="ofxSaveIcon" type="button" aria-label="保存日记"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11.2L20 7.8V20H5Z"/><path d="M8.5 4v5.6h7V4"/><path d="M8.5 20v-5.6h7V20" fill="currentColor" stroke="none"/></svg></button>
+      </div>
       <div class="ofx-topline"><i id="ofxReadFill"></i></div>
+    </div>
+
+    <div class="ofx-diarybar" id="ofxDiaryBar">
+      <div class="ofx-diary-card">
+        <div class="ofx-tools" id="ofDiaryTools">
+          <button class="ofx-tool ofx-tool-a" type="button" data-tool="style" aria-label="文风排版"><span class="ofx-iglyph">A</span></button>
+          <button class="ofx-tool" type="button" data-tool="cover" aria-label="头像与配图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="6.6" width="17.2" height="12.6" rx="2.2"/><circle cx="12" cy="12.9" r="3.2"/><path d="M8.4 6.6 9.7 4.5h4.6l1.3 2.1"/></svg></button>
+          <button class="ofx-tool" type="button" data-tool="wall" aria-label="更换线下壁纸"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.4" width="12" height="11.2" rx="2"/><path d="M15.5 10.3 20.5 7.2v9.6l-5-3.1z"/></svg></button>
+          <button class="ofx-tool" type="button" data-tool="write" aria-label="开始书写"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9.1" y="3.2" width="5.8" height="10.4" rx="2.9"/><path d="M6.6 11.6a5.4 5.4 0 0 0 10.8 0M12 17v3.2M8.8 20.2h6.4"/></svg></button>
+          <button class="ofx-tool" type="button" data-tool="clear" aria-label="清空输入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.4 7V4.7h5.2V7M7 7l.9 12.2h8.2L17 7M10 10.4v5.8M14 10.4v5.8"/></svg></button>
+          <span class="ofx-count" id="ofxToolCount">0</span>
+        </div>
+        <div class="ofx-metastrip">
+          <span class="ofx-pill" id="ofxDatePill">Thu, December 24, 2026</span>
+          <span class="ofx-pill" id="ofxTimePill">02:40 PM</span>
+          <span class="ofx-weather" id="ofxWeather" aria-hidden="true">
+            <svg class="wx-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.9"/><path d="M12 3.4v2.1M12 18.5v2.1M3.4 12h2.1M18.5 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg>
+            <svg class="wx-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M18.8 14.2A7.2 7.2 0 0 1 9.8 5.2a7.2 7.2 0 1 0 9 9Z"/></svg>
+          </span>
+        </div>
+      </div>
     </div>
 
     <div class="of-scroll ofx-scroll" id="ofScroll">
@@ -9331,9 +9483,47 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
             <div class="ofx-hero-meta" id="ofxHeroMeta"></div>
           </div>
         </div>
+        <div class="ofx-cover" id="ofxCover">
+          <div class="ofx-cover-frame">
+            <svg class="ofx-cover-art" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="ofgStone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dededb"/><stop offset=".45" stop-color="#b9b9b4"/><stop offset="1" stop-color="#77766f"/></linearGradient>
+                <linearGradient id="ofgMoss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#96a086"/><stop offset="1" stop-color="#596852"/></linearGradient>
+                <radialGradient id="ofgVig" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></radialGradient>
+              </defs>
+              <rect width="360" height="190" fill="url(#ofgStone)"/>
+              <path d="M0 132 120 50 210 92 152 190 0 190Z" fill="#cfcec8" opacity=".86"/>
+              <path d="M112 48 308 0 360 0 360 78 210 96Z" fill="#adaca5" opacity=".72"/>
+              <path d="M152 190 210 96 360 86 360 190Z" fill="#76756e" opacity=".82"/>
+              <path d="M136 78c32-27 82-30 108-10 22 17-4 40-36 44-33 4-66-4-74-16-8-10-6-12 2-18z" fill="url(#ofgMoss)" opacity=".94"/>
+              <path d="M168 62c22-12 50-11 67 3 13 11 4 25-17 30-20 5-46 1-58-9-10-8-3-17 8-24z" fill="#aab396" opacity=".45"/>
+              <path d="M230 128c28-10 70-4 86 13 10 11 0 25-28 30-28 5-68-4-79-17-8-11 2-20 21-26z" fill="#4b5d47" opacity=".62"/>
+              <g fill="#2f3d2e" opacity=".3"><circle cx="152" cy="88" r="1.7"/><circle cx="170" cy="76" r="1.2"/><circle cx="188" cy="96" r="1.5"/><circle cx="214" cy="72" r="1.4"/><circle cx="230" cy="94" r="1.6"/><circle cx="246" cy="78" r="1.1"/><circle cx="162" cy="104" r="1.2"/><circle cx="206" cy="110" r="1.3"/><circle cx="238" cy="112" r="1.2"/></g>
+              <g fill="#d5dcc9" opacity=".38"><circle cx="158" cy="68" r="1.3"/><circle cx="196" cy="62" r="1.6"/><circle cx="222" cy="84" r="1.1"/><circle cx="178" cy="98" r="1.3"/><circle cx="252" cy="92" r="1.4"/><circle cx="282" cy="146" r="1.2"/><circle cx="326" cy="168" r="1.5"/><circle cx="304" cy="132" r="1"/></g>
+              <g transform="translate(150 96) rotate(-10)" fill="rgba(255,255,255,.22)" stroke="#f8f8f5" stroke-width="1.45" stroke-linejoin="round">
+                <path d="M0 0 C-8 -28 -30 -43 -49 -45 C-36 -24 -21 -8 0 0Z"/>
+                <path d="M0 0 C11 -30 32 -43 51 -43 C38 -22 21 -7 0 0Z"/>
+                <path d="M0 0 C-17 -13 -38 -11 -51 2 C-32 11 -15 8 0 0Z"/>
+                <path d="M0 0 C17 -13 38 -11 51 2 C32 11 15 8 0 0Z"/>
+                <path d="M0 0 C-8 11 -17 30 -19 43 C-4 32 2 17 0 0Z"/>
+                <path d="M0 0 C8 11 17 30 19 43 C4 32 -2 17 0 0Z"/>
+                <path d="M0 0 C2 20 4 34 4 51" fill="none"/>
+                <path d="M0 0 -12 -8M0 0 12 -8M0 0 -6 -13M0 0 6 -13" fill="none" stroke-width="1.05"/>
+                <circle cx="0" cy="0" r="2.3" fill="#f8f8f5" stroke="none"/>
+              </g>
+              <rect x="13" y="147" width="176" height="29" fill="rgba(20,20,18,.72)"/>
+              <text x="22" y="158" font-size="5.6" fill="#fff" letter-spacing="1.5" font-family="monospace">镜头里的今天 / TODAY</text>
+              <text x="22" y="169" font-size="8" fill="#e8e6df" letter-spacing=".3" font-family="Georgia,serif" font-style="italic">after the rain, the garden kept its breath.</text>
+              <rect width="360" height="190" fill="url(#ofgVig)"/>
+            </svg>
+          </div>
+          <div class="ofx-cover-cap"><span>薄荷雨</span><i></i><em>MINT RAIN</em></div>
+        </div>
         <div class="of-chat-body ofx-body" id="ofChatBody"></div>
       </div>
     </div>
+
+    <button class="ofx-fab" id="ofMenu" type="button" aria-label="更多"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18" cy="12" r="1.75"/></svg></button>
 
     <div class="of-chat-inputwrap ofx-composer" id="ofInlineComposer">
       <div class="ofx-composer-in">
@@ -10117,6 +10307,15 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.00</span><span class="log-d">2026-12-26</span></div>
+            <div class="log-li">按用户发来的「小小日记·心」原帖四张截图（1/8–4/8）把线下界面继续往原图做：顶栏改为左侧返回 + 左对齐「Write Diary」，右侧改为双弯箭头与可点击的保存图标，点击保存会立即把当前日记落库并提示「日记已保存」</div>
+            <div class="log-li">原顶栏下新增固定圆角工具卡：上行是 A / 相机 / 视频 / 麦克风 / 垃圾桶五个线性图标与右侧实时字数计数胶囊；下行是英文日期胶囊、12 小时制时间胶囊与随昼夜切换的太阳/月亮图标。A 进入文风设定、相机进入头像与线下设定、视频更换壁纸、麦克风聚焦输入框、垃圾桶清空当前草稿，不放假按钮</div>
+            <div class="log-li">原来的三点菜单从顶栏移到右侧中部，改成黑色圆形悬浮球（白三点 + 白描边），点开仍是原来的线下选项；进入设定、记忆存档等二级页时悬浮球与工具卡自动隐藏，不再误触</div>
+            <div class="log-li">角色页眉精简为圆头像 + 角色名 + 线下中框签 + 右上斜体「Love」，日期移入上方工具卡；页眉下新增黑白苔绿植物配图（内联 SVG，不依赖外链），右侧竖排「薄荷雨 / MINT RAIN」配文，配图不随换壁纸丢失</div>
+            <div class="log-li">空态去掉旧大插画，改为配图后的「Diary · 今日见面」、细框斜体「故事，从这一刻开始」、正文提示与灰色英文小句；角色正文编号、细框引语、米色用户便签、底部书写栏全部保留</div>
+            <div class="log-li">设定 / 文风 / 记忆 / 二级页 / 确认弹层同步把卡片、输入框、按钮、弹窗圆角与胶囊开关向参考图控制面板靠拢；原聊天、记忆、人设、文风、壁纸与滚动逻辑未改动，聊天记录与记忆不丢，仍不自动请求 API</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.99</span><span class="log-d">2026-12-26</span></div>
             <div class="log-li">按用户提供的三篇小红书 SillyTavern 酒馆美化（Diary 小小日记 / new 14A 编辑排版 / 极简个人页阅读）重做线下界面为「小小日记」，从上版的粉紫霜糖风整体改为纯白纸面、黑白灰极简日记与杂志编辑排版，只保留少量苔绿与米白点缀</div>
@@ -19383,6 +19582,17 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var d = new Date(ts || Date.now()); function p(n) { return (n < 10 ? '0' : '') + n; }
     return p(d.getHours()) + ':' + p(d.getMinutes());
   }
+  function ofxFmtEnDate(ts) {
+    var d = new Date(ts || Date.now());
+    var wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+    var mo = ['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()];
+    return wd + ', ' + mo + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+  function ofxFmtEnTime(ts) {
+    var d = new Date(ts || Date.now()), h = d.getHours(), m = d.getMinutes();
+    var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12; if (!h) h = 12;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+  }
   function ofxSetText(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
   function ofThreadUpdateCard() {
     var rn = curName || '角色';
@@ -19394,10 +19604,17 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     ofxSetText('ofxHeroName', rn);
     ofxSetText('ofxHeroSub', arr.length ? ('这次见面，已经写下 ' + arr.length + ' 个片段') : '只属于你们的现实时间线');
     var latestTs = arr.length ? (arr[arr.length - 1].ts || Date.now()) : Date.now();
-    ofxSetText('ofxHeroMeta', arr.length ? ('最近落笔 · ' + ofxFmtTime(latestTs)) : '此刻 · 尚未落笔');
+    ofxSetText('ofxHeroMeta', arr.length ? ('已经写下 ' + arr.length + ' 个片段 · 最近落笔 ' + ofxFmtTime(latestTs)) : '此刻 · 尚未落笔');
     var firstTs = arr.length ? (arr[0].ts || latestTs) : latestTs;
     var chip = document.querySelector('#ofxDateChip span');
     if (chip) chip.textContent = ofxFmtDate(firstTs);
+    ofxSetText('ofxDatePill', ofxFmtEnDate(firstTs));
+    ofxSetText('ofxTimePill', ofxFmtEnTime(latestTs));
+    var wx = document.getElementById('ofxWeather');
+    if (wx) { var hh = new Date(latestTs).getHours(); wx.classList.toggle('night', hh < 6 || hh >= 18); }
+    var chars = 0;
+    arr.forEach(function (m) { chars += String(m.text || '').replace(/\s+/g, '').length; });
+    ofxSetText('ofxToolCount', String(chars));
     var hint = document.getElementById('ofxComposeHint');
     if (hint) {
       var last = arr[arr.length - 1];
@@ -19422,47 +19639,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var html = '';
     if (!st.msgs.length && !ofStageBusy) {
       html = '<div class="ofx-empty">' +
-        '<svg class="ofx-empty-art" viewBox="0 0 350 230" aria-hidden="true">' +
-          '<defs>' +
-            '<linearGradient id="ofgPhoto" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8e8e4"/><stop offset=".45" stop-color="#b6b6b1"/><stop offset="1" stop-color="#666660"/></linearGradient>' +
-            '<radialGradient id="ofgGlow" cx=".3" cy=".25" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
-          '</defs>' +
-          '<rect x="0.5" y="10.5" width="208" height="178" fill="#fff" stroke="#dedcd6"/>' +
-          '<rect x="10" y="20" width="189" height="159" fill="url(#ofgPhoto)"/>' +
-          '<rect x="10" y="20" width="189" height="159" fill="url(#ofgGlow)"/>' +
-          '<g opacity=".22" fill="#fff">' +
-            '<ellipse cx="118" cy="58" rx="78" ry="24" transform="rotate(-27 118 58)"/>' +
-            '<ellipse cx="56" cy="128" rx="66" ry="20" transform="rotate(24 56 128)"/>' +
-            '<ellipse cx="164" cy="136" rx="54" ry="18" transform="rotate(-14 164 136)"/>' +
-          '</g>' +
-          '<g transform="translate(106 104) rotate(-12)" fill="rgba(255,255,255,.18)" stroke="#f7f7f3" stroke-width="1.3" stroke-linejoin="round">' +
-            '<path d="M0 0 C-8 -26 -28 -40 -46 -42 C-34 -22 -20 -8 0 0Z"/>' +
-            '<path d="M0 0 C10 -28 30 -40 48 -40 C36 -20 20 -6 0 0Z"/>' +
-            '<path d="M0 0 C-16 -12 -36 -10 -48 2 C-30 10 -14 8 0 0Z"/>' +
-            '<path d="M0 0 C16 -12 36 -10 48 2 C30 10 14 8 0 0Z"/>' +
-            '<path d="M0 0 C-8 10 -16 28 -18 40 C-4 30 2 16 0 0Z"/>' +
-            '<path d="M0 0 C8 10 16 28 18 40 C4 30 -2 16 0 0Z"/>' +
-            '<path d="M0 0 C2 18 4 32 4 48" fill="none"/>' +
-            '<path d="M0 0 L-11 -7 M0 0 L11 -7 M0 0 L-6 -12 M0 0 L6 -12" fill="none" stroke-width="1"/>' +
-            '<circle cx="0" cy="0" r="2.2" fill="#f7f7f3" stroke="none"/>' +
-          '</g>' +
-          '<text x="17" y="174" font-size="6.5" fill="#f5f4ef" letter-spacing="1.5" font-family="Georgia,serif" font-style="italic" opacity=".92">a quiet page · 2026</text>' +
-          '<g transform="rotate(1.5 274 108)">' +
-            '<rect x="205" y="55" width="141" height="108" fill="#e9eee6" stroke="#d3ddcf"/>' +
-            '<text x="217" y="77" font-size="7.5" fill="#5e765b" letter-spacing="1.7" font-family="monospace">KEEP THIS DAY</text>' +
-            '<line x1="217" y1="87" x2="335" y2="87" stroke="#a8baa4" stroke-width=".8"/>' +
-            '<text x="217" y="105" font-size="10.5" fill="#3c493a" font-family="Georgia,serif" font-style="italic">Some moments</text>' +
-            '<text x="217" y="121" font-size="10.5" fill="#3c493a" font-family="Georgia,serif" font-style="italic">are meant to be</text>' +
-            '<text x="217" y="137" font-size="10.5" fill="#3c493a" font-family="Georgia,serif" font-style="italic">written down.</text>' +
-            '<line x1="217" y1="149" x2="252" y2="149" stroke="#8da089" stroke-width=".8"/>' +
-          '</g>' +
-          '<rect x="30" y="194" width="94" height="22" fill="#1f1f1d"/>' +
-          '<text x="38" y="208" font-size="6.5" fill="#fff" letter-spacing="1.3" font-family="monospace">DAY 001 / ∞</text>' +
-          '<text x="292" y="210" font-size="8" fill="#9b9992" font-family="Georgia,serif" font-style="italic">— you</text>' +
-        '</svg>' +
         '<div class="ofx-empty-kicker">Diary · 今日见面</div>' +
-        '<b>故事，从这一刻开始</b>' +
+        '<b>「 故事，从这一刻开始 」</b>' +
         '<p>在下方写下你的第一个动作，或一句想对 TA 说的话。<br>把这一场见面，写成只属于你们的长篇。</p>' +
+        '<div class="ofx-empty-en">Some stories begin the moment you write them down.</div>' +
         '<div class="ofx-empty-note"><span>第一行，由你来写</span><svg class="ofx-empty-arrow" viewBox="0 0 44 54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 6v34"/><path d="M14 32l8 9 8-9"/></svg></div>' +
         '</div>';
     } else {
@@ -19539,6 +19719,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     });
     var sc = document.getElementById('ofScroll'); if (sc) sc.style.display = (view === 'profile') ? '' : 'none';
     var comp = document.getElementById('ofInlineComposer'); if (comp) comp.style.display = (view === 'profile') ? '' : 'none';
+    var diaryBar = document.getElementById('ofxDiaryBar'); if (diaryBar) diaryBar.style.display = (view === 'profile') ? '' : 'none';
+    var diaryFab = document.getElementById('ofMenu'); if (diaryFab) diaryFab.style.display = (view === 'profile') ? '' : 'none';
     var progEl = document.getElementById('ofThreadProgress'); if (progEl) progEl.style.display = (view === 'profile') ? '' : 'none';
     if (view === 'profile') {
       try { ofRender(); } catch (e) {}
@@ -20345,6 +20527,35 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   if (ofPlus) ofPlus.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofOpenCompose(); });
   var ofMenu = document.getElementById('ofMenu');
   if (ofMenu) ofMenu.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofMenuSheet(); });
+  var ofDiaryTools = document.getElementById('ofDiaryTools');
+  if (ofDiaryTools) ofDiaryTools.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-tool]') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var t = b.getAttribute('data-tool');
+    if (t === 'style') { try { ofOpenSetup('profile', 'style'); } catch (err) {} return; }
+    if (t === 'cover') { try { ofOpenSetup('profile', 'main'); } catch (err) {} return; }
+    if (t === 'wall') { var wf = document.getElementById('ofWallFile'); if (wf) wf.click(); return; }
+    var inp = document.getElementById('ofChatInput');
+    if (t === 'write') { if (inp) { try { inp.focus(); } catch (err) {} } return; }
+    if (t === 'clear') {
+      if (inp) {
+        inp.value = ''; inp.style.height = '';
+        try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (err) {}
+        try { inp.focus(); } catch (err) {}
+      }
+      return;
+    }
+  });
+  var ofxSaveIcon = document.getElementById('ofxSaveIcon');
+  if (ofxSaveIcon) ofxSaveIcon.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    try {
+      if (ofStageBusy) { if (typeof toast === 'function') toast('等 TA 写完再保存'); return; }
+      ofStageSave(ofStageLoad());
+      if (typeof toast === 'function') toast('日记已保存');
+    } catch (err) {}
+  });
   var ofMention = document.getElementById('ofMention');
   if (ofMention) ofMention.addEventListener('click', function () { ofCopy(ofLoad().mention, '账号已复制'); });
   var ofLink = document.getElementById('ofLink');
