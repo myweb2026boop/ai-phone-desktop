@@ -10,6 +10,48 @@
 <meta name="application-name" content="-ωo" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#ffffff" id="themeColor" />
+<script id="viewport-fit-early">
+/* v3.02 视口高度：首帧就贴合真实可见区域，不再把非全屏 WebView 撑到 screen.height 造成底栏被裁切。
+   只有真正独立安装（PWA standalone）时才补状态栏那点高度差；普通浏览器 / 豆包内嵌页严格跟随可见视口。 */
+(function(){
+  var root=document.documentElement;
+  function visibleHeight(){
+    var vv=window.visualViewport;
+    var h=Math.round((vv&&vv.height)||window.innerHeight||0);
+    if(!h) return 0;
+    var standalone=false;
+    try{ standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches); }catch(e){}
+    if(standalone){
+      var sh=Math.round((window.screen&&window.screen.height)||0);
+      if(sh&&sh>h&&sh-h<=70) h=sh;
+    }
+    return h;
+  }
+  function apply(){
+    var h=visibleHeight(); if(!h) return;
+    window.__appViewportH=h;
+    root.style.setProperty('--app-h',h+'px');
+    root.style.height=h+'px';
+    if(document.body) document.body.style.height=h+'px';
+    var ph=document.getElementById('phone'); if(ph) ph.style.height=h+'px';
+    try{ if(window.scrollY||window.pageYOffset) window.scrollTo(0,0); }catch(e){}
+  }
+  window.__applyViewportFit=apply;
+  apply();
+  var burst=[0,16,40,90,180,360,700,1200,2200];
+  for(var i=0;i<burst.length;i++) setTimeout(apply,burst[i]);
+  window.addEventListener('resize',apply,{passive:true});
+  window.addEventListener('orientationchange',apply,{passive:true});
+  window.addEventListener('pageshow',apply,{passive:true});
+  window.addEventListener('focus',apply,{passive:true});
+  window.addEventListener('load',apply,{passive:true});
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) apply(); });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',apply,{passive:true});
+    window.visualViewport.addEventListener('scroll',apply,{passive:true});
+  }
+})();
+</script>
 <link rel="preload" as="image" href="https://i.postimg.cc/0NhCLfz9/IMG-4025.png" fetchpriority="high" />
 <link rel="preload" as="image" href="https://i.postimg.cc/59k38s23/IMG-4019.png" fetchpriority="high" />
 <link rel="preload" as="image" href="https://i.postimg.cc/7YpYJJJX/IMG-4023.png" fetchpriority="high" />
@@ -8998,6 +9040,11 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     #offlinePage .ofx-pill-tx{padding:0 8px;font-size:12.5px}
   }
 </style>
+<style id="viewport-fit-css">
+/* 首帧就使用真实视口高度；面板在未打开时彻底隐藏，避免底栏下方露出「收起」条 */
+html,body,.phone{height:var(--app-h,100%)!important}
+#stkPanel:not(.on){display:none!important;visibility:hidden!important;pointer-events:none!important;height:0!important;max-height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important}
+</style>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -10423,6 +10470,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.02</span><span class="log-d">2026-12-26</span></div>
+            <div class="log-li">修复刷新后要等很久才全屏、非全屏时底栏下方露出被裁切表情面板与「收起」按钮的问题：在页面头部首帧就按真实可见视口计算整机高度，不再在普通浏览器 / 豆包内嵌页里把画布强行撑到物理屏幕高度</div>
+            <div class="log-li">只有真正独立安装（PWA 全屏）时才补齐状态栏高度差；宿主从卡片展开到全屏、旋转屏幕、键盘弹起收起、切回前台时，整机高度、聊天区与输入栏都会立即跟着可见视口重排，底部始终贴住屏幕底边</div>
+            <div class="log-li">表情包 / 图片 / 转账面板关闭时彻底隐藏并移出布局，未打开时不会再在底栏下面露出「收起」条；打开时输入栏自动上推、面板完整显示在输入栏下方，不遮挡聊天消息</div>
+            <div class="log-li">每次重新进入聊天会先清理上一次残留的面板状态并重新校准视口高度；聊天输入、发送、点回复键请求角色回复、翻译、滚动与聊天记录保存均保持原样可用</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.01</span><span class="log-d">2026-12-26</span></div>
             <div class="log-li">按用户最新发来的个人主页参考图，把线下主界面 1:1 重做为纯白极简编辑排版页：左上浅灰圆形返回键，右上浅灰胶囊内是书签图标 +「Menu」+「Edit」；Menu 打开原线下菜单，Edit 进入线下设定编辑，书签进入记忆存档</div>
             <div class="log-li">页面上方改为超大居中圆形头像（双层白环 + 柔和细边，未上传头像时为默认灰色占位），下方居中显示「@handle • 404 Not Found」等宽小字；再往下是三格浅灰数据卡，分别显示 Posts（#数量）、Follower、Following，读取该角色线下资料里的真实数据</div>
@@ -11622,17 +11676,15 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     window.__syncChrome = sync;
   })();
 
-  /* 画布高度补齐到整块屏幕（iOS 独立模式下 innerHeight 会少掉状态栏那一段） */
+  /* 画布高度跟随真实可见视口（由 head 里的 viewport-fit-early 统一计算，非全屏时不再强撑到 screen.height） */
   (function () {
     function fit() {
+      if (window.__applyViewportFit) { window.__applyViewportFit(); return; }
       var ih = Math.round(window.innerHeight || 0);
-      var sh = Math.round((window.screen && window.screen.height) || 0);
-      var h = ih;
-      if (sh && sh > ih && sh - ih <= 70) h = sh;
-      if (h > 0) {
-        phone.style.height = h + 'px';
-        document.documentElement.style.height = h + 'px';
-        document.body.style.height = h + 'px';
+      if (ih > 0) {
+        phone.style.height = ih + 'px';
+        document.documentElement.style.height = ih + 'px';
+        document.body.style.height = ih + 'px';
       }
       if (window.scrollY || window.pageYOffset) window.scrollTo(0, 0);
     }
@@ -16601,7 +16653,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       window.__curRoom = name;
       paintSub(name);
       render();
+      try{ var sp=document.getElementById('stkPanel'); if(sp && sp.classList.contains('on')){ sp.classList.remove('on'); } }catch(e0){}
       room.classList.add('open');
+      try{ if(window.__applyViewportFit){ window.__applyViewportFit(); requestAnimationFrame(window.__applyViewportFit); setTimeout(window.__applyViewportFit, 360); } }catch(e1){}
     };
 
     sendBtn.addEventListener('click', send);
@@ -33322,6 +33376,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function syncStkPanel(){
     var on=panel.classList.contains('on');
     if(on){
+      panel.style.setProperty('visibility','visible','important');
+      panel.style.setProperty('pointer-events','auto','important');
       panel.style.setProperty('display','flex','important');
       panel.style.setProperty('flex-direction','column','important');
       panel.style.setProperty('height','220px','important');
@@ -33333,6 +33389,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       panel.style.setProperty('box-sizing','border-box','important');
     }else{
       panel.style.setProperty('display','none','important');
+      panel.style.setProperty('visibility','hidden','important');
+      panel.style.setProperty('pointer-events','none','important');
       panel.style.setProperty('height','0','important');
       panel.style.setProperty('max-height','0','important');
       panel.style.setProperty('min-height','0','important');
@@ -33341,8 +33399,20 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       panel.style.setProperty('padding','0','important');
     }
   }
+  window.__syncStkPanel=syncStkPanel;
   try{ syncStkPanel(); }catch(e){}
   try{ if(window.MutationObserver) new MutationObserver(syncStkPanel).observe(panel,{attributes:true,attributeFilter:['class']}); }catch(e){}
+  /* 视口高度变化（宿主从卡片切到全屏、键盘弹起/收起）时，确保面板与底栏同步重排 */
+  try{
+    var _fitRaf=0;
+    function refitStk(){
+      if(_fitRaf) return;
+      _fitRaf=requestAnimationFrame(function(){ _fitRaf=0; try{ if(window.__applyViewportFit) window.__applyViewportFit(); }catch(e){} try{ syncStkPanel(); }catch(e){} var b=document.getElementById('crBody'); if(b) b.scrollTop=b.scrollHeight; });
+    }
+    window.addEventListener('resize',refitStk,{passive:true});
+    window.addEventListener('pageshow',refitStk,{passive:true});
+    if(window.visualViewport) window.visualViewport.addEventListener('resize',refitStk,{passive:true});
+  }catch(e){}
 
   /* 与表情包管理页共用 stkdb 缓存；未缓存时直接请求压缩缩略图（只取首帧，避免动图被拼成长条） */
   var memImg={}, dbPromise=null;
