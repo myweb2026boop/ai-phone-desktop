@@ -8164,6 +8164,159 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   };
 })();
 </script>
+<style id="offline-thread-ref">
+  /* ===== 线下主界面：按参考图一比一复刻「スレッド」阅读页 ===== */
+  #offlinePage.offline-page{background:#fafafa!important;color:#4b4b4b}
+  #offlinePage .of-thread-head{
+    position:absolute;top:0;left:0;right:0;z-index:45;
+    height:calc(env(safe-area-inset-top,0px) + 54px);
+    padding:calc(env(safe-area-inset-top,0px) + 4px) 12px 0;
+    box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+    background:#fff;border-bottom:0;
+  }
+  #offlinePage .of-thread-back{
+    width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;
+    border:0;background:transparent;padding:0;color:#3f3f3f;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  #offlinePage .of-thread-back svg{width:24px;height:24px;display:block}
+  #offlinePage .of-thread-tt{
+    position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);height:54px;
+    transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    pointer-events:none;max-width:62%;
+  }
+  #offlinePage .of-thread-tt b{font-size:17px;line-height:1.15;font-weight:700;color:#242424;letter-spacing:.5px;white-space:nowrap}
+  #offlinePage .of-thread-tt span{margin-top:3px;font-size:11px;line-height:1.15;font-weight:400;color:#6e6e6e;letter-spacing:.2px;white-space:nowrap}
+  #offlinePage .of-thread-more{
+    width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;
+    border:0;background:transparent;padding:0;color:#2f2f2f;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  #offlinePage .of-thread-more svg{width:30px;height:30px;display:block}
+  #offlinePage > .of-scroll{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:calc(env(safe-area-inset-top,0px) + 54px) 0 calc(66px + max(env(safe-area-inset-bottom,0px),18px));
+    box-sizing:border-box;background:#fafafa;
+  }
+  #offlinePage .of-thread-wrap{max-width:100%;padding:0 12px;box-sizing:border-box}
+  #offlinePage .of-thread-card{
+    position:relative;display:flex;align-items:flex-start;gap:17px;
+    margin-top:42px;padding:8px 14px 9px;box-sizing:border-box;
+    background:#fff;border:1px solid #eaeaea;border-radius:16px;
+    box-shadow:0 2px 9px rgba(0,0,0,.028);
+  }
+  #offlinePage .of-thread-av{
+    flex:0 0 70px;width:70px;height:70px;margin-top:3px;border-radius:11px;
+    background:linear-gradient(180deg,#56616c 0%,#7f8992 28%,#bbc1c6 58%,#e9eaeb 100%);
+    background-size:cover;background-position:center;overflow:hidden;
+  }
+  #offlinePage .of-thread-cardmain{flex:1 1 auto;min-width:0;position:relative;padding-right:2px}
+  #offlinePage .of-thread-cardtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+  #offlinePage .of-thread-name{font-size:16px;line-height:1.16;font-weight:700;color:#777;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #offlinePage .of-thread-chap{flex:0 0 auto;font-size:11.5px;line-height:1.2;font-weight:400;color:#8d8d8d;white-space:nowrap;letter-spacing:.1px}
+  #offlinePage .of-thread-ghost{display:flex;align-items:center;height:14px;margin-top:0;color:#555}
+  #offlinePage .of-thread-ghost svg{width:13px;height:13px;display:block}
+  #offlinePage .of-thread-date{margin-top:1px;font-size:11.5px;line-height:1.22;color:#9d9d9d;letter-spacing:.1px;white-space:nowrap}
+  #offlinePage .of-thread-excerpt{
+    margin-top:4px;font-size:13px;line-height:1.46;font-weight:600;color:#666;letter-spacing:.1px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;
+  }
+  #offlinePage .of-thread-dots{
+    position:absolute;right:0;bottom:0;padding-left:4px;background:#fff;
+    color:#b1b1b1;font-size:19px;line-height:1;letter-spacing:2px;font-weight:700;pointer-events:none;
+  }
+  #offlinePage .of-thread-chapter{margin-top:36px;padding:0 14px;text-align:center;box-sizing:border-box}
+  #offlinePage .of-thread-script{
+    font-family:"Snell Roundhand","Apple Chancery","Brush Script MT",cursive;
+    font-size:19px;line-height:1.1;color:#b5b5b5;letter-spacing:.4px;font-style:italic;
+  }
+  #offlinePage .of-thread-titlewrap{position:relative;display:flex;align-items:center;justify-content:center;height:46px;margin-top:2px}
+  #offlinePage .of-thread-wm{
+    position:absolute;left:50%;top:50%;z-index:0;transform:translate(-50%,-50%) rotate(-2.5deg);
+    font-family:"Snell Roundhand","Apple Chancery","Brush Script MT",cursive;
+    font-size:34px;line-height:1;color:rgba(0,0,0,.05);white-space:nowrap;letter-spacing:.2px;pointer-events:none;
+  }
+  #offlinePage .of-thread-titlewrap h1{
+    position:relative;z-index:1;margin:0 -21px 0 0;padding:0;
+    font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;
+    font-size:29px;line-height:1.3;font-weight:700;color:#4a4a4a;letter-spacing:21px;white-space:nowrap;
+  }
+  #offlinePage .of-thread-quote{
+    margin-top:5px;font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:11.5px;line-height:1.65;font-style:italic;color:#929292;letter-spacing:.3px;
+  }
+  #offlinePage .of-thread-meta{
+    margin-top:17px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap;
+    font-size:10.5px;line-height:1.2;color:#939393;letter-spacing:.2px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  }
+  #offlinePage .of-thread-meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  #offlinePage .of-thread-meta em{font-style:normal;color:#cfcfcf;font-weight:300;transform:scaleY(1.15)}
+  #offlinePage .of-thread-meta svg{width:10px;height:10px;display:block;color:#9a9a9a}
+  #offlinePage .of-thread-meta .of-meta-dia{font-size:8px;color:#8f8f8f;line-height:1}
+  #offlinePage .of-thread-loc{
+    margin-top:9px;display:flex;align-items:center;justify-content:center;gap:5px;
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:11.5px;line-height:1.5;color:#8c8c8c;letter-spacing:.2px;
+  }
+  #offlinePage .of-thread-loc i{font-style:normal;font-family:-apple-system,sans-serif;font-size:11px;color:#8f8f8f}
+  #offlinePage #ofChatBody{
+    flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+    background:transparent!important;padding:22px 32px 8px!important;box-sizing:border-box;
+  }
+  #offlinePage .of-thread-novel{font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Songti TC",Georgia,serif}
+  #offlinePage .of-thread-novel p{
+    margin:0 0 19px;text-indent:0;text-align:justify;
+    font-size:18px;line-height:1.9;letter-spacing:.3px;font-weight:500;color:#444;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  #offlinePage .of-thread-novel p:last-child{margin-bottom:0}
+  #offlinePage .of-thread-you{display:flex;align-items:flex-start;justify-content:flex-end;gap:8px;margin:2px 0 24px}
+  #offlinePage .of-thread-you-l{
+    flex:0 0 auto;width:23px;height:23px;margin-top:3px;border-radius:50%;
+    display:grid;place-items:center;background:#e8e8e8;color:#777;font-size:10.5px;font-weight:600;order:2;
+  }
+  #offlinePage .of-thread-you-b{
+    max-width:84%;padding:9px 12px;border-radius:14px 4px 14px 14px;background:#fff;border:1px solid #e7e7e7;
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:14.5px;line-height:1.7;color:#555;
+    white-space:pre-wrap;word-break:break-word;box-sizing:border-box;
+  }
+  #offlinePage .of-thread-novel.of-typing{display:flex;align-items:center;gap:8px;color:#999;font-family:-apple-system,sans-serif;font-size:12.5px;padding:6px 0 4px}
+  #offlinePage .of-stage-sys{text-align:center;font-size:10.5px;color:#b1b1b1;margin:8px 0 14px}
+  #offlinePage .of-chat-err{text-align:center;font-size:12px;color:#b04a3d;margin:12px 0 4px}
+  #offlinePage .of-inline-composer{
+    position:static!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;
+    margin:18px 0 6px!important;padding:10px!important;box-sizing:border-box;
+    background:#fff!important;border:1px solid #e9e9e9!important;border-radius:16px!important;
+    box-shadow:0 2px 8px rgba(0,0,0,.025)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  #offlinePage .of-inline-composer .of-chat-ta{
+    background:#fafafa!important;border:1px solid #ededed!important;border-radius:12px!important;
+    min-height:48px!important;max-height:110px!important;padding:10px 12px!important;
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:14.5px;line-height:1.55;color:#444;
+  }
+  #offlinePage .of-inline-composer .of-chat-ta::placeholder{color:#aaa}
+  #offlinePage .of-inline-composer .of-chat-send{background:#ededed!important;color:#555!important;font-weight:600!important}
+  #offlinePage .of-inline-composer .of-chat-reply{background:#4b4b4b!important;color:#fff!important;box-shadow:none!important}
+  #offlinePage .of-thread-progress{
+    position:absolute;left:12px;right:12px;bottom:max(12px, calc(env(safe-area-inset-bottom,0px) + 8px));height:33px;z-index:46;
+    box-sizing:border-box;border-radius:5px;border:1px solid #b7b7b7;background:#f0f0f0;overflow:hidden;
+    box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  #offlinePage .of-thread-progress-fill{
+    position:absolute;left:0;top:0;bottom:0;width:75%;
+    background:linear-gradient(180deg,#dedede 0%,#d1d1d1 45%,#c2c2c2 100%);
+    border-right:1px solid rgba(140,140,140,.16);transition:width .18s linear;
+  }
+  #offlinePage .of-thread-progress span{
+    position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    font-size:20px;line-height:1;font-weight:700;color:#484848;letter-spacing:.1px;
+  }
+  /* 设定 / 记忆视图铺满整个线下页，避免与スレッド顶栏叠成两层 */
+  #offlinePage .of-inview{top:0!important;bottom:0!important;z-index:72!important}
+  #offlinePage .of-inview .of-vbar{
+    height:calc(env(safe-area-inset-top,0px) + 54px)!important;
+    padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important;
+    box-sizing:border-box!important;
+  }
+</style>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -8771,55 +8924,51 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     <iframe id="cpHtmlFrame" title="情侣互动" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
   </div>
 
-  <!-- ================= 线下：全部内嵌在 X 风格主页界面内 ================= -->
+  <!-- ================= 线下：一比一复刻「スレッド」阅读页 ================= -->
   <div class="offline-page" id="offlinePage">
-    <div class="of-head">
-      <div class="of-handle" id="ofBack" role="button" aria-label="账号">
-        <span id="ofHandleTxt">@No more tears</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>
-      </div>
-      <div class="of-head-acts">
-        <span class="of-ic" id="ofPlus" role="button" aria-label="发布"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.4"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>
-        <span class="of-ic" id="ofMenu" role="button" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6.4h16M4 12h16M4 17.6h16"/></svg></span>
-      </div>
+    <div class="of-thread-head">
+      <button class="of-thread-back" id="ofBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+      <div class="of-thread-tt"><b>スレッド</b><span id="ofThreadCount">81条の表示</span></div>
+      <button class="of-thread-more" id="ofMenu" type="button" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.4" stroke="currentColor" stroke-width="1.9"/><circle cx="7.3" cy="12" r="1.15" fill="currentColor"/><circle cx="12" cy="12" r="1.15" fill="currentColor"/><circle cx="16.7" cy="12" r="1.15" fill="currentColor"/></svg></button>
     </div>
 
     <div class="of-scroll" id="ofScroll">
-      <div class="of-top">
-        <div class="of-av"><div class="of-av-in" id="ofAvIn"></div></div>
-        <div class="of-stats">
-          <button class="of-stat" type="button" data-stat="posts"><b id="ofPosts">608</b><span>Posts</span></button>
-          <button class="of-stat" type="button" data-stat="followers"><b id="ofFollowers">11.6K</b><span>Followers</span></button>
-          <button class="of-stat" type="button" data-stat="following"><b id="ofFollowing">68</b><span>Following</span></button>
+      <div class="of-thread-wrap">
+        <div class="of-thread-card" id="ofThreadCard">
+          <div class="of-thread-av" id="ofThreadAv"></div>
+          <div class="of-thread-cardmain">
+            <div class="of-thread-cardtop"><span class="of-thread-name" id="ofThreadName">欢迎来到赞托斯</span><span class="of-thread-chap" id="ofThreadBadge">「第#103章·1941t」</span></div>
+            <div class="of-thread-ghost" id="ofThreadGhost"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4c-4.2 0-7.1 3.2-7.1 7.6v10.2c0 .8.9 1.2 1.5.7l1.6-1.3 1.7 1.4c.4.3 1 .3 1.4 0l1.9-1.5 1.9 1.5c.4.3 1 .3 1.4 0l1.7-1.4 1.6 1.3c.6.5 1.5.1 1.5-.7V10c0-4.4-2.9-7.6-7.1-7.6z"/><circle cx="9.2" cy="10.1" r="1.2" fill="#fff"/><circle cx="14.8" cy="10.1" r="1.2" fill="#fff"/></svg></div>
+            <div class="of-thread-date" id="ofThreadDate">November 9, 2026 3:53 PM</div>
+            <div class="of-thread-excerpt" id="ofThreadExcerpt">亲爱的藤井树小姐，今天，我在富士山山顶为你飘落了一片雪，而此刻我正喜欢着你，喜欢得全世界的森林一起倒下那么喜欢</div>
+            <span class="of-thread-dots">···</span>
+          </div>
+        </div>
+
+        <div class="of-thread-chapter" id="ofThreadChapter">
+          <div class="of-thread-script" id="ofThreadScript">Chapter One</div>
+          <div class="of-thread-titlewrap">
+            <span class="of-thread-wm" aria-hidden="true">Chapter One Still</span>
+            <h1 id="ofThreadTitle">泥沼掩霜</h1>
+          </div>
+          <div class="of-thread-quote" id="ofThreadQuote">“地底的寒意总在暗处积聚，直到利刃将枯枝尽数斩断。”</div>
+          <div class="of-thread-meta" id="ofThreadMeta"><span><i class="of-meta-dia">◆</i> 2626.04.14</span><em>|</em><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 07:15</span><em>|</em><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2z"/></svg> 星期四</span><em>|</em></div>
+          <div class="of-thread-loc" id="ofThreadLoc"><i>◎</i><span>曙光基地·外墙西侧三号废弃蓄水池</span></div>
+        </div>
+
+        <div class="of-thread-body" id="ofChatBody"></div>
+
+        <div class="of-chat-inputwrap of-inline-composer" id="ofInlineComposer">
+          <textarea class="of-chat-ta" id="ofChatInput" rows="1" maxlength="6000" placeholder="写下你的动作或对白…"></textarea>
+          <div class="of-chat-actions">
+            <button class="of-chat-send" id="ofChatSend" type="button">发送</button>
+            <button class="of-chat-reply" id="ofChatReply" type="button"><span class="of-reply-av" id="ofReplyAv"></span><span>回复</span></button>
+          </div>
         </div>
       </div>
-
-      <div class="of-name"><b id="ofName">Non</b><span id="ofPronouns">she/her</span></div>
-      <div class="of-bio" id="ofBio">我总是会想。我们离那么远，你有没有好好吃饭呀，你不要生病，不要伤心，不要流泪呀，我们离得那么远，你哭的话我心疼也没办法给你擦呀。</div>
-      <div class="of-links">
-        <div class="of-link" id="ofMention" role="button">@つω&lt;。</div>
-        <div class="of-link of-link-web" id="ofLink" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a4.3 4.3 0 0 0 6.1 0l2.7-2.7a4.3 4.3 0 0 0-6.1-6.1l-1.2 1.2"/><path d="M13.8 10.2a4.3 4.3 0 0 0-6.1 0l-2.7 2.7a4.3 4.3 0 0 0 6.1 6.1l1.2-1.2"/></svg><span id="ofLinkTxt">u are all i need.page</span></div>
-      </div>
-
-      <div class="of-hls" id="ofHls"></div>
-
-      <!-- 线下对话：直接显示在 X 风格主页内 -->
-      <div class="of-offline-stream" id="ofOfflineStream">
-        <div class="of-chat-body" id="ofChatBody"></div>
-      </div>
-
-      <div class="of-panel" id="ofPanel"></div>
-      <div class="of-posts" id="ofPostsGrid"></div>
     </div>
 
-    <!-- 线下输入：固定在主页底部、底栏上方 -->
-      <div class="of-chat-inputwrap of-inline-composer" id="ofInlineComposer">
-        <textarea class="of-chat-ta" id="ofChatInput" rows="1" maxlength="6000" placeholder="写下你的动作或对白…"></textarea>
-        <div class="of-chat-actions">
-          <button class="of-chat-send" id="ofChatSend" type="button">发送</button>
-          <button class="of-chat-reply" id="ofChatReply" type="button"><span class="of-reply-av" id="ofReplyAv"></span><span>回复</span></button>
-        </div>
-      </div>
+    <div class="of-thread-progress" id="ofThreadProgress" role="button" aria-label="阅读进度"><div class="of-thread-progress-fill" id="ofThreadProgressFill"></div><span id="ofThreadProgressTxt">75%</span></div>
 
     <!-- 线下设定：内嵌在同一界面 -->
     <div class="of-inview of-setview" id="ofSetupView">
@@ -8839,13 +8988,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
         <span class="of-vspacer"></span>
       </div>
       <div class="of-inview-scroll" id="ofMemBody"></div>
-    </div>
-
-    <div class="of-tabs" id="ofTabs">
-      <span class="of-tab on" data-tab="grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.2"/><path d="M3.4 9.2h17.2M3.4 14.8h17.2M9.2 3.4v17.2M14.8 3.4v17.2"/></svg></span>
-      <span class="of-tab" data-tab="follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.4" cy="8" r="3.6"/><path d="M3.4 20c0-3.2 2.7-5.5 6-5.5"/><path d="M18.4 8v6M15.4 11h6"/></svg></span>
-      <span class="of-tab" data-tab="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.3-6 4.3z"/></svg></span>
-      <span class="of-tab" data-tab="like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.7 3.2 10.9A4.9 4.9 0 0 1 12 7.2a4.9 4.9 0 0 1 8.8 3.7C19.2 15.7 12 20.2 12 20.2z"/></svg></span>
     </div>
   </div>
 
@@ -9599,6 +9741,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">2.95</span><span class="log-d">2026-12-26</span></div>
+            <div class="log-li">线下主界面按参考图一比一复刻为「スレッド」阅读页：顶部返回、标题「スレッド」与条数显示、右上圆形「…」按钮，置顶帖子卡（头像、昵称、幽灵标识、日期、三行摘要与章节徽标），居中 Chapter One、章节标题「泥沼掩霜」与淡水印、引言、日期时间星期与地点信息</div>
+            <div class="log-li">线下正文改为宋体小说排版（两端对齐、无首行缩进、18px 字号与 1.9 行高）；有聊天内容时置顶卡片自动显示最后一条消息的发送者、头像、摘要、时间与「第#N章·Nt」，正文按角色小说段落与用户发言区块继续显示，不占位、不丢旧消息</div>
+            <div class="log-li">底部阅读进度条按参考图复刻：空态初始 75%，随滚动实时更新，点一下进度条可直达文末输入区；输入框与发送 / 回复按钮移到正文末尾并融进当前页面，不遮挡正文</div>
+            <div class="log-li">保留线下全部功能：右上「…」菜单内可进入线下设定、文风设定、更换壁纸、记忆存档、结束线下与返回聊天；线下设定与记忆存档仍内嵌在同一界面，左上返回键直接回到聊天</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">2.94</span><span class="log-d">2026-12-26</span></div>
             <div class="log-li">增强角色回复的人设贴合度：角色人设与世界书改为排在系统提示最前面，并在全部功能规则之后追加「角色本人最终校验」，重新强调完整人设原文、性格、称呼、语气、口癖与关系立场</div>
@@ -18102,6 +18251,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     ofRenderTabs();
     ofRenderPanel();
     ofRenderPosts();
+    try { if (typeof ofThreadUpdateCard === 'function') ofThreadUpdateCard(); } catch (eT) {}
   }
   function ofRenderHighlights() {
     var host = document.getElementById('ofHls'); if (!host) return;
@@ -18203,9 +18353,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function ofMenuSheet() {
     var icWall = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex:0 0 auto"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3.2"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="M4.6 17l4.5-4.2 3.2 2.9 3.1-2.8 4 3.8"/></svg>';
     ofOpenSheet(
+      '<div class="of-sh-row" data-act="setup">' + OF_IC.edit + '<span>线下设定</span></div>' +
+      '<div class="of-sh-row" data-act="style">' + OF_IC.edit + '<span>文风设定</span></div>' +
       '<div class="of-sh-row" data-act="wall">' + icWall + '<span>更换线下壁纸</span></div>' +
       '<div class="of-sh-row" data-act="memory">' + OF_IC.save + '<span>记忆存档</span></div>' +
-      '<div class="of-sh-row" data-act="share">' + OF_IC.share + '<span>分享主页</span></div>' +
       '<div class="of-sh-row of-sh-danger" data-act="end">' + OF_IC.chat + '<span>结束线下</span></div>' +
       '<div class="of-sh-sep"></div>' +
       '<div class="of-sh-row" data-act="back">' + OF_IC.chat + '<span>返回聊天</span></div>'
@@ -18215,10 +18366,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   if (ofSheetBody) ofSheetBody.addEventListener('click', function (e) {
     var row = e.target && e.target.closest ? e.target.closest('[data-act]') : null; if (!row) return;
     var act = row.getAttribute('data-act');
-    if (act === 'share') {
-      var st = ofLoad(); ofCloseSheet();
-      ofCopy(st.name + ' ' + st.handle + '\n' + st.link, '主页信息已复制');
-    }
+    if (act === 'setup') { ofCloseSheet(); ofOpenSetup('profile', 'main'); }
+    else if (act === 'style') { ofCloseSheet(); ofOpenSetup('profile', 'style'); }
     else if (act === 'wall') {
       ofCloseSheet();
       if (ofWallFile) { ofWallFile.value = ''; ofWallFile.click(); }
@@ -18232,7 +18381,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       ofCloseSheet();
       if (ofStageBusy) return;
       var rnE = curName || '角色';
-      ofConfirmAsk('结束线下', '结束后不会自动总结，线下内容会保留；需要总结时请到爱心图标的「记忆设定」里手动点击「总结线下」。', '结束线下', function () {
+      ofConfirmAsk('结束线下', '结束后不会自动总结，线下内容会保留；需要总结时请到右上角「…」菜单 →「记忆存档」里手动点击「总结线下」。', '结束线下', function () {
         closeOffline();
         try { toast('已结束线下，内容已保留'); } catch (e) {}
       });
@@ -18767,10 +18916,14 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
   /* ---- 舞台渲染 ---- */
   function ofStageApplyWall() {
-    var body = document.getElementById('ofChatBody'); if (!body) return;
+    var body = document.getElementById('ofChatBody');
+    var sc = document.getElementById('ofScroll');
     var wp = ofStageLoad().wallpaper || '';
-    if (wp) body.style.backgroundImage = 'linear-gradient(rgba(252,249,243,.30),rgba(250,246,239,.44)), url("' + wp + '")';
-    else body.style.backgroundImage = '';
+    if (body) body.style.backgroundImage = '';
+    if (sc) {
+      if (wp) sc.style.backgroundImage = 'linear-gradient(rgba(250,248,245,.72),rgba(250,248,245,.78)), url("' + wp + '")';
+      else sc.style.backgroundImage = '';
+    }
   }
   function ofNovelHtml(text, rn, ts) {
     var raw = String(text || '').replace(/\r/g, '').trim();
@@ -18790,26 +18943,139 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var avHtml = av ? '<span class="of-novel-av" style="background-image:url(\'' + av + '\')"></span>' : '<span class="of-novel-av of-novel-av-fb">' + ofEsc(String(rn).slice(0, 1)) + '</span>';
     return '<div class="of-novel"><div class="of-novel-h">' + avHtml + '<b>' + ofEsc(rn) + '</b><i>' + ofChatTime(ts) + '</i></div><div class="of-novel-b">' + html + '</div></div>';
   }
+  /* ---- 线下阅读页：参考图一比一复刻（thread 卡片 / 章节头 / 小说正文 / 阅读进度） ---- */
+  var OF_THREAD_SAMPLE = [
+    '坑底的白霜在灰暗的晨光里显得格外扎眼。佝沉迅速俯下身子，手里的生铁撬棍斜着凿进冻结的冻土层，粗糙的铁刃轻易撬起一块块结着硬霜的土坷垃。她反手将撬棍当成碾锤，连续数下重重夯砸在凸起的冰凌上，清脆的碎裂声在四面合围的石壁间回荡。被砸碎的细小冰粒混入四周粘稠发黑的烂泥，在靴底有节奏的碾压下迅速化作一汪泛着白沫的浑水。确认泥地恢复成原本坑洼杂乱的模样后，她才缓缓吐出一口带着微薄白汽的浊气，指尖残留的麻木感正一点点随着血液流动消退。',
+    '她从后腰摸出那柄短刀，顺着防洪石壁边缘开始清理盘踞的变异铁棘草。这些带毒的黑褐色草茎足有两指粗细，表面长满了细密的倒钩，稍有擦碰就会在皮肤上留下火辣辣的刺痛。她皱着眉，动作却依旧稳而利落，将那些盘踞在石缝里的毒草一丛丛割断、挑开。'
+  ];
+  var OF_THREAD_DEF = {
+    name: '欢迎来到赞托斯', badge: '「第#103章·1941t」', date: 'November 9, 2026 3:53 PM',
+    excerpt: '亲爱的藤井树小姐，今天，我在富士山山顶为你飘落了一片雪，而此刻我正喜欢着你，喜欢得全世界的森林一起倒下那么喜欢',
+    count: '81条の表示', title: '泥沼掩霜', script: 'Chapter One',
+    quote: '“地底的寒意总在暗处积聚，直到利刃将枯枝尽数斩断。”',
+    md: '2626.04.14', hm: '07:15', wd: '星期四', loc: '曙光基地·外墙西侧三号废弃蓄水池'
+  };
+  function ofThreadPlain(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); }
+  function ofThreadUserName() { try { return ofChatUserName() || '我'; } catch (e) { return '我'; } }
+  function ofThreadUserAvatar() {
+    try {
+      var d = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+      var us = Array.isArray(d.user) ? d.user : [];
+      var idx = 0;
+      try { var b = JSON.parse(localStorage.getItem('chat.bind') || '{}') || {}; if (b[curName] != null) idx = b[curName]; } catch (e0) {}
+      var u = us[idx] || us[0];
+      if (u && (u.avatar || u.av)) return String(u.avatar || u.av);
+    } catch (e) {}
+    try { if (window.__meInfo) { var mi = window.__meInfo(); if (mi && mi.avatar) return String(mi.avatar); } } catch (e2) {}
+    return '';
+  }
+  function ofThreadFmtEnDate(ts) {
+    var d = new Date(ts || Date.now());
+    var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var h = d.getHours(), ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (!h) h = 12;
+    var mm = d.getMinutes(); mm = (mm < 10 ? '0' : '') + mm;
+    return M[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + ' ' + h + ':' + mm + ' ' + ap;
+  }
+  function ofThreadFmtMD(ts) {
+    var d = new Date(ts || Date.now());
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate());
+  }
+  function ofThreadFmtHM(ts) {
+    var d = new Date(ts || Date.now());
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function ofThreadWeekday(ts) { return ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][new Date(ts || Date.now()).getDay()]; }
+  function ofThreadSetText(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+  function ofThreadUpdateCard() {
+    var rn = curName || '角色';
+    var st = ofStageLoad();
+    var arr = (st.msgs || []).filter(function (m) { return m && (m.t === 'u' || m.t === 'c'); });
+    var card = document.getElementById('ofThreadCard');
+    if (!card) return;
+    var name = OF_THREAD_DEF.name, badge = OF_THREAD_DEF.badge, date = OF_THREAD_DEF.date, excerpt = OF_THREAD_DEF.excerpt, count = OF_THREAD_DEF.count;
+    var md = OF_THREAD_DEF.md, hm = OF_THREAD_DEF.hm, wd = OF_THREAD_DEF.wd, loc = OF_THREAD_DEF.loc;
+    var av = '';
+    if (arr.length) {
+      var last = arr[arr.length - 1];
+      var isChar = last.t === 'c';
+      name = isChar ? rn : ofThreadUserName();
+      av = isChar ? (ofCharAvatar(rn) || '') : ofThreadUserAvatar();
+      var txt = ofThreadPlain(last.text);
+      if (!txt && last.kind === 'voice') txt = ofThreadPlain(last.transcript || '');
+      if (txt) excerpt = txt;
+      var totalT = 0;
+      arr.forEach(function (m) { totalT += String(m.text || '').replace(/\s+/g, '').length; });
+      badge = '「第#' + arr.length + '章·' + Math.max(1, totalT) + 't」';
+      date = ofThreadFmtEnDate(last.ts || Date.now());
+      count = arr.length + '条の表示';
+      md = ofThreadFmtMD(last.ts || Date.now());
+      hm = ofThreadFmtHM(last.ts || Date.now());
+      wd = ofThreadWeekday(last.ts || Date.now());
+      loc = '线下现实 · 与' + rn + '的长剧情';
+    }
+    var avEl = document.getElementById('ofThreadAv');
+    if (avEl) {
+      if (av) { avEl.style.backgroundImage = 'url("' + av + '")'; avEl.style.backgroundSize = 'cover'; avEl.style.backgroundPosition = 'center'; avEl.style.backgroundColor = '#d9dde1'; }
+      else { avEl.style.backgroundImage = ''; avEl.style.backgroundColor = ''; }
+    }
+    ofThreadSetText('ofThreadName', name);
+    ofThreadSetText('ofThreadBadge', badge);
+    ofThreadSetText('ofThreadDate', date);
+    ofThreadSetText('ofThreadExcerpt', excerpt);
+    ofThreadSetText('ofThreadCount', count);
+    ofThreadSetText('ofThreadTitle', OF_THREAD_DEF.title);
+    ofThreadSetText('ofThreadScript', OF_THREAD_DEF.script);
+    ofThreadSetText('ofThreadQuote', OF_THREAD_DEF.quote);
+    var locEl = document.getElementById('ofThreadLoc');
+    if (locEl) locEl.innerHTML = '<i>◎</i><span>' + ofEsc(loc) + '</span>';
+    var meta = document.getElementById('ofThreadMeta');
+    if (meta) {
+      meta.innerHTML = '<span><i class="of-meta-dia">◆</i> ' + ofEsc(md) + '</span><em>|</em>' +
+        '<span>' + clockSvgInline() + ' ' + ofEsc(hm) + '</span><em>|</em>' +
+        '<span>' + moonSvgInline() + ' ' + ofEsc(wd) + '</span><em>|</em>';
+    }
+    ofThreadProgressUpdate();
+  }
+  function clockSvgInline() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'; }
+  function moonSvgInline() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2z"/></svg>'; }
+  function ofThreadProgressUpdate() {
+    var sc = document.getElementById('ofScroll'); if (!sc) return;
+    var fill = document.getElementById('ofThreadProgressFill');
+    var txt = document.getElementById('ofThreadProgressTxt');
+    var st = ofStageLoad();
+    var empty = !(st.msgs || []).length;
+    var max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    var pct;
+    if (empty && sc.scrollTop < 6) pct = 75;
+    else if (max < 10) pct = 100;
+    else pct = Math.round(Math.max(0, Math.min(1, sc.scrollTop / max)) * 100);
+    if (fill) fill.style.width = pct + '%';
+    if (txt) txt.textContent = pct + '%';
+  }
   function ofStageRender(scrollToEnd) {
     var body = document.getElementById('ofChatBody'); if (!body) return;
     var rn = curName || '角色';
     var st = ofStageLoad();
     var html = '';
     if (!st.msgs.length && !ofStageBusy) {
-      html = '<div class="of-stage-empty"><b>从这里开始你们的线下故事……</b></div>';
+      html = '<div class="of-thread-novel of-thread-sample">' + OF_THREAD_SAMPLE.map(function (p) { return '<p>' + ofEsc(p) + '</p>'; }).join('') + '</div>';
     } else {
-      var lastDay = '';
       st.msgs.forEach(function (m) {
         if (m.t === 'sys') { html += '<div class="of-stage-sys">' + ofEsc(m.text) + '</div>'; return; }
-        var day = ofMemDate(m.ts);
-        if (day !== lastDay) { html += '<div class="of-stage-sys">' + ofDayLabel(m.ts) + '</div>'; lastDay = day; }
-        if (m.t === 'u') html += '<div class="of-you-card"><div class="of-you-h">你</div><div class="of-you-b">' + ofEsc(m.text) + '</div></div>';
-        else html += ofNovelHtml(m.text, rn, m.ts);
+        if (m.t === 'u') {
+          html += '<div class="of-thread-you"><span class="of-thread-you-l">你</span><div class="of-thread-you-b">' + ofEsc(m.text).replace(/\n/g, '<br>') + '</div></div>';
+          return;
+        }
+        var raw = String(m.text || '').replace(/\r/g, '').trim();
+        var paras = raw.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+        if (!paras.length) paras = [raw];
+        html += '<div class="of-thread-novel">' + paras.map(function (p) { return '<p>' + ofEsc(p) + '</p>'; }).join('') + '</div>';
       });
       if (ofStageBusy) {
-        var av2 = ofCharAvatar(rn);
-        var avHtml2 = av2 ? '<span class="of-novel-av" style="background-image:url(\'' + av2 + '\')"></span>' : '<span class="of-novel-av of-novel-av-fb">' + ofEsc(String(rn).slice(0, 1)) + '</span>';
-        html += '<div class="of-novel of-typing"><div class="of-novel-h">' + avHtml2 + '<b>' + ofEsc(rn) + '</b></div><div class="of-novel-b"><span class="of-typing-dots"><i></i><i></i><i></i></span>正在落笔…</div></div>';
+        html += '<div class="of-thread-novel of-typing"><span class="of-typing-dots"><i></i><i></i><i></i></span>正在落笔…</div>';
       }
       if (ofStageErr) html += '<div class="of-chat-err">' + ofEsc(ofStageErr) + '</div>';
     }
@@ -18820,10 +19086,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (send) send.disabled = !!ofStageBusy;
     ofStageUpdateReply();
     ofStageApplyWall();
+    try { ofThreadUpdateCard(); } catch (eTc) {}
     if (scrollToEnd) {
-      try { body.scrollTop = body.scrollHeight; } catch (e) {}
       try { var scEl = document.getElementById('ofScroll'); if (scEl) scEl.scrollTop = scEl.scrollHeight; } catch (e2) {}
     }
+    setTimeout(function () { try { ofThreadProgressUpdate(); } catch (ePg) {} }, 40);
   }
   function ofStageUpdateReply() {
     var btn = document.getElementById('ofChatReply'); if (!btn) return;
@@ -18854,6 +19121,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     });
     var sc = document.getElementById('ofScroll'); if (sc) sc.style.display = (view === 'profile') ? '' : 'none';
     var comp = document.getElementById('ofInlineComposer'); if (comp) comp.style.display = (view === 'profile') ? '' : 'none';
+    var progEl = document.getElementById('ofThreadProgress'); if (progEl) progEl.style.display = (view === 'profile') ? '' : 'none';
     if (view === 'profile') {
       try { ofRender(); } catch (e) {}
       ofStageActivate();
@@ -18870,6 +19138,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === key);
   }
   function ofChatOpen() {
+    if (typeof window.__curRoom === 'string' && window.__curRoom) curName = window.__curRoom;
     ofOfflineMigrate();
     if (!offlinePage.classList.contains('open')) openOffline();
     ofCloseSheet();
@@ -19614,6 +19883,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   /* ---- 事件绑定 ---- */
   function openOffline() {
     if (!offlinePage) return;
+    if (typeof window.__curRoom === 'string' && window.__curRoom) curName = window.__curRoom;
     ofCloseSheet();
     if (ofSub) ofSub.classList.remove('open');
     ofTab = 'grid';
@@ -19661,7 +19931,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
   /* 个人主页（原 X 风格页） */
   var ofBack = document.getElementById('ofBack');
-  if (ofBack) ofBack.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofAccountSheet(); });
+  if (ofBack) ofBack.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeOffline(); });
   var ofPlus = document.getElementById('ofPlus');
   if (ofPlus) ofPlus.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofOpenCompose(); });
   var ofMenu = document.getElementById('ofMenu');
@@ -19724,6 +19994,14 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       } catch (err) {}
     });
   }
+
+  /* 阅读进度条：随滚动更新；点一下跳到文末输入区 */
+  var ofScrollEl = document.getElementById('ofScroll');
+  if (ofScrollEl) ofScrollEl.addEventListener('scroll', function () { try { ofThreadProgressUpdate(); } catch (e0) {} }, { passive: true });
+  var ofProgressEl = document.getElementById('ofThreadProgress');
+  if (ofProgressEl) ofProgressEl.addEventListener('click', function () {
+    try { if (ofScrollEl) ofScrollEl.scrollTo({ top: ofScrollEl.scrollHeight, behavior: 'smooth' }); } catch (e1) { try { ofScrollEl.scrollTop = ofScrollEl.scrollHeight; } catch (e2) {} }
+  });
 
   /* 共享文件输入 */
   var ofReplyWallFile = document.getElementById('ofWallFile');
