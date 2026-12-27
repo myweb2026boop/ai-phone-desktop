@@ -10777,6 +10777,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.15</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">修正贴表情徽章位置：右侧气泡（你发出的消息）贴在气泡左下角，左侧气泡（Char 发出的消息）镜像改贴在气泡右下角，不再贴在头像旁边的左下角；文字、语音、图片、表情包、转账气泡与译文展开时都会自动保持在对应角落</div>
+            <div class="log-li">贴表情的点选、删除、替换、Char 主动贴表情、已有聊天记录、翻译、输入发送、长消息输入框与原有功能均保持不变</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.14</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">新增「给聊天信息贴表情（双方都可以）」：长按聊天消息点「贴表情」，弹出与参考图一致的白色圆角浮层，7 列 5 行共 35 个表情，顶部提示「点同一个可删除，点别的会替换」；点同一个删掉、点别的换成新的，表情以白色圆形小徽章贴在气泡左下角并自动保存</div>
             <div class="log-li">Char 也可以主动给你或自己的消息贴表情、替换或删除：角色能读取聊天记录里已有的贴表情并按需回应，通过隐藏标记给指定消息贴表情，最多一次两个；你贴的表情 Char 也能看见并结合上下文自然反应</div>
@@ -16857,7 +16862,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var br = brw.getBoundingClientRect();
         var qr = bub.getBoundingClientRect();
         if (!qr.width || !qr.height) continue;
-        bg.style.setProperty('left', (qr.left - br.left - 4) + 'px', 'important');
+        var rwrap = bg.closest('.message-wrapper');
+        var isSentB = !!(rwrap && rwrap.classList.contains('sent'));
+        var bx = isSentB ? (qr.left - br.left - 4) : (qr.right - br.left - 22);
+        bg.style.setProperty('left', bx + 'px', 'important');
         bg.style.setProperty('top', (qr.bottom - br.top - 10) + 'px', 'important');
       }
     }
