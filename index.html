@@ -8670,8 +8670,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     left:0;right:0;bottom:0;border-radius:0!important;
     background:#fcfcfa!important;
     padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px)!important;
-    border-top:1px solid #1d1d1b!important;box-shadow:0 -12px 32px rgba(22,21,18,.14)!important;
+    border-top:1px solid #1d1d1b!important;box-shadow:none!important;
   }
+  /* v3.12：底部弹层只在打开时显示阴影；关闭后不再向屏幕下方投射离屏阴影，彻底去掉全站底栏灰色渐变 */
+  #ofSheet.of-sheet.on{box-shadow:0 -12px 32px rgba(22,21,18,.14)!important}
   #ofSheet .of-sheet-bar{width:28px;height:2px;border-radius:0;background:#1f1f1d!important;margin:3px auto 10px!important;opacity:1}
   #ofSheet .ofx-sheet-head{padding:6px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid #dedcd6;margin-bottom:2px}
   #ofSheet .ofx-sheet-head b{font-family:var(--ofx-serif);font-size:20px;line-height:1.25;font-weight:700;color:#1c1c1a;letter-spacing:.02em}
@@ -10723,6 +10725,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.12</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">彻底修复底栏下方的灰色渐变阴影：根因是线下底部菜单弹层收起后停在屏幕外时仍保留了整块向上扩散的阴影，阴影从屏幕底边漏进所有页面；现在弹层只在打开时带阴影，收起后不再向底部投射任何阴影</div>
+            <div class="log-li">「主页 / 聊天 / VOOM / Wallet」底栏、设置页、聊天页、线下页、音乐等各界面底部统一恢复纯白/原底色，不再出现从白到灰的渐变带</div>
+            <div class="log-li">线下菜单弹层打开时的阴影与圆角正常保留，开合动画、聊天输入发送、翻译、滚动与其他既有功能均未改动</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.11</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">线下个人主页中间那块灰色封面现在可以直接点一下，从手机相册选择图片上传并保存为该 Char 独立的线下封面；上传后铺满封面区域，再次点击可更换，没有上传时保持原默认灰色</div>
