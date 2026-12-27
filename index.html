@@ -9044,9 +9044,9 @@ html,body,.phone{height:var(--app-h,100%)!important}
 #stkPanel:not(.on){display:none!important;visibility:hidden!important;pointer-events:none!important;height:0!important;max-height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important}
 </style>
 <script id="user-chat-scope">
-/* v3.05 每个 user 账号只隔离「主页联系人列表」chat.rows，其他聊天记录 / 记忆 / 线下等数据继续共用原有的全局 chat.* 键，
-   避免切换账号后出现数据像被清空的情况；同时把 v3.03–v3.04 期间写进其它账号命名空间的记录合并回全局，确保一条不丢。
-   账号编号 uid 采用双重保存（addr.data + 轻量 chatScope.uids 索引），即使 addr.data 因配额写入失败也能稳定识别账号。 */
+/* v3.05–v3.06 每个 user 账号只隔离「主页联系人列表」chat.rows，其他聊天记录 / 记忆 / 线下等数据继续共用原有的全局 chat.* 键。
+   v3.06 修正旧联系人归属：旧全局 chat.rows 固定归原始账号（没有独立桶的账号），不再绑给当前切换到的账号；
+   同时修复 v3.05 期间已被误绑到新账号的归属，并把新建账号动态写入独立桶，绝不删除或覆盖已有联系人。 */
 (function(){
   var LS=window.localStorage;
   if(!LS || window.__userChatScope) return;
@@ -9104,15 +9104,16 @@ html,body,.phone{height:var(--app-h,100%)!important}
     });
   })();
   /* —— 给已有 user 稳定 uid；写 addr.data 失败时由轻量索引兜底 —— */
-  (function ensureUids(){
+  var memUidBySlot={};
+  function ensureUids(){
     var d=null; try{ d=JSON.parse(rawGet('addr.data')||'null'); }catch(e){ return; }
     if(!d || !Array.isArray(d.user)) return;
     var map=readUidMap(), changedAddr=false, changedMap=false, used={};
     var out=[];
     d.user.forEach(function(u,i){
       if(!u || typeof u!=='object'){ out.push(map[i]||null); return; }
-      var nm=normName(u.name), nk=normName(u.nick);
-      var uid=(u.uid && typeof u.uid==='string') ? u.uid : '';
+      var nm=normName(u.name), nk=normName(u.nick), mk=i+'|'+nm+'|'+nk;
+      var uid=(u.uid && typeof u.uid==='string' && u.uid) ? u.uid : '';
       if(!uid){
         /* 1) 同位置且姓名/昵称一致的旧索引 */
         var m0=map[i];
@@ -9125,7 +9126,9 @@ html,body,.phone{height:var(--app-h,100%)!important}
           if(mj && mj.uid && !used[mj.uid] && normName(mj.name)===nm && (normName(mj.nick)||'')===nk){ uid=mj.uid; break; }
         }
       }
+      if(!uid && memUidBySlot[mk] && !used[memUidBySlot[mk]]) uid=memUidBySlot[mk];
       if(!uid) uid=genUid();
+      memUidBySlot[mk]=uid;
       used[uid]=1;
       if(u.uid!==uid){ u.uid=uid; changedAddr=true; }
       out[i]={uid:uid,name:nm,nick:nk};
@@ -9134,7 +9137,81 @@ html,body,.phone{height:var(--app-h,100%)!important}
     if(changedMap) rawSet(UIDS_KEY, JSON.stringify(out));
     if(changedAddr) rawSet('addr.data', JSON.stringify(d));
     uidCache=null;
-  })();
+  }
+  function hasScopedRows(uid){
+    if(!uid) return false;
+    return rawGet('chat.rows@@u:'+uid) !== null;
+  }
+  function orderedUids(){
+    var d=null; try{ d=JSON.parse(rawGet('addr.data')||'{}')||{}; }catch(e){ d={}; }
+    var list=Array.isArray(d.user)?d.user:[], map=readUidMap(), out=[], seen={};
+    for(var i=0;i<list.length;i++){
+      var u=list[i];
+      var id=(u && typeof u.uid==='string' && u.uid) ? u.uid : '';
+      if(!id && map[i] && map[i].uid) id=map[i].uid;
+      if(id && !seen[id]){ out.push(id); seen[id]=1; }
+    }
+    return out;
+  }
+  /* —— 旧全局 chat.rows 归属修复（v3.06）
+     只认「没有自己独立联系人桶」的原始账号，绝不因为当前切到了哪个账号就把旧联系人绑给它。
+     同时修复 v3.05 期间可能已经被误绑到较新账号的 owner：旧联系人归还给原始账号，新账号继续读自己的桶。
+     归还前先把原账号在误绑期间新加进自己桶里的联系人并入旧列表，避免任何联系人丢失。 —— */
+  function rowDedupKey(r){
+    if(!r || typeof r!=='object') return String(r);
+    var nm=normName(r.n || r.name || '');
+    return nm ? ('n:'+nm) : itemKey(r);
+  }
+  function mergeRows(a,b){
+    var out=a.slice(), seen={};
+    out.forEach(function(r){ seen[rowDedupKey(r)]=1; });
+    b.forEach(function(r){ var k=rowDedupKey(r); if(!seen[k]){ out.push(r); seen[k]=1; } });
+    return out;
+  }
+  function repairOwner(){
+    var ids=orderedUids();
+    if(!ids.length) return '';
+    var cur=rawGet(OWNER_KEY)||'';
+    var valid=!!(cur && ids.indexOf(cur)>-1);
+    var legacy=rawGet('chat.rows');
+    /* 兜底：v3.03 早期若把联系人写进了无效编号 @@u:undefined，且旧键为空，则把它复制回旧键（原键保留不删） */
+    if(legacy===null || legacy==='' || legacy==='[]'){
+      var orphanRows=rawGet('chat.rows@@u:undefined');
+      if(orphanRows && orphanRows!=='[]' && orphanRows!=='null'){ rawSet('chat.rows',orphanRows); legacy=orphanRows; }
+    }
+    var next=valid?cur:'';
+    if(legacy!==null && legacy!==''){
+      var free=ids.filter(function(id){ return !hasScopedRows(id); });
+      if(!valid){
+        next=free[0]||ids[0];
+      } else if(hasScopedRows(cur)){
+        /* owner 已经有自己的联系人桶：旧全局联系人不可能再属于它，交给没有桶的原始账号；若都有桶则交给最早的非 owner 账号 */
+        var others=ids.filter(function(id){ return id!==cur; });
+        next=free[0]||others[0]||cur;
+      } else if(!hasScopedRows(cur) && cur!==ids[0] && free.indexOf(ids[0])>-1){
+        /* v3.05 曾在 owner 失效时把旧全局联系人误绑给后创建的账号，这里归还给最早的原账号 */
+        next=ids[0];
+      }
+    } else if(!valid){
+      next=ids[0];
+    }
+    if(next && next!==cur){
+      if(legacy!==null && legacy!==''){
+        var sc=rawGet('chat.rows@@u:'+next);
+        if(sc!=null && sc!==''){
+          try{
+            var la=JSON.parse(legacy), sa=JSON.parse(sc);
+            if(Array.isArray(la) && Array.isArray(sa) && sa.length){
+              var merged=mergeRows(la,sa), ms=JSON.stringify(merged);
+              if(ms!==legacy && merged.length>la.length) rawSet('chat.rows',ms);
+            }
+          }catch(e){}
+        }
+      }
+      rawSet(OWNER_KEY,next);
+    }
+    return next||cur||'';
+  }
   function knownUids(){
     var d=null; try{ d=JSON.parse(rawGet('addr.data')||'{}')||{}; }catch(e){ d={}; }
     var list=Array.isArray(d.user)?d.user:[];
@@ -9146,41 +9223,53 @@ html,body,.phone{height:var(--app-h,100%)!important}
     }
     return out;
   }
+  function activeIndex(){
+    var i=parseInt(rawGet('me.idx')||'0',10);
+    if(isNaN(i)||i<0) i=0;
+    return i;
+  }
+  function activeUserExists(){
+    var d=null; try{ d=JSON.parse(rawGet('addr.data')||'{}')||{}; }catch(e){ d={}; }
+    var list=Array.isArray(d.user)?d.user:[];
+    var u=list[activeIndex()];
+    return !!(u && typeof u==='object');
+  }
   function activeUid(){
     if(uidCache!==null) return uidCache;
     var d=null; try{ d=JSON.parse(rawGet('addr.data')||'{}')||{}; }catch(e){ d={}; }
     var list=Array.isArray(d.user)?d.user:[];
-    var i=parseInt(rawGet('me.idx')||'0',10); if(isNaN(i)||i<0) i=0;
+    var i=activeIndex();
     var u=list[i];
     if(!u || typeof u!=='object'){ uidCache=''; return ''; }
-    var id=(u.uid && typeof u.uid==='string') ? u.uid : '';
+    var id=(u.uid && typeof u.uid==='string' && u.uid) ? u.uid : '';
     if(!id){
-      var map=readUidMap(), nm=normName(u.name), nk=normName(u.nick);
-      if(map[i] && map[i].uid && normName(map[i].name)===nm) id=map[i].uid;
-      else { for(var j=0;j<map.length;j++){ if(map[j] && map[j].uid && normName(map[j].name)===nm && normName(map[j].nick)===nk){ id=map[j].uid; break; } } }
-      if(!id && map[i] && map[i].uid) id=map[i].uid;
+      /* 新建账号或刚改名尚未落 uid：立即补发并写索引，绝不回退到公共旧键 */
+      try{ ensureUids(); }catch(e){}
+      try{ d=JSON.parse(rawGet('addr.data')||'{}')||{}; list=Array.isArray(d.user)?d.user:[]; u=list[i]; }catch(e){}
+      id=(u && u.uid && typeof u.uid==='string') ? u.uid : '';
+      if(!id){
+        var map=readUidMap();
+        if(map[i] && map[i].uid) id=map[i].uid;
+      }
     }
     uidCache=id;
     return id;
   }
   function ownerUid(){
     var o=rawGet(OWNER_KEY);
-    var uid=activeUid();
-    if(o){
-      /* 原 owner 编号已不在任何现有 user 上（例如上次 uid 没写进 addr.data）：把旧全局数据归还给当前账号，避免显示为空 */
-      var known=knownUids();
-      if(!known[o] && uid && known[uid]){ rawSet(OWNER_KEY, uid); o=uid; }
-    }
-    if(!o && uid){ rawSet(OWNER_KEY, uid); o=uid; }
-    return o||'';
+    if(o) return o;
+    return repairOwner();
   }
   function resolveKey(k){
     if(typeof k!=='string' || k.indexOf('@@u:')>-1) return k;
     if(k!=='chat.rows') return k;          /* 只有联系人列表按账号隔离；聊天记录 / 记忆 / 线下等继续全局共用 */
     var uid=activeUid();
-    if(!uid) return k;                     /* 取不到稳定账号时退回全局，宁可不隔离也不让数据消失 */
+    /* 有账号但实在取不到 uid 时按位置走独立槽位，绝不读写公共旧键，避免把别人的联系人当成自己的 */
+    if(!uid) return activeUserExists() ? (k+'@@u:__slot'+activeIndex()) : k;
     var own=ownerUid();
-    if(!own || own===uid) return k;        /* 原账号继续沿用 chat.rows */
+    if(own && own===uid) return k;         /* 原始账号继续沿用旧全局联系人 */
+    if(!own){ own=repairOwner(); if(own && own===uid) return k; }
+    if(!own) return k+'@@u:__slot'+activeIndex();
     return k+'@@u:'+uid;
   }
   Storage.prototype.getItem=function(k){
@@ -9200,6 +9289,8 @@ html,body,.phone{height:var(--app-h,100%)!important}
     var rk=k; try{ rk=resolveKey(String(k)); }catch(e){ rk=k; }
     return origRemove.call(this,rk);
   };
+  ensureUids();
+  repairOwner();
   window.__userScopeActiveUid=activeUid;
   window.__userScopeKey=function(k){ try{ return resolveKey(k); }catch(e){ return k; } };
   window.__afterUserSwitch=function(){
@@ -10632,6 +10723,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.06</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">修复切换账号后旧账号主页联系人变空、旧联系人跑到新账号里的问题：首页联系人固定归原始账号，不会因为当前切到哪个账号就把旧联系人绑给谁；上一版期间已被误绑到新账号的归属也会自动归还给旧账号，新账号继续显示自己的联系人</div>
+            <div class="log-li">在 Address 里新建或切换账号时立即分配该账号自己的独立联系人桶，不再临时落到公共旧键；每个账号只读写自己的主页联系人，切来切去互不串、互不覆盖，已有联系人和聊天记录一条都不会删除</div>
+            <div class="log-li">线下个人主页顶栏的 Menu 按钮功能改为发送（等同底部「发送」键），Edit 按钮功能改为让 TA 续写（等同底部「让 TA 续写」键），两个按钮的外观、文案、位置保持不变</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.05</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">修正上一版把聊天记录、记忆、线下数据也按账号分开导致切换账号后像被清空的问题：现在每个 user 账号只独立自己的主页联系人列表，聊天记录、记忆存档、线下内容等继续共用原有数据，切换账号不会再看不到之前的内容</div>
@@ -20905,10 +21002,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   if (ofBack) ofBack.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeOffline(); });
   var ofPlus = document.getElementById('ofPlus');
   if (ofPlus) ofPlus.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofOpenCompose(); });
+  /* v3.06：顶栏 Menu / Edit 外观与文案保持不变，功能分别改为「发送」与「让 TA 续写」 */
   var ofMenu = document.getElementById('ofMenu');
-  if (ofMenu) ofMenu.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ofMenuSheet(); });
+  if (ofMenu) ofMenu.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { ofStageSend(); } catch (err) {} });
   var ofxEditBtn = document.getElementById('ofxEditBtn');
-  if (ofxEditBtn) ofxEditBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { ofOpenSetup('profile', 'main'); } catch (err) {} });
+  if (ofxEditBtn) ofxEditBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { ofStageReply(); } catch (err) {} });
   var ofxBookmark = document.getElementById('ofxBookmark');
   if (ofxBookmark) ofxBookmark.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { ofOpenMemoryArchive('profile'); } catch (err) {} });
   var ofxTabsEl = document.getElementById('ofxTabs');
@@ -23811,7 +23909,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         render();
         try { if (window.__afterUserSwitch) window.__afterUserSwitch(i); } catch (e) {}
         try { if (window.__syncCaHead) window.__syncCaHead(); } catch (e) {}
-        try { meToast('已切换到 ' + (u.name || '未命名') + '，联系人与聊天已独立'); } catch (e) {}
+        try { meToast('已切换到 ' + (u.name || '未命名') + '，主页联系人各自独立'); } catch (e) {}
       });
       mdevList.appendChild(r);
     });
