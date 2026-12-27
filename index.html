@@ -9045,6 +9045,81 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 html,body,.phone{height:var(--app-h,100%)!important}
 #stkPanel:not(.on){display:none!important;visibility:hidden!important;pointer-events:none!important;height:0!important;max-height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important}
 </style>
+<script id="user-chat-scope">
+/* v3.03 每个 user 账号的聊天 / 联系人数据独立隔离，互不相通。
+   实现方式：给 addr.data 里的每个 user 分配稳定 uid，当前账号在 me.idx 里选择；
+   把 chat.* 系列存储键按 uid 分桶——首次升级时正在使用的账号继续沿用原有 chat.* 键（数据零搬迁、零丢失），
+   其他 user 账号各自读写 chat.*@@u:<uid> 独立命名空间。原有业务代码照旧读写 chat.*。 */
+(function(){
+  var LS=window.localStorage;
+  if(!LS || window.__userChatScope) return;
+  window.__userChatScope=true;
+  var origGet=Storage.prototype.getItem, origSet=Storage.prototype.setItem, origRemove=Storage.prototype.removeItem;
+  var OWNER_KEY='chatScope.owner';
+  var uidCache=null;
+  function rawGet(k){ try{ return origGet.call(LS,k); }catch(e){ return null; } }
+  function rawSet(k,v){ try{ origSet.call(LS,k,v); return true; }catch(e){ return false; } }
+  function genUid(){ return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+  (function ensureUids(){
+    var d=null; try{ d=JSON.parse(rawGet('addr.data')||'null'); }catch(e){ return; }
+    if(!d || !Array.isArray(d.user)) return;
+    var changed=false;
+    d.user.forEach(function(u){ if(u && typeof u==='object' && !u.uid){ u.uid=genUid(); changed=true; } });
+    if(changed) rawSet('addr.data', JSON.stringify(d));
+  })();
+  function activeUid(){
+    if(uidCache!==null) return uidCache;
+    var d=null; try{ d=JSON.parse(rawGet('addr.data')||'{}')||{}; }catch(e){ d={}; }
+    var list=Array.isArray(d.user)?d.user:[];
+    var i=parseInt(rawGet('me.idx')||'0',10); if(isNaN(i)||i<0) i=0;
+    var u=list[i];
+    var id=(u && u.uid) ? String(u.uid) : '';
+    uidCache=id;
+    return id;
+  }
+  function ownerUid(){
+    var o=rawGet(OWNER_KEY);
+    if(!o){
+      var u=activeUid();
+      if(u){ rawSet(OWNER_KEY,u); o=u; }
+    }
+    return o||'';
+  }
+  function resolveKey(k){
+    if(typeof k!=='string' || k.indexOf('@@u:')>-1) return k;
+    if(k.indexOf('chat.')!==0) return k;
+    var uid=activeUid();
+    if(!uid) return k;
+    var own=ownerUid();
+    if(!own || own===uid) return k;
+    return k+'@@u:'+uid;
+  }
+  Storage.prototype.getItem=function(k){
+    if(this!==LS) return origGet.apply(this,arguments);
+    var rk=k; try{ rk=resolveKey(String(k)); }catch(e){ rk=k; }
+    return origGet.call(this,rk);
+  };
+  Storage.prototype.setItem=function(k,v){
+    if(this!==LS) return origSet.apply(this,arguments);
+    if(k==='addr.data' || k==='me.idx') uidCache=null;
+    var rk=k; try{ rk=resolveKey(String(k)); }catch(e){ rk=k; }
+    return origSet.call(this,rk,v);
+  };
+  Storage.prototype.removeItem=function(k){
+    if(this!==LS) return origRemove.apply(this,arguments);
+    if(k==='addr.data' || k==='me.idx') uidCache=null;
+    var rk=k; try{ rk=resolveKey(String(k)); }catch(e){ rk=k; }
+    return origRemove.call(this,rk);
+  };
+  window.__userScopeActiveUid=activeUid;
+  window.__userScopeKey=function(k){ try{ return resolveKey(k); }catch(e){ return k; } };
+  window.__afterUserSwitch=function(){
+    try{ var room=document.getElementById('chatRoom'); if(room) room.classList.remove('open'); window.__curRoom=null; }catch(e){}
+    try{ if(window.__chatListRefresh) window.__chatListRefresh(); }catch(e){}
+    try{ if(window.__syncCaHead) window.__syncCaHead(); }catch(e){}
+  };
+})();
+</script>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -10469,6 +10544,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.03</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">每个 user 账号的主页联系人、聊天列表与对应聊天数据完全独立、互不相通：给 Address 里的每个 user 分配稳定编号，切换账号后只读取该账号自己的好友、置顶、聊天记录、草稿、回复设置与记忆等聊天数据</div>
+            <div class="log-li">原来正在使用的账号继续沿用已有全部数据，零搬迁、零丢失；之后新建或切换到的其他 user 账号从空白联系人与空白聊天开始，各自添加的好友、发送的消息只属于自己的账号，来回切换互不影响</div>
+            <div class="log-li">在「个人主页 → 切换账号」里选择 user 即刻切换并刷新聊天与联系人列表，同时关闭旧账号残留的聊天界面；新增、编辑、删除 user 都不会让不同账号的数据串号，删除账号也不会清空其原有数据</div>
+            <div class="log-li">旧聊天数据导出 / 导入、在 Address 中改名或换头像、角色资料与离线功能保持原样可用，仍不自动请求 API</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.02</span><span class="log-d">2026-12-26</span></div>
             <div class="log-li">修复刷新后要等很久才全屏、非全屏时底栏下方露出被裁切表情面板与「收起」按钮的问题：在页面头部首帧就按真实可见视口计算整机高度，不再在普通浏览器 / 豆包内嵌页里把画布强行撑到物理屏幕高度</div>
@@ -13224,6 +13306,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
       var name = document.getElementById('adName').value.trim();
       if (!name) { toast('先填名字'); return; }
       var oldName = (curIdx >= 0 && data[tab][curIdx]) ? String(data[tab][curIdx].name || '') : '';
+      var prevRec = (curIdx >= 0 && data[tab][curIdx]) ? data[tab][curIdx] : null;
       var ge = document.querySelector('#adGender .ad-chip.on');
       var obj = {
         name: name,
@@ -13234,6 +13317,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
         avatar: draft.avatar,
         files: draft.files.slice()
       };
+      if (tab === 'user') {
+        /* user 账号的稳定 uid：编辑时保留原 uid，新建时分配，保证各自联系人/聊天数据不串号 */
+        obj.uid = (prevRec && prevRec.uid) ? prevRec.uid : ('u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+      } else if (prevRec && prevRec.uid) {
+        obj.uid = prevRec.uid;
+      }
       if (curIdx >= 0) data[tab][curIdx] = obj; else data[tab].push(obj);
       try {
         localStorage.setItem(KEY, JSON.stringify(data));
@@ -23595,7 +23684,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         try { localStorage.setItem('me.idx', String(i)); } catch (e) {}
         if (meDevPage) meDevPage.classList.remove('open');
         render();
+        try { if (window.__afterUserSwitch) window.__afterUserSwitch(i); } catch (e) {}
         try { if (window.__syncCaHead) window.__syncCaHead(); } catch (e) {}
+        try { meToast('已切换到 ' + (u.name || '未命名') + '，联系人与聊天已独立'); } catch (e) {}
       });
       mdevList.appendChild(r);
     });
