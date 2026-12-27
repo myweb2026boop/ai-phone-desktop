@@ -10779,6 +10779,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.22</span><span class="log-d">2026-12-28</span></div>
+            <div class="log-li">线上「记忆存档 → 立即总结最近聊天」改用专属内置提示词：身份防呆与线上边界、禁止文学修辞、禁止脑补线下动作、头像照片边界、直白感受与300-500字单段落结构</div>
+            <div class="log-li">总结请求自动附带当前会话的 user 与角色设定资料（性别/年龄/身份/简介），供模型按初始设定核对，未填写的项不得猜测；同时修正线上总结解析 API 返回内容的方式，确保总结正文正确写入记忆而不是对象占位</div>
+            <div class="log-li">线下总结仍使用线下提示词，线上与线下记忆归档互不影响，已有记忆和聊天记录不删除</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.21</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">修复从手机相册上传的表情图片显示「失效」的问题：本地图片改为直接读取，不再套用远程图片代理或拼接破坏 Base64 的参数，上传后立即显示并持久保存</div>
             <div class="log-li">表情合集里没有加载出来 / 缺图的空白缩略图不再显示「失效」，改为居中的「＋」；直接点这张空白图即可从手机相册选图，替换到原位置并保留原表情含义</div>
@@ -20806,6 +20812,22 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var base = (cfg && typeof cfg.summaryPrompt === 'string' && cfg.summaryPrompt.trim()) ? cfg.summaryPrompt.trim() : OF_BUILTIN_ARCHIVE_PROMPT;
     return base + '\n\n本次归档字数：约 ' + words + ' 字，上下浮动两成内。只输出归档正文，不要标题、序号、markdown 或额外解释。';
   }
+  /* 线上 Chat 记忆总结专属内置提示词（线下总结不使用） */
+  var OF_ONLINE_MEM_PROMPT = [
+    '【最高红线：身份防呆与线上边界】',
+    '1. 绝对禁止弄错任何一方的性别、年龄、身份，必须严格依据初始设定核对并记录。',
+    '2. 绝对禁止任何文学修辞！严禁比喻、拟人、夸张、排比（严禁出现“像”、“仿佛”、“如同”、“宛如”、“犹如”等字眼）。',
+    '3. 严禁脑补未发生的内容。这是线上总结，严禁描写线下肢体接触、面对面神态或动作；只记录线上客观发生的行为：发了什么消息（短句碎片/长文小作文）、发了什么照片、是否贴了表情回应、是否换了或截了头像、回复节奏与时间间隔。',
+    '4. 头像与照片边界：只客观记录“换头像/截头像/发照片/贴表情”这一行为及大致内容，绝不把用户头像当作用户本人的真实外貌，绝不脑补图片外未提及的信息。 ',
+    '【记叙要求：聊天事实与直白感受】',
+    '用最直白的陈述句交代清楚：线上聊了什么核心话题、双方态度如何、关键转折或冲突是什么、有没有发图/换头像/贴表情。',
+    '绝对不能写“气氛仿佛凝固”、“心里像打翻了五味瓶”。必须用大白话直接总结双方当下的情绪状态和关系变化。例如：“用户感到烦躁并只回了短句，角色对此感到不安，试图连续发消息缓和，两人关系短暂僵持。”',
+    '',
+    '请严格按照以下单段落逻辑结构输出（字数控制在300-500字）：',
+    '',
+    '“当前场景为线上文字聊天。【身份确认】（用户性别/年龄/身份）与（角色性别/年龄/身份）进行了网聊互动。事件经过如下：……（用最简练的语句概括聊天关键内容与线上行为，包括碎消息/长文、发照片、贴表情、换头像等客观事实，不写废话）。在此过程中，用户的真实感受是（直接写情绪词：如开心/怀疑/生气/疲惫），对角色表现出（信任/防备/亲近/疏远）的态度。角色的真实感受是（直接写情绪词），态度发生了（如：由克制转为依恋/防备）的变化。目前双方关系处于（如：暧昧期/冷战/破冰期）。”'
+  ].join('\n');
+  function ofOnlineMemSystem() { return OF_ONLINE_MEM_PROMPT; }
   function ofCallAPI(messages) {
     if (!window.CharAPI || !window.CharAPI.ready()) return Promise.reject(new Error('noapi'));
     return Promise.resolve(window.CharAPI.chat(messages)).then(function (j) {
@@ -21679,6 +21701,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   window.__ofArchiveLoad = ofArchiveLoad;
   window.__ofArchiveSaveAll = ofArchiveSaveAll;
   window.__ofArchiveSystem = ofArchiveSystem;
+  window.__ofOnlineMemSystem = ofOnlineMemSystem;
   window.__ofCleanSummary = ofCleanSummary;
   window.__ofLocalSummary = ofLocalSummary;
   window.__ofMemDate = ofMemDate;
@@ -34090,6 +34113,28 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function loadAll(){ try { return window.__ofArchiveLoad ? window.__ofArchiveLoad(rn()) : []; } catch(e){ return []; } }
   function saveAll(a){ try { if(window.__ofArchiveSaveAll) window.__ofArchiveSaveAll(rn(), a); } catch(e){} }
   function dt(ts){ try { return window.__ofMemDate ? window.__ofMemDate(ts) : new Date(ts||Date.now()).toISOString().slice(0,10); } catch(e){ return ''; } }
+  function identityBlock(name){
+    var d={}; try{ d=JSON.parse(localStorage.getItem('addr.data')||'{}')||{}; }catch(e){}
+    var chars=Array.isArray(d.char)?d.char:[], c=null;
+    for(var i=0;i<chars.length;i++){ if(chars[i] && String(chars[i].name||'')===name){ c=chars[i]; break; } }
+    if(!c) for(var j=0;j<chars.length;j++){ var cn=String((chars[j]&&chars[j].name)||''); if(cn && name && (cn.indexOf(name)===0||name.indexOf(cn)===0)){ c=chars[j]; break; } }
+    var users=Array.isArray(d.user)?d.user:[], u=null, bm={};
+    try{ bm=JSON.parse(localStorage.getItem('chat.bind')||'{}')||{}; }catch(e){}
+    if(bm[name]!=null && users[bm[name]]) u=users[bm[name]];
+    if(!u){ try{ var mi=window.__meInfo?window.__meInfo():null; if(mi&&(mi.name||mi.nick)) u=mi; }catch(e){} }
+    if(!u && users[0]) u=users[0];
+    function one(o){
+      o=o||{}; var p=[];
+      var nm=o.name||''; if(nm) p.push('姓名：'+nm);
+      if(o.nick && o.nick!==nm) p.push('网名：'+o.nick);
+      p.push('性别：'+(o.gender||'未填写'));
+      p.push('年龄：'+(o.age||'未填写'));
+      p.push('身份：'+(o.role||o.identity||'未填写'));
+      var bio=o.bio||o.info||''; if(bio) p.push('简介：'+String(bio).replace(/\s+/g,' ').slice(0,300));
+      return p.join('；');
+    }
+    return '【双方设定资料（仅用于核对身份，未填写的项不得猜测或编造）】\n用户：'+one(u)+'\n角色：'+one(c||{name:name||'角色'});
+  }
   function render(keepScroll){
     var name=rn();
     var full=loadAll();
@@ -34131,8 +34176,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var work;
       if(!window.CharAPI || !window.CharAPI.ready()) work=Promise.resolve(fallback());
       else {
-        var sys=window.__ofArchiveSystem?window.__ofArchiveSystem(cfg,sw):'请把下面的聊天记录总结成记忆。';
-        work=window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:'需要归档的聊天记录：\n\n'+txt}]).catch(function(){ return fallback(); });
+        var sys=window.__ofOnlineMemSystem?window.__ofOnlineMemSystem():'请把下面的聊天记录总结成记忆。';
+        work=Promise.resolve(window.CharAPI.chat([{role:'system',content:sys},{role:'user',content:identityBlock(name)+'\n\n需要总结的线上聊天记录（按时间从早到晚）：\n\n'+txt}])).then(function(j){
+          var t=''; try{ t=j.choices[0].message.content||''; }catch(e){}
+          t=String(t||'').trim();
+          if(!t) throw new Error('empty');
+          return t;
+        }).catch(function(){ return fallback(); });
       }
       work.then(function(t){
         var clean=window.__ofCleanSummary?window.__ofCleanSummary(t||''):String(t||'').trim();
