@@ -10721,6 +10721,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.09</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">补全 EPhone 桌面美化包导入的图标匹配：除原有的 QQ / 论坛 / 世界书 / 推特 / 设置 / 相册 / 美化外，剩下的「通讯」「音乐」「生活」也会自动匹配图标</div>
+            <div class="log-li">导入时会同时读取桌面 appIcons、角色手机 cphoneAppIcons 与我的手机 myphoneAppIcons 三组图标，按优先级自动挑选可用图标；像 icons/messages.svg 这种包内相对路径无法单独读取时会自动跳过并尝试后备图标，不会再留下未匹配的 App</div>
+            <div class="log-li">只更新图标映射，不改动桌面布局、壁纸、字体、聊天与所有已有数据；之前已导入过的美化包重新导入一次同一个 JSON 即可补齐图标</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.08</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">线下个人主页底栏输入框向上抬一点（底部留出 16px 间距），左右各收窄 44px，输入框更窄并居中；滚动区底部留白同步调整，正文不被遮挡</div>
             <div class="log-li">继续保留顶栏 Menu 发送、Edit 让 TA 续写与现有外观，聊天输入、发送、保存、翻译与滚动保持正常</div>
@@ -25426,34 +25432,54 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       box.appendChild(lab); box.appendChild(ta); box.appendChild(row);
     }, '关闭', function(){});
   }
+  /* EPhone 导出包的图标编号 → 本应用桌面槽位（按优先级尝试，自动跳过缺失/相对路径的无效图标） */
   var EPHONE_ICON_ALIAS = {
-    whats: 'qq', addr: 'forum', book: 'world-book', x: 'x',
-    dock1: 'api-settings', dock2: '__album', dock3: 'preset'
+    whats: ['app:qq'],
+    addr: ['app:forum'],
+    book: ['app:world-book'],
+    x: ['app:x'],
+    dock1: ['app:api-settings', 'myphone:settings'],
+    dock2: ['cphone:album', 'myphone:album', 'app:album'],
+    dock3: ['app:preset'],
+    'life-phone': ['app:messages', 'app:char-phone', 'cphone:ephone', 'myphone:ephone'],
+    'life-journal': ['cphone:music', 'myphone:music'],
+    'life-life': ['app:myphone', 'cphone:ephone', 'myphone:ephone']
   };
   function isEPhonePack(o){
     if (!o || typeof o !== 'object') return false;
     return !!(o.export_info && o.export_info.generated_by === 'EPhone') ||
       !!(o.appIcons || o.widgetData || o.globalCss);
   }
+  function ephoneIconOk(v){
+    if (typeof v !== 'string') return false;
+    if (/^data:image\//i.test(v)) return true;
+    if (/^https?:\/\//i.test(v)) return true;
+    return false;
+  }
   function applyEPhonePack(o){
     var t = thGet();
     var wd = (o.widgetData && typeof o.widgetData === 'object') ? o.widgetData : {};
     var ai = (o.appIcons && typeof o.appIcons === 'object') ? o.appIcons : {};
     var ci = (o.cphoneAppIcons && typeof o.cphoneAppIcons === 'object') ? o.cphoneAppIcons : {};
+    var mi = (o.myphoneAppIcons && typeof o.myphoneAppIcons === 'object') ? o.myphoneAppIcons : {};
+    var packs = { app: ai, cphone: ci, myphone: mi };
     function txt(k){ var v = wd[k]; return (typeof v === 'string') ? v : ''; }
 
     /* 壁纸 */
     var wp = o.wallpaper || o.cphoneWallpaper || '';
     if (wp) t.bgImg = wp;
 
-    /* 图标：按别名映射到现有桌面槽位，未映射的原系统槽位保留 */
-    var src = {};
-    Object.keys(ai).forEach(function(k){ src[k] = ai[k]; });
-    if (ci.album) src.__album = ci.album;
+    /* 图标：桌面 appIcons + 角色手机 cphoneAppIcons + 我的手机 myphoneAppIcons 三组一起匹配，
+       每个槽位按优先级取第一张可用图标；相对路径 icons/xxx.svg 或空值自动跳过，不覆盖原有图标 */
     var mapped = 0;
     Object.keys(EPHONE_ICON_ALIAS).forEach(function(slot){
-      var e = EPHONE_ICON_ALIAS[slot];
-      if (src[e]) { t.icons[slot] = src[e]; mapped++; }
+      var list = EPHONE_ICON_ALIAS[slot] || [];
+      for (var i = 0; i < list.length; i++) {
+        var parts = String(list[i]).split(':');
+        var srcMap = packs[parts[0]] || {};
+        var val = srcMap[parts[1]];
+        if (ephoneIconOk(val)) { t.icons[slot] = val; mapped++; break; }
+      }
     });
 
     /* 全局 CSS */
