@@ -8909,7 +8909,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
   #offlinePage > .ofx-scroll{
     position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
-    padding:calc(env(safe-area-inset-top,0px) + 52px) 0 100px!important;
+    padding:calc(env(safe-area-inset-top,0px) + 52px) 0 64px!important;
     background:#fff!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;box-sizing:border-box;
   }
   #offlinePage .ofx-prof{padding:0 18px 12px;box-sizing:border-box;max-width:none!important;margin:0!important}
@@ -8995,8 +8995,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   /* 底部书写栏：白底 + 黑/灰圆角胶囊，保留发送与续写 */
   #offlinePage .ofx-composer{
     background:#fff!important;border-top:1px solid #efefef!important;box-shadow:none!important;
-    padding:3px 16px 2px!important;
+    padding:2px 16px 1px!important;
   }
+  #offlinePage .ofx-actions{display:none!important}
   #offlinePage .ofx-composer-in{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;max-width:none!important}
   #offlinePage .ofx-ta{
     width:100%;box-sizing:border-box;background:#fafafa!important;border:1px solid #ededed!important;border-radius:12px!important;
@@ -9945,10 +9946,6 @@ html,body,.phone{height:var(--app-h,100%)!important}
     <div class="of-chat-inputwrap ofx-composer" id="ofInlineComposer">
       <div class="ofx-composer-in">
         <textarea class="of-chat-ta ofx-ta" id="ofChatInput" rows="1" maxlength="6000" placeholder="写下你的动作，或一句对白……"></textarea>
-        <div class="of-chat-actions ofx-actions">
-          <button class="of-chat-send ofx-send" id="ofChatSend" type="button">发送</button>
-          <button class="of-chat-reply ofx-reply" id="ofChatReply" type="button"><span class="of-reply-av" id="ofReplyAv"></span><span>让 TA 续写</span></button>
-        </div>
       </div>
     </div>
 
@@ -10723,6 +10720,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.07</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">线下个人主页底栏去掉「发送」与「让 TA 续写」两个按钮，底栏只保留输入框并继续向下贴到屏幕底部，同时收紧正文滚动区底部留白</div>
+            <div class="log-li">发送与续写功能保留：顶栏 Menu 仍是发送、Edit 仍是让 TA 续写，聊天输入、发送、保存、翻译与滚动保持正常</div>
+            <div class="log-li">切换账号后的提示语改为「你已切换到新账号」，各账号主页联系人仍各自独立、旧账号联系人不受影响</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.06</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">修复切换账号后旧账号主页联系人变空、旧联系人跑到新账号里的问题：首页联系人固定归原始账号，不会因为当前切到哪个账号就把旧联系人绑给谁；上一版期间已被误绑到新账号的归属也会自动归还给旧账号，新账号继续显示自己的联系人</div>
@@ -23909,7 +23912,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         render();
         try { if (window.__afterUserSwitch) window.__afterUserSwitch(i); } catch (e) {}
         try { if (window.__syncCaHead) window.__syncCaHead(); } catch (e) {}
-        try { meToast('已切换到 ' + (u.name || '未命名') + '，主页联系人各自独立'); } catch (e) {}
+        try { meToast('你已切换到新账号'); } catch (e) {}
       });
       mdevList.appendChild(r);
     });
