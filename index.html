@@ -10777,6 +10777,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.20</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">「立即总结最近聊天」改为靠左的紧凑黑色小胶囊（高 32px，不再整行大黑块）</div>
+            <div class="log-li">记忆存档整体改版为「黑白纸页档案」：去掉说明灰底块改细黑线引文；手动添加改白底发丝描边输入盒；列表改为带日期与标签胶囊的发丝描边白卡，新增「记忆列表」计数分隔；空态改为细描边圆徽图标</div>
+            <div class="log-li">仍为纯黑白灰、无彩色无荧光；立即总结、手动添加、编辑保存、删除及记忆数据完全不变</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.19</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">「记忆存档」UI 重做为极简黑白编辑风：白底页面、去掉灰色底与厚卡片投影；总结按钮改为无阴影黑色胶囊配星芒图标；手动添加改为浅灰柔和输入区，聚焦时黑框白底</div>
             <div class="log-li">记忆列表改为细灰线分隔的编辑列表，保存/删除改为克制的黑灰文字按钮；空态加入细线对话气泡图标、标题与说明两级文字，整体只使用黑白灰、没有任何彩色</div>
@@ -33986,40 +33992,53 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 })();
 </script>
 <style>
-  /* ===== 线上记忆存档：极简黑白编辑排版（白底、细线分隔、无彩色/无厚重卡片） ===== */
+  /* ===== 线上记忆存档：黑白纸页档案（白底、发丝描边卡片、紧凑胶囊操作，无彩色/无荧光） ===== */
   #sMemPage{z-index:63;background:#ffffff;color:#0a0a0a;-webkit-font-smoothing:antialiased}
-  #sMemBody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
-  #sMemPage .of-mem-wrap{padding:6px 20px 30px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif}
+  #sMemBody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}
+  #sMemPage .of-mem-wrap{padding:8px 20px 30px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif}
   #sMemPage .cset-title{font-size:16.5px;font-weight:600;letter-spacing:.3px;color:#0a0a0a}
-  #sMemPage .of-mem-intro{font-size:12.5px;line-height:1.7;color:#86868b;background:#f6f6f7;border:0;border-radius:12px;padding:11px 13px;margin-top:10px;letter-spacing:.05px;box-shadow:none}
-  #sMemPage .of-mem-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:44px;margin-top:16px;border:0;border-radius:999px;background:#0a0a0a;color:#ffffff;font-family:inherit;font-size:14.5px;font-weight:500;letter-spacing:.2px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none;transition:transform .12s ease,opacity .15s ease}
-  #sMemPage .of-mem-btn:active{transform:scale(.985);opacity:.82}
-  #sMemPage .of-mem-btn:disabled{opacity:.4}
-  #sMemPage .of-mem-btn svg{width:15px;height:15px}
-  #sMemPage .of-mem-status{font-size:12px;color:#6e6e73;line-height:1.5;margin-top:10px;text-align:center;letter-spacing:.1px}
+  /* 说明：去掉灰底块，改成左侧细黑线引文 */
+  #sMemPage .of-mem-intro{font-size:12px;line-height:1.72;color:#86868b;background:transparent;border:0;border-left:2px solid #111111;border-radius:0;padding:1px 0 1px 12px;margin-top:12px;letter-spacing:.05px;box-shadow:none}
+  /* 立即总结：紧凑黑色小胶囊，靠左，不再占满整行 */
+  #sMemPage .of-mem-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:32px;padding:0 14px;margin-top:16px;border:0;border-radius:999px;background:#111111;color:#ffffff;font-family:inherit;font-size:12.5px;font-weight:500;letter-spacing:.15px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none;transition:transform .12s ease,opacity .15s ease}
+  #sMemPage .of-mem-btn:active{transform:scale(.97);opacity:.82}
+  #sMemPage .of-mem-btn:disabled{opacity:.38}
+  #sMemPage .of-mem-btn svg{width:13px;height:13px;display:block}
+  #sMemPage .of-mem-status{font-size:11.5px;color:#86868b;line-height:1.5;margin-top:9px;text-align:left;padding-left:2px;letter-spacing:.1px}
   #sMemPage .of-mem-status:empty{display:none}
-  #sMemPage .of-mem-status.err{color:#0a0a0a;font-weight:500}
-  #sMemPage .of-mem-add{margin-top:18px;border:1px solid transparent;border-radius:16px;padding:12px 12px 10px;background:#f6f6f7;box-shadow:none;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
-  #sMemPage .of-mem-add:focus-within{background:#ffffff;border-color:#0a0a0a;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
-  #sMemPage .of-mem-add textarea{display:block;width:100%;box-sizing:border-box;border:0;outline:none;resize:none;min-height:48px;background:transparent;font-family:inherit;font-size:14.5px;line-height:1.6;color:#0a0a0a}
+  #sMemPage .of-mem-status.err{color:#111111;font-weight:500}
+  /* 手动添加：白底发丝描边输入盒，聚焦时描边变黑 */
+  #sMemPage .of-mem-add{margin-top:16px;border:1px solid #e7e7ea;border-radius:18px;padding:14px 14px 12px;background:#ffffff;box-shadow:none;transition:border-color .16s ease,box-shadow .16s ease}
+  #sMemPage .of-mem-add:focus-within{border-color:#111111;box-shadow:0 0 0 3px rgba(17,17,17,.045)}
+  #sMemPage .of-mem-add textarea{display:block;width:100%;box-sizing:border-box;border:0;outline:none;resize:none;min-height:48px;background:transparent;font-family:inherit;font-size:14.5px;line-height:1.68;color:#0a0a0a}
   #sMemPage .of-mem-add textarea::placeholder{color:#a1a1a6}
-  #sMemPage .of-mem-add button{appearance:none;-webkit-appearance:none;display:block;border:0;background:#0a0a0a;color:#ffffff;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.2px;padding:6px 13px;border-radius:999px;cursor:pointer;margin:6px 0 0 auto;-webkit-tap-highlight-color:transparent}
-  #sMemPage .of-mem-add button:active{opacity:.78}
-  #sMemPage .of-mem-list{margin-top:22px;display:flex;flex-direction:column;gap:0;border-top:1px solid #ededf0}
-  #sMemPage .of-mem-card{background:transparent;border:0;border-bottom:1px solid #ededf0;border-radius:0;padding:15px 0 14px;box-shadow:none}
-  #sMemPage .of-mem-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;padding:0;border:0}
-  #sMemPage .of-mem-card-h span{font-size:11px;color:#a1a1a6;letter-spacing:.4px;line-height:1.3}
-  #sMemPage .of-mem-card-h>span:last-child{display:inline-flex;align-items:center;gap:12px;flex:0 0 auto}
-  #sMemPage .of-mem-save,#sMemPage .of-mem-del{appearance:none;-webkit-appearance:none;border:0;background:transparent;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.1px;padding:2px 0;border-radius:0;cursor:pointer;margin:0;-webkit-tap-highlight-color:transparent}
-  #sMemPage .of-mem-save{color:#0a0a0a}
-  #sMemPage .of-mem-del{color:#9a9aa0}
-  #sMemPage .of-mem-save:active,#sMemPage .of-mem-del:active{opacity:.55}
-  #sMemPage .of-mem-ta{display:block;width:100%;box-sizing:border-box;border:0;outline:none;resize:none;overflow:hidden;background:transparent;font-family:inherit;font-size:15px;line-height:1.7;color:#1d1d1f;white-space:pre-wrap;word-break:break-word;text-align:left;min-height:46px;padding:0}
-  #sMemPage .of-mem-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:46px 18px 24px;color:#a1a1a6;line-height:1.6}
-  #sMemPage .of-mem-empty-ico{width:54px;height:54px;border-radius:50%;background:#f6f6f7;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#1d1d1f}
+  #sMemPage .of-mem-add button{appearance:none;-webkit-appearance:none;display:block;height:28px;line-height:28px;border:0;background:#111111;color:#ffffff;font-family:inherit;font-size:11.5px;font-weight:500;letter-spacing:.2px;padding:0 14px;border-radius:999px;cursor:pointer;margin:8px 0 0 auto;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .15s ease}
+  #sMemPage .of-mem-add button:active{opacity:.78;transform:scale(.97)}
+  /* 列表：细分隔标题 + 发丝描边白卡 */
+  #sMemPage .of-mem-list{margin-top:24px;display:flex;flex-direction:column;gap:0;border-top:0}
+  #sMemPage .of-mem-sec{display:flex;align-items:center;gap:8px;margin-bottom:12px;line-height:1}
+  #sMemPage .of-mem-sec span{font-size:11px;font-weight:600;color:#a1a1a6;letter-spacing:1.2px}
+  #sMemPage .of-mem-sec em{font-style:normal;font-size:11px;color:#c1c1c6;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+  #sMemPage .of-mem-sec i{flex:1 1 auto;height:1px;background:#ededf0}
+  #sMemPage .of-mem-card{background:#ffffff;border:1px solid #ebebee;border-bottom:1px solid #ebebee;border-radius:18px;padding:14px 16px 15px;box-shadow:none}
+  #sMemPage .of-mem-card+.of-mem-card{margin-top:12px}
+  #sMemPage .of-mem-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;padding:0;border:0}
+  #sMemPage .of-mem-meta{display:inline-flex;align-items:center;gap:7px;min-width:0}
+  #sMemPage .of-mem-date{font-size:11px;color:#a1a1a6;letter-spacing:.35px;line-height:1.3;font-variant-numeric:tabular-nums}
+  #sMemPage .of-mem-tag{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:6px;background:#f3f3f5;color:#68686e;font-size:10.5px;font-weight:500;letter-spacing:.3px;line-height:1;white-space:nowrap}
+  #sMemPage .of-mem-tag.manual{background:#111111;color:#ffffff}
+  #sMemPage .of-mem-acts{display:inline-flex;align-items:center;gap:14px;flex:0 0 auto}
+  #sMemPage .of-mem-save,#sMemPage .of-mem-del{appearance:none;-webkit-appearance:none;border:0;background:transparent;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.1px;padding:2px 0;border-radius:0;cursor:pointer;margin:0;-webkit-tap-highlight-color:transparent;line-height:1.4}
+  #sMemPage .of-mem-save{color:#111111}
+  #sMemPage .of-mem-del{color:#a1a1a6}
+  #sMemPage .of-mem-save:active,#sMemPage .of-mem-del:active{opacity:.5}
+  #sMemPage .of-mem-ta{display:block;width:100%;box-sizing:border-box;border:0;outline:none;resize:none;overflow:hidden;background:transparent;font-family:inherit;font-size:15px;line-height:1.75;color:#1d1d1f;white-space:pre-wrap;word-break:break-word;text-align:left;min-height:46px;padding:0}
+  /* 空态：发丝描边圆徽 + 两级文字 */
+  #sMemPage .of-mem-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:52px 18px 24px;color:#a1a1a6;line-height:1.6}
+  #sMemPage .of-mem-empty-ico{width:58px;height:58px;border-radius:50%;background:#ffffff;border:1px solid #e7e7ea;display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:#111111;box-sizing:border-box}
   #sMemPage .of-mem-empty-ico svg{width:25px;height:25px;display:block}
-  #sMemPage .of-mem-empty-t{font-size:14px;font-weight:500;color:#1d1d1f;letter-spacing:.2px}
-  #sMemPage .of-mem-empty-s{font-size:12px;color:#a1a1a6;margin-top:5px;max-width:238px;line-height:1.65}
+  #sMemPage .of-mem-empty-t{font-size:14.5px;font-weight:600;color:#111111;letter-spacing:.2px}
+  #sMemPage .of-mem-empty-s{font-size:12.5px;color:#a1a1a6;margin-top:6px;max-width:250px;line-height:1.75}
 </style>
 <script>
 (function(){
@@ -34037,11 +34056,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var oldTop=body.scrollTop||0;
     var entries=[];
     full.forEach(function(m,i){ if(m && m.source!=='offline') entries.push({m:m, oi:i}); });
-    var cards=entries.length ? entries.map(function(e){
+    var cards=entries.length ? '<div class="of-mem-sec"><span>记忆列表</span><em>'+entries.length+'</em><i></i></div>'+entries.map(function(e){
       var m=e.m, i=e.oi;
       var tag=(m.source!=='offline' && String(m.text||'').indexOf('【手动记忆')!==0 && m.source==='chat') ? '聊天总结' : '手动';
       return '<div class="of-mem-card">'+
-        '<div class="of-mem-card-h"><span>'+esc(dt(m.ts))+' · '+tag+'</span><span><button type="button" class="of-mem-save" data-omsave="'+i+'">保存</button><button type="button" class="of-mem-del" data-omdel="'+i+'">删除</button></span></div>'+
+        '<div class="of-mem-card-h"><span class="of-mem-meta"><span class="of-mem-date">'+esc(dt(m.ts))+'</span><span class="of-mem-tag'+(tag==='手动'?' manual':'')+'">'+tag+'</span></span><span class="of-mem-acts"><button type="button" class="of-mem-save" data-omsave="'+i+'">保存</button><button type="button" class="of-mem-del" data-omdel="'+i+'">删除</button></span></div>'+
         '<textarea class="of-mem-ta" data-omta="'+i+'" spellcheck="false">'+esc(m.text)+'</textarea></div>';
     }).join('') : '<div class="of-mem-empty"><div class="of-mem-empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H11l-4.5 4v-4.2A2.5 2.5 0 0 1 4 13.5v-7Z"/><path d="M8.5 9h7M8.5 12h4.5"/></svg></div><div class="of-mem-empty-t">还没有线上 Chat 记忆</div><div class="of-mem-empty-s">点上面的「立即总结最近聊天」，TA 就会记住你们的对话。</div></div>';
     var nt=notice ? '<div class="of-mem-status'+(notice.err?' err':'')+'" id="sMemStatus">'+esc(notice.text)+'</div>' : '<div class="of-mem-status" id="sMemStatus"></div>';
