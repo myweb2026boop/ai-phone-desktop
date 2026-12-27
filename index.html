@@ -6025,7 +6025,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 #kmenuMask.on{display:block}
 #kmenu{position:absolute;z-index:141;left:0;top:0;box-sizing:border-box;width:min(336px,calc(100vw - 28px));background:#333334;border-radius:16px;padding:10px 2px 8px;display:none;box-shadow:0 14px 38px rgba(0,0,0,.38);font-family:inherit}
 #kmenu.on{display:block}
-#kmenu .km-grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:4px}
+#kmenu .km-grid{display:grid;grid-template-columns:repeat(5,1fr);row-gap:4px}
 #kmenu .km-it{appearance:none;-webkit-appearance:none;background:transparent;border:0;outline:none;margin:0;padding:7px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-family:inherit;cursor:pointer;border-radius:10px}
 #kmenu .km-it:active{background:rgba(255,255,255,.12)}
 #kmenu .km-it svg{width:23px;height:23px;display:block;flex:0 0 auto}
@@ -9318,6 +9318,44 @@ html,body,.phone{height:var(--app-h,100%)!important}
   };
 })();
 </script>
+<style id="msg-react-style">
+/* ===== 聊天消息贴表情：参考图的白色圆形小徽章 + 7×5 选择浮层 ===== */
+#crBody .message-wrapper.msg-has-reaction{margin-bottom:36px !important;overflow:visible !important}
+#crBody .message-wrapper.msg-has-reaction + .message-wrapper{margin-top:0 !important}
+#crBody .message-wrapper.msg-has-reaction .message-bubble-row{position:relative !important;overflow:visible !important}
+#crBody .message-wrapper .msg-reaction{
+  position:absolute !important;left:0;top:0;z-index:8 !important;
+  width:26px !important;height:26px !important;min-width:26px !important;min-height:26px !important;
+  margin:0 !important;padding:0 !important;box-sizing:border-box !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  background:#ffffff !important;border:0 !important;border-radius:50% !important;
+  box-shadow:0 1px 4px rgba(0,0,0,.2), 0 0 0 .5px rgba(0,0,0,.06) !important;
+  cursor:pointer !important;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
+}
+#crBody .message-wrapper .msg-reaction span{
+  font-size:16px !important;line-height:1 !important;display:block !important;color:#000 !important;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif !important;
+}
+#kreactMask{position:absolute;inset:0;z-index:160;display:none;background:transparent;touch-action:none}
+#kreactMask.on{display:block}
+#kreactPanel{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));
+  width:min(322px,calc(100vw - 64px));box-sizing:border-box;background:#ffffff;border-radius:22px;
+  padding:14px 10px 10px;box-shadow:0 14px 46px rgba(0,0,0,.2), 0 2px 10px rgba(0,0,0,.06);
+  font-family:inherit;
+}
+#kreactHint{font-size:13px;line-height:1.3;color:#8a8a90;padding:0 6px 10px;text-align:left;white-space:nowrap;letter-spacing:.1px}
+#kreactGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+#kreactGrid .kreact-em{
+  appearance:none;-webkit-appearance:none;border:0;outline:none;background:transparent;margin:0;padding:0;
+  height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:25px;line-height:1;cursor:pointer;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#kreactGrid .kreact-em.sel{background:#f0f0f2}
+#kreactGrid .kreact-em:active{background:#ececee}
+</style>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -10738,6 +10776,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.14</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">新增「给聊天信息贴表情（双方都可以）」：长按聊天消息点「贴表情」，弹出与参考图一致的白色圆角浮层，7 列 5 行共 35 个表情，顶部提示「点同一个可删除，点别的会替换」；点同一个删掉、点别的换成新的，表情以白色圆形小徽章贴在气泡左下角并自动保存</div>
+            <div class="log-li">Char 也可以主动给你或自己的消息贴表情、替换或删除：角色能读取聊天记录里已有的贴表情并按需回应，通过隐藏标记给指定消息贴表情，最多一次两个；你贴的表情 Char 也能看见并结合上下文自然反应</div>
+            <div class="log-li">撤回提示与情侣互动卡片不显示贴表情入口；已有聊天记录、翻译、输入发送、长消息输入框、底栏与所有原有功能均保持不变</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.13</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">聊天输入框改为可自增高的大消息输入框：输入一到五行时输入框随内容向上展开，所有文字都能完整看到并随时点改前面的内容；超过五行后在输入框内滚动，不再像以前单行横向裁掉开头</div>
@@ -13633,6 +13677,17 @@ html,body,.phone{height:var(--app-h,100%)!important}
     var nameEl = document.getElementById('crName');
     var cur = '';
     var busy = false;
+    var REACTION_EMOJIS = ['❤️','🥺','😭','🥹','😍','🥰','😘','😳','🤍','💗','💕','💘','🌹','🌸','✨','🔥','👍','👏','🙏','🫶','🤝','😮','😢','😡','🤔','😴','😎','🤗','😋','🙈','🥳','💀','👀','💯','✅'];
+    function normalizeReactionEmoji(s) {
+      s = String(s == null ? '' : s).trim();
+      if (!s) return '';
+      var bare = s.replace(/\uFE0F/g, '');
+      for (var eri = 0; eri < REACTION_EMOJIS.length; eri++) {
+        var ee = REACTION_EMOJIS[eri];
+        if (ee === s || ee.replace(/\uFE0F/g, '') === bare) return ee;
+      }
+      return '';
+    }
 
     function data() {
       try {
@@ -14244,20 +14299,22 @@ html,body,.phone{height:var(--app-h,100%)!important}
             (function (mi, el, zd) {
               el.addEventListener('click', function (ev) {
                 ev.stopPropagation();
-                if (el.classList.contains('zh-on')) { el.classList.remove('zh-on'); return; }
-                if (zd.textContent) { el.classList.add('zh-on'); return; }
+                if (el.classList.contains('zh-on')) { el.classList.remove('zh-on'); scheduleReactionLayout(); return; }
+                if (zd.textContent) { el.classList.add('zh-on'); scheduleReactionLayout(); return; }
                 var m2 = allMsgs()[cur] || [];
                 var orig = (m2[mi] && m2[mi].text) || '';
                 if (!orig) return;
                 zd.textContent = '翻译中…';
                 zd.classList.add('loading');
                 el.classList.add('zh-on');
+                scheduleReactionLayout();
                 translateTo(orig, '简体中文').then(function (zh) {
                   zd.classList.remove('loading');
-                  if (!zh) { zd.textContent = '翻译失败'; return; }
+                  if (!zh) { zd.textContent = '翻译失败'; scheduleReactionLayout(); return; }
                   zd.textContent = zh;
                   var mm = allMsgs();
                   if (mm[cur] && mm[cur][mi]) { mm[cur][mi].zh = zh; saveMsgs(mm); }
+                  scheduleReactionLayout();
                 });
               });
             })(idx, b, zdiv);
@@ -14272,11 +14329,30 @@ html,body,.phone{height:var(--app-h,100%)!important}
         }
         brow.appendChild(av);
         brow.appendChild(b);
+        var rbadge = null;
+        if (msg.reaction && msg.kind !== 'recall' && msg.kind !== 'couple') {
+          row.classList.add('msg-has-reaction');
+          rbadge = document.createElement('button');
+          rbadge.type = 'button';
+          rbadge.className = 'msg-reaction';
+          rbadge.setAttribute('aria-label', '贴表情');
+          var rspan = document.createElement('span');
+          rspan.textContent = msg.reaction;
+          rbadge.appendChild(rspan);
+          rbadge.addEventListener('click', function (ev) {
+            if (selMode) return;
+            ev.preventDefault(); ev.stopPropagation();
+            openReactionPicker(idx);
+          });
+          rbadge.__hostBubble = b;
+          brow.appendChild(rbadge);
+        }
         row.appendChild(brow);
         if (rowExtra) row.appendChild(rowExtra);
         body.appendChild(row);
       });
       body.scrollTop = body.scrollHeight;
+      requestAnimationFrame(layoutReactionBadges);
     }
 
     function pushTo(name, msg) {
@@ -14908,7 +14984,22 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         '6. 撤回自己消息：你当然会撤回自己刚发出去的话。当你说错话、打错字、语气太重、发重了、说漏嘴、表白/吃醋后后悔、或想改口时，在本次回复中单独一行输出 [[RECALL]] 撤回自己上一条已发消息，[[RECALL:2]] 撤回自己倒数第二条已发消息（只数你自己的消息；只能撤回自己的消息）。想撤回旧消息再改口时，把 [[RECALL]] 放在本次回复最前面单独一行，再输出新的内容；它是你自己会用的功能，不要等 user 要求，也不要只在心里想想却不输出标记。撤回后原内容不会被你遗忘：user 撤回的消息你仍然知道内容，可以结合上下文、人设、世界书和记忆在合适时机自然提起；你撤回的旧消息也仍然记得。\n' +
         '7. 引用消息：你当然会引用，不只是引用 user，也会引用你自己以前说过的话。当 user 的话你想专门回应、对方连发多条需要针对性接某一句、话题跑偏想把某句话拉回来、想接着自己之前的承诺/吐槽/表白/立过的 flag 往下说，或想强调某条消息时，在要回复的那个气泡前单独一行输出 [[QUOTE:n]]，n 为本次回复前聊天记录里的倒数第 n 条消息（1 为最近一条，user 和你的消息一起数）。比如最后一条是 user 刚发的，你要引用它通常是 [[QUOTE:1]]；想引用你自己上一条，通常是 [[QUOTE:2]]。可以引用 user，也可以引用自己以前的消息；一条回复最多引用一次。像真人一样在合适的时候自然用，不要每句都引用。\n' +
         '8. 未回复消息补回：如果 user 连续发来多条消息，必须按时间顺序逐条接住，不许只回最后一句，也不许倒顺序。\n' +
+        '9. 贴表情：聊天消息支持双方互相贴表情回应。你可以给 user 的消息或自己的消息贴一个表情；想贴时，在回复中单独一行输出 [[REACT:n:表情]]，n 为本次回复前聊天记录里的倒数第 n 条消息（1 为最近一条，user 和你的消息一起数），表情只能从这些里选一个：' + REACTION_EMOJIS.join(' ') + '。同一条消息贴同一个表情会取消，贴别的会替换；一条回复最多贴 2 个，像真人接情绪、撒娇、赞同、逗对方一样自然使用，不要每条都贴，也不要刷屏。标记只给 App 看，不要在正文里解释或提及标记。\n' +
         '这些标记只在确实需要时使用，不要向用户解释标记或规则。';
+      var reactBlock = '';
+      try {
+        var reactNotes = [], reactCnt = 0;
+        for (var rbi = m.length - 1; rbi >= 0 && reactNotes.length < 8; rbi--) {
+          var rbm = m[rbi];
+          if (!rbm || rbm.kind === 'recall') continue;
+          reactCnt++;
+          if (rbm.reaction) {
+            var whoR = rbm.t === 'u' ? 'user' : '你';
+            reactNotes.push('倒数第 ' + reactCnt + ' 条（' + whoR + '发的消息）贴着 ' + rbm.reaction + '（' + (rbm.reactionBy === 'u' ? 'user 贴的' : '你贴的') + '）');
+          }
+        }
+        if (reactNotes.length) reactBlock = '【聊天消息上的贴表情】最近聊天里已经有这些贴表情：' + reactNotes.join('；') + '。这些表情是双方对具体消息的情绪回应，你自然看在眼里即可，可以结合上下文回应或在意，不要机械复述“你贴了表情”这类系统说明。';
+      } catch (erb) {}
       var albumShareBlock = '';
       try { if (window.__albumSharePrompt) albumShareBlock = String(window.__albumSharePrompt() || ''); } catch (eash) {}
       var timeBlock = '';
@@ -15170,7 +15261,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           sysWithBook = sys ? (sys + '\n\n' + bkBlock) : bkBlock;
         }
       } catch (wbE) {}
-      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') });
+      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (reactBlock ? '\n\n' + reactBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
@@ -15364,7 +15455,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           var itemsBeforeLine = items.length;
           var localVoice = voiceNext;
           voiceNext = false;
-          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|avatar|send)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
+          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|react|avatar|send)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
           var lastPos = 0, mtk;
           var addPlain = function (str) {
             var clean = String(str || '').trim();
@@ -15390,6 +15481,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
               var qn0 = parseInt(val, 10);
               if (!(qn0 > 0)) qn0 = 1;
               pendingQuote = { n: Math.min(50, qn0) };
+            } else if (tk === 'react') {
+              var rvm = /^(\d+)\s*[:：|｜]\s*([\s\S]+)$/.exec(val);
+              if (rvm) {
+                var rn1 = parseInt(rvm[1], 10);
+                var remoji = normalizeReactionEmoji(rvm[2]);
+                if (rn1 > 0 && remoji) items.push({ kind: 'react', n: Math.min(50, rn1), emoji: remoji });
+              }
             } else if (tk === 'sticker' || tk === 'stk') {
               var sn0 = parseInt(val, 10);
               if (sn0 > 0) items.push({ kind: 'sticker', n: sn0 });
@@ -15511,6 +15609,33 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           saveMsgs(ma);
           if (cur === name && window.__chatRerender) window.__chatRerender();
           if (window.__chatListRefresh) window.__chatListRefresh();
+          return true;
+        }
+        var reactApplied = 0;
+        function applyCharReaction(n, emoji) {
+          if (reactApplied >= 2 || !(n > 0) || !emoji) return false;
+          var rbase = quoteBase || (allMsgs()[name] || []);
+          var rcnt = 0, targetIdx = -1;
+          var maxRi = Math.min(rbase.length, preReplyLen || rbase.length) - 1;
+          for (var ri = maxRi; ri >= 0; ri--) {
+            var rmx = rbase[ri];
+            if (!rmx || rmx.kind === 'recall') continue;
+            rcnt++;
+            if (rcnt === n) { targetIdx = ri; break; }
+          }
+          if (targetIdx < 0) return false;
+          var rma = allMsgs();
+          var rarr = rma[name] || [];
+          var rtm = rarr[targetIdx];
+          if (!rtm || rtm.kind === 'recall' || rtm.kind === 'couple') return false;
+          if (rtm.reaction === emoji) {
+            delete rtm.reaction; delete rtm.reactionBy; delete rtm.reactionTs;
+          } else {
+            rtm.reaction = emoji; rtm.reactionBy = 'c'; rtm.reactionTs = Date.now();
+          }
+          saveMsgs(rma);
+          reactApplied++;
+          if (cur === name && window.__chatRerender) { try { window.__chatRerender(); } catch (e) {} }
           return true;
         }
         function boundSticker(n) {
@@ -16096,6 +16221,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         function itemTs() { tsOffset++; return tsBase + tsOffset; }
         for (var ii = 0; ii < items.length; ii++) {
           var it = items[ii];
+          if (it.kind === 'react') { if (applyCharReaction(it.n, it.emoji)) didAction = true; continue; }
           if (it.kind === 'avatar') {
             if (avatarAllowed) {
               try { if (applyAvatarItem(it)) didAvatar = true; } catch (eavit) {}
@@ -16542,6 +16668,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       split: '<svg viewBox="0 0 24 24"><rect x="3.6" y="8.4" width="12.2" height="12.2" rx="1.8" fill="currentColor"/><path d="M12.6 4.4h7v7M19.4 4.6l-8.2 8.2" fill="none" stroke="#333334" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 4.4h7v7M19.4 4.6l-8.2 8.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       multi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.8 6.4h10.6M8.8 12h10.6M8.8 17.6h10.6"/><path d="M4.6 6.4h.01M4.6 12h.01M4.6 17.6h.01" stroke-width="2.7"/></svg>',
       quote: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 14.1c0-3.7 2-6.4 5.4-7.6l.8 1.7c-2 1-3.3 2.6-3.4 4.4h3.2v6.3H4.2v-4.8zM13 14.1c0-3.7 2-6.4 5.4-7.6l.8 1.7c-2 1-3.3 2.6-3.4 4.4H19v6.3h-6v-4.8z"/></svg>',
+      react: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M8.3 13.9c.8 1.5 2.1 2.2 3.7 2.2s2.9-.7 3.7-2.2"/><circle cx="9.2" cy="9.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.8" r="1.1" fill="currentColor" stroke="none"/></svg>',
       trans: '<svg viewBox="0 0 24 24"><text x="1.2" y="13.6" font-size="11.6" font-weight="700" fill="currentColor" font-family="PingFang SC, Hiragino Sans GB, sans-serif">文</text><text x="10.2" y="20.4" font-size="11.6" font-weight="700" fill="currentColor" font-family="Arial, Helvetica, sans-serif">A</text></svg>',
       undo: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 5.2L3.6 10.6l5.8 5.4v-3.5h5.1c3 0 5.1 1.5 6 4.5.6-4.6-2.2-7.9-6.6-7.9H9.4V5.2z"/></svg>',
       del: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 3.6h5.2l.6 1.6h4.6v2.1H4.2V5.2h4.6l.6-1.6zM5.6 8.9h12.8l-.8 10.6a1.9 1.9 0 0 1-1.9 1.7H8.3a1.9 1.9 0 0 1-1.9-1.7L5.6 8.9z"/></svg>'
@@ -16552,6 +16679,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       ['split', '拆分', IC.split],
       ['multi', '多选', IC.multi],
       ['quote', '引用', IC.quote],
+      ['react', '贴表情', IC.react],
       ['trans', '翻译', IC.trans],
       ['undo', '撤回', IC.undo],
       ['del', '删除', IC.del]
@@ -16590,11 +16718,15 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var isRecallMenu = !!(cm0 && cm0.kind === 'recall');
       kmGrid.querySelectorAll('.km-it').forEach(function(b){
         var bk = b.getAttribute('data-k');
-        var show = (isTransferMenu || isRecallMenu) ? (bk === 'del') : (!isCplMenu || bk === 'del' || bk === 'multi');
+        var show;
+        if (isRecallMenu) show = (bk === 'del');
+        else if (isCplMenu) show = (bk === 'del' || bk === 'multi');
+        else if (isTransferMenu) show = (bk === 'react' || bk === 'del');
+        else show = true;
         b.style.display = show ? '' : 'none';
       });
-      kmGrid.style.gridTemplateColumns = (isTransferMenu || isRecallMenu) ? '1fr' : (isCplMenu ? 'repeat(2,1fr)' : '');
-      menuEl.style.width = (isTransferMenu || isRecallMenu) ? '98px' : (isCplMenu ? '168px' : '');
+      kmGrid.style.gridTemplateColumns = isRecallMenu ? '1fr' : ((isTransferMenu || isCplMenu) ? 'repeat(2,1fr)' : '');
+      menuEl.style.width = isRecallMenu ? '98px' : ((isTransferMenu || isCplMenu) ? '168px' : '');
       menuMask.classList.add('on');
       menuEl.classList.add('on');
       var r = row.getBoundingClientRect();
@@ -16633,6 +16765,110 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     menuMask.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
     menuMask.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
+    /* ---- 给聊天信息贴表情（双方都可以） ---- */
+    var reactMask = document.createElement('div');
+    reactMask.id = 'kreactMask';
+    reactMask.innerHTML = '<div id="kreactPanel"><div id="kreactHint">点同一个可删除，点别的会替换</div><div id="kreactGrid"></div></div>';
+    room.appendChild(reactMask);
+    var reactPanel = reactMask.querySelector('#kreactPanel');
+    var reactGrid = reactMask.querySelector('#kreactGrid');
+    var reactIdx = -1;
+    REACTION_EMOJIS.forEach(function (emo) {
+      var rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'kreact-em';
+      rb.setAttribute('data-e', emo);
+      rb.setAttribute('aria-label', emo);
+      rb.textContent = emo;
+      rb.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        pickReaction(emo);
+      });
+      reactGrid.appendChild(rb);
+    });
+    function closeReactionPicker() {
+      reactIdx = -1;
+      reactMask.classList.remove('on');
+    }
+    function placeReactionPanel() {
+      try {
+        var rr = room.getBoundingClientRect();
+        var ia = document.querySelector('#chat-room-screen .message-input-area');
+        var gap = 86;
+        if (ia) {
+          var ir = ia.getBoundingClientRect();
+          if (ir.height > 0 && rr.bottom - ir.top > 40) gap = rr.bottom - ir.top + 12;
+        }
+        reactPanel.style.bottom = gap + 'px';
+        var ph = reactPanel.offsetHeight || 270;
+        var topMin = 10;
+        try {
+          var hd = document.getElementById('chat-room-header-default');
+          if (hd) { var hr = hd.getBoundingClientRect(); if (hr.bottom > rr.top) topMin = Math.max(10, hr.bottom - rr.top + 8); }
+        } catch (e0) {}
+        var maxBottom = Math.max(12, rr.height - topMin - ph - 10);
+        if (gap > maxBottom) reactPanel.style.bottom = maxBottom + 'px';
+      } catch (e) {}
+    }
+    function openReactionPicker(idx) {
+      var list = curList();
+      var m = list[idx];
+      if (!m || m.kind === 'recall' || m.kind === 'couple') return;
+      closeMenu();
+      reactIdx = idx;
+      var curEmo = normalizeReactionEmoji(m.reaction || '');
+      var btns = reactGrid.querySelectorAll('.kreact-em');
+      for (var bi = 0; bi < btns.length; bi++) {
+        btns[bi].classList.toggle('sel', btns[bi].getAttribute('data-e') === curEmo);
+      }
+      try { input.blur(); } catch (e1) {}
+      reactMask.classList.add('on');
+      requestAnimationFrame(placeReactionPanel);
+      setTimeout(placeReactionPanel, 120);
+      setTimeout(placeReactionPanel, 320);
+    }
+    function pickReaction(emoji) {
+      var idx = reactIdx;
+      if (idx < 0) { closeReactionPicker(); return; }
+      var list = curList();
+      var m = list[idx];
+      if (!m || m.kind === 'recall' || m.kind === 'couple') { closeReactionPicker(); return; }
+      var norm = normalizeReactionEmoji(emoji);
+      if (!norm) { closeReactionPicker(); return; }
+      var st = body.scrollTop;
+      if (m.reaction === norm) {
+        delete m.reaction; delete m.reactionBy; delete m.reactionTs;
+      } else {
+        m.reaction = norm; m.reactionBy = 'u'; m.reactionTs = Date.now();
+      }
+      closeReactionPicker();
+      saveCur(list);
+      body.scrollTop = st;
+      requestAnimationFrame(function () { body.scrollTop = st; layoutReactionBadges(); });
+    }
+    function layoutReactionBadges() {
+      if (!room || !room.classList.contains('open')) return;
+      var pts = body.querySelectorAll('.msg-reaction');
+      for (var pi = 0; pi < pts.length; pi++) {
+        var bg = pts[pi];
+        var bub = bg.__hostBubble;
+        var brw = bg.parentElement;
+        if (!bub || !brw || !bub.isConnected) continue;
+        var br = brw.getBoundingClientRect();
+        var qr = bub.getBoundingClientRect();
+        if (!qr.width || !qr.height) continue;
+        bg.style.setProperty('left', (qr.left - br.left - 4) + 'px', 'important');
+        bg.style.setProperty('top', (qr.bottom - br.top - 10) + 'px', 'important');
+      }
+    }
+    function scheduleReactionLayout() { requestAnimationFrame(layoutReactionBadges); }
+    reactMask.addEventListener('click', function (e) {
+      if (e.target === reactMask) { e.preventDefault(); closeReactionPicker(); }
+    });
+    reactMask.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+    reactMask.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    window.addEventListener('resize', scheduleReactionLayout);
+
     /* ---- 各功能 ---- */
     function doAction(k, idx) {
       if (k === 'copy') {
@@ -16648,6 +16884,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         enterSelect(idx);
       } else if (k === 'quote') {
         doQuote(idx);
+      } else if (k === 'react') {
+        openReactionPicker(idx);
       } else if (k === 'trans') {
         doTranslate(idx);
       } else if (k === 'undo') {
@@ -16992,6 +17230,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }, true);
     body.addEventListener('scroll', function () {
       if (menuIdx >= 0) closeMenu();
+      if (reactIdx >= 0) closeReactionPicker();
     }, { passive: true });
 
     window.__chatRerender = function () { if (room.classList.contains('open')) render(); };
@@ -17028,6 +17267,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       try{ var sp=document.getElementById('stkPanel'); if(sp && sp.classList.contains('on')){ sp.classList.remove('on'); } }catch(e0){}
       room.classList.add('open');
       try { fitInput(); } catch (e0) {}
+      requestAnimationFrame(layoutReactionBadges);
+      setTimeout(layoutReactionBadges, 80);
       try{ if(window.__applyViewportFit){ window.__applyViewportFit(); requestAnimationFrame(window.__applyViewportFit); setTimeout(window.__applyViewportFit, 360); } }catch(e1){}
     };
 
@@ -17041,6 +17282,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     fitInput();
     document.getElementById('crBack').addEventListener('click', function () {
       if (typeof closeMenu === 'function') closeMenu();
+      if (typeof closeReactionPicker === 'function') closeReactionPicker();
       if (typeof exitSelect === 'function') exitSelect();
       if (pendingQuote) { pendingQuote = null; paintQuoteBar(); }
       room.classList.remove('open');
