@@ -8909,7 +8909,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
   #offlinePage > .ofx-scroll{
     position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
-    padding:calc(env(safe-area-inset-top,0px) + 52px) 0 calc(env(safe-area-inset-bottom,0px) + 108px)!important;
+    padding:calc(env(safe-area-inset-top,0px) + 52px) 0 100px!important;
     background:#fff!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;box-sizing:border-box;
   }
   #offlinePage .ofx-prof{padding:0 18px 12px;box-sizing:border-box;max-width:none!important;margin:0!important}
@@ -8925,7 +8925,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
     background:#e8e8e8!important;background-size:cover!important;background-position:center!important;
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);
   }
-  #offlinePage .ofx-hero-av .ofx-av-fill{display:block;width:100%;height:100%;background-size:cover;background-position:center;border-radius:50%}
+  #offlinePage .ofx-hero-av{position:relative!important}
+  #offlinePage .ofx-hero-av .ofx-av-fill{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;background-size:cover;background-position:center;border-radius:50%}
   #offlinePage .ofx-hero-av .ofx-av-svg{width:54%;height:54%;fill:#cfcfcf;display:block}
   #offlinePage .ofx-handle{
     margin:0 0 18px;text-align:center;font-family:"Courier New", "Songti SC", var(--ofx-mono), monospace;
@@ -8994,7 +8995,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   /* 底部书写栏：白底 + 黑/灰圆角胶囊，保留发送与续写 */
   #offlinePage .ofx-composer{
     background:#fff!important;border-top:1px solid #efefef!important;box-shadow:none!important;
-    padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 4px)!important;
+    padding:3px 16px 2px!important;
   }
   #offlinePage .ofx-composer-in{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;max-width:none!important}
   #offlinePage .ofx-ta{
@@ -9043,52 +9044,143 @@ html,body,.phone{height:var(--app-h,100%)!important}
 #stkPanel:not(.on){display:none!important;visibility:hidden!important;pointer-events:none!important;height:0!important;max-height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important}
 </style>
 <script id="user-chat-scope">
-/* v3.03 每个 user 账号的聊天 / 联系人数据独立隔离，互不相通。
-   实现方式：给 addr.data 里的每个 user 分配稳定 uid，当前账号在 me.idx 里选择；
-   把 chat.* 系列存储键按 uid 分桶——首次升级时正在使用的账号继续沿用原有 chat.* 键（数据零搬迁、零丢失），
-   其他 user 账号各自读写 chat.*@@u:<uid> 独立命名空间。原有业务代码照旧读写 chat.*。 */
+/* v3.05 每个 user 账号只隔离「主页联系人列表」chat.rows，其他聊天记录 / 记忆 / 线下等数据继续共用原有的全局 chat.* 键，
+   避免切换账号后出现数据像被清空的情况；同时把 v3.03–v3.04 期间写进其它账号命名空间的记录合并回全局，确保一条不丢。
+   账号编号 uid 采用双重保存（addr.data + 轻量 chatScope.uids 索引），即使 addr.data 因配额写入失败也能稳定识别账号。 */
 (function(){
   var LS=window.localStorage;
   if(!LS || window.__userChatScope) return;
   window.__userChatScope=true;
   var origGet=Storage.prototype.getItem, origSet=Storage.prototype.setItem, origRemove=Storage.prototype.removeItem;
-  var OWNER_KEY='chatScope.owner';
+  var OWNER_KEY='chatScope.owner', UIDS_KEY='chatScope.uids';
   var uidCache=null;
   function rawGet(k){ try{ return origGet.call(LS,k); }catch(e){ return null; } }
   function rawSet(k,v){ try{ origSet.call(LS,k,v); return true; }catch(e){ return false; } }
   function genUid(){ return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+  function readUidMap(){
+    try{ var v=JSON.parse(rawGet(UIDS_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; }
+  }
+  function normName(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim(); }
+  function isObj(v){ return v && typeof v==='object' && !Array.isArray(v); }
+  function itemKey(x){ try{ return JSON.stringify(x); }catch(e){ return String(x); } }
+  function mergeDeep(a,b){
+    if(Array.isArray(a) && Array.isArray(b)){
+      var seen={}, out=a.slice();
+      out.forEach(function(x){ seen[itemKey(x)]=1; });
+      b.forEach(function(x){ var k=itemKey(x); if(!seen[k]){ out.push(x); seen[k]=1; } });
+      if(out.some(function(x){ return x && typeof x==='object' && x.ts != null; })){
+        out.sort(function(x,y){ return (Number(x&&x.ts)||0)-(Number(y&&y.ts)||0); });
+      }
+      return out;
+    }
+    if(isObj(a) && isObj(b)){
+      Object.keys(b).forEach(function(k){
+        if(!Object.prototype.hasOwnProperty.call(a,k)) a[k]=b[k];
+        else if((Array.isArray(a[k])&&Array.isArray(b[k])) || (isObj(a[k])&&isObj(b[k]))) a[k]=mergeDeep(a[k],b[k]);
+        /* 标量冲突保留旧全局值，不覆盖 */
+      });
+      return a;
+    }
+    return a;
+  }
+  /* —— 把 v3.03–v3.04 误分到各账号命名空间里的非联系人数据并回全局旧键（保留原 scoped 键作备份，不删除） —— */
+  (function restoreScopedData(){
+    var keys=[];
+    try{ for(var i=0;i<LS.length;i++){ var k=LS.key(i); if(k && k.indexOf('@@u:')>-1) keys.push(k); } }catch(e){ return; }
+    keys.forEach(function(k){
+      var base=k.split('@@u:')[0];
+      if(!base || base==='chat.rows') return;
+      var sv=rawGet(k); if(sv==null) return;
+      var lv=rawGet(base);
+      if(lv==null || lv===''){ rawSet(base, sv); return; }
+      try{
+        var l=JSON.parse(lv), v=JSON.parse(sv);
+        if((Array.isArray(l)&&Array.isArray(v)) || (isObj(l)&&isObj(v))){
+          var merged=mergeDeep(l,v);
+          var ns=JSON.stringify(merged);
+          if(ns!==lv) rawSet(base, ns);
+        }
+      }catch(e){}
+    });
+  })();
+  /* —— 给已有 user 稳定 uid；写 addr.data 失败时由轻量索引兜底 —— */
   (function ensureUids(){
     var d=null; try{ d=JSON.parse(rawGet('addr.data')||'null'); }catch(e){ return; }
     if(!d || !Array.isArray(d.user)) return;
-    var changed=false;
-    d.user.forEach(function(u){ if(u && typeof u==='object' && !u.uid){ u.uid=genUid(); changed=true; } });
-    if(changed) rawSet('addr.data', JSON.stringify(d));
+    var map=readUidMap(), changedAddr=false, changedMap=false, used={};
+    var out=[];
+    d.user.forEach(function(u,i){
+      if(!u || typeof u!=='object'){ out.push(map[i]||null); return; }
+      var nm=normName(u.name), nk=normName(u.nick);
+      var uid=(u.uid && typeof u.uid==='string') ? u.uid : '';
+      if(!uid){
+        /* 1) 同位置且姓名/昵称一致的旧索引 */
+        var m0=map[i];
+        if(m0 && m0.uid && !used[m0.uid] && ((!m0.name && !m0.nick) || normName(m0.name)===nm || (nk && normName(m0.nick)===nk))) uid=m0.uid;
+      }
+      if(!uid){
+        /* 2) 任一位置姓名+昵称匹配的旧索引 */
+        for(var j=0;j<map.length;j++){
+          var mj=map[j];
+          if(mj && mj.uid && !used[mj.uid] && normName(mj.name)===nm && (normName(mj.nick)||'')===nk){ uid=mj.uid; break; }
+        }
+      }
+      if(!uid) uid=genUid();
+      used[uid]=1;
+      if(u.uid!==uid){ u.uid=uid; changedAddr=true; }
+      out[i]={uid:uid,name:nm,nick:nk};
+      if(!map[i] || map[i].uid!==uid || normName(map[i].name)!==nm || normName(map[i].nick)!==nk) changedMap=true;
+    });
+    if(changedMap) rawSet(UIDS_KEY, JSON.stringify(out));
+    if(changedAddr) rawSet('addr.data', JSON.stringify(d));
+    uidCache=null;
   })();
+  function knownUids(){
+    var d=null; try{ d=JSON.parse(rawGet('addr.data')||'{}')||{}; }catch(e){ d={}; }
+    var list=Array.isArray(d.user)?d.user:[];
+    var map=readUidMap(), out={};
+    for(var i=0;i<list.length;i++){
+      var u=list[i];
+      if(u && u.uid) out[String(u.uid)]=1;
+      else if(map[i] && map[i].uid) out[String(map[i].uid)]=1;
+    }
+    return out;
+  }
   function activeUid(){
     if(uidCache!==null) return uidCache;
     var d=null; try{ d=JSON.parse(rawGet('addr.data')||'{}')||{}; }catch(e){ d={}; }
     var list=Array.isArray(d.user)?d.user:[];
     var i=parseInt(rawGet('me.idx')||'0',10); if(isNaN(i)||i<0) i=0;
     var u=list[i];
-    var id=(u && u.uid) ? String(u.uid) : '';
+    if(!u || typeof u!=='object'){ uidCache=''; return ''; }
+    var id=(u.uid && typeof u.uid==='string') ? u.uid : '';
+    if(!id){
+      var map=readUidMap(), nm=normName(u.name), nk=normName(u.nick);
+      if(map[i] && map[i].uid && normName(map[i].name)===nm) id=map[i].uid;
+      else { for(var j=0;j<map.length;j++){ if(map[j] && map[j].uid && normName(map[j].name)===nm && normName(map[j].nick)===nk){ id=map[j].uid; break; } } }
+      if(!id && map[i] && map[i].uid) id=map[i].uid;
+    }
     uidCache=id;
     return id;
   }
   function ownerUid(){
     var o=rawGet(OWNER_KEY);
-    if(!o){
-      var u=activeUid();
-      if(u){ rawSet(OWNER_KEY,u); o=u; }
+    var uid=activeUid();
+    if(o){
+      /* 原 owner 编号已不在任何现有 user 上（例如上次 uid 没写进 addr.data）：把旧全局数据归还给当前账号，避免显示为空 */
+      var known=knownUids();
+      if(!known[o] && uid && known[uid]){ rawSet(OWNER_KEY, uid); o=uid; }
     }
+    if(!o && uid){ rawSet(OWNER_KEY, uid); o=uid; }
     return o||'';
   }
   function resolveKey(k){
     if(typeof k!=='string' || k.indexOf('@@u:')>-1) return k;
-    if(k.indexOf('chat.')!==0) return k;
+    if(k!=='chat.rows') return k;          /* 只有联系人列表按账号隔离；聊天记录 / 记忆 / 线下等继续全局共用 */
     var uid=activeUid();
-    if(!uid) return k;
+    if(!uid) return k;                     /* 取不到稳定账号时退回全局，宁可不隔离也不让数据消失 */
     var own=ownerUid();
-    if(!own || own===uid) return k;
+    if(!own || own===uid) return k;        /* 原账号继续沿用 chat.rows */
     return k+'@@u:'+uid;
   }
   Storage.prototype.getItem=function(k){
@@ -10540,6 +10632,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.05</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">修正上一版把聊天记录、记忆、线下数据也按账号分开导致切换账号后像被清空的问题：现在每个 user 账号只独立自己的主页联系人列表，聊天记录、记忆存档、线下内容等继续共用原有数据，切换账号不会再看不到之前的内容</div>
+            <div class="log-li">上一版期间写入其它账号命名空间的聊天记录、置顶、记忆、线下等内容会在打开时自动合并回原数据，一条不丢；账号编号增加轻量索引兜底，不再因为写入失败而认错账号</div>
+            <div class="log-li">线下页头像改为与聊天页共用同一套头像来源：Address 头像、聊天头像映射、聊天行头像与历史别名都会同步显示，不再停在默认灰色占位</div>
+            <div class="log-li">线下底部输入栏继续下移并进入底部安全区范围，只保留极少底边距，输入框与发送 / 让 TA 续写按钮更贴近屏幕底边；正文滚动区底部留白同步调整，不被输入栏遮挡</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.04</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">按截图圈出的位置，删去线下空态里「在下方写下第一句话，或点「让 TA 续写」，让 TA 接着写下去。」这句提示，只保留「还没有写下今天的故事。」</div>
@@ -19686,11 +19785,34 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     return null;
   }
   function ofCharAvatar(name) {
-    var c = ofCharRaw(name);
+    var c = null;
+    try { if (window.__charAvatar && window.__charAvatar.resolveChar) { var hit = window.__charAvatar.resolveChar(name); if (hit && hit.char) c = hit.char; } } catch (e0) {}
+    if (!c) c = ofCharRaw(name);
     if (c) { var u = c.avatar || c.avatarUrl || c.av || ''; if (typeof u === 'string' && u) return u; }
+    /* 与聊天页同一套头像来源：chat.avatarMap / 聊天行的 av / 历史别名都能命中 */
+    try { if (window.__charAvatar && window.__charAvatar.get) { var g = window.__charAvatar.get(name); if (typeof g === 'string' && g) return g; } } catch (e1) {}
+    try {
+      var am = JSON.parse(localStorage.getItem('chat.avatarMap') || '{}') || {};
+      var t = String(name == null ? '' : name);
+      if (am[t]) return am[t];
+      var d = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+      var cs = Array.isArray(d.char) ? d.char : [];
+      for (var j = 0; j < cs.length; j++) {
+        if (!cs[j]) continue;
+        var cn = String(cs[j].name || '');
+        if (cn && (t === cn || t.indexOf(cn) === 0 || cn.indexOf(t) === 0)) {
+          var au = cs[j].avatar || cs[j].avatarUrl || cs[j].av || '';
+          if (au) return au;
+          if (am[cn]) return am[cn];
+        }
+      }
+    } catch (e2) {}
     try {
       var rows = JSON.parse(localStorage.getItem('chat.rows') || '[]') || [];
-      for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i].name === name) return rows[i].avatar || rows[i].av || '';
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i]; if (!r) continue;
+        if (r.n === name || r.name === name) return r.av || r.avatar || '';
+      }
     } catch (e) {}
     return '';
   }
