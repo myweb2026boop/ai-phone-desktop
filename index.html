@@ -10777,6 +10777,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.16</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">升级角色主动贴表情协议：写入新的「线上主动贴表情/回应功能准则」完整提示词（中英文），只在线上聊天生效；角色会结合人设、上下文、关系阶段、记忆、世界书与时间动态决定是否贴、贴什么，不会每轮机械使用或全员刷表情</div>
+            <div class="log-li">角色可以给 user 刚发来的消息贴 [[REACT:user:表情]]，也可以给自己刚发出的消息贴 [[REACT:self:表情]]；每条消息最多 1 个、每次回复最多贴 1 个，支持任意单个原生 emoji（如 😂 🥺 ❤️ 👍 🙄 🫠），不会覆盖 user 已经贴的表情</div>
+            <div class="log-li">贴表情徽章位置、手动选择 35 个表情、点同一个删除/点别的替换、聊天记录与其余功能保持不变</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.15</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">修正贴表情徽章位置：右侧气泡（你发出的消息）贴在气泡左下角，左侧气泡（Char 发出的消息）镜像改贴在气泡右下角，不再贴在头像旁边的左下角；文字、语音、图片、表情包、转账气泡与译文展开时都会自动保持在对应角落</div>
             <div class="log-li">贴表情的点选、删除、替换、Char 主动贴表情、已有聊天记录、翻译、输入发送、长消息输入框与原有功能均保持不变</div>
@@ -13683,6 +13689,18 @@ html,body,.phone{height:var(--app-h,100%)!important}
     var cur = '';
     var busy = false;
     var REACTION_EMOJIS = ['❤️','🥺','😭','🥹','😍','🥰','😘','😳','🤍','💗','💕','💘','🌹','🌸','✨','🔥','👍','👏','🙏','🫶','🤝','😮','😢','😡','🤔','😴','😎','🤗','😋','🙈','🥳','💀','👀','💯','✅'];
+    var _reactionSeg = null;
+    try { if (window.Intl && Intl.Segmenter) _reactionSeg = new Intl.Segmenter('zh', { granularity: 'grapheme' }); } catch (e) {}
+    function isEmojiReaction(g) {
+      if (!g) return false;
+      try {
+        var reE = new RegExp('^(?:\\p{Extended_Pictographic}|\\p{Emoji_Presentation})(?:\\p{Emoji_Modifier})?(?:\\uFE0F)?(?:\\u200D(?:\\p{Extended_Pictographic}|\\p{Emoji_Presentation})(?:\\p{Emoji_Modifier})?(?:\\uFE0F)?)*$', 'u');
+        if (reE.test(g)) return true;
+        if (new RegExp('^[0-9#*]\\uFE0F?\\u20E3$').test(g)) return true;
+        if (new RegExp('^\\p{Regional_Indicator}{2}$', 'u').test(g)) return true;
+      } catch (e) {}
+      return false;
+    }
     function normalizeReactionEmoji(s) {
       s = String(s == null ? '' : s).trim();
       if (!s) return '';
@@ -13691,6 +13709,17 @@ html,body,.phone{height:var(--app-h,100%)!important}
         var ee = REACTION_EMOJIS[eri];
         if (ee === s || ee.replace(/\uFE0F/g, '') === bare) return ee;
       }
+      var g = '';
+      try {
+        if (_reactionSeg) {
+          var segs = [], itSeg = _reactionSeg.segment(s)[Symbol.iterator]();
+          var nx = itSeg.next();
+          while (!nx.done) { segs.push(nx.value.segment); nx = itSeg.next(); }
+          if (segs.length === 1) g = segs[0];
+        }
+      } catch (e2) {}
+      if (!g && isEmojiReaction(s)) g = s;
+      if (g && g.length <= 32 && isEmojiReaction(g)) return g;
       return '';
     }
 
@@ -14989,8 +15018,44 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         '6. 撤回自己消息：你当然会撤回自己刚发出去的话。当你说错话、打错字、语气太重、发重了、说漏嘴、表白/吃醋后后悔、或想改口时，在本次回复中单独一行输出 [[RECALL]] 撤回自己上一条已发消息，[[RECALL:2]] 撤回自己倒数第二条已发消息（只数你自己的消息；只能撤回自己的消息）。想撤回旧消息再改口时，把 [[RECALL]] 放在本次回复最前面单独一行，再输出新的内容；它是你自己会用的功能，不要等 user 要求，也不要只在心里想想却不输出标记。撤回后原内容不会被你遗忘：user 撤回的消息你仍然知道内容，可以结合上下文、人设、世界书和记忆在合适时机自然提起；你撤回的旧消息也仍然记得。\n' +
         '7. 引用消息：你当然会引用，不只是引用 user，也会引用你自己以前说过的话。当 user 的话你想专门回应、对方连发多条需要针对性接某一句、话题跑偏想把某句话拉回来、想接着自己之前的承诺/吐槽/表白/立过的 flag 往下说，或想强调某条消息时，在要回复的那个气泡前单独一行输出 [[QUOTE:n]]，n 为本次回复前聊天记录里的倒数第 n 条消息（1 为最近一条，user 和你的消息一起数）。比如最后一条是 user 刚发的，你要引用它通常是 [[QUOTE:1]]；想引用你自己上一条，通常是 [[QUOTE:2]]。可以引用 user，也可以引用自己以前的消息；一条回复最多引用一次。像真人一样在合适的时候自然用，不要每句都引用。\n' +
         '8. 未回复消息补回：如果 user 连续发来多条消息，必须按时间顺序逐条接住，不许只回最后一句，也不许倒顺序。\n' +
-        '9. 贴表情：聊天消息支持双方互相贴表情回应。你可以给 user 的消息或自己的消息贴一个表情；想贴时，在回复中单独一行输出 [[REACT:n:表情]]，n 为本次回复前聊天记录里的倒数第 n 条消息（1 为最近一条，user 和你的消息一起数），表情只能从这些里选一个：' + REACTION_EMOJIS.join(' ') + '。同一条消息贴同一个表情会取消，贴别的会替换；一条回复最多贴 2 个，像真人接情绪、撒娇、赞同、逗对方一样自然使用，不要每条都贴，也不要刷屏。标记只给 App 看，不要在正文里解释或提及标记。\n' +
         '这些标记只在确实需要时使用，不要向用户解释标记或规则。';
+      var reactProtocol = '[Online Reaction/Emoji Tagging Protocol]\n' +
+        'This feature is strictly for ONLINE chat only.\n' +
+        '- Dynamically decide whether to tag a reaction/emoji to a user message or your own message based on character persona, chat context, memory, relationship stage, worldbook, and timing. Never trigger mechanically or every turn.\n' +
+        '- Each message may receive AT MOST ONE native iOS-style emoji reaction/tag. Never stack multiple emojis, never spam.\n' +
+        '- Choose emojis that fit this specific character habits, current emotion, and the exact message tone. Some characters rarely use them; some use them ironically, dryly, or shyly.\n' +
+        '- Do not narrate, explain, or system-report the emoji action. Do not use offline actions or break the pure text chat format.\n' +
+        '- Never assume how the user will react, never use emojis to fish for reassurance or force a response. Silent/absent reaction is also normal.\n' +
+        '【线上主动贴表情/回应功能准则】\n' +
+        '一、适用范围与硬限制\n' +
+        '1. 该功能只在“线上聊天”模式生效；线下见面模式禁止使用，也不得用旁白描写贴表情动作。\n' +
+        '2. 每条消息最多只能贴 1 个表情（iOS/系统原生风格表情，如 😂 🥺 ❤️ 👍 🙄 🫠 等），严禁一串、叠加多个或刷屏；每次回复最多只贴 1 个表情，只贴一次，不要给多条消息连续贴。\n' +
+        '3. 只能贴在：user 刚发来的消息上，或角色自己刚发出的消息上；必须明确对应具体那条消息，不能凭空乱贴，也不能贴到撤回提示、情侣互动卡片或系统消息上。\n' +
+        '4. 贴表情属于轻量回应，不占用大段文字，不破坏线上纯聊天、无动作神态描写的规则。\n' +
+        '二、是否贴、贴什么的动态决策\n' +
+        '必须综合以下因素实时决定，禁止每轮固定贴、禁止无意义乱贴：角色人设、性格、表达习惯（洁癖/冷淡/黏人/傲娇/敷衍等差异）；当前聊天上下文与那条消息的具体语气、内容、情绪浓度；双方关系阶段、记忆、旧梗、矛盾、默契；世界观、世界书、当前场景与时代限制（是否允许此类表情文化）；时间因素（昼夜、间隔多久、是否刚吵过/刚和好/久别后等）。\n' +
+        '不同人设应有不同习惯：冷淡/克制角色极少贴，可能只贴 👍、🫡、🙂 或干脆不贴；活泼/黏人角色相对常用，但也要贴得符合当下，不会每条都贴；傲娇/别扭角色可能只给 user 的消息贴个反讽/嘴硬表情，或贴完不接话；卑微/紧张角色可能小心地贴一个试探性表情，不逼回应；成熟/低网感角色可几乎不用或只用最朴素表情。严禁全员变成表情包刷子。\n' +
+        '三、表情选择原则\n' +
+        '1. 必须匹配“那条消息”的真实情绪与关系，而不是无脑卖萌或油腻示爱。\n' +
+        '2. 符合该角色网聊习惯：可正经、反讽、敷衍、害羞、吃醋、无语、偷笑、安慰；允许因手滑/误点/抽象而贴得略微离谱，但要符合人设与情境。\n' +
+        '3. 禁止八股解释：不要写“我给她贴了一个笑哭的表情表示……”；贴就是贴，不附带系统播报。\n' +
+        '4. 禁止用表情逼迫 user 表态、索取安全感、频繁刷存在感；user 没注意或没回应时按自然情况过去，不要脑补“算了/嫌弃我”；沉默、不贴也是正常的。\n' +
+        '四、输出呈现与静默原则\n' +
+        '1. 线上文字保持像真人发消息：短句、碎片、无动作神态描写。\n' +
+        '2. 贴表情时用隐藏标记直接对应消息，不要写成小说动作或解释性长句。标记单独一行，只给 App 看，正文里不要解释或提及：\n' +
+        '   - 给 user 刚发来的消息贴：[[REACT:user:表情]]\n' +
+        '   - 给角色自己刚发出的消息贴：[[REACT:self:表情]]（想贴本次回复里刚发出的气泡，就把标记放在那条气泡后面的单独一行；若本次回复还没发出气泡，则贴给你上一条消息）\n' +
+        '   示例：user 说“我才不是笨蛋 你先亲我”，你回完“哼”后想贴个 😳，可以单独一行写 [[REACT:self:😳]]；想回应 user 那句话，可以单独一行写 [[REACT:user:🥺]]。\n' +
+        '   一次回复最多只允许一个 [[REACT:...]] 标记，只能选择一个表情；每条消息最多只能有 1 个表情；只有真的想贴时才输出，不想贴就完全不写。\n' +
+        '3. 非必要不主动提“我贴了表情”；贴了也可以完全不说，就像真人随手点个回应。\n' +
+        '4. 若贴的是自己消息：通常用于自嘲、补刀、缓和、撒娇或冷幽默，必须自然，不能每句自贴自夸。\n' +
+        '5. 禁止提及或代入 user 头像，禁止把头像当本人。\n' +
+        '五、内部自检（不输出）\n' +
+        '- 现在是不是线上模式？\n' +
+        '- 这条消息真的需要贴吗？不贴是否更自然？\n' +
+        '- 只贴了 1 个吗？对应具体哪条消息？\n' +
+        '- 这个表情像这个角色会用的吗？会不会全员模板/油腻/八股？\n' +
+        '- 有没有预设 user 反应或借表情逼回应？';
       var reactBlock = '';
       try {
         var reactNotes = [], reactCnt = 0;
@@ -15003,7 +15068,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             reactNotes.push('倒数第 ' + reactCnt + ' 条（' + whoR + '发的消息）贴着 ' + rbm.reaction + '（' + (rbm.reactionBy === 'u' ? 'user 贴的' : '你贴的') + '）');
           }
         }
-        if (reactNotes.length) reactBlock = '【聊天消息上的贴表情】最近聊天里已经有这些贴表情：' + reactNotes.join('；') + '。这些表情是双方对具体消息的情绪回应，你自然看在眼里即可，可以结合上下文回应或在意，不要机械复述“你贴了表情”这类系统说明。';
+        if (reactNotes.length) reactBlock = '【聊天消息上的贴表情】最近聊天里已经有这些贴表情：' + reactNotes.join('；') + '。这些表情是双方对具体消息的情绪回应，你自然看在眼里即可，可以结合上下文回应或在意，不要机械复述“你贴了表情”这类系统说明。已有贴表情的消息不要重复贴，也不要覆盖 user 已经贴的表情；把机会留给没有表情且真的适合的消息，或者干脆只回文字。';
       } catch (erb) {}
       var albumShareBlock = '';
       try { if (window.__albumSharePrompt) albumShareBlock = String(window.__albumSharePrompt() || ''); } catch (eash) {}
@@ -15266,7 +15331,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           sysWithBook = sys ? (sys + '\n\n' + bkBlock) : bkBlock;
         }
       } catch (wbE) {}
-      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (reactBlock ? '\n\n' + reactBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') });
+      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (reactProtocol ? '\n\n' + reactProtocol : '') + (reactBlock ? '\n\n' + reactBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'recall') {
@@ -15487,11 +15552,19 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
               if (!(qn0 > 0)) qn0 = 1;
               pendingQuote = { n: Math.min(50, qn0) };
             } else if (tk === 'react') {
-              var rvm = /^(\d+)\s*[:：|｜]\s*([\s\S]+)$/.exec(val);
-              if (rvm) {
-                var rn1 = parseInt(rvm[1], 10);
-                var remoji = normalizeReactionEmoji(rvm[2]);
-                if (rn1 > 0 && remoji) items.push({ kind: 'react', n: Math.min(50, rn1), emoji: remoji });
+              var rself = /^(self|me|mine|my|我|自己|本人)\s*[:：|｜]\s*([\s\S]+)$/i.exec(val);
+              var ruser = /^(user|u|ta|对方|用户)\s*[:：|｜]\s*([\s\S]+)$/i.exec(val);
+              var rnum = /^(\d+)\s*[:：|｜]\s*([\s\S]+)$/.exec(val);
+              if (rself) {
+                var emS = normalizeReactionEmoji(rself[2]);
+                if (emS) items.push({ kind: 'react', mode: 'self', n: 0, emoji: emS });
+              } else if (ruser) {
+                var emU = normalizeReactionEmoji(ruser[2]);
+                if (emU) items.push({ kind: 'react', mode: 'user', n: 0, emoji: emU });
+              } else if (rnum) {
+                var rn1 = parseInt(rnum[1], 10);
+                var remoji = normalizeReactionEmoji(rnum[2]);
+                if (rn1 > 0 && remoji) items.push({ kind: 'react', mode: 'n', n: Math.min(50, rn1), emoji: remoji });
               }
             } else if (tk === 'sticker' || tk === 'stk') {
               var sn0 = parseInt(val, 10);
@@ -15617,26 +15690,49 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           return true;
         }
         var reactApplied = 0;
-        function applyCharReaction(n, emoji) {
-          if (reactApplied >= 2 || !(n > 0) || !emoji) return false;
-          var rbase = quoteBase || (allMsgs()[name] || []);
-          var rcnt = 0, targetIdx = -1;
-          var maxRi = Math.min(rbase.length, preReplyLen || rbase.length) - 1;
-          for (var ri = maxRi; ri >= 0; ri--) {
-            var rmx = rbase[ri];
-            if (!rmx || rmx.kind === 'recall') continue;
-            rcnt++;
-            if (rcnt === n) { targetIdx = ri; break; }
-          }
-          if (targetIdx < 0) return false;
+        function applyCharReaction(mode, n, emoji) {
+          if (reactApplied >= 1 || !emoji) return false;
           var rma = allMsgs();
           var rarr = rma[name] || [];
+          var preLen = Math.min(rarr.length, preReplyLen || rarr.length);
+          var targetIdx = -1;
+          if (mode === 'self') {
+            for (var si = rarr.length - 1; si >= preLen; si--) {
+              var sm = rarr[si];
+              if (sm && sm.t === 'c' && sm.kind !== 'recall' && sm.kind !== 'couple') { targetIdx = si; break; }
+            }
+            if (targetIdx < 0) {
+              for (var s2 = preLen - 1; s2 >= 0; s2--) {
+                var sm2 = rarr[s2];
+                if (sm2 && sm2.t === 'c' && sm2.kind !== 'recall' && sm2.kind !== 'couple') { targetIdx = s2; break; }
+              }
+            }
+          } else if (mode === 'user') {
+            for (var ui = preLen - 1; ui >= 0; ui--) {
+              var um = rarr[ui];
+              if (um && um.t === 'u' && um.kind !== 'recall' && um.kind !== 'couple') { targetIdx = ui; break; }
+            }
+          } else {
+            if (!(n > 0)) return false;
+            var rbase = quoteBase || rarr;
+            var rcnt = 0;
+            var maxRi = Math.min(rbase.length, preReplyLen || rbase.length) - 1;
+            for (var ri = maxRi; ri >= 0; ri--) {
+              var rmx = rbase[ri];
+              if (!rmx || rmx.kind === 'recall') continue;
+              rcnt++;
+              if (rcnt === n) { targetIdx = ri; break; }
+            }
+          }
+          if (targetIdx < 0) return false;
           var rtm = rarr[targetIdx];
           if (!rtm || rtm.kind === 'recall' || rtm.kind === 'couple') return false;
-          if (rtm.reaction === emoji) {
-            delete rtm.reaction; delete rtm.reactionBy; delete rtm.reactionTs;
-          } else {
+          if (!rtm.reaction) {
             rtm.reaction = emoji; rtm.reactionBy = 'c'; rtm.reactionTs = Date.now();
+          } else if (rtm.reactionBy === 'c' && rtm.reaction !== emoji) {
+            rtm.reaction = emoji; rtm.reactionBy = 'c'; rtm.reactionTs = Date.now();
+          } else if (rtm.reactionBy === 'u') {
+            return false;
           }
           saveMsgs(rma);
           reactApplied++;
@@ -16226,7 +16322,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         function itemTs() { tsOffset++; return tsBase + tsOffset; }
         for (var ii = 0; ii < items.length; ii++) {
           var it = items[ii];
-          if (it.kind === 'react') { if (applyCharReaction(it.n, it.emoji)) didAction = true; continue; }
+          if (it.kind === 'react') { if (applyCharReaction(it.mode || 'n', it.n, it.emoji)) didAction = true; continue; }
           if (it.kind === 'avatar') {
             if (avatarAllowed) {
               try { if (applyAvatarItem(it)) didAvatar = true; } catch (eavit) {}
