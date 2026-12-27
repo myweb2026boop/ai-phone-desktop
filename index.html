@@ -8962,8 +8962,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   }
 
   #offlinePage .ofx-banner{
-    width:100%;height:109px;background:#e6e6e6;border-radius:0!important;margin:0 0 10px;box-sizing:border-box;
+    width:100%;height:109px;background-color:#e6e6e6;background-size:cover;background-position:center;background-repeat:no-repeat;border-radius:0!important;margin:0 0 10px;box-sizing:border-box;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
   }
+  #offlinePage .ofx-banner:active{opacity:.88}
   #offlinePage .ofx-datechip{
     display:block!important;position:static!important;width:auto!important;height:auto!important;
     margin:0 0 14px!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;
@@ -9937,7 +9939,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
           <button class="ofx-tab" type="button" data-otab="home">HOME</button>
           <button class="ofx-tab" type="button" data-otab="more">MORE</button>
         </div>
-        <div class="ofx-banner" id="ofxBanner" role="img" aria-label="默认灰色背景"></div>
+        <div class="ofx-banner" id="ofxBanner" role="button" tabindex="0" aria-label="默认灰色背景，点击上传封面"></div>
         <div class="ofx-datechip" id="ofxDateChip"><span></span></div>
         <div class="of-chat-body ofx-body" id="ofChatBody"></div>
       </div>
@@ -9953,7 +9955,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
     <div class="of-inview ofx-inview" id="ofSetupView">
       <div class="of-vbar ofx-vbar">
         <button class="of-vback ofx-vback" id="ofSetupBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
-        <div class="of-vtt ofx-vtt"><b id="ofSetupTitle">线下设定</b><span id="ofSetupSub">专属设定</span></div>
+        <div class="of-vtt ofx-vtt"><b id="ofSetupTitle">文风设定</b><span id="ofSetupSub">专属文风</span></div>
         <button class="of-vsave ofx-vsave" id="ofSetupSave" type="button">保存</button>
       </div>
       <div class="of-setup-body of-inview-scroll" id="ofSetupBody"></div>
@@ -9998,6 +10000,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
   </div>
   <input type="file" id="ofFile" accept="image/*" style="display:none">
   <input type="file" id="ofWallFile" accept="image/*" style="display:none">
+  <input type="file" id="ofxBannerFile" accept="image/*" style="display:none">
   <input type="file" id="ofStyleFile" accept=".docx,.txt,.json,.md,text/plain,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none">
   <input type="file" id="ofImgFile" accept="image/*" style="display:none">
 
@@ -10720,6 +10723,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.11</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">线下个人主页中间那块灰色封面现在可以直接点一下，从手机相册选择图片上传并保存为该 Char 独立的线下封面；上传后铺满封面区域，再次点击可更换，没有上传时保持原默认灰色</div>
+            <div class="log-li">按截图删去「线下设定 · 见面时的 TA」整个界面及其入口，线下选项里同步删掉「线下设定」和「更换线下壁纸」两项，只保留文风设定、记忆设定、记忆存档、结束线下与返回聊天</div>
+            <div class="log-li">修复文风设定页「文字里的 TA」顶部头像没有同步 Char 头像的问题：未单独上传文风头像时自动使用当前 Char 的真实头像，与线下个人主页和聊天页保持一致</div>
+            <div class="log-li">删除设定页不影响已开启的线下状态、专属世界书与已有线下内容，文风设定、记忆设定保存、聊天输入发送、翻译、滚动与其他功能保持不变</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.10</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">去掉线下个人主页底栏上方的横向分割线（边框与阴影），底栏白底与页面融为一体，只保留居中的输入框，视觉上只有输入框</div>
@@ -19442,13 +19452,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     );
   }
   function ofMenuSheet() {
-    var icWall = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex:0 0 auto"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3.2"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="M4.6 17l4.5-4.2 3.2 2.9 3.1-2.8 4 3.8"/></svg>';
     ofOpenSheet(
       '<div class="ofx-sheet-head"><b>线下选项</b><span>与 ' + ofEsc(curName || '角色') + ' 的此刻</span></div>' +
-      '<div class="of-sh-row" data-act="setup">' + OF_IC.edit + '<span>线下设定</span></div>' +
       '<div class="of-sh-row" data-act="style">' + OF_IC.edit + '<span>文风设定</span></div>' +
       '<div class="of-sh-row" data-act="memset">' + OF_IC.save + '<span>记忆设定</span></div>' +
-      '<div class="of-sh-row" data-act="wall">' + icWall + '<span>更换线下壁纸</span></div>' +
       '<div class="of-sh-row" data-act="memory">' + OF_IC.save + '<span>记忆存档</span></div>' +
       '<div class="of-sh-row of-sh-danger" data-act="end">' + OF_IC.chat + '<span>结束线下</span></div>' +
       '<div class="of-sh-sep"></div>' +
@@ -19459,13 +19466,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   if (ofSheetBody) ofSheetBody.addEventListener('click', function (e) {
     var row = e.target && e.target.closest ? e.target.closest('[data-act]') : null; if (!row) return;
     var act = row.getAttribute('data-act');
-    if (act === 'setup') { ofCloseSheet(); ofOpenSetup('profile', 'main'); }
-    else if (act === 'style') { ofCloseSheet(); ofOpenSetup('profile', 'style'); }
+    if (act === 'style') { ofCloseSheet(); ofOpenSetup('profile', 'style'); }
     else if (act === 'memset') { ofCloseSheet(); ofOpenSetup('profile', 'memory'); }
-    else if (act === 'wall') {
-      ofCloseSheet();
-      if (ofWallFile) { ofWallFile.value = ''; ofWallFile.click(); }
-    }
     else if (act === 'memory') {
       ofCloseSheet();
       if (!curName) curName = (typeof window.__curRoom === 'string' ? window.__curRoom : '') || curName;
@@ -20106,8 +20108,22 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
   function ofxSetText(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+  function ofApplyBanner() {
+    var el = document.getElementById('ofxBanner'); if (!el) return;
+    var imgs = {};
+    try { imgs = ofImgsLoad() || {}; } catch (e0) {}
+    var u = imgs && imgs.banner ? String(imgs.banner) : '';
+    if (u) {
+      el.style.backgroundImage = 'url("' + u.replace(/"/g, '%22') + '")';
+      el.setAttribute('aria-label', '线下封面，点击更换');
+    } else {
+      el.style.backgroundImage = '';
+      el.setAttribute('aria-label', '默认灰色背景，点击上传封面');
+    }
+  }
   function ofThreadUpdateCard() {
     var rn = curName || '角色';
+    try { ofApplyBanner(); } catch (eBn) {}
     var st = ofStageLoad();
     var prof = ofLoad();
     var arr = (st.msgs || []).filter(function (m) { return m && (m.t === 'u' || m.t === 'c'); });
@@ -20230,7 +20246,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
   function ofMarkSetupTab() {
     var tabs = document.querySelectorAll('#ofTabs .of-tab');
-    var key = ofSetupPart === 'main' ? 'follow' : (ofSetupPart === 'style' ? 'save' : 'like');
+    var key = ofSetupPart === 'memory' ? 'like' : 'save';
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === key);
   }
   function ofChatOpen() {
@@ -20638,7 +20654,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
   /* ---- 线下设定（内嵌在同一界面，按底部 tab 分为三页） ---- */
   var ofSetupBody = document.getElementById('ofSetupBody');
-  var ofSetupPart = 'main';
+  var ofSetupPart = 'style';
   var OF_IC_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.5L19 7"/></svg>';
   function ofSetupRender(keepScroll) {
     if (!ofSetupBody) return;
@@ -20646,49 +20662,31 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     ofOfflineMigrate();
     var rn = curName || '角色';
     var cfg = ofCfgLoad();
-    var st = ofLoad();
     ofStyleFileNameCur = cfg.styleFileName || '';
-    var part = (ofSetupPart === 'style' || ofSetupPart === 'memory') ? ofSetupPart : 'main';
+    var part = (ofSetupPart === 'memory') ? 'memory' : 'style';
     ofSetupPart = part;
     var viewEl = document.getElementById('ofSetupView');
     if (viewEl) viewEl.setAttribute('data-part', part);
     ofSetupBody.setAttribute('data-part', part);
     var ttl = document.getElementById('ofSetupTitle'), sub = document.getElementById('ofSetupSub');
-    if (ttl) ttl.textContent = part === 'style' ? '文风设定' : (part === 'memory' ? '记忆设定' : '线下设定');
-    if (sub) sub.textContent = rn + ' · ' + (part === 'style' ? '专属文风' : (part === 'memory' ? '专属记忆' : '专属设定'));
+    if (ttl) ttl.textContent = part === 'style' ? '文风设定' : '记忆设定';
+    if (sub) sub.textContent = rn + ' · ' + (part === 'style' ? '专属文风' : '专属记忆');
     var imgs = ofImgsLoad();
     var bgStyle = function (key) {
       var u = imgs[key];
       if (!u) return '';
       return ' style="background-image:url(\'' + String(u).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"';
     };
-    var avInner = function (key) { return imgs[key] ? '' : OFX_DEFAULT_AV_SVG; };
-    var metaLine = [st.handle, st.pronouns].filter(function (x) { return String(x || '').trim(); }).join(' · ') || '线下专属名片';
+    var charAv = '';
+    try { charAv = ofCharAvatar(rn) || ''; } catch (eAv) {}
+    var styleAv = imgs.styleAvatar || charAv;
+    var styleAvAttr = styleAv ? ' style="background-image:url(\'' + String(styleAv).replace(/'/g, '%27') + '\');background-size:cover;background-position:center"' : '';
     var fileTxt = cfg.styleFileName ? '已读取：' + ofEsc(cfg.styleFileName) + '（完整内容已保留）' : '未上传文件，也可以直接在下面手写叙述视角、句长、用词与描写密度';
-
-    var mainHtml = '<div class="ofx-part' + (part === 'main' ? ' on' : '') + '" data-part="main">' +
-      '<div class="ofx-intro"><div class="ofx-eyebrow">OFFLINE · PROFILE</div><h2>见面时的 TA</h2><p>只属于这次见面的角色资料与开关，保存后立即生效。</p></div>' +
-      '<div class="ofx-card ofx-profile">' +
-        '<div class="ofx-avwrap" data-ofimg="mainAvatar" role="button" aria-label="上传头像"><div class="ofx-av-lg"' + bgStyle('mainAvatar') + '>' + avInner('mainAvatar') + '</div><span class="ofx-av-plus">+</span></div>' +
-        '<div class="ofx-profile-meta"><b>' + ofEsc(rn) + '</b><span>' + ofEsc(metaLine) + '</span><em>点击头像更换 · 仅作用于线下</em></div>' +
-      '</div>' +
-      '<div class="ofx-sec"><span>故事里的 TA</span><em>仅用于线下</em></div>' +
-      '<div class="ofx-card">' +
-        '<label class="ofx-label" for="ofBioEdit">简介 / 此刻状态</label>' +
-        '<textarea class="ofx-ta-field" id="ofBioEdit" rows="3" placeholder="写点这段线下里 TA 的状态或介绍…">' + ofEsc(st.bio || '') + '</textarea>' +
-        '<input type="hidden" id="ofStFollowing" value="' + ofEsc(st.following || '0') + '">' +
-        '<input type="hidden" id="ofStFollowers" value="' + ofEsc(st.followers || '0') + '">' +
-        '<input type="hidden" id="ofStPosts" value="' + ofEsc(st.posts || '0') + '">' +
-        '<div class="ofx-row"><div class="ofx-row-tx"><b>开启线下</b><em>关闭后不会删除已经写下的记录</em></div>' +
-          '<button type="button" class="of-switch' + (cfg.enabled ? ' on' : '') + '" id="ofSetEnabled" aria-label="开启线下" aria-pressed="' + (cfg.enabled ? 'true' : 'false') + '"><i></i></button>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
 
     var styleHtml = '<div class="ofx-part' + (part === 'style' ? ' on' : '') + '" data-part="style">' +
       '<div class="ofx-intro"><div class="ofx-eyebrow">WRITING STYLE</div><h2>文字里的 TA</h2><p>决定 TA 在线下续写时的叙述视角、句长与描写密度。</p></div>' +
       '<div class="ofx-card ofx-style-head">' +
-        '<div class="ofx-av-sm" data-ofimg="styleAvatar" role="button" aria-label="上传文风头像"' + bgStyle('styleAvatar') + '>' + avInner('styleAvatar') + '</div>' +
+        '<div class="ofx-av-sm" data-ofimg="styleAvatar" role="button" aria-label="上传文风头像"' + styleAvAttr + '>' + (styleAv ? '' : OFX_DEFAULT_AV_SVG) + '</div>' +
         '<div class="ofx-main"><b>' + ofEsc(rn) + '</b><span>专属文风</span></div>' +
         '<button type="button" class="ofx-btn-soft" id="ofStylePick">上传文风</button>' +
       '</div>' +
@@ -20726,7 +20724,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       '<div class="ofx-status" id="ofManualSumStatus">手动点击才调用 API，按上方提示词与字数总结当前线下内容</div>' +
     '</div>';
 
-    ofSetupBody.innerHTML = mainHtml + styleHtml + memHtml;
+    ofSetupBody.innerHTML = styleHtml + memHtml;
     ofSetupBody.scrollTop = keepScroll ? oldTop : 0;
     ofSetupBind();
     try { ofMarkSetupTab(); } catch (e) {}
@@ -20784,12 +20782,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function ofSetupCollect(opts) {
     opts = opts || {};
     if (!ofSetupBody) return false;
-    var enabled = !!(document.getElementById('ofSetEnabled') && document.getElementById('ofSetEnabled').classList.contains('on'));
-    var books = [];
+    var prevCfg = ofCfgLoad();
+    var swEnabled = document.getElementById('ofSetEnabled');
+    var enabled = swEnabled ? swEnabled.classList.contains('on') : !!prevCfg.enabled;
+    var books = (prevCfg.books || []).slice();
     var wbEls = ofSetupBody.querySelectorAll('.of-wb-item.on');
-    if (!ofSetupBody.querySelector('.of-wb-item')) {
-      books = (ofCfgLoad().books || []).slice();
-    } else {
+    if (ofSetupBody.querySelector('.of-wb-item')) {
+      books = [];
       for (var i = 0; i < wbEls.length; i++) { var k = wbEls[i].getAttribute('data-wb'); if (k) books.push(k); }
     }
     function num(id, min, max, def, label) {
@@ -20816,17 +20815,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       styleSample: styleSampleVal, styleFileName: styleSampleVal ? (ofStyleFileNameCur || '') : '',
       replyWords: String(rw), summaryWords: String(sw), summaryPrompt: ofVal('ofSummaryPrompt')
     };
-    // 主设定页：Following / Followers / Posts 与简介可编辑，写回主页资料
-    var stc = ofSt || ofLoad();
-    var f1 = document.getElementById('ofStFollowing'), f2 = document.getElementById('ofStFollowers'), f3 = document.getElementById('ofStPosts'), bEl = document.getElementById('ofBioEdit');
-    if (f1 || f2 || f3 || bEl) {
-      if (f1) stc.following = String(f1.value || '').trim() || '0';
-      if (f2) stc.followers = String(f2.value || '').trim() || '0';
-      if (f3) stc.posts = String(f3.value || '').trim() || '0';
-      if (bEl) stc.bio = String(bEl.value || '');
-      ofSt = stc;
-      ofSave();
-    }
     ofCfgSave(cfg);
     try { if (window.__chatRerender) window.__chatRerender(); } catch (e3) {}
     try { if (window.__chatBgRefresh) window.__chatBgRefresh(); } catch (e4) {}
@@ -20837,7 +20825,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function ofOpenSetup(from, part) {
     ofOfflineMigrate();
     ofSetFrom = 'profile';
-    if (part === 'main' || part === 'style' || part === 'memory') ofSetupPart = part;
+    ofSetupPart = (part === 'memory') ? 'memory' : 'style';
     if (!offlinePage.classList.contains('open')) openOffline();
     if (ofCloseSheet) ofCloseSheet();
     if (ofSub) ofSub.classList.remove('open');
@@ -20849,7 +20837,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (offlinePage) offlinePage.classList.remove('open');
   }
   function ofSetupBack() {
-    if (ofSetupCollect({})) { try { toast('线下设定已保存'); } catch (e) {} }
+    if (ofSetupCollect({})) { try { toast(ofSetupPart === 'memory' ? '记忆设定已保存' : '文风设定已保存'); } catch (e) {} }
     ofSetView('profile');
   }
 
@@ -21008,7 +20996,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   var ofSetupSaveBtn = document.getElementById('ofSetupSave');
   if (ofSetupSaveBtn) ofSetupSaveBtn.addEventListener('click', function () {
     if (ofSetupCollect({ strict: true })) {
-      try { toast('线下设定已保存，立即生效'); } catch (e) {}
+      try { toast((ofSetupPart === 'memory' ? '记忆设定' : '文风设定') + '已保存，立即生效'); } catch (e) {}
     }
   });
   var ofMemBackBtn = document.getElementById('ofMemBack');
@@ -21036,7 +21024,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var k = tb.getAttribute('data-otab');
     if (k === 'about') { var sc0 = document.getElementById('ofScroll'); if (sc0) { try { sc0.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { sc0.scrollTop = 0; } } return; }
     if (k === 'videos') { try { ofOpenMemoryArchive('profile'); } catch (err) {} return; }
-    if (k === 'home') { try { ofOpenSetup('profile', 'main'); } catch (err) {} return; }
+    if (k === 'home') { var scH = document.getElementById('ofScroll'); if (scH) { try { scH.scrollTo({ top: 0, behavior: 'smooth' }); } catch (errH) { scH.scrollTop = 0; } } return; }
     if (k === 'more') { try { ofMenuSheet(); } catch (err) {} return; }
   });
   var ofDiaryTools = document.getElementById('ofDiaryTools');
@@ -21134,6 +21122,39 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   if (ofProgressEl) ofProgressEl.addEventListener('click', function () {
     try { if (ofScrollEl) ofScrollEl.scrollTo({ top: ofScrollEl.scrollHeight, behavior: 'smooth' }); } catch (e1) { try { ofScrollEl.scrollTop = ofScrollEl.scrollHeight; } catch (e2) {} }
   });
+
+  /* 线下主页灰色封面：点击从手机相册选图上传（按 Char 独立保存） */
+  var ofxBannerEl = document.getElementById('ofxBanner');
+  var ofxBannerFileInput = document.getElementById('ofxBannerFile');
+  if (ofxBannerEl && ofxBannerFileInput) {
+    var ofBannerPick = function () {
+      try { ofxBannerFileInput.value = ''; ofxBannerFileInput.click(); } catch (eBp) {}
+    };
+    ofxBannerEl.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation(); ofBannerPick();
+    });
+    ofxBannerEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ofBannerPick(); }
+    });
+    ofxBannerFileInput.addEventListener('change', function () {
+      var f = ofxBannerFileInput.files && ofxBannerFileInput.files[0];
+      ofxBannerFileInput.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type || '') && !/\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(f.name || '')) {
+        try { toast('请选择图片'); } catch (eB1) {}
+        return;
+      }
+      ofReadImage(f, 1080, function (data) {
+        if (!data) return;
+        if (ofImgsSaveField('banner', data)) {
+          try { toast('封面已更新'); } catch (eB2) {}
+          ofApplyBanner();
+        } else {
+          try { toast('图片太大，保存失败'); } catch (eB3) {}
+        }
+      });
+    });
+  }
 
   /* 共享文件输入 */
   var ofReplyWallFile = document.getElementById('ofWallFile');
