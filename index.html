@@ -1080,13 +1080,15 @@
     background:#FFF7E6;border-radius:calc(var(--s) * 12);
     font-size:calc(var(--s) * var(--fs,1) * 13);color:#B4813A;text-align:center;line-height:1.4;
   }
+  .skd-thumb.bad{cursor:pointer;background:#F3F3F5}
   .skd-thumb.bad::after{
-    content:"失效";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:calc(var(--s) * var(--fs,1) * 11);color:#B4B4BC;letter-spacing:.5px;
+    content:"＋";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--s) * 24);font-weight:300;color:#B4B4BC;line-height:1;
   }
+  .skd-thumb.bad:active{background:#EDEDF0}
   .stk-cv.dead .stk-quad{opacity:.28}
   .stk-cv.dead::after{
-    content:"链接已失效";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    content:"点按重试";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-size:calc(var(--s) * var(--fs,1) * 11.5);color:#7C7C86;letter-spacing:.5px;
   }
   .stkd-del{
@@ -10776,6 +10778,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.21</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">修复从手机相册上传的表情图片显示「失效」的问题：本地图片改为直接读取，不再套用远程图片代理或拼接破坏 Base64 的参数，上传后立即显示并持久保存</div>
+            <div class="log-li">表情合集里没有加载出来 / 缺图的空白缩略图不再显示「失效」，改为居中的「＋」；直接点这张空白图即可从手机相册选图，替换到原位置并保留原表情含义</div>
+            <div class="log-li">合集封面加载失败文案改为「点按重试」；相册选图统一做尺寸压缩，透明小图尽量保留 PNG</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.20</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">「立即总结最近聊天」改为靠左的紧凑黑色小胶囊（高 32px，不再整行大黑块）</div>
@@ -22827,6 +22835,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   var smileRowEl = null;
   var curPackId = '';
   var curPackName0 = '';
+  var skdReplaceIdx = -1;
 
   var skFixed = false;
   function skNormalize(a) {
@@ -22925,8 +22934,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var cell = document.createElement('div');
         var it = items[k];
         if (it) {
-          var u = it.u || it;
-          if (it.d) { cell.classList.add('bad'); }
+          var u = (typeof it === 'object') ? (it.u || '') : String(it || '');
+          if (it.d || !u) { cell.classList.add('bad'); }
           else skMountImg(cell, u, cv);
         }
         quad.appendChild(cell);
@@ -22984,29 +22993,19 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       row.className = 'skd-row';
       var th = document.createElement('div');
       th.className = 'skd-thumb';
-      var u = it.u || it;
+      th.setAttribute('data-skdpick', String(idx));
+      var u = (typeof it === 'object') ? (it.u || '') : String(it || '');
       if (u && !it.d) {
         skMountImg(th, u, null);
-        th.addEventListener('click', function () {
-          if (!th.classList.contains('bad')) return;
-          skSheet([
-            ['重新加载', function () { renderDetail(); }],
-            ['复制这个链接', function () {
-              var t = String(u || '');
-              try {
-                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t);
-                else {
-                  var ta = document.createElement('textarea');
-                  ta.value = t; document.body.appendChild(ta); ta.select();
-                  document.execCommand('copy'); document.body.removeChild(ta);
-                }
-                meToast('链接已复制');
-              } catch (e) { meToast(t.slice(0, 40)); }
-            }],
-            ['取消', function () {}]
-          ]);
-        });
-      } else if (u) { th.classList.add('bad'); }
+      } else { th.classList.add('bad'); }
+      /* 没加载出来 / 没有图片的空白缩略图：点一下直接从相册选图替换 */
+      th.addEventListener('click', function () {
+        if (!th.classList.contains('bad')) return;
+        var pk2 = skPack(curPackId);
+        if (!pk2 || !pk2.items || !pk2.items[idx]) return;
+        skdReplaceIdx = idx;
+        if (skdFileEl) skdFileEl.click();
+      });
       var inp = document.createElement('input');
       inp.className = 'skd-in';
       inp.autocomplete = 'off';
@@ -23038,25 +23037,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (okN > 0) return;
       var tip = document.createElement('div');
       tip.className = 'skd-warn';
-      tip.textContent = '图片没有加载出来 · 点这里复制第一条链接';
-      tip.addEventListener('click', function () {
-        var first = (skPack(curPackId) || {}).items || [];
-        var t = String((first[0] && (first[0].u || first[0])) || '');
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t);
-          else {
-            var ta = document.createElement('textarea');
-            ta.value = t; document.body.appendChild(ta); ta.select();
-            document.execCommand('copy'); document.body.removeChild(ta);
-          }
-          meToast('链接已复制');
-        } catch (e) { meToast(t.slice(0, 40)); }
-      });
+      tip.textContent = '有图片没加载出来 · 点空白缩略图可从相册选图直接替换';
       skdListEl.insertBefore(tip, skdListEl.firstChild);
     }, 8000);
   }
 
   function openPack(id) {
+    skdReplaceIdx = -1;
     curPackId = id;
     var pk = skPack(id);
     curPackName0 = pk ? (pk.name || '') : '';
@@ -23080,6 +23067,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     skRowRefresh();
   });
   if (skdDoneEl) skdDoneEl.addEventListener('click', function () {
+    skdReplaceIdx = -1;
     skMutate(curPackId, function (p) {
       if (skdNameEl) p.name = (skdNameEl.value || '').trim() || '未命名';
       if (!p.items.length) { p.__empty = true; }
@@ -23093,6 +23081,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     skRowRefresh();
   });
   if (skdCancelEl) skdCancelEl.addEventListener('click', function () {
+    skdReplaceIdx = -1;
     if (curPackId && curPackName0) skMutate(curPackId, function (p) { p.name = curPackName0; });
     var a = skPacks().filter(function (p) { return (p.items || []).length; });
     skSavePacks(a);
@@ -23100,37 +23089,73 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     renderStk();
     skRowRefresh();
   });
-  if (skdAddImgEl) skdAddImgEl.addEventListener('click', function () { if (skdFileEl) skdFileEl.click(); });
+  if (skdAddImgEl) skdAddImgEl.addEventListener('click', function () { skdReplaceIdx = -1; if (skdFileEl) skdFileEl.click(); });
+  function skReadLocalImg(f) {
+    return new Promise(function (res) {
+      if (!f) { res(''); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { res(''); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var max = 480, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+            else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            var cx = cv.getContext('2d');
+            var keepPng = /^image\/(png|gif|webp)$/i.test(f.type || '') && /\.(png|gif|webp)$/i.test(f.name || '');
+            var usePng = keepPng && w <= 260 && h <= 260;
+            if (!usePng) { cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, w, h); }
+            cx.drawImage(img, 0, 0, w, h);
+            var url = '';
+            if (usePng) { try { url = cv.toDataURL('image/png'); } catch (e) {} }
+            if (!url) url = cv.toDataURL('image/jpeg', 0.86);
+            res(url || '');
+          } catch (e) { res(''); }
+        };
+        img.onerror = function () { res(''); };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    });
+  }
   if (skdFileEl) skdFileEl.addEventListener('change', function () {
     var fs = Array.prototype.slice.call(skdFileEl.files || []);
     skdFileEl.value = '';
-    if (!fs.length) return;
+    if (!fs.length) { skdReplaceIdx = -1; return; }
+    /* 点空白缩略图进来的：直接把这张图替换到原位置，保留原来的表情含义 */
+    if (skdReplaceIdx >= 0) {
+      var ridx = skdReplaceIdx; skdReplaceIdx = -1;
+      skReadLocalImg(fs[0]).then(function (url) {
+        if (url) {
+          skMutate(curPackId, function (p) {
+            if (!p.items || !p.items[ridx]) return;
+            var oldT = p.items[ridx].t || '';
+            p.items[ridx] = { u: url, t: oldT };
+          });
+          meToast('已从相册替换图片');
+        } else {
+          meToast('这张图片没读出来，换一张试试');
+        }
+        var typedName = skdNameEl ? skdNameEl.value : '';
+        renderDetail();
+        if (skdNameEl && typedName) skdNameEl.value = typedName;
+        skRowRefresh();
+      });
+      return;
+    }
     fs.reduce(function (chain, f) {
       return chain.then(function () {
-        return new Promise(function (res) {
-          var fr = new FileReader();
-          fr.onerror = function () { res(); };
-          fr.onload = function () {
-            var img = new Image();
-            img.onload = function () {
-              var max = 480, w = img.width, h = img.height;
-              if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
-              else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
-              var cv = document.createElement('canvas');
-              cv.width = w; cv.height = h;
-              cv.getContext('2d').drawImage(img, 0, 0, w, h);
-              var url = cv.toDataURL('image/jpeg', 0.86);
-              skMutate(curPackId, function (p) { p.items.push({ u: url, t: '' }); });
-              res();
-            };
-            img.onerror = function () { res(); };
-            img.src = fr.result;
-          };
-          fr.readAsDataURL(f);
+        return skReadLocalImg(f).then(function (url) {
+          if (url) skMutate(curPackId, function (p) { p.items.push({ u: url, t: '' }); });
         });
       });
     }, Promise.resolve()).then(function () {
+      var typedName = skdNameEl ? skdNameEl.value : '';
       renderDetail();
+      if (skdNameEl && typedName) skdNameEl.value = typedName;
       skRowRefresh();
     });
   });
@@ -23569,6 +23594,21 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     im.alt = '';
     im.setAttribute('data-u', u);
     cell.appendChild(im);
+    /* 相册上传的本地图片（data:/blob:）直接当 src 用：不能套图片代理，也不能拼 ?_r= 破坏 base64 */
+    if (/^(data:image\/|blob:)/i.test(String(u || ''))) {
+      im.addEventListener('load', function () {
+        cell.classList.remove('bad');
+        this.style.display = '';
+        this.classList.add('ok');
+      });
+      im.addEventListener('error', function () {
+        this.style.display = 'none';
+        this.classList.remove('ok');
+        cell.classList.add('bad');
+      });
+      im.src = u;
+      return im;
+    }
     var host = skHostKey(u);
     var base = String(u).replace(/^http:\/\//i, 'https://');
     var chain = [];
