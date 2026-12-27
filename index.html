@@ -2320,7 +2320,8 @@ html body #chat-room-header-default #chat-settings-btn {
 /* ===================================================
    🐱 15. 真正输入框 (纯白背景，保留内边距以防文字覆盖隐形按钮)
    =================================================== */
-#chat-room-screen .message-input-area input {
+#chat-room-screen .message-input-area input,
+#chat-room-screen .message-input-area textarea {
   position: absolute !important;
   left: 0 !important;
   top: 0 !important;
@@ -2348,14 +2349,16 @@ html body #chat-room-header-default #chat-settings-btn {
   z-index: 2 !important;
 }
 
-#chat-room-screen .message-input-area input:focus {
+#chat-room-screen .message-input-area input:focus,
+#chat-room-screen .message-input-area textarea:focus {
   outline: none !important;
   box-shadow: none !important;
   background: var(--hf-input-bg) !important; /* 🐱 聚焦背景保持一致 */
   background-color: var(--hf-input-bg) !important;
 }
 
-#chat-room-screen .message-input-area input::placeholder {
+#chat-room-screen .message-input-area input::placeholder,
+#chat-room-screen .message-input-area textarea::placeholder {
   color: transparent !important;
   opacity: 0 !important;
 }
@@ -2755,7 +2758,8 @@ html body #chat-room-header-default #chat-settings-btn {
    🐱 29. 底栏输入框 · 描边调整
    =================================================== */
 
-#chat-room-screen .message-input-area input {
+#chat-room-screen .message-input-area input,
+#chat-room-screen .message-input-area textarea {
     border: 1.5px solid #DFEAF2 !important; /* 🐱 描边粗细和颜色 */
     box-sizing: border-box !important; 
 }
@@ -5730,12 +5734,13 @@ html body #chat-room-screen #chat-room-header-default #chat-settings-btn,
 }
 
 /* ===== 底栏：按图一实测像素还原（动物键 / 灰色胶囊 / 笑脸圆 / 波形圆） ===== */
+#chat-room-screen{--cr-input-extra:0px}
 #chat-room-screen .chat-input-wrapper{transform:none !important}
-#chat-room-screen #crBody{padding-left:14px !important;padding-right:14px !important;padding-bottom:calc(70px + env(safe-area-inset-bottom, 0px)) !important}
+#chat-room-screen #crBody{padding-left:14px !important;padding-right:14px !important;padding-bottom:calc(70px + var(--cr-input-extra, 0px) + env(safe-area-inset-bottom, 0px)) !important}
 #chat-room-screen .message-input-area::after{content:none !important;display:none !important;background-image:none !important}
 #chat-room-screen .message-input-area{
-  height:calc(49px + env(safe-area-inset-bottom, 0px)) !important;
-  margin-top:calc(-49px - env(safe-area-inset-bottom, 0px)) !important;
+  height:calc(49px + var(--cr-input-extra, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+  margin-top:calc(-49px - var(--cr-input-extra, 0px) - env(safe-area-inset-bottom, 0px)) !important;
   position:relative !important;
   background:#ffffff !important;background-color:#ffffff !important;
   overflow:visible !important;
@@ -5750,19 +5755,27 @@ html body #chat-room-screen #chat-room-header-default #chat-settings-btn,
   overflow:visible !important;z-index:90 !important;transform:none !important;
 }
 
-/* 输入胶囊：#f2f2f2，高 35px，左右各留 11.9% */
+/* 输入胶囊：#f2f2f2，单行 35px，长消息自动向上增高（最多 5 行）后框内滚动，保证能看全和编辑 */
 #chat-room-screen .message-input-area input,
-#chat-room-screen .message-input-area input:focus{
+#chat-room-screen .message-input-area textarea,
+#chat-room-screen .message-input-area input:focus,
+#chat-room-screen .message-input-area textarea:focus{
   position:absolute !important;inset:auto !important;
-  left:11.9% !important;right:11.9% !important;top:7px !important;bottom:auto !important;
-  width:auto !important;height:35px !important;
-  margin:0 !important;padding:0 32px 0 16px !important;
+  left:11.9% !important;right:11.9% !important;top:auto !important;bottom:calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+  width:auto !important;height:35px !important;min-height:35px !important;max-height:119px !important;
+  margin:0 !important;padding:7px 32px 7px 16px !important;
   background:#f2f2f2 !important;background-color:#f2f2f2 !important;
   border:none !important;border-radius:17.5px !important;box-shadow:none !important;outline:none !important;
   color:#222 !important;-webkit-text-fill-color:#222 !important;
-  font-size:15px !important;line-height:35px !important;box-sizing:border-box !important;
+  font-size:15px !important;line-height:21px !important;box-sizing:border-box !important;
+  display:block !important;resize:none !important;-webkit-appearance:none !important;appearance:none !important;
+  overflow-x:hidden !important;overflow-y:hidden !important;
+  white-space:pre-wrap !important;overflow-wrap:anywhere !important;word-break:break-word !important;
+  scrollbar-width:none !important;-webkit-overflow-scrolling:touch !important;
 }
-#chat-room-screen .message-input-area input::placeholder{color:transparent !important;opacity:0 !important}
+#chat-room-screen .message-input-area textarea::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}
+#chat-room-screen .message-input-area input::placeholder,
+#chat-room-screen .message-input-area textarea::placeholder{color:transparent !important;opacity:0 !important}
 
 /* 最左边动物键：打包贴图 IMG-9147，32px 盒内图 22px，中心 x=26.9 */
 #chat-room-screen #more-btn,
@@ -5776,7 +5789,7 @@ html body #chat-room-screen #chat-room-header-default #chat-settings-btn,
 #chat-room-screen #toggle-panel-btn,
 #chat-room-screen .message-input-area button:first-child,
 #chat-room-screen #quick-reply-btn{
-  position:absolute !important;left:11px !important;top:24.5px !important;transform:translateY(-50%) !important;
+  position:absolute !important;left:11px !important;top:auto !important;bottom:calc(8.5px + env(safe-area-inset-bottom, 0px)) !important;transform:none !important;
   width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;padding:0 !important;
   border:none !important;border-radius:0 !important;overflow:visible !important;background-color:transparent !important;
   background-image:url("https://i.postimg.cc/bNwxKM7S/IMG-9147.png") !important;background-repeat:no-repeat !important;
@@ -5789,7 +5802,7 @@ html body #chat-room-screen #chat-room-header-default #chat-settings-btn,
 #chat-room-screen .input-wrapper #sticker-toggle-btn,
 #chat-room-screen .input-wrapper #sticker-toggle-btn::before,
 #chat-room-screen #sticker-toggle-btn{
-  position:absolute !important;right:calc(11.9% + 6.4px) !important;top:24.5px !important;transform:translateY(-50%) !important;
+  position:absolute !important;right:calc(11.9% + 6.4px) !important;top:auto !important;bottom:calc(13.5px + env(safe-area-inset-bottom, 0px)) !important;transform:none !important;
   width:22px !important;height:22px !important;min-width:22px !important;min-height:22px !important;padding:0 !important;
   display:flex !important;align-items:center !important;justify-content:center !important;
   background:transparent !important;border:none !important;box-shadow:none !important;
@@ -5801,7 +5814,7 @@ html body #chat-room-screen #chat-room-header-default #chat-settings-btn,
 
 /* 波形圆：30px #f0f0f0 实心圆，右侧留 12.7px */
 #chat-room-screen #get-reply-btn{
-  position:absolute !important;right:12.7px !important;top:24.5px !important;transform:translateY(-50%) !important;
+  position:absolute !important;right:12.7px !important;top:auto !important;bottom:calc(9.5px + env(safe-area-inset-bottom, 0px)) !important;transform:none !important;
   width:30px !important;height:30px !important;min-width:30px !important;min-height:30px !important;padding:0 !important;
   display:flex !important;align-items:center !important;justify-content:center !important;
   background:transparent !important;border:none !important;border-radius:0 !important;box-shadow:none !important;
@@ -9532,7 +9545,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="chat-input-wrapper">
         <div class="message-input-area">
           <div class="input-wrapper">
-            <input id="crInput" type="text" autocomplete="off" placeholder="发消息" data-i18n-ph="phChat">
+            <textarea id="crInput" rows="1" autocomplete="off" placeholder="发消息" data-i18n-ph="phChat" enterkeyhint="send"></textarea>
             <button id="quick-reply-btn" aria-label="让 TA 回复"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.7-6.2"/><path d="M20.5 3.6v4.6h-4.6"/></svg></button>
             <button id="sticker-toggle-btn" aria-label="表情"><svg viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="11" fill="#d4d4d4"/><circle cx="6.3" cy="8.2" r="1.35" fill="#141414"/><circle cx="15.1" cy="8.2" r="1.35" fill="#141414"/><path d="M11.4 9.5c-1.5.15-2.4 1.3-1.9 2.4.4.9 1.5 1.25 2.4.75" stroke="#141414" stroke-width="1.25" stroke-linecap="round"/><path d="M5.9 13.2c1.05 2.3 2.95 3.5 5.1 3.5s4.05-1.2 5.1-3.5" stroke="#141414" stroke-width="1.85" stroke-linecap="round"/></svg></button>
             <button id="get-reply-btn" aria-label="发送"><svg viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="15" fill="#f0f0f0"/><g fill="#101010"><rect x="6.8" y="13.2" width="2.05" height="3.6" rx="0.5"/><rect x="10.4" y="10.4" width="2.05" height="9.2" rx="0.5"/><rect x="14" y="7.25" width="2.1" height="15.5" rx="0.5"/><rect x="17.55" y="10.4" width="2.05" height="9.2" rx="0.5"/><rect x="21.15" y="13.2" width="2.05" height="3.6" rx="0.5"/></g></svg></button>
@@ -10725,6 +10738,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.13</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">聊天输入框改为可自增高的大消息输入框：输入一到五行时输入框随内容向上展开，所有文字都能完整看到并随时点改前面的内容；超过五行后在输入框内滚动，不再像以前单行横向裁掉开头</div>
+            <div class="log-li">底栏高度随输入框一起变化，动物键、表情键与发送键始终贴在最后一行对齐，发送消息后输入框自动收回单行，聊天记录区域底部留白同步避让不被遮挡</div>
+            <div class="log-li">修复输入框长按系统菜单里点击「全选」无反应的问题：聊天区不再拦截输入框内的选中事件与原生菜单，现在全选、选择、粘贴和光标拖动都正常可用</div>
+            <div class="log-li">回车发送、Shift+回车换行、发送后清空、翻译与其他既有聊天功能保持不变</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.12</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">彻底修复底栏下方的灰色渐变阴影：根因是线下底部菜单弹层收起后停在屏幕外时仍保留了整块向上扩散的阴影，阴影从屏幕底边漏进所有页面；现在弹层只在打开时带阴影，收起后不再向底部投射任何阴影</div>
@@ -16418,10 +16438,29 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       });
     }
 
+    /* 长消息输入框：随内容自动增高（最多 5 行），超出后在框内滚动，能看全也能编辑前面内容 */
+    function fitInput() {
+      if (!input || input.tagName !== 'TEXTAREA') return;
+      var maxH = 119;
+      var b = document.getElementById('crBody');
+      var wasBottom = false;
+      try { wasBottom = b ? (b.scrollHeight - b.scrollTop - b.clientHeight < 48) : false; } catch (e0) {}
+      input.style.setProperty('height', 'auto', 'important');
+      var sh = input.scrollHeight || 35;
+      var h = Math.max(35, Math.min(maxH, sh));
+      input.style.setProperty('height', h + 'px', 'important');
+      input.style.setProperty('overflow-y', sh > maxH + 1 ? 'auto' : 'hidden', 'important');
+      var extra = Math.max(0, h - 35);
+      var scr = document.getElementById('chat-room-screen');
+      if (scr) scr.style.setProperty('--cr-input-extra', extra + 'px');
+      if (b && wasBottom) { try { b.scrollTop = b.scrollHeight; } catch (e1) {} }
+    }
+
     function send() {
       var t = (input.value || '').trim();
       if (!t) return;
       input.value = '';
+      fitInput();
       var outMsg = { t: 'u', text: t, ts: Date.now() };
       if (pendingQuote) {
         outMsg.quote = { sender: pendingQuote.sender, text: pendingQuote.text };
@@ -16885,8 +16924,16 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (Math.abs(e.clientX - lpStart.x) > 9 || Math.abs(e.clientY - lpStart.y) > 9) lpCancel();
     });
     body.addEventListener('mouseleave', function () { lpCancel(); });
-    room.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    room.addEventListener('selectstart', function (e) { e.preventDefault(); });
+    room.addEventListener('contextmenu', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('input,textarea,[contenteditable="true"]')) return;
+      e.preventDefault();
+    });
+    room.addEventListener('selectstart', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('input,textarea,[contenteditable="true"]')) return;
+      e.preventDefault();
+    });
     /* iOS：长按若被系统抢去选中文字，立刻清掉选区，系统蓝罩与「拷贝/查询/翻译」条就不会出现 */
     function killSysSel() {
       try {
@@ -16980,6 +17027,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       render();
       try{ var sp=document.getElementById('stkPanel'); if(sp && sp.classList.contains('on')){ sp.classList.remove('on'); } }catch(e0){}
       room.classList.add('open');
+      try { fitInput(); } catch (e0) {}
       try{ if(window.__applyViewportFit){ window.__applyViewportFit(); requestAnimationFrame(window.__applyViewportFit); setTimeout(window.__applyViewportFit, 360); } }catch(e1){}
     };
 
@@ -16988,6 +17036,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { var okEnter = true; try { okEnter = window.__enterToSend ? window.__enterToSend() : true; } catch (er) {} if (okEnter) { e.preventDefault(); send(); } }
     });
+    input.addEventListener('input', fitInput);
+    input.addEventListener('compositionend', fitInput);
+    fitInput();
     document.getElementById('crBack').addEventListener('click', function () {
       if (typeof closeMenu === 'function') closeMenu();
       if (typeof exitSelect === 'function') exitSelect();
