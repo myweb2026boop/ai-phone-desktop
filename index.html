@@ -8994,7 +8994,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
   /* 底部书写栏：白底 + 黑/灰圆角胶囊，保留发送与续写 */
   #offlinePage .ofx-composer{
-    background:#fff!important;border-top:1px solid #efefef!important;box-shadow:none!important;
+    background:#fff!important;border:0!important;box-shadow:none!important;
     padding:2px 44px 16px!important;
   }
   #offlinePage .ofx-actions{display:none!important}
@@ -10720,6 +10720,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.10</span><span class="log-d">2026-12-27</span></div>
+            <div class="log-li">去掉线下个人主页底栏上方的横向分割线（边框与阴影），底栏白底与页面融为一体，只保留居中的输入框，视觉上只有输入框</div>
+            <div class="log-li">输入框上抬 16px、左右收窄 44px 与 Menu 发送 / Edit 续写保持不变，聊天输入、发送、保存、翻译与滚动不受影响</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.09</span><span class="log-d">2026-12-27</span></div>
             <div class="log-li">补全 EPhone 桌面美化包导入的图标匹配：除原有的 QQ / 论坛 / 世界书 / 推特 / 设置 / 相册 / 美化外，剩下的「通讯」「音乐」「生活」也会自动匹配图标</div>
