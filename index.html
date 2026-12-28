@@ -5012,6 +5012,8 @@ html body #chat-room-header-default #chat-settings-btn {
   .pa-log-item:last-child{border-bottom:0}
   .pa-log-time{color:#a0a0a6;font-variant-numeric:tabular-nums;margin-right:calc(var(--s) * 6)}
   .pa-log-empty{padding:calc(var(--s) * 16) 0;text-align:center;font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#a0a0a6}
+  .pa-bind-empty{padding:calc(var(--s) * 18) 0;text-align:center;font-size:calc(var(--s) * var(--fs,1) * 13.5);color:#a0a0a6}
+  .pa-bind-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   /* ===== 文字大小页 ===== */
   #fontPage{z-index:42}
@@ -10834,6 +10836,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="dp-note">开启后，角色会在后台按间隔判断是否适合主动找你：先过滤免打扰、冷却、每日上限和未回复状态，再让角色自己决定发不发，不会机械定时刷消息。需要同时开启「后台保活」。</div>
 
+      <div class="dp-sec">绑定角色</div>
+      <div class="dp-card" id="paBindCard"><div class="pa-bind-empty">还没有聊天角色</div></div>
+      <div class="dp-note">只有绑定并打开开关的角色会参与主动消息检查；没绑定的角色不会调用模型，也不会主动发消息。单独打开某个角色时，如果总开关没开，会自动打开总开关和后台保活。</div>
+
       <div class="dp-sec">频率与上限</div>
       <div class="dp-card">
         <div class="dp-row">
@@ -10922,6 +10928,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.24</span><span class="log-d">2026-12-28</span></div>
+            <div class="log-li">「角色主动消息」新增按角色单独绑定：设置页列出聊天角色，每个角色都有独立开关；只有绑定并打开的角色会参与主动消息检查，没绑定的角色不会调用模型也不会主动发消息</div>
+            <div class="log-li">单独打开某个角色时会自动打开总开关和后台保活；总开关关闭时所有角色都不发送，但保留已绑定名单，下次打开继续生效</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.23</span><span class="log-d">2026-12-28</span></div>
             <div class="log-li">新增「角色主动消息」开关与状态机：后台按带随机抖动的间隔检查，先过滤免打扰时段、临时勿扰、冷却、每日上限和未回复状态，通过后再调用角色完整设定判断此刻要不要主动发线上消息，默认关闭</div>
@@ -35148,6 +35159,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   var CKEY = 'proactive.cfg', SKEY = 'proactive.state', LKEY = 'proactive.log', UKEY = 'chat.unread';
   var DEFAULTS = {
     enabled: false,
+    bound: [],
     checkIntervalMin: 15,
     jitterMin: 4,
     quietStart: '23:00',
@@ -35174,6 +35186,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   var paCheckNow = document.getElementById('paCheckNow');
   var paClearLog = document.getElementById('paClearLog');
   var paLog = document.getElementById('paLog');
+  var paBindCard = document.getElementById('paBindCard');
   var paToastEl = document.getElementById('paToast');
   var paBack = document.getElementById('proactiveBack');
 
@@ -35204,6 +35217,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     try { o = JSON.parse(lsGet(CKEY, '{}')) || {}; } catch (e) { o = {}; }
     var c = {};
     c.enabled = !!o.enabled;
+    c.bound = [];
+    if (Array.isArray(o.bound)) {
+      o.bound.forEach(function (n) {
+        n = String(n || '').trim();
+        if (n && c.bound.indexOf(n) < 0) c.bound.push(n);
+      });
+    }
     c.checkIntervalMin = [5, 10, 15, 30, 60].indexOf(Number(o.checkIntervalMin)) > -1 ? Number(o.checkIntervalMin) : DEFAULTS.checkIntervalMin;
     c.jitterMin = clamp(o.jitterMin == null ? DEFAULTS.jitterMin : o.jitterMin, 0, 15);
     c.quietStart = /^\d{2}:\d{2}$/.test(String(o.quietStart || '')) ? String(o.quietStart) : DEFAULTS.quietStart;
@@ -35444,7 +35464,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var map = rawMsgsMap();
       Object.keys(map).forEach(function (n) { if (Array.isArray(map[n]) && map[n].length) out.push(n); });
     }
-    return out.filter(function (n) { return msgsFor(n).some(function (m) { return m && (m.t === 'u' || m.t === 'c') && m.kind !== 'recall' && m.kind !== 'couple'; }); });
+    return out.filter(function (n) {
+      if (!isBound(n)) return false;
+      return msgsFor(n).some(function (m) { return m && (m.t === 'u' || m.t === 'c') && m.kind !== 'recall' && m.kind !== 'couple'; });
+    });
+  }
+  function isBound(name) {
+    return !!(name && Array.isArray(cfg.bound) && cfg.bound.indexOf(name) > -1);
   }
   function evaluate(name) {
     var now = Date.now();
@@ -35459,6 +35485,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }
     if (!cfg.enabled) return fail('主动消息未开启');
     if (!(window.__keepGet && window.__keepGet())) return fail('后台保活未开启');
+    if (!isBound(name)) return fail('该角色还没有绑定主动消息');
     var arr = msgsFor(name).filter(function (x) {
       return x && !x.__zhHidden && (x.t === 'u' || x.t === 'c') && x.kind !== 'recall' && x.kind !== 'couple';
     });
@@ -35915,7 +35942,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var now = Date.now();
     var names = onlyName ? [onlyName] : candidateNames();
     if (!names.length) {
-      if (manual) plog({ name: '系统', stage: 'filter', filter: '未通过', llm: false, shouldSend: null, reason: '还没有可检查的聊天会话' });
+      if (manual) {
+        var noReason = (!cfg.bound || !cfg.bound.length) ? '还没有绑定任何角色' : '绑定的角色还没有聊天记录';
+        plog({ name: '系统', stage: 'filter', filter: '未通过', llm: false, shouldSend: null, reason: noReason });
+        ptoast(noReason);
+      }
       busy = false; scheduleNext(now); return Promise.resolve();
     }
     names.sort(function (a, b) {
@@ -35997,6 +36028,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (busy) return;
     cfg = loadCfg();
     if (!cfg.enabled) return;
+    if (!cfg.bound || !cfg.bound.length) return;
     if (!(window.__keepGet && window.__keepGet())) return;
     var now = Date.now();
     if (!cfg.nextCheckAt) { scheduleNext(now); return; }
@@ -36005,8 +36037,83 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
 
   /* 设置页交互 */
+  function chatContactNames() {
+    var rows = [];
+    try { rows = JSON.parse(lsGet('chat.rows', '[]')) || []; } catch (e) { rows = []; }
+    var out = [];
+    if (Array.isArray(rows)) {
+      rows.forEach(function (r) {
+        if (!r || !r.n) return;
+        if (r.group || (Array.isArray(r.members) && r.members.length > 1)) return;
+        if (out.indexOf(r.n) < 0) out.push(r.n);
+      });
+    }
+    return out;
+  }
+  function renderBindList() {
+    if (!paBindCard) return;
+    var names = chatContactNames();
+    var bound = Array.isArray(cfg.bound) ? cfg.bound : [];
+    if (!names.length) {
+      paBindCard.innerHTML = '<div class="pa-bind-empty">还没有聊天角色</div>';
+      return;
+    }
+    paBindCard.innerHTML = '';
+    names.forEach(function (n, idx) {
+      if (idx > 0) {
+        var ln = document.createElement('div');
+        ln.className = 'dp-line';
+        paBindCard.appendChild(ln);
+      }
+      var r = document.createElement('div');
+      r.className = 'dp-row';
+      var k = document.createElement('span');
+      k.className = 'dp-k pa-bind-name';
+      k.textContent = n;
+      var sw = document.createElement('span');
+      sw.className = 'dp-switch' + (bound.indexOf(n) > -1 ? ' on' : '');
+      sw.setAttribute('data-bind', n);
+      sw.innerHTML = '<i></i>';
+      sw.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        toggleBind(n);
+      });
+      r.appendChild(k);
+      r.appendChild(sw);
+      paBindCard.appendChild(r);
+    });
+  }
+  function enableKeepIfNeeded() {
+    if (!(window.__keepGet && window.__keepGet()) && window.__keepSet) {
+      try { window.__keepSet(true); } catch (e) {}
+    }
+  }
+  function toggleBind(name) {
+    if (!name) return;
+    cfg = loadCfg();
+    var idx = cfg.bound.indexOf(name);
+    if (idx > -1) {
+      cfg.bound.splice(idx, 1);
+      saveCfg();
+      renderUI();
+      ptoast('已取消绑定「' + name + '」');
+      return;
+    }
+    cfg.bound.push(name);
+    if (!cfg.enabled) {
+      cfg.enabled = true;
+      enableKeepIfNeeded();
+      scheduleNext(Date.now());
+    } else if (!cfg.nextCheckAt) {
+      scheduleNext(Date.now());
+    }
+    saveCfg();
+    renderUI();
+    ptoast('已为「' + name + '」开启主动消息');
+  }
   function renderUI() {
     if (paEnabled) paEnabled.classList.toggle('on', !!cfg.enabled);
+    renderBindList();
     if (paInterval) paInterval.value = String(cfg.checkIntervalMin);
     if (paCooldown) paCooldown.value = String(cfg.cooldownMin);
     if (paDaily) paDaily.value = String(cfg.dailyMax);
@@ -36015,7 +36122,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (paQuietEnd) paQuietEnd.value = cfg.quietEnd;
     if (paRequireReply) paRequireReply.classList.toggle('on', !!cfg.requireUserReplyBeforeMore);
     var label = document.getElementById('proactiveStateV');
-    if (label) label.textContent = cfg.enabled ? ('已开启 · 每' + cfg.checkIntervalMin + '分钟') : '已关闭';
+    if (label) {
+      var bn = Array.isArray(cfg.bound) ? cfg.bound.length : 0;
+      label.textContent = cfg.enabled ? ('已开启 · ' + (bn ? ('已绑定 ' + bn + ' 个角色') : '待绑定角色')) : '已关闭';
+    }
   }
   function readUI() {
     var prevInterval = cfg.checkIntervalMin;
@@ -36032,6 +36142,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   if (rowEntry) rowEntry.addEventListener('click', function () {
     cfg = loadCfg();
     renderUI();
+    renderBindList();
     renderLog();
     page.classList.add('open');
   });
@@ -36040,10 +36151,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     cfg = loadCfg();
     cfg.enabled = !cfg.enabled;
     if (cfg.enabled) {
-      if (!(window.__keepGet && window.__keepGet()) && window.__keepSet) { try { window.__keepSet(true); } catch (e) {} }
+      enableKeepIfNeeded();
       scheduleNext(Date.now());
       saveCfg();
-      ptoast('角色主动消息已开启');
+      ptoast((cfg.bound && cfg.bound.length) ? '角色主动消息已开启' : '已开启，请在下方绑定角色');
     } else {
       cfg.nextCheckAt = 0;
       saveCfg();
