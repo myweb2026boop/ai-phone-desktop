@@ -5287,20 +5287,18 @@ html body #chat-room-header-default #chat-settings-btn {
   .wgt-note{margin-top:calc(var(--s) * 9);font-size:calc(var(--s) * var(--fs,1) * 11.5);color:#a0a0a6}
 
   /* 世界书 */
-  .bk-head-acts{
-    margin-left:auto;flex:0 0 auto;display:flex;align-items:center;
-    gap:calc(var(--s) * 7);padding:calc(var(--s) * 5) calc(var(--s) * 9);
-    background:#f2f2f4;border-radius:calc(var(--s) * 99);cursor:pointer;
+  .bk-new-menu{display:flex;flex-direction:column;gap:calc(var(--s) * 8)}
+  .bk-new-opt{
+    padding:calc(var(--s) * 13) calc(var(--s) * 14);border-radius:calc(var(--s) * 14);
+    background:#f5f6f7;cursor:pointer;-webkit-tap-highlight-color:transparent;
   }
-  .bk-head-act{
-    font-size:calc(var(--s) * var(--fs,1) * 13.5);color:#5c5c63;line-height:1.15;
-    white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  .bk-new-opt:active{background:#ececef}
+  .bk-new-opt-t{
+    font-size:calc(var(--s) * var(--fs,1) * 15.5);font-weight:600;color:#141416;line-height:1.3;
   }
-  .bk-head-act.primary{color:#0a84ff;font-weight:600}
-  .bk-head-sep{width:1px;height:calc(var(--s) * 12);background:#dcdce1;flex:0 0 auto}
-  @media (max-width:340px){
-    .bk-head-acts{gap:calc(var(--s) * 5);padding:calc(var(--s) * 4) calc(var(--s) * 7)}
-    .bk-head-act{font-size:calc(var(--s) * var(--fs,1) * 12)}
+  .bk-new-opt-s{
+    margin-top:calc(var(--s) * 4);font-size:calc(var(--s) * var(--fs,1) * 12.5);
+    color:#9a9aa2;line-height:1.45;
   }
   .bk-tools{padding:calc(var(--s) * 12) calc(var(--s) * 12) 0}
   .bk-search{
@@ -10944,6 +10942,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.26</span><span class="log-d">2026-12-28</span></div>
+            <div class="log-li">世界书顶栏合并为单个「新建」入口：点开后选择「新建世界书」或「导入 / 导出」，不再单独显示导入导出按钮</div>
+            <div class="log-li">删除导入导出面板里累赘的附属功能：全部开启、全部关闭、清空整本世界书；只保留粘贴代码导入导出、从文件导入和整本导出</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.25</span><span class="log-d">2026-12-28</span></div>
             <div class="log-li">世界书页面调整：把「导入导出」从页面最底部移到顶栏，与「新建」合并成一个紧凑操作胶囊；删除底部「用模板新建」和「导入 / 导出」整行，页面只保留顶栏入口，空态提示同步去掉模板文案</div>
           </div>
@@ -11787,11 +11790,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
     <div class="fapp-top">
       <i class="fapp-back" id="bkBack"></i>
       <span class="fapp-title">世界书</span>
-      <span class="bk-head-acts">
-        <span class="bk-head-act" id="bkIo">导入导出</span>
-        <span class="bk-head-sep"></span>
-        <span class="bk-head-act primary" id="bkAdd">新建</span>
-      </span>
+      <span class="fapp-act" id="bkAdd">新建</span>
     </div>
     <div class="fapp-body">
       <div class="wgt">
@@ -27266,7 +27265,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (!arr.length) {
       var em = document.createElement('div');
       em.className = 'bk-empty';
-      em.textContent = '还没有任何设定\n点右上角「新建」开始创建，也可以从「导入导出」添加';
+      em.textContent = '还没有任何设定\n点右上角「新建」开始创建或导入';
       list.appendChild(em);
       return;
     }
@@ -27807,6 +27806,34 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     });
   }
 
+  function bkNewMenu(){
+    openSheet($('anySheet'), '新建', function(box){
+      var wrap = document.createElement('div');
+      wrap.className = 'bk-new-menu';
+      function opt(title, sub, fn){
+        var it = document.createElement('div');
+        it.className = 'bk-new-opt';
+        var t = document.createElement('div');
+        t.className = 'bk-new-opt-t';
+        t.textContent = title;
+        it.appendChild(t);
+        if (sub) {
+          var s = document.createElement('div');
+          s.className = 'bk-new-opt-s';
+          s.textContent = sub;
+          it.appendChild(s);
+        }
+        it.addEventListener('click', function(){
+          closeSheet($('anySheet'));
+          fn();
+        });
+        wrap.appendChild(it);
+      }
+      opt('新建世界书', '从头写一条新的世界书条目', function(){ editEntry(null); });
+      opt('导入 / 导出', '粘贴世界书代码，或从 JSON / DOCX / TXT 文件导入；也可以导出整本世界书', bookIO);
+      box.appendChild(wrap);
+    }, '取消', function(){});
+  }
   function bookIO(){
     openSheet($('anySheet'), '导入 / 导出', function(box){
       var hint = document.createElement('div');
@@ -27887,35 +27914,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         } catch (err) { toast('这段代码不对'); }
       });
       r1.appendChild(ex); r1.appendChild(im);
-      var rAll = document.createElement('div');
-      rAll.style.cssText = 'display:flex;gap:calc(var(--s)*8);margin-bottom:calc(var(--s)*8)';
-      var onAll = document.createElement('span');
-      onAll.className = 'cset-pbtn'; onAll.style.flex = '1'; onAll.style.margin = '0';
-      onAll.textContent = '全部开启';
-      onAll.addEventListener('click', function(){
-        var a = bkList(); a.forEach(function(e){ e.on = true; });
-        bkSave(a); renderBook(); toast('已全部开启');
-      });
-      var offAll = document.createElement('span');
-      offAll.className = 'cset-pbtn'; offAll.style.flex = '1'; offAll.style.margin = '0';
-      offAll.textContent = '全部关闭';
-      offAll.addEventListener('click', function(){
-        var a = bkList(); a.forEach(function(e){ e.on = false; });
-        bkSave(a); renderBook(); toast('已全部关闭');
-      });
-      rAll.appendChild(onAll); rAll.appendChild(offAll);
-
-      var r2 = document.createElement('div');
-      r2.style.cssText = 'display:flex;gap:calc(var(--s)*8);margin-top:calc(var(--s)*8)';
-      var r2b = document.createElement('span');
-      r2b.className = 'cset-pbtn bad';
-      r2b.textContent = '清空整本世界书';
-      r2b.addEventListener('click', function(){
-        bkSave([]); renderBook(); closeSheet($('anySheet')); toast('已清空');
-      });
-      r2.appendChild(r2b);
       box.appendChild(hint); box.appendChild(ta); box.appendChild(rFile); box.appendChild(r1);
-      box.appendChild(rAll); box.appendChild(r2);
     }, '关闭', function(){});
   }
 
@@ -28057,9 +28056,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var el = $('bkEdit');
     if (el && typeof el._onSave === 'function') el._onSave();
   });
-  if ($('bkAdd')) $('bkAdd').addEventListener('click', function(){ editEntry(null); });
+  if ($('bkAdd')) $('bkAdd').addEventListener('click', bkNewMenu);
   if ($('bkTpl')) $('bkTpl').addEventListener('click', pickTemplate);
-  if ($('bkIo')) $('bkIo').addEventListener('click', bookIO);
+
   if ($('bkSearch')) $('bkSearch').addEventListener('input', function(){
     bkQuery = this.value.replace(/^\s+|\s+$/g, '');
     renderBook();
