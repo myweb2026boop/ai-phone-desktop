@@ -10942,6 +10942,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.27</span><span class="log-d">2026-12-28</span></div>
+            <div class="log-li">聊天表情包面板向上抬高：打开「表情包」页签时面板高度从 220px 增大到最高 420px / 48vh，一次能看到更多行表情包；切到图片、转账页签仍保持原高度</div>
+            <div class="log-li">表情包网格补充顺滑滚动：限定内部纵向滚动、滚动到头不带动外层页面，并隐藏滚动条，长合集更容易滑动挑选</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.26</span><span class="log-d">2026-12-28</span></div>
             <div class="log-li">世界书顶栏合并为单个「新建」入口：点开后选择「新建世界书」或「导入 / 导出」，不再单独显示导入导出按钮</div>
             <div class="log-li">删除导入导出面板里累赘的附属功能：全部开启、全部关闭、清空整本世界书；只保留粘贴代码导入导出、从文件导入和整本导出</div>
@@ -34429,6 +34434,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 <style>
   #stkPanel{position:relative;flex:0 0 auto;z-index:95;display:none;flex-direction:column;background:#fff;border-top:1px solid #ececef;height:calc(var(--s) * 220px);min-height:0;max-height:42%;overflow:hidden;box-sizing:border-box;padding-bottom:0}
   #stkPanel.on{display:flex}
+  /* 表情包面板展开时再向上抬高一截，多露出几行表情包，方便滑动挑选 */
+  #stkPanel.stk-tall{height:min(48vh, 420px);max-height:52%}
   #stkPanel .stk-p-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 4px;flex:0 0 auto}
   #stkPanel .stk-p-seg{display:flex;gap:4px;background:#f4f4f5;border-radius:999px;padding:3px}
   #stkPanel .stk-p-seg button{border:0;background:transparent;color:#6b6b72;font-family:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer}
@@ -34439,7 +34446,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   #stkPanel .stk-p-tabs::-webkit-scrollbar{display:none}
   #stkPanel .stk-p-tab{flex:0 0 auto;border:0;background:#f5f5f6;color:#55555c;font-family:inherit;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
   #stkPanel .stk-p-tab.on{background:#141416;color:#fff}
-  #stkPanel .stk-p-grid{flex:1 1 auto;min-height:0;height:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:max-content;gap:8px;padding:2px 16px 6px;-webkit-overflow-scrolling:touch;align-content:start}
+  #stkPanel .stk-p-grid{flex:1 1 auto;min-height:0;height:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:max-content;gap:8px;padding:2px 16px 10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;align-content:start}
+  #stkPanel .stk-p-grid::-webkit-scrollbar{display:none}
   #stkPanel .stk-p-item{border:0;background:#f7f7f8;border-radius:10px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:3px;cursor:pointer;overflow:hidden;min-width:0}
   #stkPanel .stk-p-item img{width:100%;height:100%;object-fit:contain;display:block;border-radius:7px;opacity:1}
   #stkPanel .stk-p-empty{grid-column:1/-1;text-align:center;color:#9a9aa2;font-size:12.5px;line-height:1.7;padding:26px 10px}
@@ -34501,12 +34509,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function syncStkPanel(){
     var on=panel.classList.contains('on');
     if(on){
+      var tall=panel.classList.contains('stk-tall');
       panel.style.setProperty('visibility','visible','important');
       panel.style.setProperty('pointer-events','auto','important');
       panel.style.setProperty('display','flex','important');
       panel.style.setProperty('flex-direction','column','important');
-      panel.style.setProperty('height','220px','important');
-      panel.style.setProperty('max-height','42%','important');
+      panel.style.setProperty('height',tall?'min(48vh, 420px)':'220px','important');
+      panel.style.setProperty('max-height',tall?'52%':'42%','important');
       panel.style.setProperty('min-height','0','important');
       panel.style.setProperty('overflow','hidden','important');
       panel.style.setProperty('background','#fff','important');
@@ -34641,9 +34650,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
   function switchTab(tab){
     curTab=tab;
+    panel.classList.toggle('stk-tall', tab==='stk');
     var segs=panel.querySelectorAll('#stkPanelSeg button');
     for(var i=0;i<segs.length;i++) segs[i].classList.toggle('on', segs[i].getAttribute('data-tab')===tab);
     ['stk','img','pay'].forEach(function(k){ var el=document.getElementById('stkBody_'+k); if(el) el.style.display=(k===tab)?'flex':'none'; });
+    if(panel.classList.contains('on') && window.__syncStkPanel) window.__syncStkPanel();
   }
   function openPanel(){
     packs=loadPacks();
@@ -34651,6 +34662,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     activeId=''; for(var i=0;i<packs.length;i++) if(packs[i].id===saved) activeId=saved;
     if(!activeId&&packs.length) activeId=packs[0].id;
     renderTabs(); renderGrid(); switchTab(curTab); panel.classList.add('on');
+    if(window.__syncStkPanel) window.__syncStkPanel();
     var b=document.getElementById('crBody'); if(b) b.scrollTop=b.scrollHeight;
   }
   btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(panel.classList.contains('on')) panel.classList.remove('on'); else openPanel(); });
