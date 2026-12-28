@@ -5287,6 +5287,21 @@ html body #chat-room-header-default #chat-settings-btn {
   .wgt-note{margin-top:calc(var(--s) * 9);font-size:calc(var(--s) * var(--fs,1) * 11.5);color:#a0a0a6}
 
   /* 世界书 */
+  .bk-head-acts{
+    margin-left:auto;flex:0 0 auto;display:flex;align-items:center;
+    gap:calc(var(--s) * 7);padding:calc(var(--s) * 5) calc(var(--s) * 9);
+    background:#f2f2f4;border-radius:calc(var(--s) * 99);cursor:pointer;
+  }
+  .bk-head-act{
+    font-size:calc(var(--s) * var(--fs,1) * 13.5);color:#5c5c63;line-height:1.15;
+    white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .bk-head-act.primary{color:#0a84ff;font-weight:600}
+  .bk-head-sep{width:1px;height:calc(var(--s) * 12);background:#dcdce1;flex:0 0 auto}
+  @media (max-width:340px){
+    .bk-head-acts{gap:calc(var(--s) * 5);padding:calc(var(--s) * 4) calc(var(--s) * 7)}
+    .bk-head-act{font-size:calc(var(--s) * var(--fs,1) * 12)}
+  }
   .bk-tools{padding:calc(var(--s) * 12) calc(var(--s) * 12) 0}
   .bk-search{
     display:flex;align-items:center;gap:calc(var(--s) * 8);
@@ -10929,6 +10944,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.25</span><span class="log-d">2026-12-28</span></div>
+            <div class="log-li">世界书页面调整：把「导入导出」从页面最底部移到顶栏，与「新建」合并成一个紧凑操作胶囊；删除底部「用模板新建」和「导入 / 导出」整行，页面只保留顶栏入口，空态提示同步去掉模板文案</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.24</span><span class="log-d">2026-12-28</span></div>
             <div class="log-li">「角色主动消息」新增按角色单独绑定：设置页列出聊天角色，每个角色都有独立开关；只有绑定并打开的角色会参与主动消息检查，没绑定的角色不会调用模型也不会主动发消息</div>
             <div class="log-li">单独打开某个角色时会自动打开总开关和后台保活；总开关关闭时所有角色都不发送，但保留已绑定名单，下次打开继续生效</div>
@@ -11768,7 +11787,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
     <div class="fapp-top">
       <i class="fapp-back" id="bkBack"></i>
       <span class="fapp-title">世界书</span>
-      <span class="fapp-act" id="bkAdd">新建</span>
+      <span class="bk-head-acts">
+        <span class="bk-head-act" id="bkIo">导入导出</span>
+        <span class="bk-head-sep"></span>
+        <span class="bk-head-act primary" id="bkAdd">新建</span>
+      </span>
     </div>
     <div class="fapp-body">
       <div class="wgt">
@@ -11801,11 +11824,6 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
 
       <div class="bk-list" id="bkList"></div>
-
-      <div class="bk-foot">
-        <span class="bk-btn" id="bkTpl">用模板新建</span>
-        <span class="bk-btn" id="bkIo">导入 / 导出</span>
-      </div>
     </div>
   </div>
 
@@ -27248,7 +27266,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (!arr.length) {
       var em = document.createElement('div');
       em.className = 'bk-empty';
-      em.textContent = '还没有任何设定\n点右上角「新建」，或者用下面的模板快速开始';
+      em.textContent = '还没有任何设定\n点右上角「新建」开始创建，也可以从「导入导出」添加';
       list.appendChild(em);
       return;
     }
