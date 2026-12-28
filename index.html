@@ -6275,6 +6275,106 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .xdm-row-tm{margin-left:auto;font-size:12.5px;color:#536471;flex:0 0 auto}
 .xdm-row-pv{font-size:13.5px;color:#536471;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xdm-list-head{padding:12px 16px 10px;font-size:18px;font-weight:800;color:#0f1419;background:#fff;border-bottom:1px solid #eff3f4}
+
+/* ===== v3.29 个人主页标签 / 推文详情 / 回复引用 / 关注按钮 ===== */
+.x-prof-tabs{display:flex;align-items:center;gap:calc(var(--s)*8);padding:calc(var(--s)*12) calc(var(--s)*16);border-bottom:1px solid #eff3f4;margin:0}
+.x-prof-tab-t{font-size:calc(var(--s)*var(--fs,1)*14px);font-weight:700;color:#0f1419}
+.x-btn.x-follow-primary{background:#0f1419;border-color:#0f1419;color:#fff}
+.x-btn.x-following{background:transparent;border-color:#cfd9de;color:#536471}
+.x-btn.x-follow-blocked{background:transparent;border-color:#536471;color:#8b98a5}
+.x-detail-rep{padding:calc(var(--s)*9) 0;border-bottom:1px solid #f1f1f4;font-size:calc(var(--s)*var(--fs,1)*13.5px);line-height:1.5;color:#0f1419}
+.x-detail-rep-h{color:#536471;font-size:calc(var(--s)*var(--fs,1)*12px)}
+.x-detail-btn{display:block;text-align:center;padding:calc(var(--s)*11) 0;border-radius:calc(var(--s)*10);background:#0f1419;color:#fff;font-size:calc(var(--s)*var(--fs,1)*14px);cursor:pointer}
+.x-reply-quote{font-size:calc(var(--s)*var(--fs,1)*13px);color:#536471;line-height:1.5;margin-bottom:calc(var(--s)*10);padding-left:calc(var(--s)*9);border-left:calc(var(--s)*2) solid #eff3f4}
+
+/* ===== v3.29 黑色主题完整适配（主界面） ===== */
+#xApp.x-dark .x-ex-sec,#xApp.x-dark .x-trend-t{color:#e7e9ea}
+#xApp.x-dark .x-trend{border-color:#2f3336}
+#xApp.x-dark .x-trend-r,#xApp.x-dark .x-trend-n{color:#71767b}
+#xApp.x-dark .x-ex-search svg{color:#8b98a5}
+#xApp.x-dark .xdm-list-head{background:#000;color:#e7e9ea;border-color:#2f3336}
+#xApp.x-dark .x-prof-tabs{border-color:#2f3336}
+#xApp.x-dark .x-prof-tab-t{color:#e7e9ea}
+#xApp.x-dark .x-btn.x-follow-primary{background:#eff3f4;border-color:#eff3f4;color:#0f1419}
+#xApp.x-dark .x-btn.x-following{background:transparent;border-color:#536471;color:#8b98a5}
+#xApp.x-dark .x-btn.x-follow-blocked{background:transparent;border-color:#536471;color:#71767b}
+#xApp.x-dark .x-alt-sec{border-color:#2f3336}
+#xApp.x-dark .x-alt-row:active{background:#16181c}
+#xApp.x-dark .x-chip{background:#202327;color:#8b98a5}
+#xApp.x-dark .x-chip.on{background:#eff3f4;color:#0f1419}
+#xApp.x-dark .x-tab.on,#xApp.x-dark .x-nav-i.on{color:#e7e9ea}
+#xApp.x-dark .x-top-av{border-color:#2f3336;background-color:#202327}
+#xApp.x-dark .x-cover{background:#16181c}
+#xApp.x-dark .x-prof-av{border-color:#000;background-color:#202327;color:#8b98a5}
+#xApp.x-dark .x-note-ic{background:#16181c;color:#8b98a5}
+#xApp.x-dark .bk-empty{color:#71767b}
+#xApp.x-dark .x-post:active{background:#080808}
+
+/* ===== v3.29 黑色主题完整适配（X 内弹出的所有弹层） ===== */
+.x-sheet-dark .cset-pbox{background:#16181c;color:#e7e9ea;box-shadow:0 16px 42px rgba(0,0,0,.62)}
+.x-sheet-dark .cset-ptitle{color:#e7e9ea}
+.x-sheet-dark .cset-pinput,.x-sheet-dark .cset-ptext{background:#202327;color:#e7e9ea}
+.x-sheet-dark .cset-pinput::placeholder,.x-sheet-dark .cset-ptext::placeholder{color:#6b7075}
+.x-sheet-dark .cset-plabel{color:#8b98a5}
+.x-sheet-dark .cset-phint{color:#8b98a5}
+.x-sheet-dark .cset-pbtn{background:#2f3336;color:#e7e9ea}
+.x-sheet-dark .cset-pbtn.ok,#xCompose.x-sheet-dark .cset-pbtn.ok,#xReply.x-sheet-dark .cset-pbtn.ok{background:#1d9bf0;color:#fff}
+.x-sheet-dark .bk-empty{color:#71767b}
+.x-sheet-dark .th-card{background:#16181c;box-shadow:none}
+.x-sheet-dark .th-row{border-color:#2f3336}
+.x-sheet-dark .th-nm{color:#e7e9ea}
+.x-sheet-dark .th-sub,.x-sheet-dark .th-v{color:#8b98a5}
+.x-sheet-dark .th-ic{background:#202327;color:#8b98a5}
+.x-sheet-dark .th-pvn{color:#8b98a5}
+.x-sheet-dark .x-btn{border-color:#536471;color:#e7e9ea}
+.x-sheet-dark .x-btn.x-follow-primary{background:#eff3f4;border-color:#eff3f4;color:#0f1419}
+.x-sheet-dark .x-btn.x-following{background:transparent;border-color:#536471;color:#8b98a5}
+.x-sheet-dark .x-btn.x-follow-blocked{background:transparent;border-color:#536471;color:#71767b}
+.x-sheet-dark .x-opt{background:#16181c;border-color:#2f3336}
+.x-sheet-dark .x-opt:active{background:#202327}
+.x-sheet-dark .x-opt-t{color:#e7e9ea}
+.x-sheet-dark .x-opt-s{color:#8b98a5}
+.x-sheet-dark .x-lib-add{background:transparent;border-color:#536471;color:#1d9bf0}
+.x-sheet-dark .x-lib-row{border-color:#2f3336}
+.x-sheet-dark .x-lib-thumb{background:#202327;color:#8b98a5}
+.x-sheet-dark .x-lib-input{background:#202327;border-color:#2f3336;color:#e7e9ea}
+.x-sheet-dark .x-lib-del{color:#f4212e}
+.x-sheet-dark .x-acc-row{border-color:#2f3336}
+.x-sheet-dark .x-acc-row.on{background:#202327}
+.x-sheet-dark .x-acc-av{background:#202327;color:#8b98a5}
+.x-sheet-dark .x-acc-nm{color:#e7e9ea}
+.x-sheet-dark .x-acc-hd{color:#8b98a5}
+.x-sheet-dark .x-acc-cur{color:#1d9bf0}
+.x-sheet-dark .x-alt-av{background:#202327;color:#8b98a5}
+.x-sheet-dark .x-alt-nm{color:#e7e9ea}
+.x-sheet-dark .x-alt-hd{color:#8b98a5}
+.x-sheet-dark .x-alt-row:active{background:#202327}
+.x-sheet-dark .x-alt-tag{background:#2f3336;color:#8b98a5}
+.x-sheet-dark .x-alt-lock{color:#8b98a5}
+.x-sheet-dark .x-chip{background:#202327;color:#8b98a5}
+.x-sheet-dark .x-chip.on{background:#eff3f4;color:#0f1419}
+.x-sheet-dark .x-cover{background:#202327}
+.x-sheet-dark .x-prof{border-color:#2f3336}
+.x-sheet-dark .x-prof-av{border-color:#16181c;background-color:#202327;color:#8b98a5}
+.x-sheet-dark .x-prof-nm,.x-sheet-dark .x-bio,.x-sheet-dark .x-mrow b{color:#e7e9ea}
+.x-sheet-dark .x-prof-hd,.x-sheet-dark .x-mrow{color:#8b98a5}
+.x-sheet-dark .x-prof-act{border-color:#536471;color:#e7e9ea}
+.x-sheet-dark .x-prof-act.primary{background:#eff3f4;border-color:#eff3f4;color:#0f1419}
+.x-sheet-dark .x-prof-act.danger{color:#f4212e;border-color:#f4212e}
+.x-sheet-dark .x-alt-sec{border-color:#2f3336}
+.x-sheet-dark .x-alt-head{color:#e7e9ea}
+.x-sheet-dark .x-post{border-color:#2f3336}
+.x-sheet-dark .x-post:active{background:#202327}
+.x-sheet-dark .x-nm,.x-sheet-dark .x-tx{color:#e7e9ea}
+.x-sheet-dark .x-hd,.x-sheet-dark .x-tm,.x-sheet-dark .x-expand,.x-sheet-dark .x-count{color:#8b98a5}
+.x-sheet-dark .x-detail-rep{border-color:#2f3336;color:#e7e9ea}
+.x-sheet-dark .x-detail-rep-h{color:#8b98a5}
+.x-sheet-dark .x-detail-btn{background:#eff3f4;color:#0f1419}
+.x-sheet-dark .x-reply-quote{color:#8b98a5;border-color:#2f3336}
+.x-sheet-dark .x-img{background:#202327}
+.x-sheet-dark .x-topic,.x-sheet-dark .x-mention{color:#1d9bf0}
+.x-sheet-dark .x-post svg{color:#8b98a5}
+.x-sheet-dark .x-post .x-liked{color:#f91880}
 </style>
 <style id="life-css">
 /* ===== 生活类 App ===== */
@@ -11045,6 +11145,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.29</span><span class="log-d">2026-12-28</span></div>
+            <div class="log-li">X 夜间模式完整适配：修复探索页「趋势」标题黑字看不清、消息页「私信」标题白色底栏、个人主页「我的推文」黑字与白色分割线，以及搜索框、关注按钮、标签、动态卡片等浅色残留</div>
+            <div class="log-li">X 内所有弹层（切号、小号管理、发帖、回复、个人主页、推文详情、头像库、兴趣偏好等）在黑色主题下同步变为深色；白天主题保持原来的浅色样式</div>
+            <div class="log-li">X 消息列表只显示当前账号真正有私信往来的会话：没在 X 里私信过的角色、默认分身和 NPC 不再出现在列表里；空状态改为引导去角色主页点「私信」或等 NPC 主动来找你</div>
+            <div class="log-li">角色与 NPC 的回复、发帖、刷新动态、发现新人、交换 IG、NPC 主动私信全部必须真实调用 API，删除了所有虚假的内置兜底文案；未连接 API、超时、返回为空或格式错误时只弹出中文错误提示，不写入任何假内容，发现新人发帖失败时会自动回滚刚创建的空身份</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.28</span><span class="log-d">2026-12-28</span></div>
             <div class="log-li">X 升级完整社交系统：新增黑白双主题与顶部一键切换；顶部头像改为快速切号 / 新建 X 账号入口，同一 IG 身份下可建多个 X 小号</div>
@@ -28412,9 +28519,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
   function xFollowStyle(btn, f, blocked){
     btn.textContent = xFollowLabel(f, blocked);
-    if (blocked) { btn.style.color = '#8b98a5'; btn.style.background = 'transparent'; btn.style.borderColor = '#536471'; return; }
-    if (f & 1) { btn.style.color = f === 3 ? '#536471' : '#536471'; btn.style.background = 'transparent'; btn.style.borderColor = '#cfd9de'; }
-    else { btn.style.color = '#fff'; btn.style.background = '#0f1419'; btn.style.borderColor = '#0f1419'; }
+    btn.classList.toggle('x-follow-primary', !blocked && !(f & 1));
+    btn.classList.toggle('x-following', !blocked && !!(f & 1));
+    btn.classList.toggle('x-follow-blocked', !!blocked);
   }
   function xInterests(accId){ var o = loadJ(XINTKEY, {}); return safeArr(o[accId] || []); }
   function xSetInterests(accId, arr){
@@ -28647,21 +28754,32 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     xSaveNpcs(ns);
   }
 
-  /* ---------------- AI 调用与兜底 ---------------- */
+  /* ---------------- AI 调用（所有角色回复 / 动态均必须走 API，无内置假回复） ---------------- */
   function xApiReady(){ try { return !!(window.CharAPI && window.CharAPI.ready()); } catch (e) { return false; } }
   function xAi(sys, user, timeoutMs){
-    return new Promise(function(resolve){
-      if (!xApiReady()) { resolve(''); return; }
-      var done = false, timer = setTimeout(function(){ if (!done) { done = true; resolve(''); } }, timeoutMs || 14000);
+    return new Promise(function(resolve, reject){
+      if (!xApiReady()) { reject(new Error('noapi')); return; }
+      var done = false, timer = setTimeout(function(){
+        if (!done) { done = true; reject(new Error('timeout')); }
+      }, timeoutMs || 14000);
       try {
         window.CharAPI.chat([{ role: 'system', content: sys }, { role: 'user', content: user }], null, null).then(function(j){
           if (done) return; done = true; clearTimeout(timer);
           var t = ''; try { t = j.choices[0].message.content || ''; } catch (e) {}
           t = String(t).replace(/<\/?[A-Za-z][^>]*>/g, '').replace(/^["'「『]+|["'」』]+$/g, '').replace(/\s+/g, ' ').trim();
-          resolve(t);
-        }).catch(function(){ if (!done) { done = true; clearTimeout(timer); resolve(''); } });
-      } catch (e) { if (!done) { done = true; clearTimeout(timer); resolve(''); } }
+          if (!t) reject(new Error('empty')); else resolve(t);
+        }).catch(function(){ if (!done) { done = true; clearTimeout(timer); reject(new Error('fail')); } });
+      } catch (e) { if (!done) { done = true; clearTimeout(timer); reject(new Error('fail')); } }
     });
+  }
+  function xApiErrMsg(e, action){
+    var act = action || '生成内容';
+    var code = e && e.message;
+    if (code === 'noapi') return '未连接 API，无法' + act;
+    if (code === 'empty') return 'API 返回为空，无法' + act;
+    if (code === 'timeout') return 'API 响应超时，请稍后再' + act;
+    if (code === 'badjson') return 'API 返回内容格式不对，无法' + act;
+    return 'API 调用失败，无法' + act;
   }
   function xJsonFrom(t){
     try { var m = String(t || '').match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; } catch (e) { return null; }
@@ -28680,35 +28798,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       return '角色「' + o.char + '」在X上的大号 @' + handleOf(o.char) + '；角色设定：' + String((c2 && c2.info) || '').slice(0, 700);
     }
     return 'X 账号 @' + (o.handle || '') + '，显示名 ' + (o.name || '');
-  }
-  function xFallbackPost(o, accId, opts){
-    var interests = xInterests(accId);
-    var tag = interests.length ? pickX(interests) : '';
-    if (o.kind === 'npc') {
-      var pool = [
-        '今天也在做自己的事，顺手记录一下。',
-        '刚路过一家店，突然想起某个味道。',
-        '刷到好多新鲜事，还是喜欢安静一点的晚上。',
-        tag ? '最近对「' + tag + '」有点上头，谁懂。' : '有些话只适合发在这里。'
-      ];
-      return pickX(pool);
-    }
-    if (o.kind === 'char-alt') {
-      var p2 = ['小号随便说两句。', '这里没人认识我，挺好。', '今天心情不错，记一下。', tag ? '偷偷蹲一个「' + tag + '」同好。' : '换个地方透口气。'];
-      return pickX(p2);
-    }
-    var p3 = ['今天也照常过着。', '有些事，发出来就当翻篇了。', '风有点大，适合走两步。', tag ? '最近在留意「' + tag + '」。' : '随手记一笔。'];
-    return pickX(p3);
-  }
-  function xFallbackReply(o, context, mode){
-    if (mode === 'dm') {
-      var arr = ['嗯，然后呢？', '你说吧，我听着。', '……有点意思。', '怎么突然想到找我？', '我在。'];
-      if (o.kind === 'npc') arr = ['刚看到消息，你好呀。', '这么巧，我也正好在线。', '你说话挺有意思的。', '嗯嗯，继续说说？'];
-      if (o.kind === 'char-alt') arr = ['……你谁啊？', '认错人了吧。', '小号也来找我，消息挺灵通。', '有事说事。'];
-      return pickX(arr);
-    }
-    var r = ['说得挺对。', '这条我赞同。', '蹲个后续。', '哈哈，确实。', '有点戳我。'];
-    return pickX(r);
   }
   function xIsSleeping(){
     var c = loadJ('proactive.cfg', {}) || {};
@@ -28770,7 +28859,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var pr = xPostPrompt(o, accId, opts);
     return xAi(pr.sys, pr.user, 12000).then(function(t){
       var txt = String(t || '').replace(/\s+/g, ' ').trim();
-      if (!txt) txt = xFallbackPost(o, accId, opts);
+      if (!txt) throw new Error('empty');
       return xBuildPost(o, txt, opts && opts.extra);
     });
   }
@@ -28786,7 +28875,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var sys = (rich ? rich + '\n\n' : '') + '你现在扮演「' + author.name + '」@' + author.handle + '。' + xPersonaText(author) + '\n根据上下文写一句自然的回复，口语，30字以内，不要引号、不要解释，只输出回复正文。';
     var user = (mode === 'dm' ? '对方在X私信里对你说：' : '对方在X上回复/评论了你的推文，内容：') + context;
     return xAi(sys, user, 12000).then(function(t){
-      return String(t || '').replace(/\s+/g, ' ').trim() || xFallbackReply(author, context, mode);
+      var out = String(t || '').replace(/\s+/g, ' ').trim();
+      if (!out) throw new Error('empty');
+      return out;
     });
   }
   function xPostReplyNow(pid, authorId){
@@ -28811,6 +28902,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       noteAdd({ ic: '↩', text: '@' + author.handle + ' 回复了你的评论', sub: txt.slice(0, 26), ts: Date.now() });
       renderX();
       if (window.__xRefreshOpenDetail && window.__xDetailId === pid) { /* 详情弹层保持 */ }
+    }).catch(function(e){
+      toast(xApiErrMsg(e, '让角色回复'));
     });
   }
   function schedulePostReply(pid, authorId){
@@ -28853,8 +28946,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         wrap.style.padding = 'calc(var(--s)*10) calc(var(--s)*16)';
         reps.slice().sort(function(x, y){ return (x.ts || 0) - (y.ts || 0); }).forEach(function(r){
           var line = document.createElement('div');
-          line.style.cssText = 'padding:calc(var(--s)*9) 0;border-bottom:1px solid #f1f1f4;font-size:calc(var(--s)*var(--fs,1)*13.5);line-height:1.5';
-          line.innerHTML = '<b>' + esc(r.name) + '</b> <span style="color:#536471;font-size:calc(var(--s)*var(--fs,1)*12)">@' + esc(r.handle || handleOf(r.name)) + ' · ' + relTime(r.ts) + (r.hype ? ' · 捧场' : '') + '</span><br>' + esc(r.text);
+          line.className = 'x-detail-rep';
+          line.innerHTML = '<b>' + esc(r.name) + '</b> <span class="x-detail-rep-h">@' + esc(r.handle || handleOf(r.name)) + ' · ' + relTime(r.ts) + (r.hype ? ' · 捧场' : '') + '</span><br>' + esc(r.text);
           wrap.appendChild(line);
         });
         box.appendChild(wrap);
@@ -28868,7 +28961,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var ta = document.createElement('textarea');
       ta.className = 'cset-ptext'; ta.style.height = 'calc(var(--s) * 74)'; ta.setAttribute('placeholder', '回复…');
       var btn = document.createElement('span');
-      btn.style.cssText = 'display:block;text-align:center;padding:calc(var(--s)*11) 0;border-radius:calc(var(--s)*10);background:#0f1419;color:#fff;font-size:calc(var(--s)*var(--fs,1)*14);cursor:pointer';
+      btn.className = 'x-detail-btn';
       btn.textContent = '发送回复';
       btn.addEventListener('click', function(){
         var v = ta.value.replace(/^\s+|\s+$/g, '');
@@ -28899,7 +28992,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (!p) return;
     openSheet($('xReply'), '回复', function(box){
       var q = document.createElement('div');
-      q.style.cssText = 'font-size:calc(var(--s)*var(--fs,1)*13);color:#536471;line-height:1.5;margin-bottom:calc(var(--s)*10);padding-left:calc(var(--s)*9);border-left:calc(var(--s)*2) solid #eff3f4';
+      q.className = 'x-reply-quote';
       q.textContent = (p.name || '') + '：' + (p.text || '');
       var ta = document.createElement('textarea');
       ta.className = 'cset-ptext'; ta.style.height = 'calc(var(--s) * 90)'; ta.setAttribute('placeholder', '说点什么…');
@@ -28972,10 +29065,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     head.appendChild(box); body.appendChild(head);
 
     var bar = document.createElement('div');
-    bar.className = 'x-mrow';
-    bar.style.cssText = 'padding:calc(var(--s)*12) calc(var(--s)*16);border-bottom:1px solid #eff3f4;margin:0;align-items:center';
-    var t1 = document.createElement('span'); t1.style.cssText = 'font-size:calc(var(--s)*var(--fs,1)*14);font-weight:700;color:#0f1419'; t1.textContent = '我的推文';
-    var addBtn = document.createElement('span'); addBtn.className = 'x-btn'; addBtn.style.marginLeft = 'auto'; addBtn.textContent = '关注角色';
+    bar.className = 'x-prof-tabs';
+    var t1 = document.createElement('span'); t1.className = 'x-prof-tab-t'; t1.textContent = '我的推文';
+    var addBtn = document.createElement('span'); addBtn.className = 'x-btn'; addBtn.textContent = '关注角色';
     addBtn.addEventListener('click', manageFollow);
     bar.appendChild(t1); bar.appendChild(addBtn); body.appendChild(bar);
 
@@ -29205,12 +29297,20 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
 
   function xThemeIsDark(){ return loadJ(XTHEME, 'light') === 'dark'; }
+  function xSyncSheetTheme(){
+    var dark = xThemeIsDark() && $('xApp') && $('xApp').classList.contains('open');
+    ['anySheet', 'xCompose', 'xReply', 'bkEdit'].forEach(function(id){
+      var el = $(id); if (el) el.classList.toggle('x-sheet-dark', !!dark);
+    });
+  }
   function applyXTheme(){
     var app = $('xApp'); if (!app) return;
     app.classList.toggle('x-dark', xThemeIsDark());
     var btn = $('xThemeBtn');
     if (btn) { btn.innerHTML = ''; btn.appendChild(xIcon(xThemeIsDark() ? 'sun' : 'moon')); }
+    xSyncSheetTheme();
   }
+  window.__xApplyTheme = applyXTheme;
   function xToggleTheme(){
     saveJ(XTHEME, xThemeIsDark() ? 'light' : 'dark');
     applyXTheme();
@@ -29570,8 +29670,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var rich = xRichFor(t, '你在X的站内私信里回复 user。');
       var sys = (rich ? rich + '\n\n' : '') + '你现在扮演「' + t.name + '」@' + t.handle + '。' + xPersonaText(t) + '\n这是X的站内私信，不是主聊天。根据对方的消息自然回一句，口语，30字以内，不要引号、不要解释，只输出回复正文。';
       if (t.kind === 'char-alt' && t.alt && t.alt.exposed) sys += '\n注意：对方刚给了你TA的 IG，你已经认出/掉了马，可以按人设逗对方、装不知道或直接相认。';
-      xAi(sys, '对方说：' + userText, 12000).then(function(txt){
-        var reply = String(txt || '').replace(/\s+/g, ' ').trim() || xFallbackReply(t, userText, 'dm');
+      xAi(sys, '对方说：' + userText, 16000).then(function(txt){
+        var reply = String(txt || '').replace(/\s+/g, ' ').trim();
+        if (!reply) throw new Error('empty');
         dmPush(accId, tid, { from: 'them', text: reply, ts: Date.now() });
         if (t.kind === 'npc') bumpNpcAffinity(t.npc.id, 2);
         if (dmCur && dmCur.accId === accId && dmCur.targetId === tid && dmOverlay && dmOverlay.classList.contains('on')) {
@@ -29580,6 +29681,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           noteAdd({ ic: '✉', text: '@' + t.handle + ' 给你发了私信', sub: reply.slice(0, 26), ts: Date.now() });
           if (xNav === 'msgs' || xNav === 'notes') renderX();
         }
+      }).catch(function(e){
+        toast(xApiErrMsg(e, '让角色回复'));
       });
     }, delay);
   }
@@ -29598,14 +29701,22 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       xSaveNpcs(ns);
       addNpcToAddress(n);
       dmPaint();
-      setTimeout(function(){
-        var msg = '加你 IG 啦，@' + ig + ' 对吧？以后在 IG 也能找到你了。';
-        dmPush(accId, tid, { from: 'them', text: msg, ts: Date.now() });
-        noteAdd({ ic: 'IG', text: '@' + n.handle + ' 已加你的 IG 好友', sub: '@' + ig, ts: Date.now() });
+      noteAdd({ ic: 'IG', text: '@' + n.handle + ' 已添加你的 IG：@' + ig + '，档案已进入 Address', sub: '@' + ig, ts: Date.now() });
+      renderX();
+      toast('已把 IG 发给 TA');
+      var nt = xIdentity(tid) || t;
+      var nRich = '';
+      try { nRich = window.__charRichContext ? (window.__charRichContext(n.name, { includeChat: true, maxChat: 4, scene: '' }) || '') : ''; } catch (e) {}
+      var nSys = (nRich ? nRich + '\n\n' : '') + '你现在扮演「' + n.name + '」@' + n.handle + '。' + xPersonaText(nt) + '\n这是X的站内私信。对方刚把 TA 的 IG 给了你：@' + ig + '，你已经加上了对方好友，对方档案进入 Address。按你的性格自然回一条私信，30字以内，口语，不要引号、不要解释，只输出回复正文。';
+      xAi(nSys, '对方说：我的 IG 是 @' + ig, 16000).then(function(txt){
+        var reply = String(txt || '').replace(/\s+/g, ' ').trim();
+        if (!reply) throw new Error('empty');
+        dmPush(accId, tid, { from: 'them', text: reply, ts: Date.now() });
         if (dmCur && dmCur.accId === accId && dmCur.targetId === tid) { dmPaint(); var b = $('xDmBody'); if (b) b.scrollTop = b.scrollHeight; }
         renderX();
-      }, 1300);
-      toast('已把 IG 发给 TA');
+      }).catch(function(e){
+        toast(xApiErrMsg(e, '让角色回复'));
+      });
     } else if (t.kind === 'char-alt') {
       if (t.alt && t.alt.exposed) { toast('已经发过 IG 了，TA 早就掉马了'); return; }
       dmPush(accId, tid, { from: 'me', text: '我的 IG：@' + ig, ts: Date.now() });
@@ -29614,15 +29725,19 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       xSaveAlts(arr);
       dmPaint();
       var altO = xIdentity(tid);
-      var sys = '你现在扮演角色「' + t.char + '」在X上的小号「' + t.name + '」。' + xPersonaText(altO || t) + '\n对方突然把IG发给了你：@' + ig + '。你认出这是你认识的那个人的IG，你掉马了；按你的性格可以装傻、逗对方、或直接摊牌。只写一句自然回复，30字以内，不要解释。';
-      xAi(sys, '对方说：我的 IG 是 @' + ig, 12000).then(function(txt){
-        var reply = String(txt || '').replace(/\s+/g, ' ').trim() || pickX(['……等一下，这个 IG 怎么有点眼熟？', '你先把 IG 收回去，我什么都没看见。', '……认错人了吧？我这个小号很隐蔽的。']);
+      var altRich = xRichFor(altO || t, '你在X的站内私信里回复 user。');
+      var sys = (altRich ? altRich + '\n\n' : '') + '你现在扮演角色「' + t.char + '」在X上的小号「' + t.name + '」。' + xPersonaText(altO || t) + '\n对方突然把IG发给了你：@' + ig + '。你认出这是你认识的那个人的IG，你掉马了；按你的性格可以装傻、逗对方、或直接摊牌。只写一句自然回复，30字以内，不要解释，只输出回复正文。';
+      toast('已发送 IG');
+      xAi(sys, '对方说：我的 IG 是 @' + ig, 16000).then(function(txt){
+        var reply = String(txt || '').replace(/\s+/g, ' ').trim();
+        if (!reply) throw new Error('empty');
         dmPush(accId, tid, { from: 'them', text: reply, ts: Date.now() });
         noteAdd({ ic: '!', text: '你把 IG 发给了 @' + t.handle + '，对方小号掉马了', sub: reply.slice(0, 24), ts: Date.now() });
         if (dmCur && dmCur.accId === accId && dmCur.targetId === tid) { dmPaint(); var b = $('xDmBody'); if (b) b.scrollTop = b.scrollHeight; }
         renderX();
+      }).catch(function(e){
+        toast(xApiErrMsg(e, '让角色回复'));
       });
-      toast('已发送 IG');
     } else {
       toast('只有 NPC 或角色小号可以交换 IG');
     }
@@ -29735,37 +29850,53 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
   window.__openXdm = openDm;
 
-  /* NPC 主动私信 */
+  /* NPC 主动私信（必须调用 API 生成，绝不使用内置假回复） */
+  var xNpcIntroBusy = {};
   function sendNpcIntro(npcId, accId){
     var n = xNpcById(npcId); if (!n) return;
     if (xBlocked(accId, npcId)) return;
     var cur = xIdentity(npcId); if (!cur) return;
     var all = dmAll(), k = dmKey(accId, npcId);
     if (Array.isArray(all[k]) && all[k].length) return;
+    if (xNpcIntroBusy[npcId + '|' + accId]) return;
+    xNpcIntroBusy[npcId + '|' + accId] = true;
     var interests = xInterests(accId);
-    var line = pickX([
-      interests.length ? '刚刷到你也在看「' + interests[0] + '」相关的东西，好巧。' : '刚刷到你的动态，感觉你挺有意思的。',
-      '嗨，刷到你那条动态，想认识一下。',
-      '看你也关注了这个圈子，来打个招呼。'
-    ]);
-    dmPush(accId, npcId, { from: 'them', text: '你好，我是 @' + n.handle + '。' + line, ts: Date.now() });
-    var ns = xNpcs(); for (var i = 0; i < ns.length; i++) if (ns[i].id === npcId) { ns[i].met = true; ns[i].known = true; if (!ns[i].affinity) ns[i].affinity = 20; else ns[i].affinity = Math.min(100, ns[i].affinity + 2); }
-    xSaveNpcs(ns);
-    noteAdd({ ic: '✉', text: '@' + n.handle + ' 主动给你发了私信', sub: line.slice(0, 26), ts: Date.now() });
-    if (xNav === 'msgs' || xNav === 'notes') renderX();
-    if (dmCur && dmCur.accId === accId && dmCur.targetId === npcId) { dmPaint(); var b = $('xDmBody'); if (b) b.scrollTop = b.scrollHeight; }
+    var live = null; chars().forEach(function(c){ if (c.name === n.name) live = c; });
+    var sys = '你现在扮演X上的用户「' + n.name + '」@' + n.handle + '。人设：' + ((live && live.info) || n.persona || '') + '。简介：' + (n.bio || '') + '。标签：' + safeArr(n.tags).join('、') + '。你想在X的站内私信里主动认识 user，写第一条打招呼的私信：自然口语，40字以内，不要引号、不要解释，只输出正文。';
+    var user = 'user 的兴趣偏好：' + (interests.join('、') || '未知') + '。请主动发一条私信搭话。';
+    xAi(sys, user, 16000).then(function(txt){
+      delete xNpcIntroBusy[npcId + '|' + accId];
+      var line = String(txt || '').replace(/\s+/g, ' ').trim();
+      if (!line) throw new Error('empty');
+      var curAll = dmAll(), ck = dmKey(accId, npcId);
+      if (Array.isArray(curAll[ck]) && curAll[ck].length) return;
+      if (xBlocked(accId, npcId)) return;
+      dmPush(accId, npcId, { from: 'them', text: line, ts: Date.now() });
+      var ns = xNpcs(); for (var i = 0; i < ns.length; i++) if (ns[i].id === npcId) { ns[i].met = true; ns[i].known = true; if (!ns[i].affinity) ns[i].affinity = 20; else ns[i].affinity = Math.min(100, ns[i].affinity + 2); }
+      xSaveNpcs(ns);
+      noteAdd({ ic: '✉', text: '@' + n.handle + ' 主动给你发了私信', sub: line.slice(0, 26), ts: Date.now() });
+      if (xNav === 'msgs' || xNav === 'notes') renderX();
+      if (dmCur && dmCur.accId === accId && dmCur.targetId === npcId) { dmPaint(); var b = $('xDmBody'); if (b) b.scrollTop = b.scrollHeight; }
+    }).catch(function(e){
+      delete xNpcIntroBusy[npcId + '|' + accId];
+      toast(xApiErrMsg(e, '让 NPC 主动搭话'));
+    });
   }
 
   function renderMsgs(body){
     var accId = xActiveId();
-    var list = xIdentities().filter(function(o){ return o.kind !== 'user' && !xBlocked(accId, o.id); }).map(function(o){
+    /* 只显示当前 X 账号下已经真正有私信往来的会话；没有添加 / 没聊过的角色不出现 */
+    var list = xIdentities().filter(function(o){
+      if (o.kind === 'user' || xBlocked(accId, o.id)) return false;
+      return dmThread(accId, o.id).length > 0;
+    }).map(function(o){
       var arr = dmThread(accId, o.id), last = arr.length ? arr[arr.length - 1] : null;
       return { o: o, last: last, ts: last ? (last.ts || 0) : 0 };
     }).sort(function(a, b){ return b.ts - a.ts; });
     var head = document.createElement('div'); head.className = 'xdm-list-head'; head.textContent = '私信';
     body.appendChild(head);
     if (!list.length) {
-      var em = document.createElement('div'); em.className = 'bk-empty'; em.textContent = '还没有可以私信的角色或 NPC\n去首页「刷新 → 认识新人」或 Address 里添加角色';
+      var em = document.createElement('div'); em.className = 'bk-empty'; em.textContent = '还没有私信会话\n点角色主页的「私信」发起聊天，或等 NPC 主动来找你';
       body.appendChild(em); return;
     }
     list.forEach(function(row){
@@ -29957,29 +30088,33 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (!ids.length) { toast('先关注几个角色或 NPC 再刷新'); return; }
     var picks = ids.slice().sort(function(){ return Math.random() - 0.5; }).slice(0, Math.min(2, ids.length));
     toast('正在刷新认识的人的动态…');
-    Promise.all(picks.map(function(o){ return xGeneratePostFor(o, accId, { known: true }); })).then(function(posts){
-      posts.forEach(function(p){
+    var firstErr = null;
+    Promise.all(picks.map(function(o){
+      return xGeneratePostFor(o, accId, { known: true }).catch(function(e){ if (!firstErr) firstErr = e; return null; });
+    })).then(function(posts){
+      var ok = posts.filter(Boolean);
+      if (!ok.length) { toast(xApiErrMsg(firstErr || new Error('fail'), '刷新动态')); return; }
+      ok.forEach(function(p){
         noteAdd({ ic: '·', text: '@' + p.handle + ' 发了一条推文', sub: String(p.text || '').slice(0, 26), ts: Date.now() });
       });
-      renderX(); toast('已刷新 ' + posts.length + ' 条动态');
+      renderX(); toast('已刷新 ' + ok.length + ' 条动态');
     });
   }
   function xCreateNpc(accId){
     var ints = xInterests(accId), existing = xNpcs(), usedNames = {};
     chars().forEach(function(c){ usedNames[c.name] = 1; });
     existing.forEach(function(n){ usedNames[n.name] = 1; });
-    var tagPool = ['摄影', '电影', '猫', '夜跑', '咖啡', '游戏', '音乐', '旅行', '读书', '手作'];
-    var tags0 = (ints.length ? ints.slice(0, 2) : [pickX(tagPool), pickX(tagPool)]).filter(function(t, i, a){ return a.indexOf(t) === i; });
     var sys = '你是社交平台X的NPC生成器。创建一个可发展的新NPC，性格和兴趣要贴合：' + (ints.join('、') || '自然日常') + '。只输出JSON，不要解释：{"name":"显示名","handle":"英文用户名","bio":"一句简介","persona":"详细人设与性格","tags":["标签1","标签2"]}';
-    return xAi(sys, '生成一个新的X NPC', 12000).then(function(t){
-      var j = xJsonFrom(t) || {};
-      var name = String(j.name || '').trim();
-      if (!name || usedNames[name] || name.length > 12) name = pickX(['林见夏', '周予安', '许星野', '沈知遥', '顾南乔', '宋栖', '温以宁', '江迟']) + (existing.length ? existing.length + 1 : '');
+    return xAi(sys, '生成一个新的X NPC', 16000).then(function(t){
+      var j = xJsonFrom(t);
+      if (!j || !String(j.name || '').trim() || !String(j.persona || '').trim()) throw new Error('badjson');
+      var name = String(j.name).trim().slice(0, 12);
+      if (usedNames[name]) { var k = 2, base = name.slice(0, 10); while (usedNames[base + k]) k++; name = base + k; }
       var handle = xUniqueHandle(j.handle || name);
-      var bio = String(j.bio || '').trim() || '刷到就聊两句，随缘更新。';
-      var persona = String(j.persona || '').trim() || '性格松弛、有点好奇，喜欢在X上随便记录生活，对感兴趣的人会主动搭话。';
+      var bio = String(j.bio || '').trim();
+      var persona = String(j.persona).trim();
       var tags = safeArr(j.tags).map(String).filter(Boolean).slice(0, 4);
-      if (!tags.length) tags = tags0.length ? tags0 : ['日常'];
+      if (!tags.length) tags = ints.slice(0, 2);
       var n = {
         id: 'n:' + uidX(''), name: name, handle: handle, bio: bio, persona: persona, tags: tags,
         av: xPickAvatar(tags.join(' ') + ' ' + bio + ' ' + persona), affinity: 24 + Math.floor(Math.random() * 10),
@@ -29995,14 +30130,15 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var c = pickX(cs);
     var ints = xInterests(accId);
     var sys = '你是角色「' + c.name + '」的X小号生成器。角色主号设定：' + String(c.info || '').slice(0, 500) + '。' + (ints.length ? 'user 兴趣：' + ints.join('、') + '。' : '') + '生成一个可能的小号人设，只输出JSON：{"name":"小号显示名","handle":"英文用户名","bio":"小号简介/人设"}';
-    return xAi(sys, '生成一个新的角色小号', 12000).then(function(t){
-      var j = xJsonFrom(t) || {};
+    return xAi(sys, '生成一个新的角色小号', 16000).then(function(t){
+      var j = xJsonFrom(t);
+      if (!j || !String(j.name || '').trim() || !String(j.bio || '').trim()) throw new Error('badjson');
       var used = {}; xIdentities().forEach(function(o){ used[String(o.handle || '').toLowerCase()] = 1; });
-      var nm = String(j.name || '').trim();
-      if (!nm || nm.length > 14 || nm === c.name) nm = c.name + '的另一个号';
-      var base = xCleanHandle(j.handle || (c.name + '_alt' + Math.floor(Math.random() * 90 + 10)));
-      var h = base, k = 2; while (used[h.toLowerCase()] || h.toLowerCase() === handleOf(c.name).toLowerCase()) { h = base.slice(0, 12) + k; k++; }
-      var bio = String(j.bio || '').trim() || pickX(['一个没人知道是我的地方。', '随便记录一点，不喜欢别关注。', '做点自己喜欢的内容。']);
+      var nm = String(j.name).trim().slice(0, 14);
+      if (nm === c.name) nm = nm + '·小号';
+      var base = xCleanHandle(j.handle || (c.name + '_alt')) || 'alt';
+      var h = base.slice(0, 12), k = 2; while (used[h.toLowerCase()] || h.toLowerCase() === handleOf(c.name).toLowerCase()) { h = base.slice(0, 10) + k; k++; }
+      var bio = String(j.bio).trim();
       xCharAltsOf(c.name, true);
       var arr = xAltsAll();
       var alt = { id: 'a:' + c.name + ':' + uidX(''), char: c.name, slot: 'extra', protected: false, name: nm, handle: h, bio: bio, av: xPickAvatar(bio + ' ' + c.name), cover: '', createdAt: Date.now() };
@@ -30028,8 +30164,15 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         xFeed = 'follow';
         paintTabs(); renderX();
         toast('发现新人：@' + o.handle);
+      }).catch(function(e){
+        /* 发帖生成失败时回滚刚创建的新身份，避免留下没有动态的空身份 */
+        if (res.kind === 'alt') xSaveAlts(xAltsAll().filter(function(a){ return a.id !== o.id; }));
+        else xSaveNpcs(xNpcs().filter(function(n){ return n.id !== res.n.id; }));
+        throw e;
       });
-    }).catch(function(){ toast('刷新失败，再试一次'); });
+    }).catch(function(e){
+      toast(xApiErrMsg(e, '发现新人'));
+    });
   }
 
   /* ---------------- 发帖 ---------------- */
@@ -30115,7 +30258,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if (!list.length) { toast('先去 Address 建一个角色'); return; }
     openSheet($('anySheet'), '让角色 / 小号 / NPC 发一条', function(box){
       var hint = document.createElement('div'); hint.className = 'cset-phint';
-      hint.textContent = '选一个身份，会用它的设定写一条推文（会调用一次 API；未连 API 时使用本地兜底文案）。';
+      hint.textContent = '选一个身份，会用它的设定调用 API 写一条推文；未连接 API 时不会生成。';
       box.appendChild(hint);
       list.forEach(function(o){
         var row = document.createElement('div'); row.className = 'th-row';
@@ -30131,7 +30274,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           xGeneratePostFor(o, xActiveId(), {}).then(function(p){
             noteAdd({ ic: '·', text: '@' + o.handle + ' 发了一条推文', sub: String(p.text || '').slice(0, 26), ts: Date.now() });
             xNav = 'home'; xFeed = 'foryou'; paintTabs(); renderX(); toast('已发出');
-          });
+          }).catch(function(e){ toast(xApiErrMsg(e, '让角色发帖')); });
         });
         box.appendChild(row);
       });
@@ -30143,7 +30286,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     xGeneratePostFor(o, xActiveId(), {}).then(function(p){
       noteAdd({ ic: '·', text: '@' + o.handle + ' 发了一条推文', sub: String(p.text || '').slice(0, 26), ts: Date.now() });
       xNav = 'home'; xFeed = 'foryou'; paintTabs(); renderX(); toast('已发出');
-    });
+    }).catch(function(e){ toast(xApiErrMsg(e, '让角色发帖')); });
   }
 
   /* 图片读取 */
@@ -30248,8 +30391,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
   xInit();
 
-  if ($('appX')) $('appX').addEventListener('click', function(){ applyXTheme(); paintNav(); renderX(); $('xApp').classList.add('open'); });
-  if ($('xBack')) $('xBack').addEventListener('click', function(){ $('xApp').classList.remove('open'); });
+  if ($('appX')) $('appX').addEventListener('click', function(){ $('xApp').classList.add('open'); applyXTheme(); paintNav(); renderX(); });
+  if ($('xBack')) $('xBack').addEventListener('click', function(){ $('xApp').classList.remove('open'); applyXTheme(); });
   if ($('xNew')) $('xNew').addEventListener('click', function(){ composeX(); });
   if ($('xSearchBtn')) $('xSearchBtn').addEventListener('click', function(){ xNav = 'explore'; paintTabs(); renderX(); if ($('xBody')) $('xBody').scrollTop = 0; });
   if ($('xTopAv')) $('xTopAv').addEventListener('click', function(){ xAccountsSheet(); });
@@ -30291,6 +30434,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   paintHomeWidgets();
   if ($('hwX')) $('hwX').addEventListener('click', function(){
     renderX(); $('xApp').classList.add('open');
+    if (window.__xApplyTheme) window.__xApplyTheme();
   });
   if ($('hwB')) $('hwB').addEventListener('click', function(){
     renderBook(); $('bookApp').classList.add('open');
