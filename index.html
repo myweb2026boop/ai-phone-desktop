@@ -739,6 +739,14 @@
   .chat-nm{font-size:calc(var(--s) * var(--fs,1) * 15.5);color:#141416;line-height:1.25}
   .chat-sub{margin-top:calc(var(--s) * 4);font-size:calc(var(--s) * var(--fs,1) * 13);color:#9a9aa2;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chat-unread{
+    flex:0 0 auto;min-width:calc(var(--s) * 20);height:calc(var(--s) * 20);
+    padding:0 calc(var(--s) * 6);border-radius:calc(var(--s) * 99);
+    background:#ff3b30;color:#fff;
+    font-size:calc(var(--s) * var(--fs,1) * 12);font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;
+    line-height:1;box-sizing:border-box;
+  }
   .ca-sec{cursor:pointer;-webkit-tap-highlight-color:transparent}
   .ca-list{overflow:hidden;transition:opacity .18s ease}
   .ca-list.folded{display:none}
@@ -4488,7 +4496,7 @@ html body #chat-room-header-default #chat-settings-btn {
 <style id="display-ui">
   /* ===== 显示页 ===== */
   #dispPage{padding-bottom:calc(var(--s) * 40);background:#f2f2f3}
-  #sysPage, #logPage{background:#f2f2f3}
+  #sysPage, #logPage, #proactivePage{background:#f2f2f3}
   #fontPage{background:#f2f2f3}
   .dp-sec{
     padding:calc(var(--s) * 24) calc(var(--s) * 22) calc(var(--s) * 8);
@@ -4970,6 +4978,40 @@ html body #chat-room-header-default #chat-settings-btn {
   }
   .dp-switch.on{background:#34c759}
   .dp-switch.on i{transform:translateX(calc(var(--s) * 20))}
+
+  /* ===== 角色主动消息设置页 ===== */
+  #proactivePage .api-back{border-color:#2b2b2f}
+  .pa-sel{
+    margin-left:auto;flex:0 1 auto;min-width:0;max-width:62%;
+    border:0;background:transparent;outline:none;
+    font-family:inherit;font-size:calc(var(--s) * var(--fs,1) * 15);
+    color:#8e8e93;text-align:right;text-align-last:right;
+    -webkit-appearance:none;appearance:none;
+    padding:calc(var(--s) * 8) 0;
+  }
+  .pa-sel option{color:#141416;background:#fff;text-align:left}
+  .pa-in{
+    margin-left:auto;flex:0 0 auto;
+    border:0;background:transparent;outline:none;
+    font-family:inherit;font-size:calc(var(--s) * var(--fs,1) * 15);
+    color:#8e8e93;text-align:right;font-variant-numeric:tabular-nums;
+    padding:calc(var(--s) * 8) 0;width:calc(var(--s) * 74);
+    -webkit-appearance:none;appearance:none;
+  }
+  .pa-in[type="time"]{width:calc(var(--s) * 94)}
+  .pa-unit{flex:0 0 auto;margin-left:calc(var(--s) * 2);font-size:calc(var(--s) * var(--fs,1) * 14);color:#a0a0a6}
+  .pa-logbox{
+    margin:0 calc(var(--s) * 16);background:#fff;border-radius:calc(var(--s) * 14);
+    padding:calc(var(--s) * 6) calc(var(--s) * 16);
+  }
+  .pa-log-item{
+    padding:calc(var(--s) * 9) 0;border-bottom:1px solid #efeff2;
+    font-size:calc(var(--s) * var(--fs,1) * 12.5);line-height:1.5;color:#5c5c63;
+    word-break:break-word;
+  }
+  .pa-log-item:last-child{border-bottom:0}
+  .pa-log-time{color:#a0a0a6;font-variant-numeric:tabular-nums;margin-right:calc(var(--s) * 6)}
+  .pa-log-empty{padding:calc(var(--s) * 16) 0;text-align:center;font-size:calc(var(--s) * var(--fs,1) * 12.5);color:#a0a0a6}
 
   /* ===== 文字大小页 ===== */
   #fontPage{z-index:42}
@@ -10744,6 +10786,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
           <span class="dp-switch" id="keepAlive"><i></i></span>
         </div>
         <div class="dp-line"></div>
+        <div class="dp-row tap" id="proactiveRow">
+          <span class="dp-k">角色主动消息</span>
+          <span class="dp-v" id="proactiveStateV">已关闭</span>
+          <i class="dp-chev"></i>
+        </div>
+        <div class="dp-line"></div>
         <div class="dp-row tap" id="ringRow">
           <span class="dp-k">消息铃声</span>
           <span class="dp-v" id="ringName">系统默认</span>
@@ -10763,11 +10811,107 @@ html,body,.phone{height:var(--app-h,100%)!important}
         </div>
       </div>
 
-      <div class="dp-note">开启后台保活后，切出聊天界面仍会继续生成回复；回复生成完会弹出通知并播放铃声。</div>
+      <div class="dp-note">开启后台保活后，切出聊天界面仍会继续生成回复；回复生成完会弹出通知并播放铃声。开启「角色主动消息」后，角色会在合适时机主动发线上消息。</div>
 
       <input type="file" id="ringFile" accept="audio/*,.mp3,.m4a,.wav,.caf,.aac,.flac" style="display:none">
       <input type="file" id="importFile" accept=".json,application/json" style="display:none">
       <div class="toast" id="sysToast"></div>
+    </div>
+
+    <!-- ================= 角色主动消息 ================= -->
+    <div class="api" id="proactivePage">
+      <div class="api-top">
+        <i class="api-back" id="proactiveBack"></i>
+        <span class="api-title">角色主动消息</span>
+      </div>
+
+      <div class="dp-sec">总开关</div>
+      <div class="dp-card">
+        <div class="dp-row">
+          <span class="dp-k">启用角色主动消息</span>
+          <span class="dp-switch" id="paEnabled"><i></i></span>
+        </div>
+      </div>
+      <div class="dp-note">开启后，角色会在后台按间隔判断是否适合主动找你：先过滤免打扰、冷却、每日上限和未回复状态，再让角色自己决定发不发，不会机械定时刷消息。需要同时开启「后台保活」。</div>
+
+      <div class="dp-sec">频率与上限</div>
+      <div class="dp-card">
+        <div class="dp-row">
+          <span class="dp-k">检查间隔</span>
+          <select class="pa-sel" id="paInterval">
+            <option value="5">每 5 分钟</option>
+            <option value="10">每 10 分钟</option>
+            <option value="15">每 15 分钟</option>
+            <option value="30">每 30 分钟</option>
+            <option value="60">每 60 分钟</option>
+          </select>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row">
+          <span class="dp-k">最短冷却</span>
+          <select class="pa-sel" id="paCooldown">
+            <option value="15">15 分钟</option>
+            <option value="30">30 分钟</option>
+            <option value="60">1 小时</option>
+            <option value="120">2 小时</option>
+            <option value="240">4 小时</option>
+          </select>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row">
+          <span class="dp-k">每日最多主动次数</span>
+          <input class="pa-in" id="paDaily" type="number" inputmode="numeric" min="1" max="50" value="4">
+          <span class="pa-unit">次</span>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row">
+          <span class="dp-k">每次最多气泡</span>
+          <select class="pa-sel" id="paBubbles">
+            <option value="1">1 条</option>
+            <option value="2">2 条</option>
+            <option value="3">3 条</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dp-sec">免打扰</div>
+      <div class="dp-card">
+        <div class="dp-row">
+          <span class="dp-k">免打扰开始</span>
+          <input class="pa-in" id="paQuietStart" type="time" value="23:00">
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row">
+          <span class="dp-k">免打扰结束</span>
+          <input class="pa-in" id="paQuietEnd" type="time" value="07:00">
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row">
+          <span class="dp-k">用户未回复时不再主动发</span>
+          <span class="dp-switch on" id="paRequireReply"><i></i></span>
+        </div>
+      </div>
+      <div class="dp-note">用户说“睡了 / 晚安 / 在忙 / 别吵 / 别打扰”等会被记为临时免打扰，到点自动恢复；关闭上面这个开关后，未回复时也会按指数退避降低频率。</div>
+
+      <div class="dp-sec">调试与日志</div>
+      <div class="dp-card">
+        <div class="dp-row tap" id="paCheckNow">
+          <span class="dp-k">立即检查一次</span>
+          <span class="dp-v">按当前设置过滤</span>
+          <i class="dp-chev"></i>
+        </div>
+        <div class="dp-line"></div>
+        <div class="dp-row tap" id="paClearLog">
+          <span class="dp-k">清空调试日志</span>
+          <span class="dp-v">保留状态</span>
+          <i class="dp-chev"></i>
+        </div>
+      </div>
+
+      <div class="dp-sec">最近检查记录</div>
+      <div class="pa-logbox" id="paLog"><div class="pa-log-empty">还没有检查记录</div></div>
+      <div class="dp-note">日志只保留最近 80 条，用来看清每次发送或跳过的原因，不会发到聊天里。</div>
+      <div class="toast" id="paToast"></div>
     </div>
 
     <!-- ================= 更新日志 ================= -->
@@ -10778,6 +10922,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.23</span><span class="log-d">2026-12-28</span></div>
+            <div class="log-li">新增「角色主动消息」开关与状态机：后台按带随机抖动的间隔检查，先过滤免打扰时段、临时勿扰、冷却、每日上限和未回复状态，通过后再调用角色完整设定判断此刻要不要主动发线上消息，默认关闭</div>
+            <div class="log-li">角色可返回 shouldSend=false 跳过，或生成 1～3 条自然短句；支持贴表情回应与发图附件，多条气泡依次显示，写入聊天记录并更新冷却、次数、等待回复等状态；用户回复后自动恢复，未回复按设置停发或指数退避</div>
+            <div class="log-li">新增用户说“睡了/晚安/在忙/别吵/别打扰”等临时免打扰识别；LLM 失败或返回非法 JSON 自动重试 1 次，仍失败则跳过，不发乱码或重复消息；后台挂起后下次唤醒只按时间戳补判断一次，不批量补发</div>
+            <div class="log-li">设置页新增「角色主动消息」入口：可调检查间隔、最短冷却、每日上限、每次气泡数、免打扰时段、未回复是否停发，并可查看最近检查日志；聊天列表新增未读数字徽标，进入会话自动清除</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.22</span><span class="log-d">2026-12-28</span></div>
             <div class="log-li">线上「记忆存档 → 立即总结最近聊天」改用专属内置提示词：身份防呆与线上边界、禁止文学修辞、禁止脑补线下动作、头像照片边界、直白感受与300-500字单段落结构</div>
@@ -12078,7 +12229,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
   /* 状态栏底色跟随当前页面：桌面为灰、各 App 为白，视觉上连成整屏 */
   (function () {
     var meta = document.getElementById('themeColor');
-    var panels = ['addrPage', 'chatRoom', 'chatapp', 'settings', 'apiPage', 'imgPage', 'dispPage', 'fontPage', 'sysPage', 'logPage'];
+    var panels = ['addrPage', 'chatRoom', 'chatapp', 'settings', 'apiPage', 'imgPage', 'dispPage', 'fontPage', 'sysPage', 'logPage', 'proactivePage'];
     function anyOpen() {
       for (var i = 0; i < panels.length; i++) {
         var el = document.getElementById(panels[i]);
@@ -14430,9 +14581,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       if (!m[name]) m[name] = [];
       m[name].push(msg);
       saveMsgs(m);
+      if (window.__proactiveOnMsg) { try { window.__proactiveOnMsg(name, msg); } catch (epm) {} }
       if (cur === name && room.classList.contains('open')) render();
       if (window.__chatListRefresh) window.__chatListRefresh();
-      if (msg.t === 'c' && window.__onNewReply) {
+      if (msg.t === 'c' && !msg.__skipNotify && window.__onNewReply) {
         try { window.__onNewReply(name, msg.text || ''); } catch (e) {}
       }
       if (msg.t === 'c' && msg.payIntent && window.__foodPayResult) {
@@ -17524,6 +17676,16 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (lm) tx.appendChild(sub);
       row.appendChild(avatarEl(p));
       row.appendChild(tx);
+      try {
+        var unreadMap = JSON.parse(localStorage.getItem('chat.unread') || '{}') || {};
+        var unreadCnt = Number(unreadMap[r.n] || 0);
+        if (unreadCnt > 0) {
+          var ubadge = document.createElement('span');
+          ubadge.className = 'chat-unread';
+          ubadge.textContent = unreadCnt > 99 ? '99+' : String(unreadCnt);
+          row.appendChild(ubadge);
+        }
+      } catch (eun) {}
       row.addEventListener('click', function () {
         if (window.__openRoom) window.__openRoom(r.n);
       });
@@ -34978,5 +35140,993 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
 })();
 </script>
+<script>
+/* ===== v3.23 角色主动消息：后台保活 + 可控状态机 ===== */
+(function () {
+  'use strict';
+
+  var CKEY = 'proactive.cfg', SKEY = 'proactive.state', LKEY = 'proactive.log', UKEY = 'chat.unread';
+  var DEFAULTS = {
+    enabled: false,
+    checkIntervalMin: 15,
+    jitterMin: 4,
+    quietStart: '23:00',
+    quietEnd: '07:00',
+    dailyMax: 4,
+    cooldownMin: 60,
+    maxBubbles: 3,
+    requireUserReplyBeforeMore: true,
+    nextCheckAt: 0
+  };
+
+  var page = document.getElementById('proactivePage');
+  var rowEntry = document.getElementById('proactiveRow');
+  if (!page || !rowEntry) return;
+
+  var paEnabled = document.getElementById('paEnabled');
+  var paInterval = document.getElementById('paInterval');
+  var paCooldown = document.getElementById('paCooldown');
+  var paDaily = document.getElementById('paDaily');
+  var paBubbles = document.getElementById('paBubbles');
+  var paQuietStart = document.getElementById('paQuietStart');
+  var paQuietEnd = document.getElementById('paQuietEnd');
+  var paRequireReply = document.getElementById('paRequireReply');
+  var paCheckNow = document.getElementById('paCheckNow');
+  var paClearLog = document.getElementById('paClearLog');
+  var paLog = document.getElementById('paLog');
+  var paToastEl = document.getElementById('paToast');
+  var paBack = document.getElementById('proactiveBack');
+
+  var busy = false;
+  var states = {};
+  var cfg = loadCfg();
+  var pendingTimer = null;
+  var toastTimer = null;
+
+  function lsGet(k, fallback) {
+    try { var v = localStorage.getItem(k); return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function clamp(n, lo, hi) { n = Number(n); if (!isFinite(n)) n = lo; return Math.max(lo, Math.min(hi, n)); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function hhmm(ts) { var d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function dateKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function ptoast(msg) {
+    if (!paToastEl) return;
+    paToastEl.textContent = msg;
+    paToastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { paToastEl.classList.remove('on'); }, 2000);
+  }
+
+  function loadCfg() {
+    var o = {};
+    try { o = JSON.parse(lsGet(CKEY, '{}')) || {}; } catch (e) { o = {}; }
+    var c = {};
+    c.enabled = !!o.enabled;
+    c.checkIntervalMin = [5, 10, 15, 30, 60].indexOf(Number(o.checkIntervalMin)) > -1 ? Number(o.checkIntervalMin) : DEFAULTS.checkIntervalMin;
+    c.jitterMin = clamp(o.jitterMin == null ? DEFAULTS.jitterMin : o.jitterMin, 0, 15);
+    c.quietStart = /^\d{2}:\d{2}$/.test(String(o.quietStart || '')) ? String(o.quietStart) : DEFAULTS.quietStart;
+    c.quietEnd = /^\d{2}:\d{2}$/.test(String(o.quietEnd || '')) ? String(o.quietEnd) : DEFAULTS.quietEnd;
+    c.dailyMax = clamp(o.dailyMax == null ? DEFAULTS.dailyMax : o.dailyMax, 1, 50);
+    c.cooldownMin = [15, 30, 60, 120, 240].indexOf(Number(o.cooldownMin)) > -1 ? Number(o.cooldownMin) : DEFAULTS.cooldownMin;
+    c.maxBubbles = clamp(o.maxBubbles == null ? DEFAULTS.maxBubbles : o.maxBubbles, 1, 3);
+    c.requireUserReplyBeforeMore = o.requireUserReplyBeforeMore !== false;
+    c.nextCheckAt = Number(o.nextCheckAt) > 0 ? Number(o.nextCheckAt) : 0;
+    return c;
+  }
+  function saveCfg() { lsSet(CKEY, JSON.stringify(cfg)); }
+
+  function normalizeState(s) {
+    s = s || {};
+    return {
+      lastUserMessageAt: Number(s.lastUserMessageAt) || 0,
+      lastCharMessageAt: Number(s.lastCharMessageAt) || 0,
+      lastProactiveAt: Number(s.lastProactiveAt) || 0,
+      proactiveCountToday: Number(s.proactiveCountToday) || 0,
+      proactiveDate: String(s.proactiveDate || ''),
+      awaitingReplySince: Number(s.awaitingReplySince) || 0,
+      cooldownUntil: Number(s.cooldownUntil) || 0,
+      doNotDisturbUntil: Number(s.doNotDisturbUntil) || 0,
+      doNotDisturbReason: String(s.doNotDisturbReason || ''),
+      pendingTrigger: s.pendingTrigger && typeof s.pendingTrigger === 'object' ? s.pendingTrigger : null,
+      unansweredProactiveCount: Number(s.unansweredProactiveCount) || 0,
+      nextCheckAt: Number(s.nextCheckAt) || 0,
+      lastDecisionAt: Number(s.lastDecisionAt) || 0,
+      lastSkipReason: String(s.lastSkipReason || ''),
+      lastSkipAt: Number(s.lastSkipAt) || 0,
+      lastProactiveText: String(s.lastProactiveText || '')
+    };
+  }
+  function loadStates() {
+    var o = {};
+    try { o = JSON.parse(lsGet(SKEY, '{}')) || {}; } catch (e) { o = {}; }
+    var out = {};
+    if (o && typeof o === 'object') {
+      Object.keys(o).forEach(function (k) { if (k) out[k] = normalizeState(o[k]); });
+    }
+    return out;
+  }
+  function saveStates() { lsSet(SKEY, JSON.stringify(states)); }
+
+  function rawMsgsMap() {
+    try { return JSON.parse(lsGet('chat.msgs', '{}')) || {}; } catch (e) { return {}; }
+  }
+  function msgsFor(name) {
+    var arr = rawMsgsMap()[name];
+    return Array.isArray(arr) ? arr : [];
+  }
+  function getState(name) {
+    if (!states[name]) states[name] = normalizeState(null);
+    return states[name];
+  }
+  function resetDay(st, now) {
+    var today = dateKey(now);
+    if (st.proactiveDate !== today) {
+      st.proactiveDate = today;
+      st.proactiveCountToday = 0;
+    }
+  }
+  function ensureFromHistory(name, now) {
+    var st = getState(name);
+    var arr = msgsFor(name);
+    var lastU = st.lastUserMessageAt, lastC = st.lastCharMessageAt, lastPro = st.lastProactiveAt;
+    for (var i = arr.length - 1; i >= 0; i--) {
+      var m = arr[i];
+      if (!m || m.__zhHidden || m.kind === 'recall' || m.kind === 'couple') continue;
+      var ts = Number(m.ts) || 0;
+      if (m.t === 'u' && ts > lastU) lastU = ts;
+      if (m.t === 'c' && ts > lastC) lastC = ts;
+      if (m.proactive && ts > lastPro) lastPro = ts;
+    }
+    st.lastUserMessageAt = lastU;
+    st.lastCharMessageAt = lastC;
+    st.lastProactiveAt = lastPro;
+    if (st.lastProactiveAt > st.lastUserMessageAt) {
+      if (!st.awaitingReplySince) st.awaitingReplySince = st.lastProactiveAt;
+    } else if (st.lastUserMessageAt && st.lastUserMessageAt >= st.lastCharMessageAt) {
+      st.awaitingReplySince = 0;
+    }
+    resetDay(st, now);
+    return st;
+  }
+
+  function detectDnd(text, now) {
+    var t = String(text || '').replace(/\s+/g, '');
+    if (!t) return null;
+    if (/(晚安|睡了|睡觉|先睡|要睡|去睡|困死了)/.test(t)) return { until: now + 8 * 3600000, reason: '用户说睡了' };
+    if (/(在忙|忙去了|先忙|忙着|开会|上课|考试|有课|工作呢|上班呢)/.test(t)) return { until: now + 2 * 3600000, reason: '用户说在忙' };
+    if (/(别吵|不要吵|别打扰|不要打扰|别烦我|勿扰|安静点|先别发|别发消息|别发信息)/.test(t)) return { until: now + 3600000, reason: '用户说别打扰' };
+    return null;
+  }
+
+  /* 聊天消息钩子：由 pushTo 在消息落库后调用 */
+  window.__proactiveOnMsg = function (name, msg) {
+    if (!name || !msg) return;
+    var now = Date.now();
+    var ts = Number(msg.ts) || now;
+    var st = ensureFromHistory(name, now);
+    resetDay(st, now);
+    if (msg.t === 'u') {
+      st.lastUserMessageAt = Math.max(st.lastUserMessageAt || 0, ts);
+      st.awaitingReplySince = 0;
+      st.unansweredProactiveCount = 0;
+      var txt = String(msg.text || msg.transcript || '');
+      if (msg.kind !== 'sticker' && msg.kind !== 'image' && txt) {
+        var dnd = detectDnd(txt, ts);
+        if (dnd && dnd.until > now) {
+          st.doNotDisturbUntil = Math.max(st.doNotDisturbUntil || 0, dnd.until);
+          st.doNotDisturbReason = dnd.reason;
+        }
+      }
+    } else if (msg.t === 'c') {
+      st.lastCharMessageAt = Math.max(st.lastCharMessageAt || 0, ts);
+      if (msg.proactive) {
+        st.lastProactiveAt = Math.max(st.lastProactiveAt || 0, ts);
+        if (!st.awaitingReplySince) st.awaitingReplySince = ts;
+      }
+    }
+    states[name] = st;
+    saveStates();
+  };
+
+  /* 未读标记 */
+  function getUnread() {
+    try { var o = JSON.parse(lsGet(UKEY, '{}')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+  }
+  function clearUnread(name) {
+    if (!name) return;
+    var m = getUnread();
+    if (!m[name]) return;
+    delete m[name];
+    lsSet(UKEY, JSON.stringify(m));
+    if (window.__chatListRefresh) { try { window.__chatListRefresh(); } catch (e) {} }
+  }
+  function bumpUnread(name) {
+    var m = getUnread();
+    m[name] = clamp((Number(m[name]) || 0) + 1, 1, 999);
+    lsSet(UKEY, JSON.stringify(m));
+    if (window.__chatListRefresh) { try { window.__chatListRefresh(); } catch (e) {} }
+  }
+  function activeRoomVisible(name) {
+    try {
+      var rm = document.getElementById('chatRoom');
+      return !!(rm && rm.classList.contains('open') && window.__curRoom === name && !document.hidden);
+    } catch (e) { return false; }
+  }
+  if (window.__openRoom && !window.__openRoom.__proactiveWrapped) {
+    var origOpenRoom = window.__openRoom;
+    var wrappedOpenRoom = function (name) {
+      try { if (name) clearUnread(name); } catch (e) {}
+      return origOpenRoom.apply(this, arguments);
+    };
+    wrappedOpenRoom.__proactiveWrapped = true;
+    window.__openRoom = wrappedOpenRoom;
+  }
+
+  /* 调试日志 */
+  function loadLog() {
+    try { var a = JSON.parse(lsGet(LKEY, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function plog(entry) {
+    var arr = loadLog();
+    arr.unshift({
+      ts: entry.ts || Date.now(),
+      name: String(entry.name || '系统').slice(0, 40),
+      stage: String(entry.stage || ''),
+      filter: String(entry.filter || ''),
+      llm: !!entry.llm,
+      shouldSend: entry.shouldSend === true ? true : (entry.shouldSend === false ? false : null),
+      msgCount: Number(entry.msgCount) || 0,
+      cooldownUntil: Number(entry.cooldownUntil) || 0,
+      reason: String(entry.reason || '').slice(0, 220)
+    });
+    if (arr.length > 80) arr.length = 80;
+    lsSet(LKEY, JSON.stringify(arr));
+    renderLog();
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return ch === '&' ? '&amp;' : (ch === '<' ? '&lt;' : (ch === '>' ? '&gt;' : (ch === '"' ? '&quot;' : '&#39;')));
+    });
+  }
+  function renderLog() {
+    if (!paLog) return;
+    var arr = loadLog();
+    if (!arr.length) {
+      paLog.innerHTML = '<div class="pa-log-empty">还没有检查记录</div>';
+      return;
+    }
+    var html = '';
+    arr.slice(0, 20).forEach(function (it) {
+      var bits = [];
+      if (it.filter) bits.push('过滤：' + it.filter);
+      if (it.llm) bits.push('已调用模型');
+      if (it.shouldSend === true) bits.push('决定发送');
+      else if (it.shouldSend === false) bits.push('决定不发');
+      if (it.msgCount) bits.push('消息 ' + it.msgCount + ' 条');
+      if (it.cooldownUntil) bits.push('冷却至 ' + hhmm(it.cooldownUntil));
+      var line = bits.join(' · ');
+      if (it.reason) line += (line ? ' · ' : '') + it.reason;
+      html += '<div class="pa-log-item"><span class="pa-log-time">' + hhmm(it.ts) + '</span><b>' + esc(it.name) + '</b>：' + esc(line) + '</div>';
+    });
+    paLog.innerHTML = html;
+  }
+
+  /* 时间与过滤 */
+  function parseHM(str, fallback) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(str || ''));
+    if (!m) return fallback;
+    var h = Number(m[1]), mi = Number(m[2]);
+    if (h < 0 || h > 23 || mi < 0 || mi > 59) return fallback;
+    return h * 60 + mi;
+  }
+  function inQuiet(now, c) {
+    var s = parseHM(c.quietStart, 23 * 60), e = parseHM(c.quietEnd, 7 * 60);
+    if (s === e) return false;
+    var d = new Date(now);
+    var m = d.getHours() * 60 + d.getMinutes();
+    if (s < e) return m >= s && m < e;
+    return m >= s || m < e;
+  }
+  function candidateNames() {
+    var rows = [];
+    try { rows = JSON.parse(lsGet('chat.rows', '[]')) || []; } catch (e) { rows = []; }
+    var out = [];
+    if (Array.isArray(rows)) {
+      rows.forEach(function (r) {
+        if (!r || !r.n) return;
+        if (r.group || (Array.isArray(r.members) && r.members.length > 1)) return;
+        if (out.indexOf(r.n) < 0) out.push(r.n);
+      });
+    }
+    if (!out.length) {
+      var map = rawMsgsMap();
+      Object.keys(map).forEach(function (n) { if (Array.isArray(map[n]) && map[n].length) out.push(n); });
+    }
+    return out.filter(function (n) { return msgsFor(n).some(function (m) { return m && (m.t === 'u' || m.t === 'c') && m.kind !== 'recall' && m.kind !== 'couple'; }); });
+  }
+  function evaluate(name) {
+    var now = Date.now();
+    var st = ensureFromHistory(name, now);
+    resetDay(st, now);
+    function fail(reason) {
+      st.lastSkipReason = reason;
+      st.lastSkipAt = now;
+      states[name] = st;
+      saveStates();
+      return { pass: false, reason: reason, state: st, now: now };
+    }
+    if (!cfg.enabled) return fail('主动消息未开启');
+    if (!(window.__keepGet && window.__keepGet())) return fail('后台保活未开启');
+    var arr = msgsFor(name).filter(function (x) {
+      return x && !x.__zhHidden && (x.t === 'u' || x.t === 'c') && x.kind !== 'recall' && x.kind !== 'couple';
+    });
+    if (!arr.length) return fail('还没有聊天记录');
+    if (inQuiet(now, cfg)) return fail('免打扰时段（' + cfg.quietStart + '–' + cfg.quietEnd + '）');
+    if (st.doNotDisturbUntil && now < st.doNotDisturbUntil) {
+      return fail('临时勿扰中（' + (st.doNotDisturbReason || '用户不想被打扰') + '，到 ' + hhmm(st.doNotDisturbUntil) + '）');
+    }
+    if (st.cooldownUntil && now < st.cooldownUntil) return fail('冷却中（到 ' + hhmm(st.cooldownUntil) + '）');
+    if (st.proactiveCountToday >= cfg.dailyMax) return fail('今日主动次数已用完（' + st.proactiveCountToday + '/' + cfg.dailyMax + '）');
+    var lastAny = Math.max(st.lastUserMessageAt || 0, st.lastCharMessageAt || 0);
+    var cooldownMs = cfg.cooldownMin * 60000;
+    if (lastAny && now - lastAny < cooldownMs) return fail('距离上次聊天太近（不足 ' + cfg.cooldownMin + ' 分钟）');
+    if (st.awaitingReplySince && cfg.requireUserReplyBeforeMore) return fail('上一条主动消息 user 还没回复，已停止继续发');
+    if (st.pendingTrigger && now - (Number(st.pendingTrigger.at) || 0) < 10 * 60000) return fail('上一条主动消息正在等待发送');
+    if (activeRoomVisible(name)) return fail('正在和 user 当前聊天页里对话');
+    return { pass: true, reason: '过滤通过', state: st, now: now };
+  }
+
+  /* 提示词与 LLM 调用 */
+  function fmtFull(ts) {
+    var d = new Date(ts);
+    var wk = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][d.getDay()];
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wk + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtGap(ts, now) {
+    if (!ts) return '没有记录';
+    var m = Math.max(0, Math.round((now - ts) / 60000));
+    if (m < 1) return '不到 1 分钟';
+    if (m < 60) return m + ' 分钟';
+    var h = Math.floor(m / 60), mm = m % 60;
+    if (h < 24) return h + ' 小时' + (mm ? mm + ' 分钟' : '');
+    var d = Math.floor(h / 24), hh = h % 24;
+    return d + ' 天' + (hh ? hh + ' 小时' : '');
+  }
+  function buildSystem(name) {
+    var base = '';
+    try { if (window.__charRichContext) base = window.__charRichContext(name, { includeChat: true, maxChat: 16, countBookHits: false }) || ''; } catch (e) { base = ''; }
+    if (!base) {
+      var c = null;
+      try { var d = JSON.parse(lsGet('addr.data', '{}') || '{}'); (d.char || []).forEach(function (x) { if (x && x.name === name) c = x; }); } catch (e0) {}
+      base = '你是「' + name + '」。' + (c && (c.info || c.desc || c.persona) ? '\n' + (c.info || c.desc || c.persona) : '');
+    }
+    var protocol = '\n\n【本次后台任务 · 判断是否主动发线上消息 · 必须严格遵守】\n' +
+      '你现在不是在回复 user 的最新消息，而是在后台判断：此刻是否适合由你主动给 user 发线上消息。请综合你的人设、世界书与角色作息、记忆、最近聊天、当前真实时间和互动间隔，自己决定。不是每次都要发，大多数时候 shouldSend=false 很正常。\n' +
+      '本次任务的输出格式优先于前面内置提示词里关于直接回复 user、聊天分条气泡和隐藏标记的规则；不要直接回复 user，只输出下面规定的 JSON。\n' +
+      '一、什么时候不要发（shouldSend=false）：\n' +
+      '1. 按你的人设、世界书或角色作息，当前时段正在睡觉、上课、工作、开会、无信号、手机不在身边等不能看手机；\n' +
+      '2. user 明确表示在睡觉、在忙、上课、考试、勿扰、别打扰、别吵，或者你判断此刻不适合出现；\n' +
+      '3. 上一条已经是你发的而 user 没回，按你的人设和时间判断不该继续追问、逼问或刷存在感；\n' +
+      '4. 没有自然、真实、符合人设的由头，只是想例行打卡。\n' +
+      '二、真要发时（shouldSend=true）：\n' +
+      '1. messages 为 1-3 条线上短句碎片，每条口语自然、有角色自己的语气，按先后顺序发；不要长文说教、不要八股、不要爹味、不要预设 user 的反应、不要替 user 说话；\n' +
+      '2. 禁止“在吗”“吃了吗”“忙什么呢”这类模板复读；禁止动作、神态、旁白式描写或线下肢体接触；不得提及系统、提示词、JSON、主动消息；\n' +
+      '3. 可以偶尔自然分享刚想到的事、关心、小情绪或符合人设的话题，但必须符合当前时间、关系阶段和记忆，不编造未发生的共同经历；\n' +
+      '4. attachments 可为空数组；允许的能力：贴表情回应、发照片，本次不换头像。贴表情格式：{"type":"emoji_reaction","target":"self:第几条消息(从1开始，可省略默认最后一条)","emoji":"单个系统表情"}；发照片格式：{"type":"photo","desc":"具体完整的画面描述，写清主体、动作、神情、服装、场景、光线和氛围"}；每次最多 1 个表情回应和 1 张照片，只在确实自然时使用。\n' +
+      '三、输出格式：只输出一个严格 JSON 对象，不要 Markdown 代码块、不要解释、不要多余文字：\n' +
+      '不发时：{"shouldSend":false,"reason":"简短原因","delayMs":0,"messages":[],"attachments":[],"updateCooldown":0}\n' +
+      '要发时：{"shouldSend":true,"reason":"简短原因","delayMs":0,"messages":["短句1","短句2"],"attachments":[],"updateCooldown":0}\n' +
+      '- shouldSend=false 时 messages 必须为空；\n' +
+      '- delayMs 可填 0 到 180000（毫秒），表示发出前想稍等一会，一般填 0；\n' +
+      '- updateCooldown 可选，表示你希望发送后至少安静多久（毫秒，0 表示按默认冷却）。';
+    return base + protocol;
+  }
+  function buildUserContext(name, now, st, c) {
+    var lines = [];
+    lines.push('【当前情境 · 真实时间与状态】');
+    lines.push('- 现在：' + fmtFull(now) + '（用户本地时间）');
+    lines.push('- 距 user 上次发消息：' + fmtGap(st.lastUserMessageAt, now));
+    lines.push('- 距你上次发消息：' + fmtGap(st.lastCharMessageAt, now));
+    lines.push('- 距你上次主动发消息：' + fmtGap(st.lastProactiveAt, now));
+    lines.push('- 今天已主动发消息：' + (st.proactiveCountToday || 0) + '/' + c.dailyMax + ' 次');
+    if (st.awaitingReplySince) lines.push('- 状态：上一条主动消息 user 还没回复，已等待 ' + fmtGap(st.awaitingReplySince, now));
+    else lines.push('- 状态：没有等待回复的主动消息');
+    if (st.lastProactiveText) lines.push('- 你上次主动发的内容：' + st.lastProactiveText);
+    lines.push('请保持角色本人，根据以上信息独立判断此刻要不要主动发线上消息。只输出严格 JSON。');
+    return lines.join('\n');
+  }
+  function callLLM(name, systemText, userText, needRetry) {
+    var msgs = [{ role: 'system', content: systemText }, { role: 'user', content: userText }];
+    if (needRetry) msgs.push({ role: 'user', content: '上一次输出不是合法的 JSON 或请求失败。请保持角色本人，只输出一个符合要求的合法 JSON 对象，不要解释、不要 Markdown 代码块。' });
+    var ctrl = null, timer = null;
+    try {
+      if (typeof AbortController !== 'undefined') {
+        ctrl = new AbortController();
+        timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 60000);
+      }
+    } catch (e0) {}
+    return Promise.resolve().then(function () {
+      if (!window.CharAPI || !window.CharAPI.ready || !window.CharAPI.ready()) throw new Error('API 未配置');
+      return window.CharAPI.chat(msgs, null, ctrl ? ctrl.signal : undefined);
+    }).then(function (j) {
+      if (timer) clearTimeout(timer);
+      if (typeof j === 'string') return j;
+      if (j && j.choices && j.choices[0] && j.choices[0].message) return String(j.choices[0].message.content || '');
+      if (j && typeof j.content === 'string') return j.content;
+      return '';
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function singleEmoji(s) {
+    s = String(s == null ? '' : s).trim();
+    if (!s || s.length > 32) return '';
+    try { if (!/\p{Extended_Pictographic}/u.test(s)) return ''; } catch (e) {}
+    try {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        var seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
+        var it = seg.segment(s)[Symbol.iterator]();
+        var parts = [], nx = it.next();
+        while (!nx.done) { parts.push(nx.value.segment); nx = it.next(); }
+        if (parts.length === 1) return parts[0];
+        return '';
+      }
+    } catch (e1) {}
+    return s.length <= 8 ? s : '';
+  }
+  function normalizeAttachments(raw) {
+    var arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+    var out = [], hasEmoji = false, hasPhoto = false;
+    for (var i = 0; i < arr.length; i++) {
+      var a = arr[i];
+      if (!a || typeof a !== 'object') continue;
+      var type = String(a.type || '');
+      if (type === 'emoji_reaction') {
+        if (hasEmoji) continue;
+        var em = singleEmoji(a.emoji || a.content || a.text);
+        if (!em) continue;
+        out.push({ type: 'emoji_reaction', target: String(a.target || 'self:last').slice(0, 30), emoji: em });
+        hasEmoji = true;
+      } else if (type === 'photo' || type === 'image') {
+        if (hasPhoto) continue;
+        var desc = String(a.desc || a.prompt || a.text || a.description || '').trim();
+        if (!desc) continue;
+        out.push({ type: 'photo', desc: desc.slice(0, 500) });
+        hasPhoto = true;
+      }
+      if (hasEmoji && hasPhoto) break;
+    }
+    return out;
+  }
+  function parseDecision(text, c) {
+    var s = String(text == null ? '' : text).trim();
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('返回内容不是 JSON');
+    var o = JSON.parse(s.slice(a, b + 1));
+    if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('JSON 结构不对');
+    if (typeof o.shouldSend !== 'boolean') {
+      if (o.shouldSend === 'true' || o.shouldSend === 'false') o.shouldSend = o.shouldSend === 'true';
+      else throw new Error('缺少 shouldSend');
+    }
+    o.reason = String(o.reason || '').slice(0, 120);
+    if (o.shouldSend) {
+      var raw = Array.isArray(o.messages) ? o.messages : [];
+      var msgs = [];
+      raw.forEach(function (x) {
+        var t = typeof x === 'string' ? x : (x && typeof x.text === 'string' ? x.text : '');
+        t = t.trim();
+        if (t) msgs.push(t.slice(0, 300));
+      });
+      if (!msgs.length) throw new Error('shouldSend=true 但没有有效消息');
+      o.messages = msgs.slice(0, clamp(c.maxBubbles, 1, 3));
+      o.delayMs = clamp(Number(o.delayMs) || 0, 0, 180000);
+      o.attachments = normalizeAttachments(o.attachments || o.attachment);
+      var uc = Number(o.updateCooldown);
+      o.updateCooldown = isFinite(uc) && uc > 0 ? Math.min(uc, 7 * 24 * 3600000) : 0;
+    } else {
+      o.messages = [];
+      o.attachments = [];
+      o.delayMs = 0;
+      o.updateCooldown = 0;
+    }
+    return o;
+  }
+  function requestDecision(name, now, st) {
+    var sys = buildSystem(name);
+    var usr = buildUserContext(name, now, st, cfg);
+    var attempt = 0;
+    function go(retry) {
+      attempt++;
+      return callLLM(name, sys, usr, retry).then(function (txt) {
+        return parseDecision(txt, cfg);
+      }).catch(function (err) {
+        if (attempt < 2) return go(true);
+        throw err;
+      });
+    }
+    return go(false);
+  }
+
+  /* 发送主动消息与附件 */
+  function makeTextSceneCard(desc) {
+    var W = 600, pad = 40;
+    var raw = String(desc || '').trim();
+    var fs = raw.length <= 56 ? 30 : (raw.length <= 140 ? 27 : (raw.length <= 280 ? 24 : 21));
+    var lineH = Math.round(fs * 1.56);
+    var cv = document.createElement('canvas');
+    var ctx = cv.getContext('2d');
+    if (!ctx) return '';
+    var font = fs + 'px -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    ctx.font = font;
+    var lines = [];
+    raw.split(/\n/).forEach(function (par) {
+      var curL = '';
+      for (var ci = 0; ci < par.length; ci++) {
+        var ch = par.charAt(ci);
+        if (curL && ctx.measureText(curL + ch).width > W - pad * 2) { lines.push(curL); curL = ch; }
+        else curL += ch;
+      }
+      lines.push(curL);
+    });
+    if (!lines.length) lines = [''];
+    if (lines.length > 64) lines = lines.slice(0, 64);
+    var top = 102;
+    var H = Math.max(260, top + lines.length * lineH + pad);
+    cv.width = W; cv.height = H;
+    ctx = cv.getContext('2d');
+    ctx.fillStyle = '#f7f7f8'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#e6e6ea'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
+    ctx.fillStyle = '#9a9aa2'; ctx.font = '600 17px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+    ctx.fillText('文字画面', pad, 48);
+    ctx.strokeStyle = '#e9e9ec'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad, 68); ctx.lineTo(W - pad, 68); ctx.stroke();
+    ctx.fillStyle = '#1c1c1e'; ctx.font = font;
+    lines.forEach(function (ln, idx2) { ctx.fillText(ln, pad, top + idx2 * lineH); });
+    try { return cv.toDataURL('image/jpeg', 0.9); } catch (e) { return ''; }
+  }
+  function shrinkPhoto(u) {
+    return new Promise(function (resolve) {
+      if (!/^data:image\//i.test(String(u || ''))) { resolve(u); return; }
+      if (String(u).length < 360000) { resolve(u); return; }
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+          var maxSide = 900;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, w); cv.height = Math.max(1, h);
+          cv.getContext('2d').drawImage(im, 0, 0, w, h);
+          resolve(cv.toDataURL('image/jpeg', 0.86));
+        } catch (e) { resolve(u); }
+      };
+      im.onerror = function () { resolve(u); };
+      im.src = u;
+    });
+  }
+  function sendPhotoAttachment(name, desc, pid, ts) {
+    var cardU = '';
+    try { cardU = makeTextSceneCard(desc); } catch (e) { cardU = ''; }
+    if (!cardU) return Promise.resolve();
+    window.__chatPush(name, {
+      t: 'c', kind: 'image', text: '[文字画面]',
+      img: { u: cardU, desc: desc, textCard: true },
+      ts: ts, proactive: true, src: 'proactive', proactiveId: pid, __skipNotify: true
+    });
+    var genReady = false;
+    try { genReady = !!(window.CharImage && window.CharImage.ready && window.CharImage.ready()); } catch (e1) {}
+    if (!genReady) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin() { if (done) return; done = true; resolve(); }
+      try {
+        window.CharImage.generate(desc, { char: name, faceTarget: '' }).then(function (u) {
+          if (!u) { fin(); return; }
+          shrinkPhoto(u).then(function (finalU) {
+            if (finalU) {
+              var mm = rawMsgsMap();
+              var arr = mm[name] || [];
+              for (var i = arr.length - 1; i >= 0; i--) {
+                var z = arr[i];
+                if (z && z.proactiveId === pid && z.kind === 'image' && z.img) {
+                  z.img.u = finalU;
+                  z.img.textCard = false;
+                  try { delete z.img.textCard; } catch (e2) {}
+                  z.text = '[图片]';
+                  break;
+                }
+              }
+              lsSet('chat.msgs', JSON.stringify(mm));
+              if (typeof window.__chatRerender === 'function') { try { window.__chatRerender(); } catch (e3) {} }
+              if (window.__albumAddCharPhoto) { try { window.__albumAddCharPhoto(name, finalU, desc); } catch (e4) {} }
+              if (window.__chatListRefresh) { try { window.__chatListRefresh(); } catch (e5) {} }
+            }
+            fin();
+          }).catch(fin);
+        }).catch(fin);
+      } catch (e6) { fin(); }
+      setTimeout(fin, 30000);
+    });
+  }
+  function sendProactive(name, dec, token) {
+    var startNow = Date.now();
+    var st = ensureFromHistory(name, startNow);
+    resetDay(st, startNow);
+    if (!st.pendingTrigger || st.pendingTrigger.token !== token) {
+      plog({ name: name, stage: 'send', filter: '取消', llm: true, shouldSend: true, msgCount: 0, reason: '发送凭据已过期或重复触发，已跳过' });
+      return Promise.resolve();
+    }
+    st.pendingTrigger = null;
+    states[name] = st;
+    saveStates();
+
+    var msgs = (dec.messages || []).slice(0, clamp(cfg.maxBubbles, 1, 3));
+    var atts = normalizeAttachments(dec.attachments || []);
+    var emojiAtt = null, photoAtt = null;
+    atts.forEach(function (a) { if (a.type === 'emoji_reaction' && !emojiAtt) emojiAtt = a; if (a.type === 'photo' && !photoAtt) photoAtt = a; });
+    var reactionIdx = -1;
+    if (emojiAtt) {
+      var target = String(emojiAtt.target || '');
+      var m = /self\s*:\s*(\d+)/i.exec(target) || /^\s*(\d+)\s*$/.exec(target);
+      reactionIdx = m ? (parseInt(m[1], 10) - 1) : (msgs.length - 1);
+      if (!(reactionIdx >= 0 && reactionIdx < msgs.length)) reactionIdx = msgs.length - 1;
+    }
+    var pid = token || ('p' + startNow);
+    var baseTs = Date.now();
+    var out = msgs.map(function (text, i) {
+      var o = { t: 'c', text: text, ts: baseTs + i, proactive: true, src: 'proactive', proactiveId: pid + '_' + i, __skipNotify: true };
+      if (i === reactionIdx) { o.reaction = emojiAtt.emoji; o.reactionBy = 'c'; o.reactionTs = baseTs + i; }
+      return o;
+    });
+    var pushed = 0, hadError = null;
+    function pushOne(ob, idx) {
+      return new Promise(function (resolve) {
+        try { window.__chatPush(name, ob); pushed++; } catch (e) { hadError = e; }
+        resolve();
+      });
+    }
+    var chain = Promise.resolve();
+    out.forEach(function (ob, i) {
+      chain = chain.then(function () {
+        if (i > 0 && !document.hidden) {
+          return new Promise(function (resolve) { setTimeout(function () { pushOne(ob, i).then(resolve); }, 380); });
+        }
+        return pushOne(ob, i);
+      });
+    });
+    return chain.then(function () {
+      if (photoAtt) return sendPhotoAttachment(name, photoAtt.desc, pid + '_img', baseTs + out.length + 2);
+    }).then(function () {
+      var endNow = Date.now();
+      var st2 = ensureFromHistory(name, endNow);
+      resetDay(st2, endNow);
+      var total = out.length + (photoAtt ? 1 : 0);
+      st2.lastProactiveAt = Math.max(st2.lastProactiveAt || 0, endNow);
+      st2.proactiveCountToday = (st2.proactiveCountToday || 0) + 1;
+      var userRepliedDuringSend = (st2.lastUserMessageAt || 0) > baseTs;
+      if (userRepliedDuringSend) {
+        st2.awaitingReplySince = 0;
+        st2.unansweredProactiveCount = 0;
+      } else {
+        st2.awaitingReplySince = st2.awaitingReplySince || endNow;
+        st2.unansweredProactiveCount = (st2.unansweredProactiveCount || 0) + 1;
+      }
+      var cd = cfg.cooldownMin * 60000;
+      if (dec.updateCooldown && dec.updateCooldown > 0) cd = Math.max(cfg.cooldownMin * 60000, dec.updateCooldown);
+      if (!cfg.requireUserReplyBeforeMore) {
+        var mult = Math.min(8, Math.pow(2, Math.max(0, st2.unansweredProactiveCount - 1)));
+        cd = cd * mult;
+      }
+      cd = Math.min(cd, 7 * 24 * 3600000);
+      st2.cooldownUntil = endNow + cd;
+      st2.pendingTrigger = null;
+      st2.lastProactiveText = (dec.messages || []).join(' / ').slice(0, 200) + (photoAtt ? ' / [照片]' : '');
+      st2.nextCheckAt = cfg.nextCheckAt || (endNow + cfg.checkIntervalMin * 60000);
+      states[name] = st2;
+      saveStates();
+      if (!activeRoomVisible(name)) {
+        bumpUnread(name);
+        if (window.__onNewReply) { try { window.__onNewReply(name, (dec.messages || []).join(' ').slice(0, 60) || '[图片]'); } catch (eN) {} }
+      }
+      plog({
+        name: name, stage: 'send', filter: '过滤通过', llm: true, shouldSend: true,
+        msgCount: total, cooldownUntil: st2.cooldownUntil,
+        reason: (dec.reason || '已主动发送') + (hadError ? '（部分写入异常）' : '') + '；等待 user 回复'
+      });
+    });
+  }
+
+  /* 调度 */
+  function scheduleNext(now) {
+    var iv = cfg.checkIntervalMin * 60000;
+    var maxJ = Math.min(cfg.jitterMin * 60000, iv * 0.3);
+    var jitter = (Math.random() * 2 - 1) * maxJ;
+    cfg.nextCheckAt = Math.round(now + iv + jitter);
+    saveCfg();
+  }
+  function finishBusy() {
+    busy = false;
+    scheduleNext(Date.now());
+    renderUI();
+    renderLog();
+  }
+  function firePending(token) {
+    var name = '', st = null, pt = null;
+    Object.keys(states).some(function (n) {
+      var s = states[n];
+      if (s && s.pendingTrigger && s.pendingTrigger.token === token) { name = n; st = s; pt = s.pendingTrigger; return true; }
+      return false;
+    });
+    if (!name || !pt || !pt.decision) return;
+    var now = Date.now();
+    if (busy) { setTimeout(function () { firePending(token); }, 1200); return; }
+    if (now - (Number(pt.at) || 0) > 15 * 60000 || now - (Number(pt.dueAt) || 0) > 10 * 60000) {
+      st.pendingTrigger = null; states[name] = st; saveStates();
+      plog({ name: name, stage: 'send', filter: '过期丢弃', llm: true, shouldSend: true, msgCount: 0, reason: '延迟发送在后台挂起期间已过期，已丢弃，不补发' });
+      return;
+    }
+    if (!cfg.enabled || !(window.__keepGet && window.__keepGet())) {
+      st.pendingTrigger = null; states[name] = st; saveStates();
+      plog({ name: name, stage: 'send', filter: '取消', llm: true, shouldSend: true, msgCount: 0, reason: '延迟发送前主动消息或后台保活已关闭，已取消' });
+      return;
+    }
+    if (inQuiet(now, cfg)) {
+      st.pendingTrigger = null; states[name] = st; saveStates();
+      plog({ name: name, stage: 'send', filter: '取消', llm: true, shouldSend: true, msgCount: 0, reason: '延迟发送时已进入免打扰时段，已取消' });
+      return;
+    }
+    if (st.doNotDisturbUntil && now < st.doNotDisturbUntil) {
+      st.pendingTrigger = null; states[name] = st; saveStates();
+      plog({ name: name, stage: 'send', filter: '取消', llm: true, shouldSend: true, msgCount: 0, reason: '延迟发送时进入临时勿扰，已取消' });
+      return;
+    }
+    if (st.lastUserMessageAt && st.lastUserMessageAt > (Number(pt.at) || 0)) {
+      st.pendingTrigger = null; states[name] = st; saveStates();
+      plog({ name: name, stage: 'send', filter: '取消', llm: true, shouldSend: true, msgCount: 0, reason: '等待发送期间 user 已回复，取消这条已过时的主动消息' });
+      return;
+    }
+    if (st.awaitingReplySince && cfg.requireUserReplyBeforeMore) {
+      st.pendingTrigger = null; states[name] = st; saveStates();
+      plog({ name: name, stage: 'send', filter: '取消', llm: true, shouldSend: true, msgCount: 0, reason: '延迟发送前状态变化，已取消' });
+      return;
+    }
+    busy = true;
+    sendProactive(name, pt.decision, token).then(function () {
+      busy = false; scheduleNext(Date.now()); renderUI(); renderLog();
+    }, function () {
+      busy = false; scheduleNext(Date.now()); renderUI(); renderLog();
+    });
+  }
+  function runCheck(manual, onlyName) {
+    if (busy) { if (manual) ptoast('正在判断中，请稍等…'); return Promise.resolve(); }
+    cfg = loadCfg();
+    if (!cfg.enabled) {
+      if (manual) ptoast('先打开「启用角色主动消息」');
+      return Promise.resolve();
+    }
+    busy = true;
+    var now = Date.now();
+    var names = onlyName ? [onlyName] : candidateNames();
+    if (!names.length) {
+      if (manual) plog({ name: '系统', stage: 'filter', filter: '未通过', llm: false, shouldSend: null, reason: '还没有可检查的聊天会话' });
+      busy = false; scheduleNext(now); return Promise.resolve();
+    }
+    names.sort(function (a, b) {
+      var sa = ensureFromHistory(a, now), sb = ensureFromHistory(b, now);
+      return (sa.lastDecisionAt || 0) - (sb.lastDecisionAt || 0);
+    });
+    var chosen = null, skipped = [];
+    for (var i = 0; i < names.length; i++) {
+      var ev = evaluate(names[i]);
+      if (ev.pass) { chosen = { name: names[i], ev: ev }; break; }
+      skipped.push({ name: names[i], reason: ev.reason });
+    }
+    skipped.forEach(function (s) {
+      plog({ name: s.name, stage: 'filter', filter: '未通过', llm: false, shouldSend: null, msgCount: 0, cooldownUntil: 0, reason: s.reason });
+    });
+    if (!chosen) {
+      if (manual) ptoast('本次没有通过过滤，原因见日志');
+      busy = false; scheduleNext(now); return Promise.resolve();
+    }
+    var name = chosen.name, st = chosen.ev.state;
+    var token = 'p' + now + Math.random().toString(36).slice(2, 8);
+    st.pendingTrigger = { token: token, name: name, at: now, phase: 'thinking' };
+    states[name] = st;
+    saveStates();
+    plog({ name: name, stage: 'filter', filter: '过滤通过', llm: true, shouldSend: null, msgCount: 0, reason: '开始让角色判断是否主动发消息' });
+    return requestDecision(name, now, st).then(function (dec) {
+      var gotNow = Date.now();
+      var stNow = ensureFromHistory(name, gotNow);
+      stNow.lastDecisionAt = gotNow;
+      var sameToken = stNow.pendingTrigger && stNow.pendingTrigger.token === token;
+      if (!sameToken) {
+        busy = false; scheduleNext(gotNow); renderUI(); renderLog();
+        return;
+      }
+      if (!cfg.enabled || !(window.__keepGet && window.__keepGet())) {
+        stNow.pendingTrigger = null; states[name] = stNow; saveStates();
+        plog({ name: name, stage: 'decision', filter: '取消', llm: true, shouldSend: null, reason: '判断返回时主动消息或后台保活已关闭，本次不发' });
+        finishBusy();
+        return;
+      }
+      if (!dec.shouldSend) {
+        stNow.pendingTrigger = null;
+        stNow.cooldownUntil = Math.max(stNow.cooldownUntil || 0, gotNow + Math.max(cfg.checkIntervalMin * 60000, 10 * 60000));
+        states[name] = stNow; saveStates();
+        plog({ name: name, stage: 'decision', filter: '过滤通过', llm: true, shouldSend: false, msgCount: 0, cooldownUntil: stNow.cooldownUntil, reason: dec.reason || '角色决定此刻不发（已设置短冷却）' });
+        finishBusy();
+        return;
+      }
+      var delay = clamp(dec.delayMs || 0, 0, 180000);
+      if (delay > 0) {
+        stNow.pendingTrigger = { token: token, name: name, at: Date.now(), dueAt: Date.now() + delay, decision: dec };
+        states[name] = stNow; saveStates();
+        plog({ name: name, stage: 'decision', filter: '过滤通过', llm: true, shouldSend: true, msgCount: dec.messages.length, reason: (dec.reason || '角色决定主动发消息') + '（延迟 ' + Math.round(delay / 1000) + ' 秒发送）' });
+        clearTimeout(pendingTimer);
+        pendingTimer = setTimeout(function () { firePending(token); }, delay);
+        finishBusy();
+        return;
+      }
+      return sendProactive(name, dec, token).then(function () {
+        finishBusy();
+      }, function (err) {
+        var se = ensureFromHistory(name, Date.now());
+        se.pendingTrigger = null; states[name] = se; saveStates();
+        plog({ name: name, stage: 'send', filter: '失败', llm: true, shouldSend: true, msgCount: 0, reason: '发送阶段异常，本次跳过：' + String(err && err.message || err).slice(0, 80) });
+        finishBusy();
+      });
+    }, function (err) {
+      var stNow = ensureFromHistory(name, Date.now());
+      stNow.pendingTrigger = null;
+      stNow.lastDecisionAt = Date.now();
+      states[name] = stNow; saveStates();
+      plog({ name: name, stage: 'decision', filter: '过滤通过', llm: true, shouldSend: null, msgCount: 0, reason: '模型调用或返回解析失败，已重试 1 次仍失败，本次跳过：' + String(err && err.message || err).slice(0, 90) });
+      if (manual) ptoast('判断失败，本次已跳过');
+      finishBusy();
+    });
+  }
+
+  function tick() {
+    if (busy) return;
+    cfg = loadCfg();
+    if (!cfg.enabled) return;
+    if (!(window.__keepGet && window.__keepGet())) return;
+    var now = Date.now();
+    if (!cfg.nextCheckAt) { scheduleNext(now); return; }
+    if (now < cfg.nextCheckAt) return;
+    runCheck(false);
+  }
+
+  /* 设置页交互 */
+  function renderUI() {
+    if (paEnabled) paEnabled.classList.toggle('on', !!cfg.enabled);
+    if (paInterval) paInterval.value = String(cfg.checkIntervalMin);
+    if (paCooldown) paCooldown.value = String(cfg.cooldownMin);
+    if (paDaily) paDaily.value = String(cfg.dailyMax);
+    if (paBubbles) paBubbles.value = String(cfg.maxBubbles);
+    if (paQuietStart) paQuietStart.value = cfg.quietStart;
+    if (paQuietEnd) paQuietEnd.value = cfg.quietEnd;
+    if (paRequireReply) paRequireReply.classList.toggle('on', !!cfg.requireUserReplyBeforeMore);
+    var label = document.getElementById('proactiveStateV');
+    if (label) label.textContent = cfg.enabled ? ('已开启 · 每' + cfg.checkIntervalMin + '分钟') : '已关闭';
+  }
+  function readUI() {
+    var prevInterval = cfg.checkIntervalMin;
+    if (paInterval) cfg.checkIntervalMin = [5, 10, 15, 30, 60].indexOf(Number(paInterval.value)) > -1 ? Number(paInterval.value) : cfg.checkIntervalMin;
+    if (paCooldown) cfg.cooldownMin = [15, 30, 60, 120, 240].indexOf(Number(paCooldown.value)) > -1 ? Number(paCooldown.value) : cfg.cooldownMin;
+    if (paDaily) cfg.dailyMax = clamp(parseInt(paDaily.value, 10), 1, 50);
+    if (paBubbles) cfg.maxBubbles = clamp(parseInt(paBubbles.value, 10), 1, 3);
+    if (paQuietStart && /^\d{2}:\d{2}$/.test(paQuietStart.value)) cfg.quietStart = paQuietStart.value;
+    if (paQuietEnd && /^\d{2}:\d{2}$/.test(paQuietEnd.value)) cfg.quietEnd = paQuietEnd.value;
+    saveCfg();
+    if (cfg.enabled && cfg.checkIntervalMin !== prevInterval) scheduleNext(Date.now());
+    renderUI();
+  }
+  if (rowEntry) rowEntry.addEventListener('click', function () {
+    cfg = loadCfg();
+    renderUI();
+    renderLog();
+    page.classList.add('open');
+  });
+  if (paBack) paBack.addEventListener('click', function () { page.classList.remove('open'); });
+  if (paEnabled) paEnabled.addEventListener('click', function () {
+    cfg = loadCfg();
+    cfg.enabled = !cfg.enabled;
+    if (cfg.enabled) {
+      if (!(window.__keepGet && window.__keepGet()) && window.__keepSet) { try { window.__keepSet(true); } catch (e) {} }
+      scheduleNext(Date.now());
+      saveCfg();
+      ptoast('角色主动消息已开启');
+    } else {
+      cfg.nextCheckAt = 0;
+      saveCfg();
+      ptoast('角色主动消息已关闭');
+    }
+    renderUI();
+  });
+  if (paRequireReply) paRequireReply.addEventListener('click', function () {
+    cfg = loadCfg();
+    cfg.requireUserReplyBeforeMore = !cfg.requireUserReplyBeforeMore;
+    saveCfg();
+    renderUI();
+  });
+  [paInterval, paCooldown, paDaily, paBubbles, paQuietStart, paQuietEnd].forEach(function (el) {
+    if (el) el.addEventListener('change', readUI);
+  });
+  if (paCheckNow) paCheckNow.addEventListener('click', function () {
+    cfg = loadCfg();
+    if (!cfg.enabled) { ptoast('先打开「启用角色主动消息」'); return; }
+    renderUI();
+    runCheck(true);
+  });
+  if (paClearLog) paClearLog.addEventListener('click', function () {
+    lsSet(LKEY, '[]');
+    renderLog();
+    ptoast('调试日志已清空');
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      var rn = window.__curRoom;
+      if (rn) {
+        var rm = document.getElementById('chatRoom');
+        if (rm && rm.classList.contains('open')) clearUnread(rn);
+      }
+      setTimeout(tick, 800);
+    }
+  });
+
+  /* 启动恢复：只恢复一次有效的延迟发送；挂起过久则丢弃，不批量补发 */
+  function recoverPending() {
+    var now = Date.now();
+    var scheduled = false;
+    Object.keys(states).forEach(function (name) {
+      var st = states[name];
+      if (!st || !st.pendingTrigger) return;
+      var pt = st.pendingTrigger;
+      if (!pt.decision) {
+        st.pendingTrigger = null;
+        plog({ name: name, stage: 'recover', filter: '恢复', llm: false, shouldSend: null, reason: '上次判断被中断，已清理占位，下次重新判断' });
+        return;
+      }
+      var due = Number(pt.dueAt) || 0;
+      if (!due) { st.pendingTrigger = null; return; }
+      if (now - due > 10 * 60000 || now - (Number(pt.at) || 0) > 15 * 60000) {
+        st.pendingTrigger = null;
+        plog({ name: name, stage: 'recover', filter: '过期丢弃', llm: true, shouldSend: true, msgCount: 0, reason: '唤醒时发现上次延迟消息已过期，已丢弃，不补发' });
+        return;
+      }
+      if (!scheduled) {
+        scheduled = true;
+        var wait = Math.max(0, due - now) + 200;
+        clearTimeout(pendingTimer);
+        pendingTimer = setTimeout(function () { firePending(pt.token); }, wait);
+      }
+    });
+    saveStates();
+  }
+
+  states = loadStates();
+  cfg = loadCfg();
+  if (cfg.enabled && !cfg.nextCheckAt) scheduleNext(Date.now());
+  renderUI();
+  renderLog();
+  recoverPending();
+  window.__proactiveCheckNow = function (name) { return runCheck(true, name); };
+  window.__proactiveCfg = function () { return loadCfg(); };
+  window.__proactiveState = function (name) { return name ? ensureFromHistory(name, Date.now()) : states; };
+  window.__proactiveTick = tick;
+  setTimeout(function () { tick(); }, 1500);
+  setInterval(function () { tick(); }, 20000);
+})();
+</script>
+
 </body>
 </html>
