@@ -287,15 +287,15 @@
   /* 搜索 + Dock */
   .search{
     align-self:center;
-    width:42%;height:calc(var(--s) * 34);
+    width:calc(var(--s) * 80);height:calc(var(--s) * 30);
     border-radius:999px;
     background:#ececf0;
     display:flex;align-items:center;justify-content:center;
-    gap:calc(var(--s) * 5);
+    gap:calc(var(--s) * 4.5);
     color:#9a9aa2;
-    font-size:calc(var(--s) * var(--fs,1) * 11.5);
+    font-size:calc(var(--s) * var(--fs,1) * 13);
   }
-  .search svg{width:calc(var(--s) * 11);height:calc(var(--s) * 11)}
+  .search svg{width:calc(var(--s) * 13);height:calc(var(--s) * 13)}
 
   .dock{
     margin-top:calc(var(--s) * 16);
@@ -11206,6 +11206,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.34</span><span class="log-d">2026-12-29</span></div>
+            <div class="log-li">主屏幕搜索胶囊按真机 iPhone 尺寸缩小：宽度从页面 42% 改为约 80pt、高度约 30pt（随屏幕缩放），放大镜与「搜索」文字同步微调，两页桌面的搜索胶囊保持一致</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.33</span><span class="log-d">2026-12-29</span></div>
             <div class="log-li">按需求去掉「设置 → API」里的「识图模型（可选）」输入框和提示语，识图统一直接使用当前的聊天模型，不再需要单独填写识图模型</div>
