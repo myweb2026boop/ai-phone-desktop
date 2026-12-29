@@ -6214,7 +6214,16 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 #ksplitSheet .ksplit-ta{display:block;width:100%;height:92px;box-sizing:border-box;border:1px solid #e3e5ea;border-radius:12px;background:#fff;padding:10px 12px;font-family:inherit;font-size:14.5px;line-height:1.58;color:#151517;outline:none;resize:none;overflow-y:auto;-webkit-user-select:text !important;user-select:text !important;box-shadow:0 1px 2px rgba(20,20,30,.02);-webkit-appearance:none;appearance:none}
 #ksplitSheet .ksplit-ta::placeholder{color:#b4b7bf}
 #ksplitSheet .ksplit-field + .ksplit-field{margin-top:12px}
-#ksplitHint{font-size:12px;line-height:1.4;color:#8f939d;margin:8px 2px 12px}
+.ksplit-head{display:flex;align-items:center;gap:8px;margin:0 2px 7px}
+.ksplit-head .ksplit-label{margin:0 !important;flex:1 1 auto;min-width:0}
+.ksplit-type{flex:0 0 auto;border:0;background:#e9edf4;color:#5f6b7d;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11.5px;line-height:1.2;cursor:pointer;-webkit-appearance:none;appearance:none}
+.ksplit-type.voice{background:#e0edff;color:#2f7cff}
+.ksplit-del{flex:0 0 auto;border:0;background:transparent;color:#a0a5ad;font-family:inherit;font-size:12px;padding:3px 4px;cursor:pointer}
+.ksplit-del:active{color:#e0331f}
+#ksplitTools{display:flex;gap:8px;margin:11px 0 0}
+#ksplitTools button{flex:1 1 0;height:34px;border:1px solid #dfe3ea;border-radius:10px;background:#fff;color:#5f6b7d;font-family:inherit;font-size:12.5px;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0}
+#ksplitTools button:active{background:#f1f3f7}
+#ksplitHint{font-size:12px;line-height:1.45;color:#8f939d;margin:9px 2px 12px}
 #ksplitAct{display:flex;gap:10px}
 #ksplitAct button{flex:1 1 0;height:46px;border:0;border-radius:13px;background:#e3e6eb;color:#2f7cff;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0}
 #ksplitAct button:active{background:#d9dce3}
@@ -11206,6 +11215,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.37</span><span class="log-d">2026-12-29</span></div>
+            <div class="log-li">长按消息里的「拆分」升级为「转气泡」：任意纯文字气泡都能转成多条独立气泡，每条气泡分别显示一格格可编辑文字框，可单独修改、删除或新增气泡；保存后立即按顺序变成连续气泡</div>
+            <div class="log-li">自动识别文字里写的「[你发送了一条语音，语音内容：「…」]」：会把它拆成独立的语音气泡，前后的文字各自成气泡；每格都能切换「文字 / 语音」气泡类型，也可点「按句自动拆分」按标点拆成多条</div>
+            <div class="log-li">语音气泡也支持长按编辑文字：修改后字幕与时长同步更新；转好的文字气泡和语音气泡都能继续长按点「编辑」单独修改</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.36</span><span class="log-d">2026-12-29</span></div>
             <div class="log-li">消息内置提示词新增「全量消息读取与禁敷衍话术协议」：要求角色完整读取用户这一轮连发、多行、补充、图文与表情混杂的全部内容，整体承接回应，不只抓最后一句</div>
@@ -18213,7 +18228,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var KM = [
       ['copy', '复制', IC.copy],
       ['edit', '编辑', IC.edit],
-      ['split', '拆分', IC.split],
+      ['split', '转气泡', IC.split],
       ['multi', '多选', IC.multi],
       ['quote', '引用', IC.quote],
       ['react', '贴表情', IC.react],
@@ -18514,56 +18529,204 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var list = curList(); var m = list[idx]; if (!m) return;
       if (m.text === v) return;
       m.text = v; delete m.zh;
+      if (m.kind === 'voice') { m.transcript = v; m.duration = splitVoiceDur(v); }
       saveCur(list);
       qToast('已修改');
     });
     editMask.addEventListener('click', function (e) { if (e.target === editMask) closeEdit(); });
 
-    /* ---- 拆分消息：底部编辑面板 ---- */
+    /* ---- 转气泡：把任意文字拆成多条可编辑气泡（支持识别文字里模拟的语音） ---- */
     var splitMask = document.createElement('div');
     splitMask.id = 'ksplitMask';
     splitMask.innerHTML = '<div id="ksplitSheet">' +
-      '<div id="ksplitTitle">拆分消息</div>' +
-      '<div class="ksplit-field"><div class="ksplit-label">第一条</div><textarea class="ksplit-ta" id="ksplitTa1" autocomplete="off"></textarea></div>' +
-      '<div class="ksplit-field"><div class="ksplit-label">第二条</div><textarea class="ksplit-ta" id="ksplitTa2" autocomplete="off"></textarea></div>' +
-      '<div id="ksplitHint">保存后，原来的这一条会变成两条连续消息。</div>' +
-      '<div id="ksplitAct"><button type="button" id="ksplitCancel">取消</button><button type="button" id="ksplitSave">保存</button></div>' +
+      '<div id="ksplitTitle">转为气泡 · 每条文字都可编辑</div>' +
+      '<div id="ksplitList"></div>' +
+      '<div id="ksplitTools"><button type="button" id="ksplitAuto">按句自动拆分</button><button type="button" id="ksplitAdd">＋ 添加一条气泡</button></div>' +
+      '<div id="ksplitHint">每一格就是一条独立气泡；「文字 / 语音」可切换气泡类型。保存后仍可长按任意气泡继续编辑。</div>' +
+      '<div id="ksplitAct"><button type="button" id="ksplitCancel">取消</button><button type="button" id="ksplitSave">保存为气泡</button></div>' +
       '</div>';
     room.appendChild(splitMask);
-    var splitTa1 = splitMask.querySelector('#ksplitTa1');
-    var splitTa2 = splitMask.querySelector('#ksplitTa2');
+    var splitList = splitMask.querySelector('#ksplitList');
     var splitIdx = -1;
     function closeSplit() { splitIdx = -1; splitMask.classList.remove('on'); }
+    function splitVoiceDur(t) {
+      var len = String(t || '').replace(/\s/g, '').length;
+      var sec = Math.max(2, Math.min(30, Math.ceil(len / 4)));
+      return '0:' + (sec < 10 ? '0' : '') + sec;
+    }
+    /* 把文字里形如 [你发送了一条语音，语音内容：「…」] 的片段识别成语音气泡 */
+    function splitExtractSmart(src) {
+      var text = String(src || '').replace(/\r/g, '');
+      var out = [];
+      var re = /[\[【]\s*(?:你|我|user|对方)?\s*(?:发送|发|回)?了?\s*一条语音\s*[，,：:\s]*语音内容\s*[：:\s]*[「“"『]([\s\S]*?)[」”"』]\s*[\]】]/gi;
+      var last = 0, mt;
+      function pushPlain(str) {
+        var parts = String(str || '').split('\n');
+        parts.forEach(function (x) { x = x.trim(); if (x) out.push({ text: x, type: 'text' }); });
+      }
+      while ((mt = re.exec(text))) {
+        pushPlain(text.slice(last, mt.index));
+        var vt = String(mt[1] || '').trim();
+        if (vt) out.push({ text: vt, type: 'voice' });
+        last = re.lastIndex;
+      }
+      pushPlain(text.slice(last));
+      return out;
+    }
+    function splitSentences(src) {
+      var text = String(src || '').replace(/\r/g, '').trim();
+      if (!text) return [];
+      var out = [];
+      text.split('\n').forEach(function (line) {
+        line = line.trim(); if (!line) return;
+        var re = /[^。！？!?…]+(?:[。！？!?…]+[”’"』」）)]*)?/g, mt;
+        while ((mt = re.exec(line))) {
+          var seg = String(mt[0] || '').trim();
+          if (seg) out.push(seg);
+        }
+      });
+      return out;
+    }
+    function splitRowEl(item, bi) {
+      var field = document.createElement('div');
+      field.className = 'ksplit-field';
+      field.setAttribute('data-bi', String(bi));
+      var head = document.createElement('div');
+      head.className = 'ksplit-head';
+      var lab = document.createElement('div');
+      lab.className = 'ksplit-label';
+      lab.textContent = '气泡 ' + (bi + 1);
+      var typeBtn = document.createElement('button');
+      typeBtn.type = 'button';
+      typeBtn.className = 'ksplit-type' + (item.type === 'voice' ? ' voice' : '');
+      typeBtn.textContent = item.type === 'voice' ? '语音' : '文字';
+      typeBtn.setAttribute('data-type', item.type === 'voice' ? 'voice' : 'text');
+      typeBtn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var curT = typeBtn.getAttribute('data-type') === 'voice' ? 'text' : 'voice';
+        typeBtn.setAttribute('data-type', curT);
+        typeBtn.textContent = curT === 'voice' ? '语音' : '文字';
+        typeBtn.classList.toggle('voice', curT === 'voice');
+        ta.placeholder = curT === 'voice' ? '这条语音里说的话…' : '输入气泡文字…';
+      });
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ksplit-del';
+      del.textContent = '删除';
+      del.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var rows = splitMask.querySelectorAll('.ksplit-field');
+        if (rows.length <= 1) { qToast('至少保留一条气泡'); return; }
+        field.remove();
+        splitRelabel();
+      });
+      head.appendChild(lab); head.appendChild(typeBtn); head.appendChild(del);
+      var ta = document.createElement('textarea');
+      ta.className = 'ksplit-ta';
+      ta.autocomplete = 'off';
+      ta.value = item.text || '';
+      ta.placeholder = item.type === 'voice' ? '这条语音里说的话…' : '输入气泡文字…';
+      field.appendChild(head); field.appendChild(ta);
+      return field;
+    }
+    function splitRelabel() {
+      var rows = splitList.querySelectorAll('.ksplit-field');
+      for (var i = 0; i < rows.length; i++) {
+        var lab = rows[i].querySelector('.ksplit-label');
+        if (lab) lab.textContent = '气泡 ' + (i + 1);
+      }
+    }
+    function splitPaint(items) {
+      splitList.innerHTML = '';
+      var arr = items && items.length ? items : [{ text: '', type: 'text' }];
+      arr.forEach(function (it, i) { splitList.appendChild(splitRowEl(it, i)); });
+    }
+    function splitCollect() {
+      var out = [];
+      var rows = splitList.querySelectorAll('.ksplit-field');
+      for (var i = 0; i < rows.length; i++) {
+        var ta = rows[i].querySelector('.ksplit-ta');
+        var tb = rows[i].querySelector('.ksplit-type');
+        var txt = String(ta && ta.value || '').trim();
+        if (!txt) continue;
+        out.push({ text: txt, type: (tb && tb.getAttribute('data-type') === 'voice') ? 'voice' : 'text' });
+      }
+      return out;
+    }
     function openSplit(idx) {
       var list = curList(); var m = list[idx];
-      if (!m || !m.text || (m.kind && m.kind !== 'text') || /^data:image\//.test(String(m.text))) { qToast('这条消息拆不开'); return; }
-      var parts = splitPreview(m.text);
-      if (!parts[1]) { qToast('这条消息拆不开'); return; }
+      if (!m || !m.text || (m.kind && m.kind !== 'text') || /^data:image\//.test(String(m.text))) { qToast('这条消息转不了气泡'); return; }
       splitIdx = idx;
-      splitTa1.value = parts[0];
-      splitTa2.value = parts[1];
+      var smart = splitExtractSmart(m.text);
+      if (smart.length > 1 || (smart.length === 1 && smart[0].type === 'voice' && String(m.text).trim() !== smart[0].text)) {
+        splitPaint(smart);
+      } else {
+        var parts = splitPreview(m.text);
+        if (parts[1]) splitPaint([{ text: parts[0], type: 'text' }, { text: parts[1], type: 'text' }]);
+        else splitPaint([{ text: m.text, type: 'text' }]);
+      }
       splitMask.classList.add('on');
+      try { splitMask.querySelector('#ksplitSheet').scrollTop = 0; } catch (e0) {}
     }
     splitMask.querySelector('#ksplitCancel').addEventListener('click', function (e) { e.preventDefault(); closeSplit(); });
     splitMask.addEventListener('click', function (e) { if (e.target === splitMask) closeSplit(); });
     splitMask.addEventListener('touchmove', function (e) { if (e.target === splitMask) e.preventDefault(); }, { passive: false });
+    splitMask.querySelector('#ksplitAdd').addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var rows = splitList.querySelectorAll('.ksplit-field');
+      splitList.appendChild(splitRowEl({ text: '', type: 'text' }, rows.length));
+      splitRelabel();
+      var all = splitList.querySelectorAll('.ksplit-ta');
+      var lastTa = all[all.length - 1];
+      if (lastTa) { try { lastTa.focus(); } catch (e1) {} }
+      try { splitMask.querySelector('#ksplitSheet').scrollTop = splitMask.querySelector('#ksplitSheet').scrollHeight; } catch (e2) {}
+    });
+    splitMask.querySelector('#ksplitAuto').addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var rows = splitCollect();
+      if (!rows.length) { qToast('先写点文字'); return; }
+      var out = [];
+      rows.forEach(function (r) {
+        if (r.type === 'voice') { out.push(r); return; }
+        var smart = splitExtractSmart(r.text);
+        if (smart.length > 1) { out = out.concat(smart); return; }
+        var sents = splitSentences(r.text);
+        if (sents.length > 1) sents.forEach(function (x) { out.push({ text: x, type: 'text' }); });
+        else out.push(r);
+      });
+      if (out.length <= rows.length) { qToast('当前没有可自动拆分的内容'); return; }
+      splitPaint(out);
+      qToast('已拆成 ' + out.length + ' 条气泡');
+    });
     splitMask.querySelector('#ksplitSave').addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
       var idx = splitIdx;
-      var a = String(splitTa1.value || '').trim();
-      var b = String(splitTa2.value || '').trim();
-      if (!a || !b) { qToast('两条内容都要填写'); return; }
+      var rows = splitCollect();
+      if (!rows.length) { qToast('内容不能为空'); return; }
       var list = curList(); var m = list[idx]; if (!m) { closeSplit(); return; }
       closeSplit();
       var now = Date.now(), base = m.ts || now;
-      var o1 = {};
-      for (var k in m) o1[k] = m[k];
-      o1.text = a; o1.ts = base;
-      if (o1.zh) delete o1.zh;
-      var o2 = { t: m.t, text: b, ts: base + 1 };
-      Array.prototype.splice.apply(list, [idx, 1].concat([o1, o2]));
+      var out = [];
+      rows.forEach(function (r, i) {
+        var o = {};
+        if (i === 0) { for (var k in m) o[k] = m[k]; }
+        else { o.t = m.t; }
+        delete o.zh;
+        o.text = r.text;
+        o.ts = base + i;
+        if (r.type === 'voice') {
+          o.kind = 'voice';
+          o.transcript = r.text;
+          o.duration = splitVoiceDur(r.text);
+          delete o.img; delete o.stk;
+        } else {
+          delete o.kind; delete o.transcript; delete o.duration;
+        }
+        out.push(o);
+      });
+      Array.prototype.splice.apply(list, [idx, 1].concat(out));
       saveCur(list);
-      qToast('已拆分为 2 条');
+      qToast(rows.length > 1 ? ('已转为 ' + rows.length + ' 条气泡') : '气泡已保存');
     });
 
     /* ---- 引用预览条 ---- */
@@ -18649,7 +18812,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }
     var lpTimer = null, lpStart = null, suppressClickUntil = 0;
     /* 只有按在气泡/头像/卡片这些实体上才算长按消息；按在行内空白、列表空白一律不响应 */
-    var HIT_SEL = '.message-bubble,.message-avatar,.rec-card,.gift-card,.transfer-card,.message-image,.img-bubble,.cpl-card,.kr-tip,img,video,audio';
+    var HIT_SEL = '.message-bubble,.message-avatar,.rec-card,.gift-card,.transfer-card,.message-image,.img-bubble,.voice-bubble,.voice-transcript,.cpl-card,.kr-tip,img,video,audio';
     function hitFromEvent(target) {
       var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
       var kt0 = el && el.closest ? el.closest('.kr-tip') : null;
