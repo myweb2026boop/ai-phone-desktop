@@ -6376,6 +6376,67 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .x-sheet-dark .x-post svg{color:#8b98a5}
 .x-sheet-dark .x-post .x-liked{color:#f91880}
 </style>
+
+<style id="xhs-link-css">
+/* ===== v3.30 小红书链接读取卡片 / 弹层 ===== */
+.xhs-card{display:block;width:236px;max-width:100%;background:#fff;border:1px solid #ececf0;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(20,20,30,.06);cursor:pointer;text-align:left;box-sizing:border-box}
+.xhs-card *{box-sizing:border-box}
+.xhs-card-top{display:flex;align-items:center;gap:6px;padding:9px 11px;border-bottom:1px solid #f2f2f4}
+.xhs-logo{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:5px;background:#ff2442;color:#fff;font-size:8px;font-weight:800;letter-spacing:.2px}
+.xhs-kicker{font-size:11.5px;color:#8b8b93;font-weight:600}
+.xhs-state{margin-left:auto;font-size:10.5px;color:#a0a0a6}
+.xhs-card-cover{width:100%;height:138px;background:#f1f1f3 center/cover no-repeat;display:block;overflow:hidden}
+.xhs-card-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.xhs-img-broken{opacity:0}
+.xhs-card-body{padding:10px 11px 11px}
+.xhs-card-title{font-size:14px;line-height:1.4;font-weight:700;color:#16161a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.xhs-card-desc{margin-top:5px;font-size:12px;line-height:1.55;color:#66666e;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.xhs-card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.xhs-tag{display:inline-block;padding:2px 7px;border-radius:99px;background:#fff0f2;color:#ff2442;font-size:10.5px;line-height:1.45;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xhs-card-foot{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:10.5px;color:#9a9aa2}
+.xhs-card-arrow{margin-left:auto;color:#b0b0b6;font-size:12px}
+.xhs-fail-title{font-size:14px;font-weight:700;color:#16161a;line-height:1.4}
+.xhs-fail-sub{margin-top:5px;font-size:12px;line-height:1.55;color:#77777f}
+.xhs-skel{padding:11px}
+.xhs-skel-img{height:96px;border-radius:9px;background:linear-gradient(90deg,#f2f2f4 25%,#e9e9ec 37%,#f2f2f4 63%);background-size:400% 100%;animation:xhsShimmer 1.25s ease infinite}
+.xhs-skel-line{height:11px;border-radius:5px;margin-top:9px;background:linear-gradient(90deg,#f2f2f4 25%,#e9e9ec 37%,#f2f2f4 63%);background-size:400% 100%;animation:xhsShimmer 1.25s ease infinite}
+.xhs-skel-line.w1{width:88%}.xhs-skel-line.w2{width:62%}
+@keyframes xhsShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+.xhs-loading-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff2442;margin-right:4px;animation:xhsPulse .9s ease-in-out infinite}
+@keyframes xhsPulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.xhs-modal{position:absolute;inset:0;z-index:320;background:rgba(15,15,20,.42);display:flex;align-items:flex-end;justify-content:center;padding:0;animation:xhsFade .16s ease}
+@keyframes xhsFade{from{opacity:0}to{opacity:1}}
+.xhs-sheet{width:100%;max-height:88%;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 40px rgba(0,0,0,.2);animation:xhsUp .22s ease}
+@keyframes xhsUp{from{transform:translateY(26px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.xhs-sheet-head{flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center;height:50px;border-bottom:1px solid #f1f1f3}
+.xhs-sheet-title{font-size:15.5px;font-weight:700;color:#16161a}
+.xhs-sheet-close{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:#8e8e96;font-size:22px;line-height:1;cursor:pointer}
+.xhs-sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.xhs-detail-imgs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scroll-snap-type:x mandatory}
+.xhs-detail-imgs img{flex:0 0 auto;width:78%;max-height:290px;object-fit:contain;border-radius:12px;background:#f4f4f6;scroll-snap-align:center}
+.xhs-detail-title{font-size:17px;font-weight:700;color:#16161a;line-height:1.45;margin-top:12px;word-break:break-word}
+.xhs-detail-meta{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#8b8b93;flex-wrap:wrap}
+.xhs-detail-desc{margin-top:10px;font-size:14px;line-height:1.68;color:#2c2c31;white-space:pre-wrap;word-break:break-word}
+.xhs-detail-tags{margin-top:10px}
+.xhs-detail-link{display:inline-block;margin-top:12px;font-size:12.5px;color:#ff2442;text-decoration:none;font-weight:600}
+.xhs-detail-note{margin-top:10px;padding:9px 11px;border-radius:10px;background:#f6f6f7;color:#77777f;font-size:12px;line-height:1.55}
+.xhs-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.xhs-act-btn{flex:1 1 auto;min-width:104px;padding:10px 12px;border-radius:11px;border:1px solid #e2e2e6;background:#fff;color:#2a2a2f;font-size:13px;font-weight:600;text-align:center;cursor:pointer;font-family:inherit;text-decoration:none}
+.xhs-act-btn.primary{background:#ff2442;border-color:#ff2442;color:#fff}
+.xhs-act-btn.dark{background:#16161a;border-color:#16161a;color:#fff}
+.xhs-manual{margin-top:14px;padding-top:13px;border-top:1px dashed #e5e5e9}
+.xhs-manual-title{font-size:13.5px;font-weight:700;color:#16161a}
+.xhs-manual-hint{margin-top:5px;font-size:12px;line-height:1.55;color:#8b8b93}
+.xhs-manual-ta{width:100%;min-height:96px;margin-top:9px;padding:10px 11px;border:1px solid #e6e6ea;border-radius:11px;background:#f7f7f9;font-family:inherit;font-size:13.5px;line-height:1.6;color:#16161a;outline:none;resize:vertical;box-sizing:border-box}
+.xhs-manual-row{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.xhs-pick-btn{display:inline-block;padding:8px 12px;border-radius:10px;border:1px solid #e2e2e6;background:#fff;color:#2a2a2f;font-size:12.5px;font-weight:600;cursor:pointer}
+.xhs-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.xhs-thumbs img{width:58px;height:58px;object-fit:cover;border-radius:8px;background:#f1f1f3}
+.xhs-manual-tip{margin-top:7px;font-size:11.5px;color:#a0a0a6;line-height:1.5}
+@media (prefers-color-scheme:dark){
+  /* 聊天页本身是浅色界面，卡片保持一致，不跟随系统变黑，避免与气泡底色冲突 */
+}
+</style>
 <style id="life-css">
 /* ===== 生活类 App ===== */
 .life-approw{margin-top:calc(var(--s) * 16);padding:0 2px;grid-template-columns:repeat(5,1fr);column-gap:calc(var(--s) * 4)}
@@ -11146,6 +11207,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.30</span><span class="log-d">2026-12-29</span></div>
+            <div class="log-li">聊天里发送小红书链接（xhslink.com / xiaohongshu.com）会自动生成小红书笔记卡片并读取标题、正文文案、话题、作者和配图；读取过程显示「读取中」，成功后卡片显示封面、标题和文案</div>
+            <div class="log-li">角色能真正读到你分享的小红书内容：回复前把标题、文案、话题和每张配图的画面描述一起注入角色上下文，角色会像真的点开看过一样回应；最多自动识别前 4 张配图，同一张图识别失败后 6 小时内不重复请求</div>
+            <div class="log-li">点卡片可打开笔记详情弹层，横滑查看全部配图、完整文案与作者，支持「重新读取」和「打开原链接」</div>
+            <div class="log-li">自动读取被小红书拦截时会显示失败提示，点卡片可手动粘贴文案并选最多 3 张截图（自动压缩保存），保存后角色同样能读到文字和截图画面描述，也可随时修改手动补充的内容</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.29</span><span class="log-d">2026-12-28</span></div>
             <div class="log-li">X 夜间模式完整适配：修复探索页「趋势」标题黑字看不清、消息页「私信」标题白色底栏、个人主页「我的推文」黑字与白色分割线，以及搜索框、关注按钮、标签、动态卡片等浅色残留</div>
             <div class="log-li">X 内所有弹层（切号、小号管理、发帖、回复、个人主页、推文详情、头像库、兴趣偏好等）在黑色主题下同步变为深色；白天主题保持原来的浅色样式</div>
@@ -14272,13 +14340,14 @@ html,body,.phone{height:var(--app-h,100%)!important}
     }
     function snapRecalled(m) {
       var o = { t: m.t || 'c', kind: m.kind || 'text', text: m.text || '' };
-      ['stk', 'img', 'transcript', 'duration', 'amount', 'note', 'title', 'status', 'quote'].forEach(function (k) {
+      ['stk', 'img', 'transcript', 'duration', 'amount', 'note', 'title', 'status', 'quote', 'xhs'].forEach(function (k) {
         if (m[k] != null) o[k] = m[k];
       });
       return o;
     }
     function recalledPlain(ro) {
       if (!ro) return '';
+      if (ro.xhs) return (window.__xhsPlain ? window.__xhsPlain(ro.xhs) : '[小红书链接]');
       if (ro.kind === 'sticker') return '[表情包]' + (ro.stk && ro.stk.t ? ' ' + ro.stk.t : '');
       if (ro.kind === 'image') return '[图片]' + (ro.img && ro.img.desc ? ' ' + ro.img.desc : '');
       if (ro.kind === 'voice') return '[语音] ' + (ro.transcript || ro.text || '');
@@ -14516,7 +14585,9 @@ html,body,.phone{height:var(--app-h,100%)!important}
         }
         var b;
         var rowExtra = null;
-        if (msg.kind === 'sticker' && msg.stk && msg.stk.u) {
+        if (msg.xhs && msg.t === 'u') {
+          b = xhsCardEl(msg);
+        } else if (msg.kind === 'sticker' && msg.stk && msg.stk.u) {
           b = document.createElement('div');
           b.className = 'sticker-bubble';
           var stkIm = document.createElement('img');
@@ -14852,6 +14923,574 @@ html,body,.phone{height:var(--app-h,100%)!important}
     }
     function push(msg) { pushTo(cur, msg); }
     window.__chatPush = pushTo;
+
+    /* ================= v3.30 小红书链接读取：标题 / 文案 / 配图 / 截图补充 ================= */
+    var XHS_LINK_RE = /https?:\/\/(?:(?:www\.)?xiaohongshu\.com|(?:www\.)?xhslink\.com|xhs\.link)\/[^\s<>"'，。！？；、）)】》]+/i;
+    function xhsExtractUrl(text){
+      var m = String(text || '').match(XHS_LINK_RE);
+      if (!m) return '';
+      var u = m[0].replace(/[)\]】》，。！？!?.,;；:：]+$/, '');
+      if (/^http:\/\//i.test(u)) u = 'https://' + u.slice(7);
+      return u;
+    }
+    function xhsEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function xhsClean(s){ return String(s == null ? '' : s).replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); }
+    function xhsDec(s){
+      return String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&#(\d+);/g, function(_, n){ try { return String.fromCharCode(parseInt(n, 10)); } catch(e){ return ''; } });
+    }
+    function xhsFindMsg(name, xhsId){
+      var all = allMsgs(), arr = all[name] || [];
+      for (var i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] && arr[i].xhs && arr[i].xhs.id === xhsId) return { all: all, arr: arr, idx: i, msg: arr[i] };
+      }
+      return null;
+    }
+    function xhsImgProxy(u, w){
+      var raw = String(u || '');
+      if (!/^https?:/i.test(raw)) return raw || '';
+      try { return 'https://images.weserv.nl/?url=' + encodeURIComponent(raw.replace(/^https?:\/\//i, '')) + '&w=' + (w || 720) + '&output=jpg&q=82'; } catch(e){ return raw; }
+    }
+    function xhsVisionUrl(u){
+      if (/^data:image/i.test(String(u || ''))) return u;
+      return xhsImgProxy(u, 900);
+    }
+    function xhsLoadImg(im, raw){
+      if (!im || !raw) return;
+      var tries = [];
+      if (/^data:|^blob:/i.test(raw)) tries = [raw];
+      else { tries = [raw]; var px = xhsImgProxy(raw, 720); if (px && px !== raw) tries.push(px); }
+      var ti = 0;
+      try { im.referrerPolicy = 'no-referrer'; } catch(e){}
+      im.onerror = function(){ ti++; if (ti < tries.length) { im.src = tries[ti]; } else { im.onerror = null; im.classList.add('xhs-img-broken'); } };
+      im.onload = function(){ im.classList.remove('xhs-img-broken'); };
+      im.src = tries[0];
+    }
+
+    /* —— 页面 HTML / JSON 提取 —— */
+    function xhsParseState(html){
+      var marker = 'window.__INITIAL_STATE__';
+      var i = html.indexOf(marker);
+      if (i < 0) return null;
+      var b = html.indexOf('{', i);
+      if (b < 0) return null;
+      var depth = 0, inStr = false, q = '', esc0 = false, end = -1;
+      var maxK = Math.min(html.length, b + 3000000);
+      for (var k = b; k < maxK; k++) {
+        var ch = html.charAt(k);
+        if (inStr) {
+          if (esc0) esc0 = false;
+          else if (ch === '\\') esc0 = true;
+          else if (ch === q) inStr = false;
+          continue;
+        }
+        if (ch === '"') { inStr = true; q = ch; continue; }
+        if (ch === '{') depth++;
+        else if (ch === '}') { depth--; if (depth === 0) { end = k + 1; break; } }
+      }
+      if (end < 0) return null;
+      var raw = html.slice(b, end).replace(/undefined/g, 'null');
+      try { return JSON.parse(raw); } catch(e){ return null; }
+    }
+    function xhsImgFromObj(im){
+      if (!im) return '';
+      if (typeof im === 'string') return /^https?:/i.test(im) ? im : '';
+      var cands = [im.urlDefault, im.url, im.urlPre, im.originalUrl, im.urlDefaultNoWatermark];
+      var list = im.infoList || im.info_list || [];
+      if (Array.isArray(list)) list.forEach(function(it){ if (it && it.url) cands.push(it.url); });
+      for (var i = 0; i < cands.length; i++) {
+        if (cands[i] && /^https?:\/\//i.test(String(cands[i]))) return String(cands[i]).replace(/^http:\/\//i, 'https://');
+      }
+      return '';
+    }
+    function xhsFindNote(state){
+      var best = null, bestScore = -1;
+      var queue = [{ o: state, d: 0 }], seen = 0;
+      while (queue.length && seen < 5000) {
+        var it = queue.shift(); seen++;
+        var o = it.o;
+        if (!o || typeof o !== 'object' || it.d > 9) continue;
+        if (!Array.isArray(o)) {
+          var hasImgs = Array.isArray(o.imageList) && o.imageList.length > 0;
+          var t = typeof o.title === 'string' ? o.title : '';
+          var ds = typeof o.desc === 'string' ? o.desc : (typeof o.caption === 'string' ? o.caption : '');
+          if (hasImgs || (t && ds && (o.noteId || o.id))) {
+            var sc = (hasImgs ? 4 : 0) + (t ? 2 : 0) + (ds ? 2 : 0) + (Array.isArray(o.tagList) ? 1 : 0) + (o.user ? 1 : 0);
+            if (sc > bestScore) { bestScore = sc; best = o; }
+          }
+          for (var k in o) {
+            if (Object.prototype.hasOwnProperty.call(o, k)) {
+              var v = o[k];
+              if (v && typeof v === 'object') queue.push({ o: v, d: it.d + 1 });
+            }
+          }
+        } else {
+          var lim = Math.min(o.length, 20);
+          for (var j = 0; j < lim; j++) { if (o[j] && typeof o[j] === 'object') queue.push({ o: o[j], d: it.d + 1 }); }
+        }
+      }
+      return best;
+    }
+    function xhsLooksValid(r){
+      if (!r) return false;
+      if (r.images && r.images.length) return true;
+      var t = String((r.title || '') + ' ' + (r.desc || '')).trim();
+      if (t.length < 10) return false;
+      if (/安全验证|验证码|登录后查看|请登录|访问异常|你访问的页面|标记我的生活|小红书\s*$/.test(t) && !r.images) return false;
+      return true;
+    }
+    function xhsParseHtml(html, srcUrl){
+      var out = { title: '', desc: '', tags: [], author: '', images: [], noteId: '', video: false };
+      var state = xhsParseState(html);
+      var note = state ? xhsFindNote(state) : null;
+      if (note) {
+        out.title = xhsClean(note.title || '');
+        out.desc = xhsClean(note.desc || note.caption || '');
+        out.tags = (note.tagList || []).map(function(t){ return t && (t.name || t.title) || ''; }).filter(Boolean).slice(0, 12);
+        if (note.user && note.user.nickname) out.author = String(note.user.nickname);
+        out.images = (note.imageList || []).map(xhsImgFromObj).filter(Boolean);
+        out.noteId = String(note.noteId || note.id || '');
+        out.video = !!(note.video && (note.video.media || note.video.url));
+      } else {
+        function meta(prop){
+          var re = new RegExp('<meta[^>]+(?:property|name)=["\']' + prop + '["\'][^>]*>', 'i');
+          var m = html.match(re);
+          if (!m) return '';
+          var c = /content=["\']([^"\']*)["\']/i.exec(m[0]);
+          return c ? xhsDec(c[1]).trim() : '';
+        }
+        out.title = xhsClean((meta('og:title') || meta('twitter:title') || '').replace(/\s*[-_|]\s*小红书.*$/i, ''));
+        out.desc = xhsClean(meta('og:description') || meta('description') || '');
+        var og = meta('og:image') || meta('twitter:image');
+        if (og) out.images = [og.replace(/^http:\/\//i, 'https://')];
+        var mUrl = /<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)["\']/i.exec(html);
+        if (mUrl) { var lm = /\/(?:explore|discovery\/item)\/([0-9a-zA-Z]+)/.exec(mUrl[1]); if (lm) out.noteId = lm[1]; }
+      }
+      if (!out.noteId && srcUrl) { var mm = /\/(?:explore|discovery\/item)\/([0-9a-zA-Z]+)/.exec(srcUrl); if (mm) out.noteId = mm[1]; }
+      var cleanImgs = [];
+      out.images.forEach(function(u){ u = String(u || '').replace(/^http:\/\//i, 'https://'); if (u && cleanImgs.indexOf(u) < 0) cleanImgs.push(u); });
+      out.images = cleanImgs.slice(0, 18);
+      return xhsLooksValid(out) ? out : null;
+    }
+    function xhsParseMarkdown(md, srcUrl){
+      var s = String(md || '');
+      if (!s || s.length < 20) return null;
+      var out = { title: '', desc: '', tags: [], author: '', images: [], noteId: '', video: false };
+      var tm = /^Title:\s*(.+)$/mi.exec(s);
+      out.title = tm ? xhsClean(tm[1].replace(/\s*[-_|]\s*小红书.*$/i, '')) : '';
+      s = s.replace(/^Title:.*$/mi, '').replace(/^URL Source:.*$/mi, '').replace(/^Published Time:.*$/mi, '').replace(/^Markdown Content:\s*/mi, '').trim();
+      var imgs = [];
+      s = s.replace(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g, function(_, u){ imgs.push(u.replace(/^http:\/\//i, 'https://')); return '\n'; });
+      s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, '');
+      out.desc = xhsClean(s.replace(/^#{1,6}\s*/gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\n{3,}/g, '\n\n')).slice(0, 1600);
+      out.images = imgs.filter(function(u){ return !/avatar|ico|logo|static\/|fe-static|cdn\/img/i.test(u); }).slice(0, 18);
+      if (!out.title && out.desc) out.title = out.desc.split('\n')[0].slice(0, 40);
+      if (srcUrl) { var mm = /\/(?:explore|discovery\/item)\/([0-9a-zA-Z]+)/.exec(srcUrl); if (mm) out.noteId = mm[1]; }
+      var tags = [];
+      var tre = /#([\w\u4e00-\u9fa5]{1,20})/g, mt;
+      while ((mt = tre.exec(out.desc)) && tags.length < 10) { if (tags.indexOf(mt[1]) < 0) tags.push(mt[1]); }
+      out.tags = tags;
+      return xhsLooksValid(out) ? out : null;
+    }
+    function xhsParseMetaJson(txt, srcUrl){
+      try {
+        var j = JSON.parse(txt);
+        if (!j || j.status !== 'success' || !j.data) return null;
+        var d = j.data;
+        var out = { title: xhsClean(d.title || ''), desc: xhsClean(d.description || ''), tags: [], author: d.author || d.publisher || '', images: [], noteId: '', video: false };
+        if (d.image && d.image.url) out.images = [String(d.image.url).replace(/^http:\/\//i, 'https://')];
+        if (srcUrl) { var mm = /\/(?:explore|discovery\/item)\/([0-9a-zA-Z]+)/.exec(srcUrl); if (mm) out.noteId = mm[1]; }
+        return xhsLooksValid(out) ? out : null;
+      } catch(e){ return null; }
+    }
+    function xhsFetchText(url, ms){
+      return new Promise(function(resolve, reject){
+        var done = false;
+        var tm = setTimeout(function(){ if (!done) { done = true; reject(new Error('timeout')); } }, ms || 9000);
+        try {
+          fetch(url, { method: 'GET', redirect: 'follow' }).then(function(r){
+            if (!r.ok) throw new Error('http-' + r.status);
+            return r.text();
+          }).then(function(t){
+            if (done) return; done = true; clearTimeout(tm); resolve(t);
+          }).catch(function(e){
+            if (done) return; done = true; clearTimeout(tm); reject(e);
+          });
+        } catch(e) { if (!done) { done = true; clearTimeout(tm); reject(e); } }
+      });
+    }
+    function xhsFetchNote(u){
+      var e = encodeURIComponent(u);
+      var cands = [
+        { url: 'https://api.allorigins.win/raw?url=' + e, type: 'html' },
+        { url: 'https://api.codetabs.com/v1/proxy?quest=' + e, type: 'html' },
+        { url: 'https://cors.eu.org/' + u, type: 'html' },
+        { url: 'https://test.cors.workers.dev/?' + u, type: 'html' },
+        { url: 'https://r.jina.ai/' + u, type: 'md' },
+        { url: 'https://api.microlink.io/?url=' + e + '&meta=true', type: 'meta' },
+        { url: u, type: 'html' }
+      ];
+      return new Promise(function(resolve, reject){
+        var pending = cands.length, done = false;
+        function failOne(){ pending--; if (pending <= 0 && !done) { done = true; reject(new Error('parse')); } }
+        cands.forEach(function(c){
+          xhsFetchText(c.url, c.type === 'md' ? 10000 : 7500).then(function(txt){
+            if (done) return;
+            var r = null;
+            try { r = c.type === 'md' ? xhsParseMarkdown(txt, u) : (c.type === 'meta' ? xhsParseMetaJson(txt, u) : xhsParseHtml(txt, u)); } catch (pe){ r = null; }
+            if (r) { done = true; resolve(r); }
+            else failOne();
+          }).catch(function(){ if (!done) failOne(); });
+        });
+      });
+    }
+
+    /* —— 卡片与详情弹层 —— */
+    function xhsCardEl(msg){
+      var x = msg.xhs || {};
+      var card = document.createElement('div');
+      card.className = 'xhs-card';
+      var top = document.createElement('div');
+      top.className = 'xhs-card-top';
+      top.innerHTML = '<span class="xhs-logo">RED</span><span class="xhs-kicker">小红书笔记</span>' +
+        '<span class="xhs-state">' + (x.status === 'loading' ? '<span class="xhs-loading-dot"></span>读取中' : (x.status === 'ok' ? '已读取' : '读取失败')) + '</span>';
+      card.appendChild(top);
+      if (x.status === 'loading') {
+        var sk = document.createElement('div');
+        sk.className = 'xhs-skel';
+        sk.innerHTML = '<div class="xhs-skel-img"></div><div class="xhs-skel-line w1"></div><div class="xhs-skel-line w2"></div>';
+        card.appendChild(sk);
+      } else if (x.status === 'ok') {
+        var imgs = x.images || [];
+        if (imgs.length) {
+          var cov = document.createElement('div');
+          cov.className = 'xhs-card-cover';
+          var cim = document.createElement('img');
+          cim.alt = '小红书配图';
+          xhsLoadImg(cim, imgs[0]);
+          cov.appendChild(cim);
+          card.appendChild(cov);
+        }
+        var bd = document.createElement('div');
+        bd.className = 'xhs-card-body';
+        var tt = document.createElement('div');
+        tt.className = 'xhs-card-title';
+        tt.textContent = x.title || '小红书笔记';
+        bd.appendChild(tt);
+        if (x.desc) { var dd = document.createElement('div'); dd.className = 'xhs-card-desc'; dd.textContent = x.desc; bd.appendChild(dd); }
+        var cardTags = (x.tags || []).filter(function(t){ t = String(t || '').replace(/^#/, ''); return t && (!x.desc || String(x.desc).indexOf('#' + t) < 0); });
+        if (cardTags.length) {
+          var tg = document.createElement('div'); tg.className = 'xhs-card-tags';
+          cardTags.slice(0, 4).forEach(function(t){ var sp = document.createElement('span'); sp.className = 'xhs-tag'; sp.textContent = '#' + String(t).replace(/^#/, ''); tg.appendChild(sp); });
+          bd.appendChild(tg);
+        }
+        var ft = document.createElement('div');
+        ft.className = 'xhs-card-foot';
+        ft.innerHTML = '<span>' + (x.source === 'manual' ? '已收好文案' : '图文已读取') + (imgs.length ? ' · ' + imgs.length + ' 张图' : '') + '</span><span class="xhs-card-arrow">查看 ›</span>';
+        bd.appendChild(ft);
+        card.appendChild(bd);
+      } else {
+        var fb = document.createElement('div');
+        fb.className = 'xhs-card-body';
+        fb.innerHTML = '<div class="xhs-fail-title">没读到这篇笔记</div>' +
+          '<div class="xhs-fail-sub">小红书拦截了自动解析<br>点这里粘贴文案或截图给 TA 看</div>' +
+          '<div class="xhs-card-foot"><span>' + xhsEsc(String(x.url || '').replace(/^https?:\/\//i, '').slice(0, 26)) + '…</span><span class="xhs-card-arrow">处理 ›</span></div>';
+        card.appendChild(fb);
+      }
+      card.addEventListener('click', function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        openXhsModal(cur, x.id || '');
+      });
+      return card;
+    }
+
+    function xhsCompressFile(file, cb){
+      try {
+        var fr = new FileReader();
+        fr.onload = function(){
+          var img = new Image();
+          img.onload = function(){
+            try {
+              var maxSide = 760, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+              var sc = Math.min(1, maxSide / Math.max(w, h));
+              var cv = document.createElement('canvas');
+              cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
+              var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+              ctx.drawImage(img, 0, 0, cv.width, cv.height);
+              cb(cv.toDataURL('image/jpeg', 0.78));
+            } catch(e){ cb(''); }
+          };
+          img.onerror = function(){ cb(''); };
+          img.src = fr.result;
+        };
+        fr.onerror = function(){ cb(''); };
+        fr.readAsDataURL(file);
+      } catch(e){ cb(''); }
+    }
+
+    function xhsBuildManualForm(existing){
+      var isManual = !!(existing && existing.source === 'manual');
+      var wrap = document.createElement('div');
+      wrap.className = 'xhs-manual';
+      wrap.innerHTML = '<div class="xhs-manual-title">' + (isManual ? '修改手动补充的内容' : '没自动读到？手动把内容给 TA') + '</div>' +
+        '<div class="xhs-manual-hint">' + (isManual ? '可以改文案或重新选截图（最多 3 张），保存后角色会按新内容读取。' : '复制笔记里的文案粘贴到下面，再选几张截图（最多 3 张），角色就能读到文字和图片内容。') + '</div>' +
+        '<textarea class="xhs-manual-ta" placeholder="粘贴笔记标题和文案…"></textarea>' +
+        '<div class="xhs-manual-row"><span class="xhs-pick-btn">＋ 选截图</span><span class="xhs-manual-tip">支持相册多选</span></div>' +
+        '<div class="xhs-thumbs"></div>' +
+        '<div class="xhs-actions"><button type="button" class="xhs-act-btn primary xhs-manual-save">保存给 TA 看</button></div>';
+      var ta = wrap.querySelector('.xhs-manual-ta');
+      if (existing && existing.source === 'manual') ta.value = existing.desc || '';
+      var input = document.createElement('input');
+      input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.style.display = 'none';
+      wrap.appendChild(input);
+      var picked = [];
+      if (existing && existing.source === 'manual') {
+        (existing.images || []).forEach(function(u){ if (/^data:image/i.test(u)) picked.push(u); });
+      }
+      var thumbs = wrap.querySelector('.xhs-thumbs');
+      function paintThumbs(){
+        thumbs.innerHTML = '';
+        picked.slice(0, 3).forEach(function(u){ var im = document.createElement('img'); im.src = u; thumbs.appendChild(im); });
+      }
+      paintThumbs();
+      wrap.querySelector('.xhs-pick-btn').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); input.value = ''; input.click(); });
+      input.addEventListener('change', function(){
+        var fs = input.files ? Array.prototype.slice.call(input.files) : [];
+        if (!fs.length) return;
+        var roomLeft = 3 - picked.length;
+        if (roomLeft <= 0) { qToast('最多 3 张截图'); return; }
+        fs = fs.slice(0, roomLeft);
+        var idx = 0;
+        (function next(){
+          if (idx >= fs.length) { paintThumbs(); qToast('截图已添加'); return; }
+          xhsCompressFile(fs[idx++], function(u){ if (u) picked.push(u); next(); });
+        })();
+      });
+      wrap.querySelector('.xhs-manual-save').addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        var txt = String(ta.value || '').trim();
+        if (!txt && !picked.length) { qToast('先粘贴文案或选几张截图'); return; }
+        var f = xhsFindMsg(cur, openXhsModal._id || '');
+        if (!f) return;
+        var old = f.msg.xhs || {};
+        var lines0 = txt.split('\n');
+        var firstLine = lines0[0] || '';
+        var title = txt ? firstLine.replace(/^#+\s*/, '').replace(/^标题[：:]\s*/, '').slice(0, 42) : (old.title || '小红书笔记');
+        var desc = txt;
+        if (lines0.length > 1) desc = lines0.slice(1).join('\n').trim();
+        f.msg.xhs = {
+          id: old.id, url: old.url || '', status: 'ok', err: '', source: 'manual',
+          title: title || '小红书笔记', desc: desc, tags: old.tags || [], author: old.author || '',
+          images: picked.slice(), imgDesc: [], ts: old.ts || Date.now(), manualAt: Date.now()
+        };
+        saveMsgs(f.all);
+        render();
+        qToast('已保存，TA 可以读到这些内容了');
+        var mask = document.getElementById('xhsModal');
+        if (mask) xhsPaintModal(mask, cur, openXhsModal._id || '');
+      });
+      return wrap;
+    }
+
+    function xhsPaintModal(mask, name, xhsId){
+      var f = xhsFindMsg(name, xhsId);
+      if (!f) { mask.remove(); return; }
+      var x = f.msg.xhs || {};
+      openXhsModal._id = xhsId;
+      var body = mask.querySelector('.xhs-sheet-body');
+      if (!body) return;
+      body.innerHTML = '';
+      if (x.status === 'ok') {
+        var imgs = x.images || [];
+        if (imgs.length) {
+          var strip = document.createElement('div');
+          strip.className = 'xhs-detail-imgs';
+          imgs.slice(0, 12).forEach(function(u){
+            var im = document.createElement('img'); im.alt = '小红书配图';
+            xhsLoadImg(im, u);
+            strip.appendChild(im);
+          });
+          body.appendChild(strip);
+        }
+        var tt = document.createElement('div'); tt.className = 'xhs-detail-title'; tt.textContent = x.title || '小红书笔记'; body.appendChild(tt);
+        var meta = document.createElement('div'); meta.className = 'xhs-detail-meta';
+        meta.textContent = '小红书' + (x.author ? ' · @' + x.author : '') + (imgs.length ? ' · 共 ' + imgs.length + ' 张配图' : '') + (x.source === 'manual' ? ' · 手动补充' : '');
+        body.appendChild(meta);
+        if (x.desc) { var dd = document.createElement('div'); dd.className = 'xhs-detail-desc'; dd.textContent = x.desc; body.appendChild(dd); }
+        var detTags = (x.tags || []).filter(function(t){ t = String(t || '').replace(/^#/, ''); return t && (!x.desc || String(x.desc).indexOf('#' + t) < 0); });
+        if (detTags.length) {
+          var tg = document.createElement('div'); tg.className = 'xhs-detail-tags xhs-card-tags';
+          detTags.forEach(function(t){ var sp = document.createElement('span'); sp.className = 'xhs-tag'; sp.textContent = '#' + String(t).replace(/^#/, ''); tg.appendChild(sp); });
+          body.appendChild(tg);
+        }
+        if (x.url) { var lk = document.createElement('a'); lk.className = 'xhs-detail-link'; lk.href = x.url; lk.target = '_blank'; lk.rel = 'noopener noreferrer'; lk.textContent = '打开小红书原链接 ›'; body.appendChild(lk); }
+        if (!imgs.length) { var nt = document.createElement('div'); nt.className = 'xhs-detail-note'; nt.textContent = '这次只读到了文字，没有读到配图；可以点「重新读取」，或在下面补充截图。'; body.appendChild(nt); }
+        var acts = document.createElement('div'); acts.className = 'xhs-actions';
+        acts.innerHTML = '<button type="button" class="xhs-act-btn" data-a="retry">重新读取</button>' +
+          (x.source === 'manual' ? '' : '<button type="button" class="xhs-act-btn" data-a="toggle-manual">补充 / 修正内容</button>');
+        body.appendChild(acts);
+        var mf = xhsBuildManualForm(x);
+        mf.style.display = (x.source === 'manual' || !imgs.length) ? '' : 'none';
+        body.appendChild(mf);
+        acts.querySelector('[data-a="retry"]').addEventListener('click', function(e){
+          e.preventDefault(); e.stopPropagation();
+          if (x.source === 'manual') { qToast('这是手动补充的内容；重新读取会覆盖成自动结果'); }
+          xhsStartRead(name, xhsId);
+          mask.remove();
+        });
+        var tb = acts.querySelector('[data-a="toggle-manual"]');
+        if (tb) tb.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); mf.style.display = mf.style.display === 'none' ? '' : 'none'; });
+      } else {
+        var fail = document.createElement('div');
+        fail.className = 'xhs-detail-note';
+        fail.textContent = (x.status === 'loading' ? '正在读取这篇小红书笔记…' : '小红书拦截了自动解析，没读到这篇笔记的文案和配图。可以重试，或手动把文案 / 截图补充给 TA。') + (x.url ? '\n' + x.url : '');
+        fail.style.whiteSpace = 'pre-wrap';
+        body.appendChild(fail);
+        var acts2 = document.createElement('div'); acts2.className = 'xhs-actions';
+        acts2.innerHTML = '<button type="button" class="xhs-act-btn dark" data-a="retry">重新读取</button>' +
+          (x.url ? '<a class="xhs-act-btn" href="' + xhsEsc(x.url) + '" target="_blank" rel="noopener noreferrer">打开原链接</a>' : '');
+        body.appendChild(acts2);
+        acts2.querySelector('[data-a="retry"]').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); xhsStartRead(name, xhsId); mask.remove(); });
+        body.appendChild(xhsBuildManualForm(x));
+      }
+    }
+
+    function openXhsModal(name, xhsId){
+      if (!xhsId) return;
+      var old = document.getElementById('xhsModal'); if (old) old.remove();
+      var mask = document.createElement('div');
+      mask.className = 'xhs-modal'; mask.id = 'xhsModal';
+      mask.innerHTML = '<div class="xhs-sheet"><div class="xhs-sheet-head"><span class="xhs-sheet-title">小红书笔记</span><button type="button" class="xhs-sheet-close" aria-label="关闭">×</button></div><div class="xhs-sheet-body"></div></div>';
+      mask.addEventListener('click', function(e){ if (e.target === mask) mask.remove(); });
+      mask.querySelector('.xhs-sheet-close').addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); mask.remove(); });
+      (room || document.body).appendChild(mask);
+      xhsPaintModal(mask, name, xhsId);
+    }
+
+    function xhsStartRead(name, xhsId){
+      var f = xhsFindMsg(name, xhsId); if (!f) return;
+      var url = f.msg.xhs && f.msg.xhs.url; if (!url) return;
+      window.__xhsTokens = window.__xhsTokens || {};
+      var token = String(Date.now()) + Math.random();
+      window.__xhsTokens[xhsId] = token;
+      f.msg.xhs.status = 'loading'; f.msg.xhs.err = ''; saveMsgs(f.all);
+      if (cur === name && room && room.classList.contains('open')) render();
+      xhsFetchNote(url).then(function(r){
+        if (window.__xhsTokens[xhsId] !== token) return;
+        var g = xhsFindMsg(name, xhsId); if (!g) return;
+        var old = g.msg.xhs || {};
+        g.msg.xhs = {
+          id: old.id || xhsId, url: old.url || url, status: 'ok', err: '', source: 'auto',
+          title: r.title || '小红书笔记', desc: r.desc || '', tags: r.tags || [], author: r.author || '',
+          images: r.images || [], noteId: r.noteId || '', media: r.video ? 'video' : 'image',
+          imgDesc: [], ts: old.ts || Date.now(), loadedAt: Date.now()
+        };
+        saveMsgs(g.all);
+        if (cur === name && room && room.classList.contains('open')) render();
+      }).catch(function(){
+        if (window.__xhsTokens[xhsId] !== token) return;
+        var g = xhsFindMsg(name, xhsId); if (!g) return;
+        var old = g.msg.xhs || {};
+        if (old.status === 'ok' && old.source === 'manual') return;
+        old.status = 'fail'; old.err = '小红书拦截了自动读取'; g.msg.xhs = old; saveMsgs(g.all);
+        if (cur === name && room && room.classList.contains('open')) render();
+      });
+    }
+
+    /* —— 给 char 的文本 + 读图 —— */
+    function xhsPromptText(x){
+      if (!x) return '';
+      if (x.status === 'loading') return '[用户分享了一个小红书链接，App 还在读取笔记内容]';
+      if (x.status !== 'ok') return '[用户分享了一个小红书链接：' + (x.url || '') + '。App 没能读取到笔记内容（小红书拦截了自动读取）；如果用户问起，可以请对方把文案或截图发来，不要假装看过内容。]';
+      var lines = ['[用户分享了一篇小红书笔记]'];
+      if (x.title) lines.push('标题：' + x.title);
+      if (x.author) lines.push('作者：' + x.author);
+      if (x.desc) lines.push('文案：' + String(x.desc).slice(0, 900));
+      if (x.tags && x.tags.length) lines.push('话题：' + x.tags.slice(0, 10).map(function(t){ return '#' + String(t).replace(/^#/, ''); }).join(' '));
+      var imgs = x.images || [];
+      if (imgs.length) {
+        lines.push('配图：共 ' + imgs.length + ' 张');
+        var shown = Math.min(imgs.length, 9);
+        for (var i = 0; i < shown; i++) {
+          var d = x.imgDesc && x.imgDesc[i] ? String(x.imgDesc[i]).slice(0, 180) : '';
+          lines.push('第' + (i + 1) + '张' + (d ? '画面：' + d : '：（暂未识别到画面描述，可结合文案自然理解，不要编造具体细节）'));
+        }
+      } else {
+        lines.push('配图：这次没有读到配图');
+      }
+      lines.push('（你已经看过这篇笔记的标题、文案和配图，请像真的点开看过一样自然回应；不要复述“标题/文案/配图”这些字段名，也不要说“根据你提供的链接内容”。）');
+      return lines.join('\n');
+    }
+    function xhsPlainOne(x){ return xhsPromptText(x).replace(/\s*\n\s*/g, ' '); }
+
+    function xhsPollDone(name, xhsId){
+      return new Promise(function(resolve){
+        var t0 = Date.now();
+        (function tick(){
+          var f = xhsFindMsg(name, xhsId);
+          if (!f || !f.msg.xhs || f.msg.xhs.status !== 'loading' || Date.now() - t0 > 14000) return resolve();
+          if (!(window.__xhsTokens && window.__xhsTokens[xhsId]) && Date.now() - t0 > 400) {
+            /* 页面刷新导致旧任务丢失：自动续读 */
+            try { xhsStartRead(name, xhsId); } catch(e){}
+          }
+          setTimeout(tick, 260);
+        })();
+      });
+    }
+    function xhsDescribeImages(name, xhsId, signal){
+      if (!window.CharAPI || !window.CharAPI.ready()) return Promise.resolve();
+      var f = xhsFindMsg(name, xhsId); if (!f || !f.msg.xhs || f.msg.xhs.status !== 'ok') return Promise.resolve();
+      var x = f.msg.xhs, imgs = (x.images || []).slice(0, 4);
+      if (!imgs.length) return Promise.resolve();
+      x.imgDesc = Array.isArray(x.imgDesc) ? x.imgDesc : [];
+      var fails = Array.isArray(x.imgFail) ? x.imgFail : [];
+      var missing = [];
+      for (var i = 0; i < imgs.length; i++) {
+        if (x.imgDesc[i]) continue;
+        if (fails[i] && Date.now() - fails[i] < 6 * 3600 * 1000) continue;
+        missing.push(i);
+      }
+      if (!missing.length) return Promise.resolve();
+      function one(i, raw){
+        var urls = [xhsVisionUrl(raw)];
+        if (urls[0] !== raw && /^https?:/i.test(raw)) urls.push(raw);
+        var vm = [
+          { role: 'system', content: '你只负责识别图片。请用简体中文简要描述这张小红书配图的画面、人物、物品、场景以及图中可见文字，80字以内，不要编造。' },
+          { role: 'user', content: [{ type: 'text', text: '请描述这张图片' }, { type: 'image_url', image_url: { url: urls[0] } }] }
+        ];
+        function call(u){
+          var m = [{ role: 'system', content: vm[0].content }, { role: 'user', content: [{ type: 'text', text: '请描述这张图片' }, { type: 'image_url', image_url: { url: u } }] }];
+          return window.CharAPI.chat(m, null, signal);
+        }
+        return call(urls[0]).catch(function(){ if (urls[1]) return call(urls[1]); throw new Error('v'); }).then(function(j){
+          var d = ''; try { d = j.choices[0].message.content || ''; } catch(e){}
+          d = String(d).replace(/\s+/g, ' ').trim().slice(0, 180);
+          if (!d) return;
+          var g = xhsFindMsg(name, xhsId); if (!g || !g.msg.xhs) return;
+          g.msg.xhs.imgDesc = Array.isArray(g.msg.xhs.imgDesc) ? g.msg.xhs.imgDesc : [];
+          g.msg.xhs.imgDesc[i] = d; saveMsgs(g.all);
+        }).catch(function(){
+          var g2 = xhsFindMsg(name, xhsId); if (!g2 || !g2.msg.xhs) return;
+          g2.msg.xhs.imgFail = Array.isArray(g2.msg.xhs.imgFail) ? g2.msg.xhs.imgFail : [];
+          g2.msg.xhs.imgFail[i] = Date.now(); saveMsgs(g2.all);
+        });
+      }
+      var chain = Promise.resolve();
+      missing.forEach(function(i){ chain = chain.then(function(){ if (signal && signal.aborted) return; return one(i, imgs[i]); }); });
+      return chain;
+    }
+    window.__xhsPrepareForGen = function(name, signal){
+      var arr = (allMsgs()[name] || []).slice(-8).filter(function(x){ return x && x.xhs; });
+      if (!arr.length) return Promise.resolve();
+      var waits = [];
+      arr.forEach(function(x){ if (x.xhs.status === 'loading' && x.xhs.id) waits.push(xhsPollDone(name, x.xhs.id)); });
+      return Promise.all(waits).then(function(){
+        var list = (allMsgs()[name] || []).slice(-8).filter(function(x){ return x && x.xhs && x.xhs.status === 'ok'; });
+        var p = Promise.resolve();
+        list.forEach(function(x){ if (x.xhs.id) p = p.then(function(){ return xhsDescribeImages(name, x.xhs.id, signal); }); });
+        return p;
+      }).catch(function(){});
+    };
+    window.__xhsPlain = function(x){ return xhsPlainOne(x); };
 
     function personaPrompt(c) {
       if (!c) return '';
@@ -15219,6 +15858,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var rp = ro ? recalledPlain(ro) : '';
         return (x.text || '撤回了一条消息') + (rp ? '（撤回前内容：' + rp + '）' : '');
       }
+      if (x.xhs) return xhsPlainOne(x.xhs);
       if (x.kind === 'sticker') return '[表情包' + (x.stk && x.stk.t ? '：' + x.stk.t : '') + (x.stk && x.stk.desc ? '，' + x.stk.desc : '') + ']';
       if (x.kind === 'image') return '[图片' + (x.img && x.img.desc ? '：' + x.img.desc : '') + ']';
       if (x.kind === 'voice') return '[语音：' + (x.transcript || x.text || '') + ']';
@@ -15387,6 +16027,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             var roB = x.recalled || x.orig || null;
             return (x.text || '') + ' ' + (roB ? recalledPlain(roB) : '');
           }
+          if (x.xhs) return xhsPlainOne(x.xhs);
           if (x.kind === 'sticker') return (x.stk && (x.stk.t || x.stk.desc)) || '表情包';
           if (x.kind === 'image') return (x.img && x.img.desc) || '图片';
           if (x.kind === 'voice') return x.transcript || x.text || '语音';
@@ -15786,6 +16427,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           var rpre = x.t === 'u' ? '[user 撤回了一条消息' : '[你撤回了一条消息';
           var rsuf = rdesc0 ? ('，撤回前的内容是：「' + rdesc0 + '」。你仍然知道这条内容，可以结合聊天上下文、人设和记忆在合适的时候自然提起，不要机械复述系统说明' + (x.t === 'c' ? '；这是你自己撤回的旧消息，不必假装从未说过' : '') + ']') : ']';
           msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: rpre + rsuf });
+          return;
+        }
+        if (x.xhs) {
+          msgs.push({ role: x.t === 'u' ? 'user' : 'assistant', content: xhsPromptText(x.xhs) });
           return;
         }
         if (x.t === 'u' && x.kind === 'sticker' && x.stk) {
@@ -16988,6 +17633,14 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         }
 
     function genFor(name, extra, signal) {
+      if (window.__xhsPrepareForGen) {
+        return Promise.resolve(window.__xhsPrepareForGen(name, signal)).catch(function () {}).then(function () {
+          return genForNow(name, extra, signal);
+        });
+      }
+      return genForNow(name, extra, signal);
+    }
+    function genForNow(name, extra, signal) {
       function afterImageVision() {
         var albumReady = Promise.resolve();
         try { if (window.__albumEnsureDescs) albumReady = Promise.resolve(window.__albumEnsureDescs()).catch(function () {}); } catch (eab) {}
@@ -17140,7 +17793,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         pendingQuote = null;
         if (typeof paintQuoteBar === 'function') paintQuoteBar();
       }
+      var xhsUrl = xhsExtractUrl(t), xhsId = '';
+      if (xhsUrl) {
+        xhsId = 'xh' + Date.now().toString(36) + Math.floor(Math.random() * 9000 + 1000).toString(36);
+        outMsg.xhs = { id: xhsId, url: xhsUrl, status: 'loading', source: 'auto', title: '', desc: '', tags: [], author: '', images: [], imgDesc: [], ts: Date.now() };
+      }
       push(outMsg);
+      if (xhsId) xhsStartRead(cur, xhsId);
     }
 
     /* 顶栏搜索键：打开「查找聊天记录」（与聊天设置里同一页） */
