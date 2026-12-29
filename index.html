@@ -11207,6 +11207,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.31</span><span class="log-d">2026-12-29</span></div>
+            <div class="log-li">修复接入生图接口后角色仍一直收到「文字画面」的问题：生图页的接口地址、密钥、模型改为输入即保存，不再依赖点别处失焦；缺少模型或地址时会明确提示缺哪一项，不会静默跳过调用</div>
+            <div class="log-li">生图请求兼容更多服务商：标准参数被拒（400/413/415/422 等）时自动改用极简请求重试，并补充 image_size 等常见参数组合；地址只填域名时会自动补 /v1/images/generations，误填 chat/completions 也能自动纠正，超时延长到 120 秒</div>
+            <div class="log-li">支持解析更多生图返回格式（data / images / output.results / b64_json / url / Markdown 图片等）；请求失败时会弹出具体原因（密钥无效、地址不对、额度受限、超时、网络或跨域被拦截、没返回图片），不再悄悄停留成文字画面</div>
+            <div class="log-li">生成的真实图片会自动压缩到更适合手机本地存储的尺寸；本地存储写满导致图片存不下时会明确提示；主动发消息附带照片同样接入新的生图重试与报错</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.30</span><span class="log-d">2026-12-29</span></div>
             <div class="log-li">聊天里发送小红书链接（xhslink.com / xiaohongshu.com）会自动生成小红书笔记卡片并读取标题、正文文案、话题、作者和配图；读取过程显示「读取中」，成功后卡片显示封面、标题和文案</div>
             <div class="log-li">角色能真正读到你分享的小红书内容：回复前把标题、文案、话题和每张配图的画面描述一起注入角色上下文，角色会像真的点开看过一样回应；最多自动识别前 4 张配图，同一张图识别失败后 6 小时内不重复请求</div>
@@ -13592,6 +13599,8 @@ html,body,.phone{height:var(--app-h,100%)!important}
     }
     [elBase, elKey, elModel].forEach(function (el) {
       el.addEventListener('blur', saveCfg);
+      el.addEventListener('input', saveCfg);
+      el.addEventListener('change', saveCfg);
     });
     btnFetch.addEventListener('click', function () {
       var c = saveCfg();
@@ -13630,6 +13639,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
 
     /* 供 char 回复时调用，不在本页出图 */
     window.CharImage = {
+      lastError: null,
       ready: function () {
         var c = cfg();
         return !!(c.base && c.model);
@@ -13638,26 +13648,48 @@ html,body,.phone{height:var(--app-h,100%)!important}
       defaults: function () { return { prompt: get(K.pos) || '', negative: get(K.neg) || '' }; },
       generate: function (prompt, opts) {
         var c = cfg();
-        if (!(c.base && c.model)) return Promise.reject(new Error('not-connected'));
+        if (!(c.base && c.model)) {
+          var ne = new Error('not-connected');
+          ne.missing = !c.base ? 'base' : 'model';
+          return Promise.reject(ne);
+        }
         opts = opts || {};
         var d = window.CharImage.defaults();
-        var endpoint = /\/images\/generations\/?$/i.test(c.base) ? c.base.replace(/\/+$/, '') : (c.base + '/images/generations');
-        var body = {
-          model: c.model,
-          prompt: prompt || d.prompt,
-          n: 1,
-          size: '1024x1024',
-          response_format: 'b64_json'
-        };
+        var finalPrompt = prompt || d.prompt;
+        var rawBase = String(c.base || '').trim().replace(/\/+$/, '');
+        if (/\/chat\/completions$/i.test(rawBase)) rawBase = rawBase.replace(/\/chat\/completions$/i, '');
+        var endpoint;
+        if (/\/images\/generations$/i.test(rawBase)) endpoint = rawBase;
+        else if (/\/v\d+(?:\.\d+)?$/i.test(rawBase)) endpoint = rawBase + '/images/generations';
+        else {
+          var pathPart = '';
+          try { pathPart = new URL(rawBase).pathname.replace(/\/+$/, ''); } catch (eu) { pathPart = ''; }
+          endpoint = (!pathPart ? rawBase + '/v1/images/generations' : rawBase + '/images/generations');
+        }
         var neg = d.negative;
-        if (neg) body.negative_prompt = neg;
         var faceTarget = opts.faceTarget || '';
         var face = isUserFace(faceTarget) ? faceFor(USER_FACE) : faceFor(opts.char);
-        if (face && !body.image) body.image = face;
         var headers = { 'Content-Type': 'application/json' };
         if (c.key) headers.Authorization = 'Bearer ' + c.key;
-        var timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 60000;
+        var timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 120000;
         var extSignal = opts.signal || null;
+
+        /* 不同服务商对 OpenAI 生图参数兼容度不一样：标准 → 带上锁脸 → 极简 → image_size → 仅 size */
+        var full = { model: c.model, prompt: finalPrompt, n: 1, size: '1024x1024', response_format: 'b64_json' };
+        if (neg) full.negative_prompt = neg;
+        if (face) full.image = face;
+        var attempts = [full];
+        if (face) attempts.push({ model: c.model, prompt: finalPrompt, image: face });
+        if (neg) attempts.push({ model: c.model, prompt: finalPrompt, n: 1, size: '1024x1024', response_format: 'b64_json', negative_prompt: neg });
+        attempts.push({ model: c.model, prompt: finalPrompt });
+        attempts.push({ model: c.model, prompt: finalPrompt, image_size: '1024x1024' });
+        attempts.push({ model: c.model, prompt: finalPrompt, size: '1024x1024' });
+        var seenBody = {};
+        attempts = attempts.filter(function (b) {
+          var key = JSON.stringify(b) + '|' + (b.image ? 'img' : 'no');
+          if (seenBody[key]) return false;
+          seenBody[key] = 1; return true;
+        });
 
         function request(payload) {
           var ctl = null;
@@ -13694,28 +13726,60 @@ html,body,.phone{height:var(--app-h,100%)!important}
             }).then(function (j) { finish(resolve, j); }, function (e) { finish(reject, e); });
           });
         }
-        function pick(j) {
-          if (!j) return '';
-          var item = (j.data && j.data[0]) || (j.images && j.images[0]) || {};
-          if (typeof item === 'string') item = { url: item };
-          var b64 = item.b64_json || item.base64 || item.image || '';
-          var url = item.url || '';
-          if (b64) return /^(data:|https?:)/i.test(String(b64)) ? String(b64) : ('data:image/png;base64,' + String(b64));
-          if (url) return String(url);
-          if (typeof j.image === 'string') return /^(data:|https?:)/i.test(j.image) ? j.image : ('data:image/png;base64,' + j.image);
+        function normImgVal(v) {
+          if (!v || typeof v !== 'string') return '';
+          var s = v.trim();
+          if (/^data:image\//i.test(s)) return s;
+          if (/^https?:\/\//i.test(s)) return s;
+          var mdUrl = /(https?:\/\/[^\s)"'<>]+)/i.exec(s);
+          if (mdUrl && !/^\s*\{/.test(s)) return mdUrl[1];
+          var mdData = /(data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+)/i.exec(s);
+          if (mdData) return mdData[1];
+          if ((s.length > 180 || /^(iVBORw0KGgo|\/9j\/|R0lGOD)/.test(s)) && /^[A-Za-z0-9+/=\s]+$/.test(s)) return 'data:image/png;base64,' + s.replace(/\s+/g, '');
           return '';
         }
-        return request(body).catch(function (er) {
-          if (er && er.status === 400 || er && er.status === 422) {
-            /* 标准 OpenAI 兼容接口不认识扩展字段时，退回最小请求体再试一次 */
-            var plain = { model: c.model, prompt: prompt || d.prompt, n: 1, size: '1024x1024' };
-            return request(plain);
+        function pick(j) {
+          if (!j) return '';
+          if (typeof j === 'string') return normImgVal(j);
+          if (Array.isArray(j)) {
+            for (var ai = 0; ai < j.length; ai++) { var au = pick(j[ai]); if (au) return au; }
+            return '';
           }
+          if (typeof j !== 'object') return '';
+          var directKeys = ['b64_json', 'base64', 'image', 'image_url', 'imageUrl', 'url', 'img'];
+          for (var dk = 0; dk < directKeys.length; dk++) {
+            var dv = j[directKeys[dk]];
+            if (typeof dv === 'string') { var du = normImgVal(dv); if (du) return du; }
+            if (dv && typeof dv === 'object') { var duo = pick(dv); if (duo) return duo; }
+          }
+          var nests = ['data', 'images', 'output', 'results', 'result', 'choices', 'message', 'content', 'text'];
+          for (var nk = 0; nk < nests.length; nk++) {
+            if (j[nests[nk]] != null) { var nu = pick(j[nests[nk]]); if (nu) return nu; }
+          }
+          return '';
+        }
+        var idx = 0, lastErr = null, retryable = { 400: 1, 409: 1, 413: 1, 415: 1, 422: 1, 500: 1 };
+        function nextAttempt() {
+          if (idx >= attempts.length) return Promise.reject(lastErr || new Error('empty'));
+          var payload = attempts[idx++];
+          if (extSignal && extSignal.aborted) { var ae = new Error('aborted'); ae.name = 'AbortError'; return Promise.reject(ae); }
+          return request(payload).then(function (j) {
+            var u = pick(j);
+            if (u) return u;
+            lastErr = new Error('empty');
+            if (idx < attempts.length) return nextAttempt();
+            throw lastErr;
+          }, function (er) {
+            lastErr = er;
+            var st = er && er.status;
+            if (er && er.name === 'AbortError') throw er;
+            if (idx < attempts.length && st && retryable[st]) return nextAttempt();
+            throw er;
+          });
+        }
+        return nextAttempt().catch(function (er) {
+          window.CharImage.lastError = er;
           throw er;
-        }).then(function (j) {
-          var u = pick(j);
-          if (!u) throw new Error('empty');
-          return u;
         });
       }
     };
@@ -14275,7 +14339,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
     function allMsgs() {
       try { return JSON.parse(localStorage.getItem('chat.msgs') || '{}') || {}; } catch (e) { return {}; }
     }
-    function saveMsgs(m) { try { localStorage.setItem('chat.msgs', JSON.stringify(m)); } catch (e) {} }
+    function saveMsgs(m) { try { localStorage.setItem('chat.msgs', JSON.stringify(m)); return true; } catch (e) { return false; } }
     /* 解析 <zh> 译文块：兼容一条回复里有多段译文、标签单独占一行、大小写或空格差异 */
     function pullZhBlocks(s) {
       var out = [];
@@ -17265,30 +17329,48 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         }
 
         /* 生图结果过大时压成轻量 JPEG，避免本地存储写入失败 */
-        function shrinkImgData(u) {
+        function shrinkImgData(u, maxSideArg, qualityArg) {
           return new Promise(function (resolve) {
             if (!/^data:image\//i.test(String(u || ''))) { resolve(u); return; }
-            if (String(u).length < 360000) { resolve(u); return; }
+            if (String(u).length < 280000 && !maxSideArg) { resolve(u); return; }
             var im = new Image();
             im.onload = function () {
               try {
                 var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
-                var maxSide = 900;
+                var maxSide = Number(maxSideArg) > 0 ? Number(maxSideArg) : 820;
                 if (w > maxSide || h > maxSide) {
                   if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
                   else { w = Math.round(w * maxSide / h); h = maxSide; }
                 }
-                var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+                var cv = document.createElement('canvas'); cv.width = Math.max(1, w); cv.height = Math.max(1, h);
                 var cx = cv.getContext('2d');
                 cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, w, h);
                 cx.drawImage(im, 0, 0, w, h);
-                var out = cv.toDataURL('image/jpeg', 0.86);
+                var out = cv.toDataURL('image/jpeg', Number(qualityArg) > 0 ? Number(qualityArg) : 0.82);
                 resolve(out && out.length < String(u).length ? out : u);
               } catch (e) { resolve(u); }
             };
             im.onerror = function () { resolve(u); };
             im.src = u;
           });
+        }
+        function imageGenErrMsg(er) {
+          var st = er && er.status, m = String((er && er.message) || '');
+          if (m === 'timeout') return '生图超时，稍后再试';
+          if (m === 'empty') return '生图接口没有返回图片';
+          if (st === 401 || st === 403) return '生图密钥无效（' + st + '）';
+          if (st === 404) return '生图接口地址不对（404）';
+          if (st === 429) return '生图额度或频率受限（429）';
+          if (st) return '生图失败（' + st + '）';
+          return '请求没发出去：网络或跨域被拦截';
+        }
+        function imageNotReadyHint() {
+          try {
+            var c = JSON.parse(localStorage.getItem('img.cfg') || 'null') || {};
+            if ((c.base || c.key) && !c.model) return '生图接口还缺模型：去「设置 → 生图」填写模型';
+            if (c.model && !c.base) return '生图接口还缺地址：去「设置 → 生图」填写地址';
+          } catch (e) {}
+          return '';
         }
 
         /* 聊天截图：只画聊天记录本身，不含顶栏、设置页 */
@@ -17492,7 +17574,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
         if (imgTasks.length) {
           imgTasks.forEach(function (tk) {
-            if (!window.CharImage || !window.CharImage.ready || !window.CharImage.ready()) return;
+            if (!window.CharImage || !window.CharImage.ready || !window.CharImage.ready()) {
+              var hintNR = imageNotReadyHint();
+              if (hintNR) setTimeout(function () { try { qToast(hintNR); } catch (ehr) {} }, 700);
+              return;
+            }
             var applyGen = function (u) {
               if (!u) return;
               shrinkImgData(u).then(function (finalU) {
@@ -17512,15 +17598,24 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
                   }
                 }
                 if (!hit) return;
-                saveMsgs(mm);
+                if (!saveMsgs(mm)) {
+                  if (typeof qToast === 'function') qToast('本地存储已满，生成的真实图片没存上');
+                  return;
+                }
                 if (window.__albumAddCharPhoto) { try { window.__albumAddCharPhoto(name, finalU, tk.desc); } catch (eacp) {} }
                 if (cur === name && room && room.classList.contains('open')) render();
                 if (window.__chatListRefresh) window.__chatListRefresh();
               });
             };
             try {
-              window.CharImage.generate(tk.desc, { char: name, faceTarget: tk.faceTarget || '' }).then(applyGen).catch(function () {});
-            } catch (eg) {}
+              window.CharImage.generate(tk.desc, { char: name, faceTarget: tk.faceTarget || '' }).then(applyGen).catch(function (er) {
+                if (er && er.name === 'AbortError') return;
+                if (typeof qToast === 'function') qToast('生图没成功：' + imageGenErrMsg(er));
+                try { console.warn('[生图失败]', er && er.message, er && er.detail || ''); } catch (ecl) {}
+              });
+            } catch (eg) {
+              if (typeof qToast === 'function') qToast('生图没成功：' + imageGenErrMsg(eg));
+            }
           });
         }
 
@@ -17685,6 +17780,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       }).catch(function () {}).then(function () { return afterImageVision(); });
     }
     window.__chatGen = genFor;
+    window.__chatToast = function (t) { try { if (typeof qToast === 'function') qToast(t); } catch (e) {} };
 
     var quickBtn = document.getElementById('quick-reply-btn');
     var genCtl = null;
@@ -37409,7 +37505,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     });
     var genReady = false;
     try { genReady = !!(window.CharImage && window.CharImage.ready && window.CharImage.ready()); } catch (e1) {}
-    if (!genReady) return Promise.resolve();
+    if (!genReady) {
+      try {
+        var gc0 = JSON.parse(localStorage.getItem('img.cfg') || 'null') || {};
+        if ((gc0.base || gc0.key) && !gc0.model && window.__chatToast) window.__chatToast('生图接口还缺模型：去「设置 → 生图」填写模型');
+      } catch (egc0) {}
+      return Promise.resolve();
+    }
     return new Promise(function (resolve) {
       var done = false;
       function fin() { if (done) return; done = true; resolve(); }
@@ -37437,9 +37539,16 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             }
             fin();
           }).catch(fin);
-        }).catch(fin);
+        }).catch(function (er) {
+          if (er && er.name !== 'AbortError' && window.__chatToast) {
+            var st = er && er.status, mg = String((er && er.message) || '');
+            var msg = mg === 'timeout' ? '生图超时，稍后再试' : (mg === 'empty' ? '生图接口没有返回图片' : (st === 401 || st === 403 ? '生图密钥无效（' + st + '）' : (st === 404 ? '生图接口地址不对（404）' : (st === 429 ? '生图额度或频率受限（429）' : (st ? '生图失败（' + st + '）' : '请求没发出去：网络或跨域被拦截')))));
+            window.__chatToast('生图没成功：' + msg);
+          }
+          fin();
+        });
       } catch (e6) { fin(); }
-      setTimeout(fin, 30000);
+      setTimeout(fin, 150000);
     });
   }
   function sendProactive(name, dec, token) {
