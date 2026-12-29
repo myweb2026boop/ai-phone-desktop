@@ -11207,6 +11207,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.35</span><span class="log-d">2026-12-29</span></div>
+            <div class="log-li">修复切到后台后生成被中断：角色回复、小红书链接读取和生图开始时会自动开启静音保活，像音乐播放一样让 App 在后台继续运行，请求不会因为切到别的 App 或回桌面而暂停；生成结束自动关闭，不需要手动打开「后台保活」开关</div>
+            <div class="log-li">新增回前台自动续生成：生成中如果被系统挂起或页面被重载，回到 App 时会自动接着生成上一条回复，不会停在「正在输入」或空白状态</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.34</span><span class="log-d">2026-12-29</span></div>
             <div class="log-li">主屏幕搜索胶囊按真机 iPhone 尺寸缩小：宽度从页面 42% 改为约 80pt、高度约 30pt（随屏幕缩放），放大镜与「搜索」文字同步微调，两页桌面的搜索胶囊保持一致</div>
           </div>
@@ -13669,6 +13674,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
           return Promise.reject(ne);
         }
         opts = opts || {};
+        var _imgKaRel = (window.__kaHold ? window.__kaHold() : function () {});
         var d = window.CharImage.defaults();
         var finalPrompt = prompt || d.prompt;
         var rawBase = String(c.base || '').trim().replace(/\/+$/, '');
@@ -13792,7 +13798,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
             throw er;
           });
         }
-        return nextAttempt().catch(function (er) {
+        return nextAttempt().then(function (u) {
+          _imgKaRel();
+          return u;
+        }, function (er) {
+          _imgKaRel();
           window.CharImage.lastError = er;
           throw er;
         });
@@ -15581,6 +15591,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
     function xhsStartRead(name, xhsId){
       var f = xhsFindMsg(name, xhsId); if (!f) return;
       var url = f.msg.xhs && f.msg.xhs.url; if (!url) return;
+      var _xhsKaRel = (window.__kaHold ? window.__kaHold() : function () {});
       window.__xhsTokens = window.__xhsTokens || {};
       var token = String(Date.now()) + Math.random();
       window.__xhsTokens[xhsId] = token;
@@ -15598,7 +15609,9 @@ html,body,.phone{height:var(--app-h,100%)!important}
         };
         saveMsgs(g.all);
         if (cur === name && room && room.classList.contains('open')) render();
+        _xhsKaRel();
       }).catch(function(){
+        _xhsKaRel();
         if (window.__xhsTokens[xhsId] !== token) return;
         var g = xhsFindMsg(name, xhsId); if (!g) return;
         var old = g.msg.xhs || {};
@@ -17986,11 +17999,16 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (!window.CharAPI || !window.CharAPI.ready()) { qToast('还没连 API，先去「设置 → API」里填写'); return; }
       if (busy) { qToast('正在生成回复，请稍候…'); return; }
       busy = true;
+      var repName = cur;
+      var _kaRel = (window.__kaHold ? window.__kaHold() : function () {});
+      try { localStorage.setItem('chat.genPending', JSON.stringify({ name: repName, ts: Date.now() })); } catch (egp) {}
       if (quickBtn) quickBtn.classList.add('busy');
       paintTyping(true);
       qToast('已发送请求，对方正在输入…');
       genCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      genFor(cur, null, genCtl ? genCtl.signal : undefined).catch(function (e) {
+      var genReq;
+      try { genReq = genFor(repName, null, genCtl ? genCtl.signal : undefined); } catch (eg0) { genReq = Promise.reject(eg0); }
+      Promise.resolve(genReq).catch(function (e) {
         if (e && (e.name === 'AbortError' || /abort/i.test(e.message || ''))) qToast('已取消，不消耗额度');
         else if (e && e.message === 'noapi') qToast('还没连 API，先去「设置 → API」里填写');
         else if (e && e.message === 'not-connected') qToast('还没连 API，先去「设置 → API」里填写');
@@ -18000,17 +18018,43 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var okDone = (txt !== null);
         busy = false;
         genCtl = null;
+        try {
+          var gpm = JSON.parse(localStorage.getItem('chat.genPending') || 'null');
+          if (gpm && gpm.ts && Math.abs(Date.now() - gpm.ts) < 30 * 60000) localStorage.removeItem('chat.genPending');
+        } catch (egp2) {}
+        _kaRel();
         paintTyping(false);
         if (quickBtn) quickBtn.classList.remove('busy');
         if (okDone && !txt) qToast('没有生成内容，请再试一次');
         else if (txt) qToast('回复已生成');
       });
     }
+    /* 从后台回来：若上次生成被系统中止（例如页面被重载），在对应聊天里自动续上一次 */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      if (busy) { try { qToast('已回到前台，继续等待生成…'); } catch (eqb) {} return; }
+      var gpm = null;
+      try { gpm = JSON.parse(localStorage.getItem('chat.genPending') || 'null'); } catch (egpr) { gpm = null; }
+      if (!gpm || !gpm.name || !gpm.ts) return;
+      if (Date.now() - gpm.ts > 10 * 60000) { try { localStorage.removeItem('chat.genPending'); } catch (egpo) {} return; }
+      var gArr = allMsgs()[gpm.name] || [];
+      for (var gi = gArr.length - 1; gi >= 0; gi--) {
+        var gx = gArr[gi];
+        if (gx && gx.t === 'c' && (gx.ts || 0) >= gpm.ts - 1500) { try { localStorage.removeItem('chat.genPending'); } catch (egpd) {} return; }
+      }
+      if (cur === gpm.name && room && room.classList.contains('open') && window.CharAPI && window.CharAPI.ready()) {
+        try { localStorage.removeItem('chat.genPending'); } catch (egpc) {}
+        try { qToast('已回到前台，继续生成…'); } catch (egpq) {}
+        setTimeout(function () { try { reply(); } catch (egpf) {} }, 350);
+      }
+    });
+
     function cancelGen() {
       if (!busy) { qToast('现在没有在生成'); return; }
       if (genCtl) { try { genCtl.abort(); } catch (e) {} }
       busy = false;
       genCtl = null;
+      try { localStorage.removeItem('chat.genPending'); } catch (egc) {}
       paintTyping(false);
       if (quickBtn) quickBtn.classList.remove('busy');
       qToast('已取消，不消耗额度');
@@ -19495,6 +19539,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
   /* ---- 静音音频（保活用） ---- */
   var kaAudio = null;
+  var kaHoldCount = 0;
   function silentUrl() {
     var sr = 8000, n = sr;
     var buf = new ArrayBuffer(44 + n * 2);
@@ -19507,8 +19552,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     w(36, 'data'); v.setUint32(40, n * 2, true);
     return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
   }
-  function startKeepAlive() {
+  function startKeepAlive(force) {
     try {
+      if (!force && !cfg.keep && kaHoldCount <= 0) return;
       if (window.__musicActive && window.__musicActive()) return;
       if (!kaAudio) {
         kaAudio = new Audio(silentUrl());
@@ -19520,9 +19566,22 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (p && p.catch) p.catch(function () {});
     } catch (e) {}
   }
-  function stopKeepAlive() {
+  function stopKeepAlive(force) {
+    if (!force && (cfg.keep || kaHoldCount > 0)) return;
     try { if (kaAudio) { kaAudio.pause(); } } catch (e) {}
   }
+  /* 生成期间临时保活：不依赖「后台保活」开关，切到后台也继续请求，结束后自动释放 */
+  window.__kaHold = function () {
+    kaHoldCount++;
+    startKeepAlive(true);
+    var released = false;
+    return function () {
+      if (released) return; released = true;
+      kaHoldCount = Math.max(0, kaHoldCount - 1);
+      if (kaHoldCount === 0 && !cfg.keep) stopKeepAlive(true);
+    };
+  };
+  window.__kaDebug = function () { return { hold: kaHoldCount, keep: !!cfg.keep, playing: !!(kaAudio && !kaAudio.paused) }; };
 
   /* ---- 通知 ---- */
   function askNotify() {
@@ -19733,8 +19792,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   };
   window.__ringDb = { put: dbPut, get: dbGet, del: dbDel, play: playRing };
   window.__keepGet = function () { return !!cfg.keep; };
-  window.__kaPause = stopKeepAlive;
-  window.__kaResumeIfNeeded = function () { if (cfg.keep) startKeepAlive(); };
+  window.__kaPause = function () { stopKeepAlive(true); };
+  window.__kaResumeIfNeeded = function () { if (cfg.keep || kaHoldCount > 0) startKeepAlive(true); };
   window.__keepSet = function (v) {
     cfg.keep = !!v; saveCfg(); applyKeep();
     if (cfg.keep) askNotify();
