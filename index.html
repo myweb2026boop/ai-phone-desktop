@@ -6641,64 +6641,39 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .life-w-hero .life-w-city span:last-child{font-size:11.5px;opacity:.78}
 .life-fld-lb{font-size:12px;color:#8a8f98;margin:0 0 5px 2px}
 .life-inp,.life-ta,.life-comp-in,#brInput,#noteTitle,#noteBody,#calTitle,#calDate,#shopShop,#shopItems,#shopPrice,#fpTitle,#fpBody{-webkit-user-select:text;user-select:text}
-/* 仓库 App */
-.repo-wrap{padding:12px 16px 26px}
-.repo-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}
-.repo-sum-c{background:#fff;border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 1px 4px rgba(20,20,30,.04)}
-.repo-sum-c b{display:block;font-size:20px;line-height:1.15;font-weight:700;color:#15161a;letter-spacing:-.3px}
-.repo-sum-c span{display:block;font-size:11.5px;color:#8a8f98;margin-top:3px}
-.repo-sum-c.low b{color:#d97706}
+/* 仓库 App · 小手机素材仓库 */
+.repo-wrap{padding:12px 16px 28px}
+.repo-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:11px}
+.repo-sum-c{background:#fff;border-radius:13px;padding:9px 4px;text-align:center;box-shadow:0 1px 4px rgba(20,20,30,.04);min-width:0}
+.repo-sum-c b{display:block;font-size:18px;line-height:1.15;font-weight:700;color:#15161a;letter-spacing:-.3px}
+.repo-sum-c span{display:block;font-size:10.5px;color:#8a8f98;margin-top:3px;white-space:nowrap}
 .repo-cats{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:1px 0 10px;scrollbar-width:none}
 .repo-cats::-webkit-scrollbar{display:none}
 .repo-cat{flex:0 0 auto;border:0;background:#fff;color:#626872;font-family:inherit;font-size:12.5px;padding:7px 13px;border-radius:999px;cursor:pointer;box-shadow:0 1px 3px rgba(20,20,30,.04);-webkit-appearance:none;appearance:none}
 .repo-cat.on{background:#15161a;color:#fff;font-weight:600}
-.repo-item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:15px;padding:11px 11px 11px 12px;margin-bottom:9px;box-shadow:0 1px 4px rgba(20,20,30,.045)}
-.repo-ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:#f1f2f5;display:grid;place-items:center;color:#555b65}
-.repo-ic svg{width:20px;height:20px}
+.repo-card{display:flex;align-items:center;gap:11px;background:#fff;border-radius:15px;padding:12px;margin-bottom:9px;box-shadow:0 1px 4px rgba(20,20,30,.045)}
+.repo-ic{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#f1f2f5;display:grid;place-items:center;color:#4d535d}
+.repo-ic svg{width:22px;height:22px}
 .repo-main{flex:1 1 auto;min-width:0}
 .repo-top{display:flex;align-items:center;gap:6px;min-width:0}
 .repo-name{font-size:14.5px;font-weight:600;color:#15161a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.repo-tag{flex:0 0 auto;font-size:10.5px;color:#7c828c;background:#f1f2f5;border-radius:6px;padding:1.5px 6px}
-.repo-note{font-size:11.5px;color:#989da6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.repo-note.low{color:#d97706;font-weight:600}
-.repo-note.zero{color:#e5484d;font-weight:600}
-.repo-ctrl{flex:0 0 auto;display:flex;align-items:center;gap:5px}
-.repo-step{width:27px;height:27px;border-radius:50%;border:0;background:#f1f2f5;color:#34373d;font-size:17px;line-height:1;font-family:inherit;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-appearance:none;appearance:none}
-.repo-step:active{background:#e4e6eb}
-.repo-qty{min-width:32px;text-align:center;line-height:1.05}
-.repo-qty b{display:block;font-size:14.5px;font-weight:700;color:#15161a}
-.repo-qty small{display:block;font-size:9.5px;color:#9aa0a8;margin-top:1px}
-.repo-qty.out b{color:#c4c7cd}
+.repo-badge{flex:0 0 auto;font-size:10.5px;color:#6e7580;background:#f1f2f5;border-radius:6px;padding:1.5px 6px}
+.repo-badge.using{color:#1a7f4b;background:#e7f6ee}
+.repo-desc{font-size:11.5px;color:#989da6;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repo-desc.using{color:#1a7f4b;font-weight:600}
+.repo-acts{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.repo-use{border:0;background:#15161a;color:#fff;font-family:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:9px;cursor:pointer;-webkit-appearance:none;appearance:none;white-space:nowrap;min-width:48px}
+.repo-use.on{background:#e7f6ee;color:#1a7f4b}
+.repo-rm{border:0;background:transparent;color:#a0a5ad;font-family:inherit;font-size:11px;padding:2px;cursor:pointer}
+.repo-rm:active{color:#e5484d}
 .repo-empty-tip{text-align:center;font-size:12px;color:#a0a5ad;padding:18px 0 4px}
-.repo-del{width:100%;height:42px;margin-top:10px;border:0;border-radius:12px;background:#ffeceb;color:#e5484d;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none}
-.repo-edit-tip{font-size:11.5px;color:#9aa0a8;margin:2px 2px 10px;line-height:1.45}
-
-/* 通话 App · 进行中通话界面 */
-#lifeApp.calling{background:#121516}
-#lifeApp.calling .fapp-top{display:none}
-.life-body.calling-body{padding:0;overflow:hidden;background:#121516}
-.life-call{position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:radial-gradient(120% 55% at 50% 0%,#333a34 0%,#1d2220 46%,#111415 100%);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 54px) 24px calc(env(safe-area-inset-bottom,0px) + 34px)}
-.life-call-top{display:flex;flex-direction:column;align-items:center;text-align:center}
-.life-call-tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#ffd966;background:rgba(255,209,0,.12);border:1px solid rgba(255,209,0,.16);border-radius:20px;padding:5px 12px;letter-spacing:.3px}
-.life-call-tag svg{width:12px;height:12px}
-.life-call-av{width:94px;height:94px;border-radius:50%;margin-top:26px;background:linear-gradient(150deg,#ffe07a,#ffbe16);color:#3b2800;display:grid;place-items:center;font-size:37px;font-weight:800;box-shadow:0 0 0 8px rgba(255,209,0,.09),0 14px 34px rgba(0,0,0,.35)}
-.life-call-name{font-size:25px;font-weight:700;letter-spacing:.3px;margin-top:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.life-call-num{font-size:13px;color:rgba(255,255,255,.52);margin-top:7px;letter-spacing:1.1px}
-.life-call-status{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#ffd966;font-weight:600;margin-top:18px;min-height:20px;letter-spacing:.3px}
-.life-call-dot{width:7px;height:7px;border-radius:50%;background:#ffd966;box-shadow:0 0 0 4px rgba(255,209,0,.14);animation:callPulse 1.35s ease-in-out infinite}
-@keyframes callPulse{0%,100%{opacity:.35;transform:scale(.86)}50%{opacity:1;transform:scale(1)}}
-.life-call-mid{flex:1;display:flex;align-items:center;justify-content:center;padding:22px 0}
-.life-call-note{display:flex;align-items:center;gap:8px;font-size:11.5px;color:rgba(255,255,255,.44);background:rgba(255,255,255,.055);border-radius:16px;padding:9px 14px;line-height:1.5;max-width:100%}
-.life-call-note svg{width:15px;height:15px;flex:0 0 auto;color:rgba(255,255,255,.55)}
-.life-call-acts{display:flex;align-items:flex-start;justify-content:center;gap:44px}
-.life-call-mini{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:11.5px;color:rgba(255,255,255,.62);cursor:pointer;-webkit-user-select:none;user-select:none}
-.life-call-mini .cc{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;color:#fff;transition:background .16s,color .16s}
-.life-call-mini .cc svg{width:25px;height:25px}
-.life-call-mini.on .cc{background:#fff;color:#15181a}
-.life-call-mini.on{color:#fff}
-.life-call-hang{width:72px;height:72px;border-radius:50%;background:#ff453a;display:grid;place-items:center;box-shadow:0 10px 26px rgba(255,69,58,.32);cursor:pointer;transition:transform .12s}
-.life-call-hang:active{transform:scale(.94)}
-.life-call-hang svg{width:30px;height:30px;color:#fff}
+.repo-preview-mask{position:absolute;inset:0;z-index:170;display:none;background:rgba(0,0,0,.35);align-items:center;justify-content:center;padding:0 20px;box-sizing:border-box}
+.repo-preview-mask.on{display:flex}
+.repo-preview-box{width:100%;max-width:330px;max-height:76%;background:#fff;border-radius:16px;padding:15px 14px 12px;box-sizing:border-box;box-shadow:0 16px 40px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.repo-preview-box h4{margin:0 0 4px;font-size:15px;font-weight:600;color:#141416;text-align:center}
+.repo-preview-sub{text-align:center;font-size:11.5px;color:#989da6;margin-bottom:9px}
+.repo-preview-ta{flex:1 1 auto;min-height:160px;max-height:43vh;overflow:auto;white-space:pre-wrap;word-break:break-all;background:#f4f4f6;border-radius:10px;padding:9px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.55;color:#2d3036;margin-bottom:10px;-webkit-user-select:text;user-select:text}
+.repo-preview-close{width:100%;height:42px;border:0;border-radius:12px;background:#141416;color:#fff;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none}
 </style>
 
 <style id="music-css">
@@ -11269,6 +11244,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.40</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">「仓库」改成小手机素材仓库：右上角「＋ 上传」可一次选多个文件（.json / .css / .txt / .md），自动识别成 人设 / 桌面美化 / 聊天美化 / 世界书 / 其他，并保存在本地</div>
+            <div class="log-li">素材卡片显示类型、名称和简介，支持分类筛选、搜索、点开预览内容、删除；人设一键导入到 Address，世界书一键导入到世界书，桌面美化直接应用（含 EPhone 美化包），聊天美化 CSS 一键启用并在下次打开时自动保留</div>
+            <div class="log-li">修正上一版把仓库理解成物品库存的问题，旧物品库存界面已撤下</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.39</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">桌面「通讯」App 改为「仓库」App，桌面图标同步换成仓库箱子图标，原通讯入口已撤下（外卖等处的商家通话仍可正常使用）</div>
@@ -27761,6 +27742,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     thSet(t); applyTheme(); renderTh(); toast('导入成功');
     return true;
   }
+  window.__applyImportedPack = applyImportedPack;
   function importThemeFile(){
     thJson.value = ''; thJson.click();
   }
@@ -32455,6 +32437,15 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   var backEl = document.getElementById('lifeBack');
   if(!appEl || !body) return;
   var K = 'life.v2.';
+  /* 仓库里应用的聊天美化 CSS：启动时恢复 */
+  try {
+    var __ccss = localStorage.getItem('chat.beauty.css') || '';
+    if (__ccss) {
+      var __cst = document.getElementById('chatBeautyCss');
+      if (!__cst) { __cst = document.createElement('style'); __cst.id = 'chatBeautyCss'; document.head.appendChild(__cst); }
+      __cst.textContent = __ccss;
+    }
+  } catch (eCss0) {}
   var $ = function(s,r){ return (r||document).querySelector(s); };
   var E = function(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   function load(k,d){ try{ var v = JSON.parse(localStorage.getItem(K+k)||'null'); return v==null ? d : v; }catch(e){ return d; } }
@@ -33627,11 +33618,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     journal:[['notes','备忘录'],['browser','浏览'],['forum','树洞']],
     life:[['weather','天气'],['cal','日历']]
   };
-  var state = { app:'', tabs:{phone:'sms', journal:'notes', life:'weather'}, thread:null, note:null, noteNew:false, q:null, post:null, newPost:false, board:'全部', calM:0, selDay:null, calAdd:false, shopNew:false, call:null, repoCat:'全部', repoNew:false, repoEdit:null, repoQ:'' };
+  var state = { app:'', tabs:{phone:'sms', journal:'notes', life:'weather'}, thread:null, note:null, noteNew:false, q:null, post:null, newPost:false, board:'全部', calM:0, selDay:null, calAdd:false, shopNew:false, call:null, repoCat:'all', repoQ:'' };
 
   function isSub(){
     if(state.call) return true;
-    if(state.app==='repo') return state.repoNew || state.repoEdit != null;
     if(state.app==='phone') return state.thread != null;
     if(state.app==='journal'){
       var t = state.tabs.journal;
@@ -33654,12 +33644,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var app = state.app, tab = state.tabs[app];
     var title = TITLES[app] || '', act = '', fn = null;
     if(app==='repo'){
-      if(state.repoNew){ title = '入库'; }
-      else if(state.repoEdit){ title = '编辑物品'; }
-      else {
-        act = '＋ 入库';
-        fn = function(){ state.repoNew = true; state.repoEdit = null; paint(); };
-      }
+      act = '＋ 上传';
+      fn = function(){ repoPickFiles(); };
     } else if(app==='phone' && state.thread != null){
       var c = ensureSms().filter(function(x){return x.id===state.thread;})[0];
       title = c ? c.title : '短信';
@@ -33927,88 +33913,297 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     return h + '</div>';
   }
 
-  /* ============ 仓库 App ============ */
-  var REPO_CATS = ['零食','日用','周边','药品','其他'];
-  var REPO_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 8.2 12 3.8l8.2 4.4v8.1L12 20.7l-8.2-4.4z"/><path d="M3.8 8.2 12 12.6l8.2-4.4M12 12.6v8.1M8 6l8.2 4.4"/></svg>';
-  function repoItemHtml(o){
-    var qty = Number(o.qty) || 0;
-    var unit = o.unit || '个';
-    var noteCls = qty <= 0 ? ' zero' : (qty <= 1 ? ' low' : '');
-    var noteTxt = o.note ? E(o.note) : (qty <= 0 ? '已用完' : (qty <= 1 ? '快用完了' : ''));
-    return '<div class="repo-item">' +
-      '<div class="repo-ic">' + REPO_IC + '</div>' +
-      '<div class="repo-main" data-repo-edit="' + E(o.id) + '">' +
-        '<div class="repo-top"><span class="repo-name">' + E(o.name) + '</span><span class="repo-tag">' + E(o.cat || '其他') + '</span></div>' +
-        '<div class="repo-note' + noteCls + '">' + (noteTxt || '点击编辑') + '</div>' +
-      '</div>' +
-      '<div class="repo-ctrl">' +
-        '<button type="button" class="repo-step" data-repo-dec="' + E(o.id) + '">−</button>' +
-        '<div class="repo-qty' + (qty <= 0 ? ' out' : '') + '"><b>' + qty + '</b><small>' + E(unit) + '</small></div>' +
-        '<button type="button" class="repo-step" data-repo-inc="' + E(o.id) + '">＋</button>' +
-      '</div>' +
-    '</div>';
-  }
-  function repoFiltered(){
-    var list = ensureRepo();
-    var q = String(state.repoQ || '').trim().toLowerCase();
-    return list.filter(function(o){
-      if (!o) return false;
-      if (state.repoCat && state.repoCat !== '全部' && (o.cat || '其他') !== state.repoCat) return false;
-      if (q) {
-        var hay = ((o.name || '') + ' ' + (o.note || '') + ' ' + (o.cat || '')).toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
+  /* ============ 仓库 App · 小手机素材仓库 ============ */
+  var REPO_KEY = 'phone.repo.assets';
+  var REPO_CATS = [['all','全部'],['char','人设'],['desktop','桌面美化'],['chat','聊天美化'],['book','世界书'],['other','其他']];
+  var REPO_TYPE_LABEL = { char:'人设', desktop:'桌面美化', chat:'聊天美化', book:'世界书', other:'其他' };
+  var repoPreviewMask = null;
+  function repoLoad(){ try { var v = JSON.parse(localStorage.getItem(REPO_KEY) || '[]'); return Array.isArray(v) ? v.filter(function(x){ return x && x.id; }) : []; } catch(e){ return []; } }
+  function repoStore(list){ try { localStorage.setItem(REPO_KEY, JSON.stringify(list)); return true; } catch(e){ toast('内容太大，本地存不下，换个小一点的包试试'); return false; } }
+  function repoMetaLoad(){ try { return JSON.parse(localStorage.getItem(REPO_KEY + '.meta') || '{}') || {}; } catch(e){ return {}; } }
+  function repoMetaSave(m){ try { localStorage.setItem(REPO_KEY + '.meta', JSON.stringify(m || {})); } catch(e){} }
+  function repoUid(){ return 'rp' + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); }
+  function repoBaseName(fn){ return String(fn || '').replace(/^.*[\\\/]/, '').replace(/\.[^.]+$/, '').trim(); }
+  function repoLooksChar(o){ return !!(o && typeof o === 'object' && !Array.isArray(o) && (o.name || o.n) && (o.info || o.desc || o.persona || o.setting || o.personality || o.background || o.role || o.gender || o.age || o.speechStyle || o.voice || o.relationship)); }
+  function repoLooksBook(o){ return !!(o && typeof o === 'object' && (o.keywords || o.keys || o.trigger || o.triggerKeys) && (o.content || o.text || o.body || o.desc)); }
+  function repoLooksDesktop(o){ return !!(o && typeof o === 'object' && !Array.isArray(o) && (o.export_info || o.appIcons || o.widgetData || o.globalCss || o.cphoneAppIcons || o.myphoneAppIcons || (o.names && (o.radius != null || o.bg != null || o.icons || o.css != null)) || (o.radius != null && o.bg != null))); }
+  function repoLooksChat(o){ return !!(o && typeof o === 'object' && !Array.isArray(o) && (o.chatCss != null || (typeof o.css === 'string' && !o.names && !o.icons && o.radius == null && o.bg == null)) || o.type === 'chat-css'); }
+  function repoDetect(o, fname, raw){
+    var fn = String(fname || '').toLowerCase();
+    if (/\.css$/i.test(fn)) return 'chat';
+    if (o && typeof o === 'object') {
+      if (o.type === 'char' || o.type === 'character') return 'char';
+      if (o.type === 'desktop') return 'desktop';
+      if (o.type === 'chat' || o.type === 'chat-css') return 'chat';
+      if (o.type === 'book' || o.type === 'worldbook' || o.type === 'world-book') return 'book';
+      if (repoLooksDesktop(o)) return 'desktop';
+      if (repoLooksChat(o)) return 'chat';
+      if (Array.isArray(o)) {
+        var first = o[0];
+        if (repoLooksBook(o) || repoLooksBook(first)) return 'book';
+        if (repoLooksChar(first)) return 'char';
+        return 'other';
       }
+      if (o.char || o.user) return 'char';
+      if (o.entries && Array.isArray(o.entries)) return 'book';
+      if (repoLooksChar(o)) return 'char';
+      if (repoLooksBook(o)) return 'book';
+    }
+    if (/\.(txt|md)$/i.test(fn)) return 'book';
+    return 'other';
+  }
+  function repoNormalize(raw, fname, o){
+    var type = repoDetect(o, fname, raw);
+    var base = repoBaseName(fname) || '未命名素材';
+    var data = o;
+    var name = base, desc = '';
+    if (type === 'char') {
+      var chars = Array.isArray(o) ? o : (o && Array.isArray(o.char) ? o.char : [o]);
+      chars = chars.filter(function(c){ return c && typeof c === 'object' && (c.name || c.n); });
+      data = chars.length === 1 ? chars[0] : (chars.length ? chars : o);
+      name = chars.length === 1 ? String(chars[0].name || chars[0].n) : (base + '（' + chars.length + ' 个角色）');
+      desc = chars.length ? ('角色人设 · ' + chars.map(function(c){ return c.name || c.n; }).slice(0, 3).join('、') + (chars.length > 3 ? ' 等' : '')) : '角色人设';
+    } else if (type === 'desktop') {
+      if (o && o.name) name = String(o.name);
+      var ic = o && o.icons && typeof o.icons === 'object' ? Object.keys(o.icons).length : 0;
+      var isEp = !!(o && (o.export_info || o.appIcons || o.widgetData || o.globalCss || o.cphoneAppIcons || o.myphoneAppIcons));
+      desc = isEp ? 'EPhone 美化包' + (ic ? ' · ' + ic + ' 个图标' : '') : ('桌面美化' + (ic ? ' · ' + ic + ' 个图标' : '') + (o && o.bgImg ? ' · 带壁纸' : '') + (o && o.css ? ' · 带 CSS' : ''));
+    } else if (type === 'chat') {
+      var css = typeof data === 'string' ? data : (data && (data.chatCss != null ? data.chatCss : data.css) || '');
+      if (typeof css !== 'string') css = String(css || '');
+      data = (o && typeof o === 'object' && !Array.isArray(o)) ? { name: o.name || base, css: css } : { name: base, css: css };
+      name = (o && typeof o === 'object' && o.name) ? String(o.name) : base;
+      desc = '聊天美化 CSS · ' + Math.max(1, Math.round(css.length / 1024)) + ' KB';
+    } else if (type === 'book') {
+      var entries = null;
+      if (Array.isArray(o)) entries = o;
+      else if (o && Array.isArray(o.entries)) entries = o.entries;
+      else if (o && typeof o === 'object' && (o.content || o.text || o.body)) entries = [o];
+      else if (typeof o === 'string' || typeof raw === 'string') entries = [{ title: base, content: (typeof o === 'string' ? o : raw) || '', keys: '', pos: 'after' }];
+      entries = (entries || []).filter(function(x){ return x && typeof x === 'object'; });
+      data = entries;
+      if (o && o.name && !Array.isArray(o)) name = String(o.name);
+      else if (entries.length === 1 && entries[0].title) name = String(entries[0].title);
+      desc = '世界书 · ' + entries.length + ' 条' + (entries.length === 1 && entries[0].title ? ' · ' + String(entries[0].title).slice(0, 14) : '');
+    } else {
+      desc = '文件素材 · ' + Math.max(1, Math.round(String(raw || '').length / 1024)) + ' KB';
+    }
+    return { id: repoUid(), type: type, name: name || base, desc: desc, fileName: fname || '', data: data, raw: (type === 'other' ? String(raw || '').slice(0, 200000) : undefined), ts: Date.now() };
+  }
+  function repoPreviewText(a){
+    try {
+      if (a.type === 'chat') return String((a.data && a.data.css) || '');
+      if (a.type === 'book') return JSON.stringify(a.data, null, 1).slice(0, 4000);
+      if (a.type === 'char') return JSON.stringify(a.data, null, 1).slice(0, 4000);
+      return JSON.stringify(a.data, null, 1).slice(0, 4000);
+    } catch(e){ return ''; }
+  }
+  function repoInjectChatCss(css){
+    try {
+      var st = document.getElementById('chatBeautyCss');
+      if (!st) { st = document.createElement('style'); st.id = 'chatBeautyCss'; document.head.appendChild(st); }
+      st.textContent = css || '';
+    } catch(e){}
+  }
+  function repoApplyAsset(a){
+    if (!a) return;
+    var meta = repoMetaLoad();
+    if (a.type === 'desktop') {
+      if (window.__applyImportedPack) {
+        try { window.__applyImportedPack(a.data); meta.desktop = a.id; repoMetaSave(meta); toast('桌面美化已应用'); }
+        catch(e){ toast('这个桌面美化包格式不完整'); return; }
+      } else { toast('桌面美化模块还没准备好'); return; }
+    } else if (a.type === 'chat') {
+      var css = String((a.data && a.data.css) || '');
+      if (!css.trim()) { toast('这个聊天美化包是空的'); return; }
+      try { localStorage.setItem('chat.beauty.css', css); localStorage.setItem('chat.beauty.name', (a.data && a.data.name) || a.name || '聊天美化'); } catch(e){ toast('内容太大，存不下'); return; }
+      repoInjectChatCss(css);
+      meta.chat = a.id; repoMetaSave(meta);
+      toast('聊天美化已启用');
+    } else if (a.type === 'char') {
+      var arr = Array.isArray(a.data) ? a.data : [a.data];
+      arr = arr.filter(function(c){ return c && typeof c === 'object' && (c.name || c.n); });
+      if (!arr.length) { toast('人设包里没有读到有效角色'); return; }
+      var d = null;
+      try { d = JSON.parse(localStorage.getItem('addr.data') || 'null'); } catch(e) { d = null; }
+      if (!d || typeof d !== 'object') d = { char: [], user: [] };
+      if (!Array.isArray(d.char)) d.char = [];
+      var added = 0;
+      arr.forEach(function(c){
+        var nm = String(c.name || c.n || '').trim(); if (!nm) return;
+        c.name = nm;
+        var idx = -1;
+        for (var i = 0; i < d.char.length; i++) { if (String(d.char[i].name || d.char[i].n || '') === nm) { idx = i; break; } }
+        if (idx >= 0) d.char[idx] = Object.assign({}, d.char[idx], c);
+        else { d.char.push(c); added++; }
+      });
+      try { localStorage.setItem('addr.data', JSON.stringify(d)); } catch(e){ toast('内容太大，存不下'); return; }
+      meta.char = a.id; repoMetaSave(meta);
+      try { if (window.__chatListRefresh) window.__chatListRefresh(); } catch(e2) {}
+      toast('已导入到 Address' + (added ? ' · 新增 ' + added + ' 个角色' : ' · 已更新同名人设'));
+    } else if (a.type === 'book') {
+      var entries = Array.isArray(a.data) ? a.data : [];
+      if (!entries.length) { toast('世界书里没有条目'); return; }
+      var books = [];
+      try { var bv = JSON.parse(localStorage.getItem('book.entries') || '[]'); if (Array.isArray(bv)) books = bv; } catch(e) { books = []; }
+      var addedB = 0;
+      entries.forEach(function(it){
+        if (!it || typeof it !== 'object') return;
+        var e = Object.assign({}, it);
+        if (!e.id) e.id = 'bk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        if (!e.title) e.title = String(e.content || e.text || '世界书').slice(0, 20);
+        if (e.content == null && e.text != null) e.content = e.text;
+        if (e.keys == null) e.keys = Array.isArray(e.keywords) ? e.keywords.join(',') : (e.keywords || '');
+        if (!e.pos) e.pos = 'after';
+        if (e.scope === 'global' || e.scope == null) { e.scope = 'all'; e.scopeMode = 'global'; }
+        if (typeof e.on !== 'boolean') e.on = e.enabled !== false && e.disable !== true;
+        if (typeof e.enabled !== 'boolean') e.enabled = e.on !== false;
+        var dup = -1;
+        for (var j = 0; j < books.length; j++) { if (books[j] && books[j].id === e.id) { dup = j; break; } }
+        if (dup >= 0) books[dup] = e; else { books.push(e); addedB++; }
+      });
+      try { localStorage.setItem('book.entries', JSON.stringify(books)); } catch(e){ toast('内容太大，存不下'); return; }
+      meta.book = a.id; repoMetaSave(meta);
+      toast('已导入世界书' + (addedB ? ' · 新增 ' + addedB + ' 条' : ''));
+    } else {
+      toast('这个素材暂不支持一键应用，先存着占位');
+    }
+    try { paint(true); } catch(e){}
+  }
+  function repoDeleteAsset(id){
+    var list = repoLoad().filter(function(a){ return a.id !== id; });
+    if (!repoStore(list)) return;
+    var meta = repoMetaLoad();
+    if (meta.chat === id) {
+      meta.chat = '';
+      try { localStorage.removeItem('chat.beauty.css'); localStorage.removeItem('chat.beauty.name'); } catch(e){}
+      repoInjectChatCss('');
+    }
+    if (meta.desktop === id) meta.desktop = '';
+    if (meta.char === id) meta.char = '';
+    if (meta.book === id) meta.book = '';
+    repoMetaSave(meta);
+    toast('已删除素材');
+    paint(true);
+  }
+  function repoOpenPreview(a){
+    if (!repoPreviewMask) {
+      repoPreviewMask = document.createElement('div');
+      repoPreviewMask.className = 'repo-preview-mask';
+      repoPreviewMask.innerHTML = '<div class="repo-preview-box"><h4 id="rpvTitle"></h4><div class="repo-preview-sub" id="rpvSub"></div><div class="repo-preview-ta" id="rpvText"></div><button type="button" class="repo-preview-close" id="rpvClose">关闭</button></div>';
+      document.body.appendChild(repoPreviewMask);
+      repoPreviewMask.addEventListener('click', function(e){ if (e.target === repoPreviewMask) repoPreviewMask.classList.remove('on'); });
+      repoPreviewMask.querySelector('#rpvClose').addEventListener('click', function(){ repoPreviewMask.classList.remove('on'); });
+    }
+    var ttl = document.getElementById('rpvTitle'), sub = document.getElementById('rpvSub'), tx = document.getElementById('rpvText');
+    if (ttl) ttl.textContent = a.name || '素材预览';
+    if (sub) sub.textContent = (REPO_TYPE_LABEL[a.type] || '素材') + (a.fileName ? ' · ' + a.fileName : '');
+    if (tx) tx.textContent = repoPreviewText(a) || '（没有可预览的内容）';
+    repoPreviewMask.classList.add('on');
+  }
+  var REPO_ICONS = {
+    char:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5.2 20c.7-3.7 3.2-5.6 6.8-5.6s6.1 1.9 6.8 5.6"/></svg>',
+    desktop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.6"/><path d="M3.5 9h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01M16 16.5h.01"/></svg>',
+    chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5h15a1.7 1.7 0 0 1 1.7 1.7v8.6a1.7 1.7 0 0 1-1.7 1.7H10l-4.3 3.4V17H4.5A1.7 1.7 0 0 1 2.8 15.3V6.7A1.7 1.7 0 0 1 4.5 5z"/><path d="M7.5 9.3h9M7.5 12.5h6"/></svg>',
+    book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.2h6.2A2 2 0 0 1 12 7v12.3a1.8 1.8 0 0 0-1.8-1.4H4.5zM19.5 5.2h-6.2A2 2 0 0 0 11.5 7v12.3a1.8 1.8 0 0 1 1.8-1.4h6.2z"/></svg>',
+    other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.8h7.2l4 4V20a1.4 1.4 0 0 1-1.4 1.4H6.5A1.4 1.4 0 0 1 5.1 20V5.2a1.4 1.4 0 0 1 1.4-1.4z"/><path d="M13.5 3.8v4.2h4.2"/></svg>'
+  };
+  function repoFiltered(){
+    var list = repoLoad();
+    var q = String(state.repoQ || '').trim().toLowerCase();
+    return list.filter(function(a){
+      if (state.repoCat && state.repoCat !== 'all' && a.type !== state.repoCat) return false;
+      if (q && ((a.name || '') + ' ' + (a.desc || '') + ' ' + (a.fileName || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
   }
   function repoListHtml(){
     var list = repoFiltered();
     if (!list.length) {
-      return '<div class="life-empty-card"><div class="life-empty-ic">' + REPO_IC + '</div><div class="life-empty-tt">' + (ensureRepo().length ? '没有找到对应物品' : '仓库还是空的') + '</div><div class="life-empty-ss">' + (ensureRepo().length ? '换个分类或关键词试试' : '点右上角「＋ 入库」，把东西存进来') + '</div></div>';
+      var has = repoLoad().length > 0;
+      return '<div class="life-empty-card"><div class="life-empty-ic">' + REPO_ICONS.other + '</div><div class="life-empty-tt">' + (has ? '没有找到对应素材' : '仓库还是空的') + '</div><div class="life-empty-ss">' + (has ? '换个分类或关键词试试' : '点右上角「＋ 上传」，把人设、桌面美化、聊天美化、世界书等小手机素材存进来') + '</div></div>';
     }
-    return list.map(repoItemHtml).join('');
+    var meta = repoMetaLoad();
+    return list.map(function(a){
+      var using = (a.type === 'desktop' && meta.desktop === a.id) || (a.type === 'chat' && meta.chat === a.id);
+      var lbl = REPO_TYPE_LABEL[a.type] || '其他';
+      var btn = a.type === 'char' ? '导入' : (a.type === 'book' ? '导入' : (a.type === 'desktop' || a.type === 'chat' ? (using ? '使用中' : '应用') : '查看'));
+      return '<div class="repo-card">' +
+        '<div class="repo-ic">' + (REPO_ICONS[a.type] || REPO_ICONS.other) + '</div>' +
+        '<div class="repo-main" data-repo-view="' + E(a.id) + '">' +
+          '<div class="repo-top"><span class="repo-name">' + E(a.name || '未命名素材') + '</span><span class="repo-badge' + (using ? ' using' : '') + '">' + E(lbl) + (using ? ' · 使用中' : '') + '</span></div>' +
+          '<div class="repo-desc' + (using ? ' using' : '') + '">' + E(a.desc || '点开预览') + '</div>' +
+        '</div>' +
+        '<div class="repo-acts">' +
+          '<button type="button" class="repo-use' + (using ? ' on' : '') + '" data-repo-use="' + E(a.id) + '">' + E(btn) + '</button>' +
+          '<button type="button" class="repo-rm" data-repo-del="' + E(a.id) + '">删除</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  var repoFileInput = null;
+  function repoPickFiles(){
+    if (!repoFileInput) {
+      repoFileInput = document.createElement('input');
+      repoFileInput.type = 'file';
+      repoFileInput.id = 'repoFile';
+      repoFileInput.multiple = true;
+      repoFileInput.accept = '.json,.css,.txt,.md,application/json,text/css,text/plain';
+      repoFileInput.style.display = 'none';
+      document.body.appendChild(repoFileInput);
+      repoFileInput.addEventListener('change', function(){
+        var files = repoFileInput.files ? Array.prototype.slice.call(repoFileInput.files) : [];
+        repoFileInput.value = '';
+        if (!files.length) return;
+        toast('正在读取 ' + files.length + ' 个文件…');
+        var list = repoLoad(), added = 0, failed = 0, pending = files.length;
+        files.forEach(function(f){
+          var rd = new FileReader();
+          rd.onload = function(){
+            try {
+              var raw = String(rd.result || '');
+              var parsed = raw;
+              if (!/\.css$/i.test(f.name)) {
+                var trimmed = raw.trim();
+                if (/^[\[{]/.test(trimmed)) {
+                  try { parsed = JSON.parse(trimmed); } catch(ej) { parsed = raw; }
+                }
+              }
+              var asset = repoNormalize(raw, f.name, parsed);
+              list.unshift(asset); added++;
+            } catch(ef) { failed++; }
+            pending--;
+            if (pending === 0) {
+              if (added && repoStore(list)) {
+                toast('已上传 ' + added + ' 个素材到仓库' + (failed ? '（' + failed + ' 个读取失败）' : ''));
+                try { paint(true); } catch(ep) {}
+              } else if (!added) toast('没有可读取的素材文件');
+            }
+          };
+          rd.onerror = function(){ failed++; pending--; if (pending === 0) toast('文件读取失败'); };
+          rd.readAsText(f);
+        });
+      });
+    }
+    repoFileInput.value = '';
+    repoFileInput.click();
   }
   function renderRepo(){
-    var all = ensureRepo();
-    if (state.repoNew || state.repoEdit != null) {
-      var o = state.repoEdit != null ? all.filter(function(x){ return x.id === state.repoEdit; })[0] : null;
-      if (state.repoEdit != null && !o) { state.repoEdit = null; return renderRepo(); }
-      var cats = REPO_CATS.slice();
-      if (o && o.cat && cats.indexOf(o.cat) < 0) cats.push(o.cat);
-      var opts = cats.map(function(c){ return '<option value="' + E(c) + '"' + ((o ? (o.cat || '其他') : '零食') === c ? ' selected' : '') + '>' + E(c) + '</option>'; }).join('');
-      var h = '<div class="life-wrap"><div class="life-form-card">' +
-        '<div class="life-fld-lb">物品名称</div>' +
-        '<input id="repoName" class="life-inp" placeholder="例如：薯片、护手霜、徽章" maxlength="40" autocomplete="off" value="' + E(o ? o.name : '') + '">' +
-        '<div class="life-fld-lb">分类</div>' +
-        '<select id="repoCat" class="life-inp">' + opts + '</select>' +
-        '<div class="life-fld-lb">数量与单位</div>' +
-        '<div style="display:flex;gap:8px;margin-bottom:10px">' +
-          '<input id="repoQty" class="life-inp" style="flex:1;margin-bottom:0" placeholder="数量" inputmode="numeric" value="' + E(o ? o.qty : '1') + '">' +
-          '<input id="repoUnit" class="life-inp" style="flex:0 0 92px;margin-bottom:0" placeholder="单位" maxlength="6" value="' + E(o ? (o.unit || '个') : '个') + '">' +
-        '</div>' +
-        '<div class="life-fld-lb">备注（可选）</div>' +
-        '<input id="repoNote" class="life-inp" placeholder="口味、规格、存放位置…" maxlength="80" autocomplete="off" value="' + E(o ? (o.note || '') : '') + '">' +
-        '<div class="repo-edit-tip">数量可以直接在仓库列表里用 − / ＋ 快速增减。</div>' +
-        '<button id="repoSave" class="life-btn">' + (o ? '保存修改' : '存进仓库') + '</button>' +
-        (o ? '<button id="repoDel" class="repo-del">从仓库删除</button>' : '') +
-      '</div></div>';
-      return h;
-    }
-    var low = 0, totalQty = 0;
-    all.forEach(function(o){ var q = Number(o.qty) || 0; totalQty += q; if (q <= 1) low++; });
-    var activeCat = state.repoCat || '全部';
-    var catBtns = ['全部'].concat(REPO_CATS).map(function(c){
-      return '<button type="button" class="repo-cat' + (activeCat === c ? ' on' : '') + '" data-repo-cat="' + E(c) + '">' + E(c) + '</button>';
-    }).join('');
+    var all = repoLoad();
+    var cnt = { char:0, desktop:0, chat:0, book:0 };
+    all.forEach(function(a){ if (cnt[a.type] != null) cnt[a.type]++; });
+    var active = state.repoCat || 'all';
+    var catBtns = REPO_CATS.map(function(c){ return '<button type="button" class="repo-cat' + (active === c[0] ? ' on' : '') + '" data-repo-cat="' + c[0] + '">' + c[1] + '</button>'; }).join('');
     return '<div class="repo-wrap">' +
       '<div class="repo-sum">' +
-        '<div class="repo-sum-c"><b>' + all.length + '</b><span>物品种类</span></div>' +
-        '<div class="repo-sum-c"><b>' + totalQty + '</b><span>库存总数</span></div>' +
-        '<div class="repo-sum-c' + (low ? ' low' : '') + '"><b>' + low + '</b><span>快用完</span></div>' +
+        '<div class="repo-sum-c"><b>' + all.length + '</b><span>全部素材</span></div>' +
+        '<div class="repo-sum-c"><b>' + cnt.char + '</b><span>人设</span></div>' +
+        '<div class="repo-sum-c"><b>' + (cnt.desktop + cnt.chat) + '</b><span>美化包</span></div>' +
+        '<div class="repo-sum-c"><b>' + cnt.book + '</b><span>世界书</span></div>' +
       '</div>' +
       '<div class="life-search" style="margin-bottom:10px">' +
         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg>' +
-        '<input id="repoSearch" placeholder="搜索仓库里的东西" autocomplete="off" value="' + E(state.repoQ || '') + '">' +
+        '<input id="repoSearch" placeholder="搜索人设、美化包、世界书" autocomplete="off" value="' + E(state.repoQ || '') + '">' +
       '</div>' +
       '<div class="repo-cats">' + catBtns + '</div>' +
       '<div id="repoList">' + repoListHtml() + '</div>' +
@@ -34118,7 +34313,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     state.app = app;
     state.thread = null; state.note = null; state.noteNew = false; state.q = null; state.post = null; state.newPost = false;
     state.calM = 0; state.selDay = null; state.calAdd = false; state.shopNew = false; state.board = '全部';
-    state.repoNew = false; state.repoEdit = null; state.repoQ = ''; if(app !== 'repo') state.repoCat = '全部';
+    state.repoQ = ''; if(app !== 'repo') state.repoCat = 'all';
     appEl.classList.toggle('music-on', app === 'music');
     if(app !== 'music') appEl.classList.remove('mu-modal-open');
     appEl.classList.add('open');
@@ -34140,30 +34335,32 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if(state.app==='music'){ muBindMusic(root); return; }
     if(state.app==='repo'){
       var repoListEl = root.querySelector('#repoList');
-      var refreshRepoList = function(){
-        if (!repoListEl) return;
-        repoListEl.innerHTML = repoListHtml();
-        if (state.repoNew || state.repoEdit != null) { /* noop */ }
-      };
       root.onclick = function(e){
         var t = e.target;
         if (!t || !t.closest) return;
         var catEl = t.closest('[data-repo-cat]');
-        if (catEl) { e.preventDefault(); state.repoCat = catEl.getAttribute('data-repo-cat') || '全部'; paint(true); return; }
-        var editEl = t.closest('[data-repo-edit]');
-        if (editEl) { e.preventDefault(); state.repoEdit = editEl.getAttribute('data-repo-edit'); state.repoNew = false; paint(); return; }
-        var incEl = t.closest('[data-repo-inc]');
-        var decEl = t.closest('[data-repo-dec]');
-        if (incEl || decEl) {
+        if (catEl) { e.preventDefault(); state.repoCat = catEl.getAttribute('data-repo-cat') || 'all'; paint(true); return; }
+        var delEl = t.closest('[data-repo-del]');
+        if (delEl) {
+          e.preventDefault(); e.stopPropagation();
+          var did = delEl.getAttribute('data-repo-del');
+          repoDeleteAsset(did);
+          return;
+        }
+        var useEl = t.closest('[data-repo-use]');
+        if (useEl) {
+          e.preventDefault(); e.stopPropagation();
+          var uid0 = useEl.getAttribute('data-repo-use');
+          var a0 = repoLoad().filter(function(x){ return x.id === uid0; })[0];
+          if (a0) repoApplyAsset(a0);
+          return;
+        }
+        var viewEl = t.closest('[data-repo-view]');
+        if (viewEl) {
           e.preventDefault();
-          var id = (incEl || decEl).getAttribute(incEl ? 'data-repo-inc' : 'data-repo-dec');
-          var list = ensureRepo();
-          for (var i = 0; i < list.length; i++) {
-            if (list[i] && list[i].id === id) { list[i].qty = Math.max(0, (Number(list[i].qty) || 0) + (incEl ? 1 : -1)); break; }
-          }
-          save('repo', list);
-          /* 更新统计与列表 */
-          paint(true);
+          var aid = viewEl.getAttribute('data-repo-view');
+          var av = repoLoad().filter(function(x){ return x.id === aid; })[0];
+          if (av) repoOpenPreview(av);
           return;
         }
       };
@@ -34171,39 +34368,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (sr) sr.oninput = function(){
         state.repoQ = sr.value || '';
         if (repoListEl) repoListEl.innerHTML = repoListHtml();
-      };
-      var rsave = root.querySelector('#repoSave');
-      if (rsave) rsave.onclick = function(){
-        var nm = (root.querySelector('#repoName').value || '').trim();
-        var cat = (root.querySelector('#repoCat').value || '其他').trim() || '其他';
-        var qraw = (root.querySelector('#repoQty').value || '').trim();
-        var qty = parseInt(qraw, 10);
-        if (!nm) { toast('先填物品名称'); return; }
-        if (!isFinite(qty) || qty < 0) { toast('数量填 0 或正整数'); return; }
-        qty = Math.min(99999, qty);
-        var unit = (root.querySelector('#repoUnit').value || '').trim() || '个';
-        var note = (root.querySelector('#repoNote').value || '').trim();
-        var list = ensureRepo();
-        if (state.repoEdit) {
-          for (var ri = 0; ri < list.length; ri++) {
-            if (list[ri] && list[ri].id === state.repoEdit) {
-              list[ri].name = nm; list[ri].cat = cat; list[ri].qty = qty; list[ri].unit = unit; list[ri].note = note; list[ri].ts = Date.now();
-              break;
-            }
-          }
-          save('repo', list);
-          state.repoEdit = null; paint(); toast('已保存修改');
-        } else {
-          list.unshift({ id: uid('r'), name: nm, cat: cat, qty: qty, unit: unit, note: note, ts: Date.now() });
-          save('repo', list);
-          state.repoNew = false; paint(); toast('已存进仓库');
-        }
-      };
-      var rdel = root.querySelector('#repoDel');
-      if (rdel) rdel.onclick = function(){
-        var id = state.repoEdit; if (!id) return;
-        save('repo', ensureRepo().filter(function(x){ return x && x.id !== id; }));
-        state.repoEdit = null; paint(); toast('已从仓库删除');
       };
       return;
     }
@@ -34346,7 +34510,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   backEl.onclick = function(){
     if(state.call){ hangUpCall(); return; }
     if(state.app==='music'){ muBack(); return; }
-    if(state.app==='repo' && (state.repoNew || state.repoEdit != null)){ state.repoNew = false; state.repoEdit = null; paint(); return; }
     if(state.app==='phone' && state.thread != null){ state.thread = null; paint(); return; }
     if(state.app==='journal'){
       var t = state.tabs.journal;
