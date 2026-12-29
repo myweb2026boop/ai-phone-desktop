@@ -10915,6 +10915,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
         </div>
         <div class="api-field">
           <div class="af-row">
+            <span class="af-k line">识图模型（可选）</span>
+          </div>
+          <input class="af-in" id="apiVisionModel" type="text" placeholder="留空用聊天模型；如 gpt-4o-mini / qwen-vl-max" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <div class="api-field">
+          <div class="af-row">
             <span class="af-k line">温度</span>
             <span class="af-val" id="apiTempVal">0.8</span>
           </div>
@@ -11206,6 +11212,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.32</span><span class="log-d">2026-12-29</span></div>
+            <div class="log-li">修复 char 识图失败：用户发来的图片、表情包和小红书配图在识图前会先压缩（最长边约 600px 的 JPEG），外链图片优先在本地跨域取回并转成 dataURL 再发给模型，避免模型服务端拉不到外链或请求体过大被拒</div>
+            <div class="log-li">识图请求兼容更多接口格式：标准 image_url 对象被拒（400/415/422）时自动改用字符串写法重试，并依次尝试更小尺寸与原图；接口超时延长到 45 秒</div>
+            <div class="log-li">新增「模型没看到图」判定：返回“无法查看图片 / 看不到图 / 没收到图片”等拒识文案时不再当成画面描述存下来；识图失败会弹出具体原因（模型不支持识图、图片太大、密钥无效、额度受限、超时、网络或跨域被拦截）</div>
+            <div class="log-li">「设置 → API」新增可选的「识图模型」：聊天模型不支持图片时，可以单独填一个支持视觉的模型专门负责识图；留空则继续用聊天模型</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.31</span><span class="log-d">2026-12-29</span></div>
             <div class="log-li">修复接入生图接口后角色仍一直收到「文字画面」的问题：生图页的接口地址、密钥、模型改为输入即保存，不再依赖点别处失焦；缺少模型或地址时会明确提示缺哪一项，不会静默跳过调用</div>
@@ -12992,6 +13005,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
     var elBase = document.getElementById('apiBase');
     var elKey = document.getElementById('apiKey');
     var elModel = document.getElementById('apiModel');
+    var elVisionModel = document.getElementById('apiVisionModel');
     var elTemp = document.getElementById('apiTemp');
     var elTempVal = document.getElementById('apiTempVal');
     var btnSave = document.getElementById('apiSave');
@@ -13041,6 +13055,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
         base: (elBase.value || '').trim().replace(/\/+$/, ''),
         key: (elKey.value || '').trim(),
         model: (elModel.value || '').trim(),
+        visionModel: (elVisionModel && elVisionModel.value || '').trim(),
         temp: parseFloat(elTemp.value)
       };
     }
@@ -13049,6 +13064,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
       if (elBase) elBase.value = c.base || '';
       if (elKey) elKey.value = c.key || '';
       if (elModel) elModel.value = c.model || '';
+      if (elVisionModel) elVisionModel.value = c.visionModel || '';
       var t = (typeof c.temp === 'number') ? c.temp : 0.8;
       if (elTemp) elTemp.value = t;
       if (elTempVal) elTempVal.textContent = t.toFixed(1);
@@ -13117,6 +13133,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
             elBase.value = p.base || '';
             elKey.value = p.key || '';
             elModel.value = p.model || '';
+            if (elVisionModel) elVisionModel.value = p.visionModel || '';
             var tv = (typeof p.temp === 'number') ? p.temp : 0.8;
             elTemp.value = tv;
             elTempVal.textContent = tv.toFixed(1);
@@ -13160,7 +13177,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
       if (!c.base || !c.model) { closeName(); toast('先填接口地址和模型'); return; }
       var found = -1;
       for (var i = 0; i < list.length; i++) { if (list[i].name === name) { found = i; break; } }
-      var item = { name: name, base: c.base, key: c.key, model: c.model, temp: c.temp };
+      var item = { name: name, base: c.base, key: c.key, model: c.model, visionModel: c.visionModel, temp: c.temp };
       if (found >= 0) list[found] = item; else list.unshift(item);
       saveP(list);
       delMode = false;
@@ -13296,6 +13313,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
     window.CharAPI = {
       ready: function () { var c = load(); return !!(c.base && c.key && c.model); },
       config: function () { return load(); },
+      visionModel: function () { var c = load(); return String(c.visionModel || '').trim(); },
       chat: function (messages, opts, signal) {
         var c = load();
         if (!(c.base && c.key && c.model)) return Promise.reject(new Error('not-connected'));
@@ -15030,6 +15048,143 @@ html,body,.phone{height:var(--app-h,100%)!important}
       im.src = tries[0];
     }
 
+    /* —— 通用识图：缩图 / 跨域取图转 dataURL / 识别失败判定 —— */
+    function visionShrink(u, maxSide, quality){
+      return new Promise(function(resolve){
+        var raw = String(u || '');
+        if (!/^data:image\//i.test(raw)) { resolve(''); return; }
+        var im = new Image();
+        im.onload = function(){
+          try {
+            var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+            var ms = Number(maxSide) > 0 ? Number(maxSide) : 600;
+            if (Math.max(w, h) > ms) {
+              if (w >= h) { h = Math.round(h * ms / w); w = ms; }
+              else { w = Math.round(w * ms / h); h = ms; }
+            }
+            var cv = document.createElement('canvas'); cv.width = Math.max(1, w); cv.height = Math.max(1, h);
+            var cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+            cx.drawImage(im, 0, 0, cv.width, cv.height);
+            resolve(cv.toDataURL('image/jpeg', Number(quality) > 0 ? Number(quality) : 0.74));
+          } catch (e) { resolve(''); }
+        };
+        im.onerror = function(){ resolve(''); };
+        im.src = raw;
+      });
+    }
+    function visionStatus(er){
+      if (!er) return 0;
+      if (er.status) return er.status;
+      var m = /^http-(\d+)$/i.exec(String(er.message || ''));
+      return m ? parseInt(m[1], 10) : 0;
+    }
+    function visionFetchAsData(raw, timeoutMs){
+      var r0 = String(raw || '');
+      if (!/^https?:/i.test(r0)) return Promise.resolve('');
+      var proxy = xhsImgProxy(r0, 640);
+      var urls = []; if (proxy) urls.push(proxy); if (urls.indexOf(r0) < 0) urls.push(r0);
+      function tryAt(i){
+        if (i >= urls.length) return Promise.resolve('');
+        var ctl = null; try { ctl = new AbortController(); } catch (e) {}
+        var tm = setTimeout(function(){ try { if (ctl) ctl.abort(); } catch (e) {} }, Number(timeoutMs) > 0 ? Number(timeoutMs) : 9000);
+        return fetch(urls[i], { mode: 'cors', credentials: 'omit', signal: ctl ? ctl.signal : undefined }).then(function(r){
+          clearTimeout(tm);
+          if (!r.ok) throw new Error('http-' + r.status);
+          return r.blob();
+        }).then(function(blob){
+          if (!blob || !/^image\//i.test(String(blob.type || ''))) throw new Error('notimg');
+          return new Promise(function(res, rej){
+            var fr = new FileReader();
+            fr.onload = function(){ res(String(fr.result || '')); };
+            fr.onerror = function(){ rej(new Error('read')); };
+            fr.readAsDataURL(blob);
+          });
+        }).then(function(dataUrl){
+          if (!dataUrl) throw new Error('empty');
+          return visionShrink(dataUrl, 600, 0.74).then(function(small){ return small || dataUrl; });
+        }).catch(function(){ clearTimeout(tm); return tryAt(i + 1); });
+      }
+      return tryAt(0);
+    }
+    function visionRefusal(t){
+      var s = String(t || '').trim();
+      if (!s || s.length < 4) return true;
+      var s0 = s.replace(/^(好的|当然|嗯|抱歉|对不起|很抱歉|不好意思)[，,。.！!\s]*/i, '');
+      if (/^(我|这边|目前|当前)?[^。\n]{0,14}(无法查看|无法看到|看不到|看不见|无法识别|不能识别|无法读取|读取不到|无法获取|不能查看|无法理解|不支持|无法处理).{0,8}(图片|图像|照片|图)/i.test(s0)) return true;
+      if (/^(我)?(没有|未)(收到|看到|获取到).{0,4}(图片|照片|图)/.test(s0)) return true;
+      if (/^图片.{0,4}(无法|加载失败|不显示|看不到|显示不出来|打不开)/.test(s0)) return true;
+      if (/^no image (?:was )?(?:provided|attached|found)/i.test(s0)) return true;
+      if (/^I\s*(?:can(?:not|'t)|am unable to)\s*(?:see|view|access|load)/i.test(s0)) return true;
+      if (s.length < 90 && /请(?:重新)?(?:上传|提供|发送|发).{0,6}(?:图片|照片|图)/.test(s)) return true;
+      return false;
+    }
+    function visionTextFromResp(j){
+      var c = '';
+      try { c = j.choices[0].message.content; } catch (e) { c = ''; }
+      if (Array.isArray(c)) { c = c.map(function(pt){ return (pt && (pt.text || pt.content)) || ''; }).join(''); }
+      return String(c || '').replace(/\s+/g, ' ').trim();
+    }
+    function visionErrMsg(er){
+      var st = visionStatus(er), m = String((er && er.message) || '');
+      if (m === 'refused') return '当前聊天模型好像看不到图片，换一个支持识图的模型试试';
+      if (m === 'timeout') return '识图超时，稍后再试';
+      if (st === 401 || st === 403) return 'API 密钥无效（' + st + '）';
+      if (st === 404) return '模型不存在或接口地址不对（404）';
+      if (st === 429) return '识图额度或频率受限（429）';
+      if (st === 400 || st === 413 || st === 415 || st === 422) return '模型可能不支持识图或图片太大（' + st + '）';
+      return '网络或跨域被拦截';
+    }
+    function visionAsk(urls, sysText, signal, timeoutMs){
+      var list = [];
+      (urls || []).forEach(function(u){ if (u && list.indexOf(u) < 0) list.push(u); });
+      if (!list.length) return Promise.reject(new Error('noimage'));
+      var idx = 0, lastErr = null;
+      function callWith(url, strFormatOnly){
+        var imgPart = strFormatOnly ? { type: 'image_url', image_url: url } : { type: 'image_url', image_url: { url: url } };
+        var vm = [
+          { role: 'system', content: sysText || '你只负责识别图片。请用简体中文客观描述图片画面与可见文字，不要编造。' },
+          { role: 'user', content: [{ type: 'text', text: '请描述这张图片' }, imgPart] }
+        ];
+        return new Promise(function(resolve, reject){
+          var done = false, tm = null;
+          function fin(fn, v){ if (done) return; done = true; if (tm) clearTimeout(tm); fn(v); }
+          tm = setTimeout(function(){ fin(reject, new Error('timeout')); }, Number(timeoutMs) > 0 ? Number(timeoutMs) : 45000);
+          var p, vOpts = null;
+          try {
+            var vmv = (window.CharAPI && typeof window.CharAPI.visionModel === 'function') ? window.CharAPI.visionModel() : '';
+            if (vmv) vOpts = { model: vmv };
+            p = window.CharAPI.chat(vm, vOpts, signal);
+          } catch (e) { fin(reject, e); return; }
+          Promise.resolve(p).then(function(j){ fin(resolve, j); }, function(e){ fin(reject, e); });
+        });
+      }
+      function tryOne(){
+        if (idx >= list.length) return Promise.reject(lastErr || new Error('empty'));
+        var u = list[idx++];
+        return callWith(u, false).catch(function(er){
+          var st = visionStatus(er);
+          if (st === 400 || st === 422 || st === 415) return callWith(u, true);
+          throw er;
+        }).then(function(j){
+          var t = visionTextFromResp(j);
+          if (!t || visionRefusal(t)) {
+            lastErr = new Error('refused'); lastErr.text = t;
+            throw lastErr;
+          }
+          return t.slice(0, 220);
+        }, function(er){
+          lastErr = er;
+          if (er && er.name === 'AbortError') throw er;
+          var st = visionStatus(er), msg = String((er && er.message) || '');
+          if (st === 401 || st === 403 || st === 404 || st === 429 || msg === 'timeout') throw er;
+          if (idx < list.length) return tryOne();
+          throw er;
+        });
+      }
+      return tryOne();
+    }
+    window.__visionFetchAsData = visionFetchAsData;
+
     /* —— 页面 HTML / JSON 提取 —— */
     function xhsParseState(html){
       var marker = 'window.__INITIAL_STATE__';
@@ -15514,28 +15669,41 @@ html,body,.phone{height:var(--app-h,100%)!important}
         missing.push(i);
       }
       if (!missing.length) return Promise.resolve();
+      var xhsWarned = false;
       function one(i, raw){
-        var urls = [xhsVisionUrl(raw)];
-        if (urls[0] !== raw && /^https?:/i.test(raw)) urls.push(raw);
-        var vm = [
-          { role: 'system', content: '你只负责识别图片。请用简体中文简要描述这张小红书配图的画面、人物、物品、场景以及图中可见文字，80字以内，不要编造。' },
-          { role: 'user', content: [{ type: 'text', text: '请描述这张图片' }, { type: 'image_url', image_url: { url: urls[0] } }] }
-        ];
-        function call(u){
-          var m = [{ role: 'system', content: vm[0].content }, { role: 'user', content: [{ type: 'text', text: '请描述这张图片' }, { type: 'image_url', image_url: { url: u } }] }];
-          return window.CharAPI.chat(m, null, signal);
+        var r0 = String(raw || '');
+        var candP;
+        if (/^data:image/i.test(r0)) {
+          candP = visionShrink(r0, 620, 0.74).then(function (sh) { var a = []; if (sh) a.push(sh); if (a.indexOf(r0) < 0) a.push(r0); return a; });
+        } else {
+          candP = visionFetchAsData(r0, 9000).then(function (du) {
+            var a = []; if (du) a.push(du);
+            var px = xhsVisionUrl(r0); if (px && a.indexOf(px) < 0) a.push(px);
+            if (/^https?:/i.test(r0) && a.indexOf(r0) < 0) a.push(r0);
+            return a;
+          });
         }
-        return call(urls[0]).catch(function(){ if (urls[1]) return call(urls[1]); throw new Error('v'); }).then(function(j){
-          var d = ''; try { d = j.choices[0].message.content || ''; } catch(e){}
-          d = String(d).replace(/\s+/g, ' ').trim().slice(0, 180);
-          if (!d) return;
+        var sysX = '你只负责识别图片。请用简体中文简要描述这张小红书配图的画面、人物、物品、场景以及图中可见文字，80字以内，不要编造。';
+        return candP.then(function (cands) {
+          return visionAsk(cands, sysX, signal, 45000);
+        }).then(function(d){
+          if (!d) throw new Error('empty');
           var g = xhsFindMsg(name, xhsId); if (!g || !g.msg.xhs) return;
           g.msg.xhs.imgDesc = Array.isArray(g.msg.xhs.imgDesc) ? g.msg.xhs.imgDesc : [];
-          g.msg.xhs.imgDesc[i] = d; saveMsgs(g.all);
-        }).catch(function(){
+          g.msg.xhs.imgDesc[i] = String(d).slice(0, 180);
+          if (Array.isArray(g.msg.xhs.imgFail)) g.msg.xhs.imgFail[i] = 0;
+          saveMsgs(g.all);
+        }).catch(function(er){
+          if (er && er.name === 'AbortError') return;
           var g2 = xhsFindMsg(name, xhsId); if (!g2 || !g2.msg.xhs) return;
           g2.msg.xhs.imgFail = Array.isArray(g2.msg.xhs.imgFail) ? g2.msg.xhs.imgFail : [];
           g2.msg.xhs.imgFail[i] = Date.now(); saveMsgs(g2.all);
+          if (!xhsWarned) {
+            xhsWarned = true;
+            var hem = visionErrMsg(er);
+            setTimeout(function () { try { qToast('小红书配图没识别出来：' + hem); } catch (eq) {} }, 800);
+            try { console.warn('[小红书识图失败]', er && er.message, er && er.text ? ('回复：' + er.text.slice(0, 80)) : ''); } catch (ecl) {}
+          }
         });
       }
       var chain = Promise.resolve();
@@ -17757,27 +17925,41 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (!targetV || !window.CharAPI || !window.CharAPI.ready()) return afterImageVision();
       var uuV = String((targetV.kind === 'image' ? targetV.img.u : targetV.stk.u) || '');
       if (!/^(https?:|data:image)/i.test(uuV)) return afterImageVision();
-      var vm = [
-        { role: 'system', content: '你只负责识别图片。请用简体中文简要描述这张表情包或图片里的画面内容、文字、人物表情和情绪含义，40字以内。' },
-        { role: 'user', content: [{ type: 'text', text: targetV.kind === 'image' ? '请识别这张图片' : '请识别这张表情包' }, { type: 'image_url', image_url: { url: uuV } }] }
-      ];
-      var vp;
-      try { vp = window.CharAPI.chat(vm, null, signal); } catch (e) { vp = Promise.reject(e); }
-      return vp.then(function (j) {
-        var d = '';
-        try { d = j.choices[0].message.content || ''; } catch (e) {}
-        d = String(d).replace(/\s+/g, ' ').trim().slice(0, 120);
-        if (d) {
-          var all = allMsgs(); var arr = all[name] || [];
-          for (var k = arr.length - 1; k >= 0; k--) {
-            var y = arr[k];
-            if (y && y.t === 'c') break;
-            if (y && y.t === 'u' && y.kind === 'image' && y.img && y.img.u === uuV) { if (!y.img.desc) y.img.desc = d; break; }
-            if (y && y.t === 'u' && y.kind === 'sticker' && y.stk && y.stk.u === uuV) { if (!y.stk.desc) y.stk.desc = d; break; }
-          }
-          saveMsgs(all);
+      var candP;
+      if (/^data:image/i.test(uuV)) {
+        candP = Promise.all([visionShrink(uuV, 620, 0.74), visionShrink(uuV, 380, 0.62)]).then(function (sh) {
+          var arr = []; if (sh[0]) arr.push(sh[0]); if (arr.indexOf(uuV) < 0) arr.push(uuV); if (sh[1] && arr.indexOf(sh[1]) < 0) arr.push(sh[1]);
+          return arr;
+        });
+      } else {
+        candP = visionFetchAsData(uuV, 9000).then(function (du) {
+          var arr = []; if (du) arr.push(du);
+          var px = xhsImgProxy(uuV, 640); if (px && arr.indexOf(px) < 0) arr.push(px);
+          if (arr.indexOf(uuV) < 0) arr.push(uuV);
+          return arr;
+        });
+      }
+      var sysV = targetV.kind === 'image'
+        ? '你只负责识别图片。请用简体中文描述这张图片里的人物、物体、表情、动作、场景和图中可见文字，120字以内，不要编造。'
+        : '你只负责识别表情包。请用简体中文描述表情包里的画面内容、文字、人物表情和情绪含义，60字以内，不要编造。';
+      return candP.then(function (cands) {
+        return visionAsk(cands, sysV, signal, 45000);
+      }).then(function (d) {
+        if (!d) return;
+        var all = allMsgs(); var arr = all[name] || [];
+        for (var k = arr.length - 1; k >= 0; k--) {
+          var y = arr[k];
+          if (y && y.t === 'c') break;
+          if (y && y.t === 'u' && y.kind === 'image' && y.img && y.img.u === uuV) { if (!y.img.desc) y.img.desc = d.slice(0, 160); break; }
+          if (y && y.t === 'u' && y.kind === 'sticker' && y.stk && y.stk.u === uuV) { if (!y.stk.desc) y.stk.desc = d.slice(0, 120); break; }
         }
-      }).catch(function () {}).then(function () { return afterImageVision(); });
+        saveMsgs(all);
+      }).catch(function (er) {
+        if (er && er.name === 'AbortError') return;
+        var hem = visionErrMsg(er);
+        setTimeout(function () { try { qToast('识图没成功：' + hem); } catch (eq) {} }, 500);
+        try { console.warn('[识图失败]', er && er.message, er && er.text ? ('回复：' + er.text.slice(0, 80)) : ''); } catch (ecl) {}
+      }).then(function () { return afterImageVision(); });
     }
     window.__chatGen = genFor;
     window.__chatToast = function (t) { try { if (typeof qToast === 'function') qToast(t); } catch (e) {} };
