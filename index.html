@@ -6205,6 +6205,20 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 #keditCancel{color:#6b6b72}
 #keditSave{color:#fff;background:#141416 !important}
 
+/* 聊天消息条数弹层 */
+#mcMask{position:absolute;inset:0;z-index:160;display:none;background:rgba(0,0,0,.35);align-items:center;justify-content:center;padding:0 22px;box-sizing:border-box}
+#mcMask.on{display:flex}
+#mcBox{width:100%;max-width:320px;background:#fff;border-radius:16px;padding:17px 16px 12px;box-sizing:border-box;font-family:inherit;box-shadow:0 16px 40px rgba(0,0,0,.2);text-align:center}
+#mcBox h4{margin:0 0 12px;font-size:15px;font-weight:600;color:#141416;text-align:center}
+.mc-total{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:2px 0 12px}
+.mc-total b{font-size:34px;line-height:1;font-weight:700;color:#141416;letter-spacing:-.5px}
+.mc-total span{font-size:13px;color:#8b8b93}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.mc-cell{background:#f4f4f6;border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;gap:2px}
+.mc-cell span{font-size:11.5px;color:#8b8b93;line-height:1.2}
+.mc-cell b{font-size:15px;color:#141416;font-weight:600;line-height:1.25}
+#mcClose{width:100%;height:42px;border:0;border-radius:12px;background:#141416;color:#fff;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none}
+
 /* 拆分消息底部编辑面板 */
 #ksplitMask{position:absolute;inset:0;z-index:155;display:none;background:rgba(233,236,241,.64);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
 #ksplitMask.on{display:block}
@@ -9987,7 +10001,13 @@ html,body,.phone{height:var(--app-h,100%)!important}
         </div>
       </div>
 
-      
+      <div class="cset-card">
+        <div class="cset-row tap" id="csetMsgCountRow">
+          <span class="cset-name">聊天消息条数</span>
+          <span class="cset-val" id="csetMsgCountVal">—</span>
+          <i class="dp-chev"></i>
+        </div>
+      </div>
 
       <div class="cset-card">
         <div class="cset-row">
@@ -11215,6 +11235,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.38</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">「聊天设置」新增「聊天消息条数」：在单聊设置里直接显示当前和该角色的消息总数，点开可查看详细统计，包括你发出、TA 发出、文字消息、语音消息、图片 / 表情以及其他消息各自的条数</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.37</span><span class="log-d">2026-12-29</span></div>
             <div class="log-li">长按消息里的「拆分」升级为「转气泡」：任意纯文字气泡都能转成多条独立气泡，每条气泡分别显示一格格可编辑文字框，可单独修改、删除或新增气泡；保存后立即按顺序变成连续气泡</div>
@@ -20783,6 +20807,54 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   var sBlock = document.getElementById('sBlock');
   var sDelRow = document.getElementById('sDelRow');
 
+  /* ---------- 聊天消息条数 ---------- */
+  var msgCountRow = document.getElementById('csetMsgCountRow');
+  var msgCountVal = document.getElementById('csetMsgCountVal');
+  var mcMask = document.createElement('div');
+  mcMask.id = 'mcMask';
+  mcMask.innerHTML = '<div id="mcBox"><h4>聊天消息条数</h4>' +
+    '<div class="mc-total"><b id="mcTotal">0</b><span>条消息</span></div>' +
+    '<div class="mc-grid">' +
+      '<div class="mc-cell"><span>你发出</span><b id="mcUser">0</b></div>' +
+      '<div class="mc-cell"><span>TA 发出</span><b id="mcChar">0</b></div>' +
+      '<div class="mc-cell"><span>文字消息</span><b id="mcText">0</b></div>' +
+      '<div class="mc-cell"><span>语音消息</span><b id="mcVoice">0</b></div>' +
+      '<div class="mc-cell"><span>图片 / 表情</span><b id="mcMedia">0</b></div>' +
+      '<div class="mc-cell"><span>其他消息</span><b id="mcOther">0</b></div>' +
+    '</div><button type="button" id="mcClose">关闭</button></div>';
+  if (phone) phone.appendChild(mcMask);
+  function countMsgs(n) {
+    var arr = msgsOf(n), st = { total: arr.length, u: 0, c: 0, text: 0, voice: 0, media: 0, other: 0 };
+    arr.forEach(function (m) {
+      if (!m) return;
+      if (m.t === 'u') st.u++; else if (m.t === 'c') st.c++;
+      var kind = m.kind || '';
+      if (kind === 'voice') st.voice++;
+      else if (kind === 'image' || kind === 'sticker') st.media++;
+      else if (!kind || kind === 'text') st.text++;
+      else st.other++;
+    });
+    return st;
+  }
+  function paintMsgCount() {
+    if (!curName) { if (msgCountVal) msgCountVal.textContent = '—'; return; }
+    var st = countMsgs(curName);
+    if (msgCountVal) msgCountVal.textContent = st.total ? ('共 ' + st.total + ' 条') : '暂无消息';
+    return st;
+  }
+  function openMsgCount() {
+    var st = paintMsgCount(); if (!st) return;
+    var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = String(v); };
+    set('mcTotal', st.total); set('mcUser', st.u); set('mcChar', st.c);
+    set('mcText', st.text); set('mcVoice', st.voice); set('mcMedia', st.media); set('mcOther', st.other);
+    mcMask.classList.add('on');
+  }
+  if (msgCountRow) msgCountRow.addEventListener('click', function (e) { e.preventDefault(); openMsgCount(); });
+  var mcClose = document.getElementById('mcClose');
+  if (mcClose) mcClose.addEventListener('click', function (e) { e.preventDefault(); mcMask.classList.remove('on'); });
+  mcMask.addEventListener('click', function (e) { if (e.target === mcMask) mcMask.classList.remove('on'); });
+  window.__msgCountOf = function (n) { return countMsgs(n); };
+
   function renderSolo() {
     var r = rowOf(curName) || {};
     if (!r.addedTs) {
@@ -20793,6 +20865,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }
     if (sNoteVal) sNoteVal.textContent = r.note || '';
     if (sBlock) sBlock.classList.toggle('on', !!r.blocked);
+    try { paintMsgCount(); } catch (eCnt) {}
     try { paintPriv(); } catch (e) {}
   }
 
