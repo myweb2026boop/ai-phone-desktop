@@ -10915,12 +10915,6 @@ html,body,.phone{height:var(--app-h,100%)!important}
         </div>
         <div class="api-field">
           <div class="af-row">
-            <span class="af-k line">识图模型（可选）</span>
-          </div>
-          <input class="af-in" id="apiVisionModel" type="text" placeholder="留空用聊天模型；如 gpt-4o-mini / qwen-vl-max" autocomplete="off" autocapitalize="off" spellcheck="false" />
-        </div>
-        <div class="api-field">
-          <div class="af-row">
             <span class="af-k line">温度</span>
             <span class="af-val" id="apiTempVal">0.8</span>
           </div>
@@ -11212,6 +11206,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.33</span><span class="log-d">2026-12-29</span></div>
+            <div class="log-li">按需求去掉「设置 → API」里的「识图模型（可选）」输入框和提示语，识图统一直接使用当前的聊天模型，不再需要单独填写识图模型</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.32</span><span class="log-d">2026-12-29</span></div>
             <div class="log-li">修复 char 识图失败：用户发来的图片、表情包和小红书配图在识图前会先压缩（最长边约 600px 的 JPEG），外链图片优先在本地跨域取回并转成 dataURL 再发给模型，避免模型服务端拉不到外链或请求体过大被拒</div>
@@ -13005,7 +13003,6 @@ html,body,.phone{height:var(--app-h,100%)!important}
     var elBase = document.getElementById('apiBase');
     var elKey = document.getElementById('apiKey');
     var elModel = document.getElementById('apiModel');
-    var elVisionModel = document.getElementById('apiVisionModel');
     var elTemp = document.getElementById('apiTemp');
     var elTempVal = document.getElementById('apiTempVal');
     var btnSave = document.getElementById('apiSave');
@@ -13055,7 +13052,6 @@ html,body,.phone{height:var(--app-h,100%)!important}
         base: (elBase.value || '').trim().replace(/\/+$/, ''),
         key: (elKey.value || '').trim(),
         model: (elModel.value || '').trim(),
-        visionModel: (elVisionModel && elVisionModel.value || '').trim(),
         temp: parseFloat(elTemp.value)
       };
     }
@@ -13064,7 +13060,6 @@ html,body,.phone{height:var(--app-h,100%)!important}
       if (elBase) elBase.value = c.base || '';
       if (elKey) elKey.value = c.key || '';
       if (elModel) elModel.value = c.model || '';
-      if (elVisionModel) elVisionModel.value = c.visionModel || '';
       var t = (typeof c.temp === 'number') ? c.temp : 0.8;
       if (elTemp) elTemp.value = t;
       if (elTempVal) elTempVal.textContent = t.toFixed(1);
@@ -13133,7 +13128,6 @@ html,body,.phone{height:var(--app-h,100%)!important}
             elBase.value = p.base || '';
             elKey.value = p.key || '';
             elModel.value = p.model || '';
-            if (elVisionModel) elVisionModel.value = p.visionModel || '';
             var tv = (typeof p.temp === 'number') ? p.temp : 0.8;
             elTemp.value = tv;
             elTempVal.textContent = tv.toFixed(1);
@@ -13177,7 +13171,7 @@ html,body,.phone{height:var(--app-h,100%)!important}
       if (!c.base || !c.model) { closeName(); toast('先填接口地址和模型'); return; }
       var found = -1;
       for (var i = 0; i < list.length; i++) { if (list[i].name === name) { found = i; break; } }
-      var item = { name: name, base: c.base, key: c.key, model: c.model, visionModel: c.visionModel, temp: c.temp };
+      var item = { name: name, base: c.base, key: c.key, model: c.model, temp: c.temp };
       if (found >= 0) list[found] = item; else list.unshift(item);
       saveP(list);
       delMode = false;
@@ -13313,7 +13307,6 @@ html,body,.phone{height:var(--app-h,100%)!important}
     window.CharAPI = {
       ready: function () { var c = load(); return !!(c.base && c.key && c.model); },
       config: function () { return load(); },
-      visionModel: function () { var c = load(); return String(c.visionModel || '').trim(); },
       chat: function (messages, opts, signal) {
         var c = load();
         if (!(c.base && c.key && c.model)) return Promise.reject(new Error('not-connected'));
@@ -15149,12 +15142,8 @@ html,body,.phone{height:var(--app-h,100%)!important}
           var done = false, tm = null;
           function fin(fn, v){ if (done) return; done = true; if (tm) clearTimeout(tm); fn(v); }
           tm = setTimeout(function(){ fin(reject, new Error('timeout')); }, Number(timeoutMs) > 0 ? Number(timeoutMs) : 45000);
-          var p, vOpts = null;
-          try {
-            var vmv = (window.CharAPI && typeof window.CharAPI.visionModel === 'function') ? window.CharAPI.visionModel() : '';
-            if (vmv) vOpts = { model: vmv };
-            p = window.CharAPI.chat(vm, vOpts, signal);
-          } catch (e) { fin(reject, e); return; }
+          var p;
+          try { p = window.CharAPI.chat(vm, null, signal); } catch (e) { fin(reject, e); return; }
           Promise.resolve(p).then(function(j){ fin(resolve, j); }, function(e){ fin(reject, e); });
         });
       }
