@@ -6599,9 +6599,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .life-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 <style id="life-css2">
-/* ===== 桌面「仓库」图标 ===== */
-.app[data-life="repo"] .tile{background:#15161a !important;background-image:none !important;color:#fff !important;position:relative;overflow:hidden}
-.app[data-life="repo"] .tile::after{content:'';position:absolute;left:50%;top:50%;width:54%;height:54%;transform:translate(-50%,-50%);background:center/contain no-repeat url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.8 8.2 12 3.8l8.2 4.4v8.1L12 20.7l-8.2-4.4z'/%3E%3Cpath d='M3.8 8.2 12 12.6l8.2-4.4M12 12.6v8.1M8 6l8.2 4.4'/%3E%3C/svg%3E")}
 /* ===== 生活类 App · 合并版 ===== */
 .life-body{background:#f5f5f7;position:relative}
 .life-tabsbar{position:sticky;top:0;z-index:6;background:#f5f5f7;padding:10px 16px 6px}
@@ -11244,6 +11241,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.41</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">撤掉仓库 App 自定义的黑色箱子图标，恢复成和其他 App 一样的默认灰色图标</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.40</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">「仓库」改成小手机素材仓库：右上角「＋ 上传」可一次选多个文件（.json / .css / .txt / .md），自动识别成 人设 / 桌面美化 / 聊天美化 / 世界书 / 其他，并保存在本地</div>
