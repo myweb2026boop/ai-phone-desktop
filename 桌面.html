@@ -11265,6 +11265,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.56</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">微信全局下引用回复改回真微信样式：引用灰条移到气泡外侧下方，和气泡同侧对齐；浅灰底、4px圆角、24px高、单行左右对齐省略；不再塞在气泡里，也不会超出气泡/屏幕；对方引用与自己的引用都同样生效</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.55</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">修复「编辑资料」页顶部和「发现」标题重叠（全局皮肤下子页层级提高，完整盖住底下的发现栏）；表情包导入新增 UTF-16LE/BE 编码识别，现在可以直接导入「日常表情包 / 小狗公司 / ganadi小狗 / yurang小仓鼠 / soobookz」这类 UTF-16 编码的 txt 表情包文件，描述和图片链接都会正确读出来</div>
           </div>
@@ -15042,17 +15046,19 @@ html,body,.phone{height:var(--app-h,100%)!important}
         } else {
           b = document.createElement('div');
           b.className = 'message-bubble ' + (msg.t === 'u' ? 'sent' : 'received');
+          var grayQuoteEl = null;
           if (msg.quote && (msg.quote.text || msg.quote.sender)) {
             var q = document.createElement('div');
             q.className = 'quoted-message';
             var qs = document.createElement('div');
             qs.className = 'quoted-sender';
-            qs.textContent = (document.documentElement.classList.contains('wx-gray-exact') ? '回复 ' : '') + (msg.quote.sender || '');
+            var grayQuoteOn = document.documentElement.classList.contains('wx-gray-exact');
+            qs.textContent = (grayQuoteOn ? '' : '回复 ') + (msg.quote.sender || '');
             var qt = document.createElement('div');
             qt.className = 'quoted-text';
             qt.textContent = msg.quote.text || '';
             q.appendChild(qs); q.appendChild(qt);
-            b.appendChild(q);
+            if (grayQuoteOn) grayQuoteEl = q; else b.appendChild(q);
           }
           var tx = document.createElement('span');
           tx.className = 'bubble-tx';
@@ -15125,7 +15131,15 @@ html,body,.phone{height:var(--app-h,100%)!important}
           brow.appendChild(sdot);
         }
         brow.appendChild(av);
-        brow.appendChild(b);
+        if (grayQuoteEl) {
+          var bcol = document.createElement('div');
+          bcol.className = 'message-bubble-col';
+          bcol.appendChild(b);
+          bcol.appendChild(grayQuoteEl);
+          brow.appendChild(bcol);
+        } else {
+          brow.appendChild(b);
+        }
         var rbadge = null;
         if (msg.reaction && msg.kind !== 'recall' && msg.kind !== 'couple') {
           row.classList.add('msg-has-reaction');
@@ -34109,7 +34123,16 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     'html.wx-gray-exact #crBody .msg-reaction{display:none !important}',
     'html.wx-gray-exact #crBody .image-bubble{background:transparent !important;border:none !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important}',
     'html.wx-gray-exact #crBody .image-bubble .msg-img{border-radius:4px !important}',
-    'html.wx-gray-exact #crBody .transfer-card .tf-acts{display:none !important}'
+    'html.wx-gray-exact #crBody .transfer-card .tf-acts{display:none !important}',
+    'html.wx-gray-exact #crBody .message-bubble-col{display:flex !important;flex-direction:column !important;align-items:flex-start !important;min-width:0 !important;flex:0 1 auto !important;max-width:272px !important}',
+    'html.wx-gray-exact #crBody .message-wrapper.sent .message-bubble-col{align-items:flex-end !important}',
+    'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message{display:flex !important;align-items:center !important;justify-content:flex-start !important;box-sizing:border-box !important;width:max-content !important;max-width:calc(100% - 10px) !important;min-width:0 !important;height:24px !important;line-height:1 !important;padding:0 8px !important;margin:5px 0 0 0 !important;border:none !important;border-radius:4px !important;background-color:rgba(0,0,0,.055) !important;background-image:none !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;overflow:hidden !important;text-align:left !important;position:static !important;opacity:1 !important;transform:none !important}',
+    'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .message-wrapper.sent .quoted-message{margin:5px 10px 0 0 !important;align-self:flex-end !important}',
+    'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .message-wrapper.received .quoted-message{margin:5px 0 0 10px !important;align-self:flex-start !important}',
+    'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message::before,html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message::after{content:none !important;display:none !important}',
+    'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-sender{display:inline-block !important;flex:0 0 auto !important;width:auto !important;max-width:150px !important;height:auto !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:0 !important;text-indent:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;line-height:1 !important;font-size:12px !important;font-weight:500 !important;color:#6B6B6B !important;-webkit-text-fill-color:#6B6B6B !important}',
+    'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-sender::after{content:"：" !important;display:inline !important;margin-left:0 !important;text-indent:0 !important;color:inherit !important;-webkit-text-fill-color:inherit !important}',
+    'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-text{display:block !important;flex:0 1 auto !important;min-width:0 !important;width:auto !important;max-width:100% !important;margin:0 0 0 2px !important;padding:0 !important;line-height:1 !important;font-size:13px !important;font-weight:400 !important;color:#7A7A7A !important;-webkit-text-fill-color:#7A7A7A !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;-webkit-line-clamp:unset !important}'
   ].join('\n');
   function ensureStyleEl(id){
     var el = document.getElementById(id);
