@@ -11265,6 +11265,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.57</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">只调整「古早微信（灰）」全局美化的底栏：高度从 75px 降到 52px（保留底部安全区），整体下移，导航图标和文字更紧凑，不再顶得太高；其他主题和默认全局不受影响</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.56</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">微信全局下引用回复改回真微信样式：引用灰条移到气泡外侧下方，和气泡同侧对齐；浅灰底、4px圆角、24px高、单行左右对齐省略；不再塞在气泡里，也不会超出气泡/屏幕；对方引用与自己的引用都同样生效</div>
           </div>
@@ -34133,6 +34137,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-sender{display:inline-block !important;flex:0 0 auto !important;width:auto !important;max-width:150px !important;height:auto !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:0 !important;text-indent:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;line-height:1 !important;font-size:12px !important;font-weight:500 !important;color:#6B6B6B !important;-webkit-text-fill-color:#6B6B6B !important}',
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-sender::after{content:"：" !important;display:inline !important;margin-left:0 !important;text-indent:0 !important;color:inherit !important;-webkit-text-fill-color:inherit !important}',
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-text{display:block !important;flex:0 1 auto !important;min-width:0 !important;width:auto !important;max-width:100% !important;margin:0 0 0 2px !important;padding:0 !important;line-height:1 !important;font-size:13px !important;font-weight:400 !important;color:#7A7A7A !important;-webkit-text-fill-color:#7A7A7A !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;-webkit-line-clamp:unset !important}'
+    ,'html.wx-gray-exact #chatapp .ca-tabs{height:calc(52px + env(safe-area-inset-bottom, 0px)) !important;padding:0 0 env(safe-area-inset-bottom, 0px) !important;box-sizing:border-box !important}'
+    ,'html.wx-gray-exact #chatapp .ca-tab{height:52px !important;box-sizing:border-box !important;padding:0 !important;gap:2px !important}'
   ].join('\n');
   function ensureStyleEl(id){
     var el = document.getElementById(id);
