@@ -11265,6 +11265,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.53</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">《古早微信-灰by愿愿.txt》继续逐字原样作为微信全局气泡：气泡行去掉额外9px间距，改回只按文件自身的 margin-left/right:10px 贴头像；头像与气泡顶部对齐（不再底对齐）；原文件未提到的搜索按钮在微信全局下隐藏，其余顶栏、气泡、语音、引用、翻译、转账、礼物、图片三图卡和输入栏均100%使用文件原始规则与原始样式值</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.52</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">《古早微信-灰by愿愿.txt》原文件逐字原样使用（三张图片恢复为文件原始地址），并把之前不匹配的地方全部改成与文件一致：关闭会覆盖文件的时间条/旧语音/转账/文字图等附加样式；输入栏按文件结构重排为左侧语音键、中间输入框、框右侧表情、最右加号；对方白气泡/自己深灰气泡补齐文字内边距；引用、语音转文字、翻译块、转账卡、礼物卡、图片三图卡片、撤回提示统一成文件里的类名与结构，文件里没有的装饰在微信全局下不显示；切回默认全局会完整恢复原样</div>
           </div>
@@ -34062,6 +34066,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     } catch(e){ return ''; }
   }
   var GRAY_BASE_CSS = [
+    'html.wx-gray-exact #chatRoom #crBody .message-bubble-row{gap:0 !important;align-items:flex-start !important}',
+    'html.wx-gray-exact #chatRoom #chat-room-header-default #chat-search-btn{display:none !important}',
     'html.wx-gray-exact #crBody .message-bubble{padding:9px 12px !important;font-size:15px !important;line-height:1.5 !important;box-sizing:border-box !important;white-space:pre-wrap;overflow-wrap:anywhere;max-width:262px}',
     'html.wx-gray-exact #crBody .message-bubble > .bubble-tx{display:block !important}',
     'html.wx-gray-exact #crBody .voice-transcript{padding:8px 12px !important;font-size:15px !important;line-height:1.5 !important;margin-top:6px !important;box-sizing:border-box !important}',
