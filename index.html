@@ -6239,6 +6239,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .ksplit-field.img .ksplit-ta{height:64px}
 .ksplit-pic{width:84px;height:84px;flex:0 0 auto;border-radius:10px;background:#e6e9ef;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#9aa0aa;font-size:11px;text-align:center;line-height:1.35}
 .ksplit-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.ksplit-pic-txt{width:100%;height:100%;box-sizing:border-box;padding:7px 6px;background:#f7f7f8;display:flex;flex-direction:column;gap:3px;overflow:hidden;text-align:left}
+.ksplit-pic-txt b{font-size:8.5px;font-weight:600;color:#9a9aa2;letter-spacing:.04em;line-height:1.1}
+.ksplit-pic-txt span{font-size:10px;line-height:1.25;color:#1c1c1e;overflow:hidden;word-break:break-all}
 .ksplit-pick{flex:1 1 auto;height:42px;border:1px solid #dfe3ea;border-radius:10px;background:#fff;color:#2f7cff;font-family:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0}
 .ksplit-pick:active{background:#f1f3f7}
 .ksplit-del{flex:0 0 auto;border:0;background:transparent;color:#a0a5ad;font-family:inherit;font-size:12px;padding:3px 4px;cursor:pointer}
@@ -11272,6 +11275,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.61</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">修正「转气泡」的图片气泡：识别到「[你发送了一张图片，画面描述：…]」后直接转成「文字画面」文字图片（不用选图，直接保存就会生成带「文字画面」标题的卡片样式）；也可以再点「换成真实图片（可选）」从相册换成真实照片；已有文字画面也能长按转气泡改描述后重新生成</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.60</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">「转气泡」支持图片气泡：能自动识别「[你发送了一张图片，画面描述：…]」这类图片描述文字并转成图片气泡；每一格可在「文字 / 语音 / 图片」间切换，图片气泡可点「从相册选择图片 / 更换图片」换成正确图片，也可以直接长按已有图片气泡打开转气泡换图；保存后立即变成正确图片消息并同步进聊天上下文</div>
@@ -18734,7 +18741,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       '<div id="ksplitTitle">转为气泡 · 每条文字都可编辑</div>' +
       '<div id="ksplitList"></div>' +
       '<div id="ksplitTools"><button type="button" id="ksplitAuto">按句自动拆分</button><button type="button" id="ksplitAdd">＋ 添加一条气泡</button></div>' +
-      '<div id="ksplitHint">每一格就是一条独立气泡；「文字 / 语音 / 图片」可切换气泡类型。图片气泡可从相册选图/换图，保存后仍可长按任意气泡继续编辑。</div>' +
+      '<div id="ksplitHint">每一格就是一条独立气泡；「文字 / 语音 / 图片」可切换气泡类型。图片气泡不选图时会直接生成「文字画面」文字图片，也可以从相册选真实图片替换。保存后仍可长按继续编辑。</div>' +
       '<div id="ksplitAct"><button type="button" id="ksplitCancel">取消</button><button type="button" id="ksplitSave">保存为气泡</button></div>' +
       '<input type="file" id="ksplitImgFile" accept="image/*" style="display:none">' +
       '</div>';
@@ -18805,10 +18812,17 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         pic.appendChild(pim);
         pick.textContent = '更换图片';
       } else {
-        var sp = document.createElement('span');
-        sp.textContent = '还没选图';
-        pic.appendChild(sp);
-        pick.textContent = '从相册选择图片';
+        var txtBox = field.querySelector('.ksplit-ta');
+        var desc = String(txtBox && txtBox.value || '').trim();
+        var mini = document.createElement('div');
+        mini.className = 'ksplit-pic-txt';
+        var mk = document.createElement('b');
+        mk.textContent = '文字画面';
+        var mtxt = document.createElement('span');
+        mtxt.textContent = desc ? desc.slice(0, 42) : '在下面写画面描述';
+        mini.appendChild(mk); mini.appendChild(mtxt);
+        pic.appendChild(mini);
+        pick.textContent = '换成真实图片（可选）';
       }
     }
     function splitRowEl(item, bi) {
@@ -18848,6 +18862,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       ta.className = 'ksplit-ta';
       ta.autocomplete = 'off';
       ta.value = item.text || '';
+      ta.addEventListener('input', function () {
+        if (curType === 'image' && !(field.__img && field.__img.u)) splitPaintPic(field);
+      });
       function paintType() {
         typeBtn.className = 'ksplit-type' + (curType === 'voice' ? ' voice' : (curType === 'image' ? ' image' : ''));
         typeBtn.textContent = LABELS[curType];
@@ -18919,7 +18936,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (!isImg && (!m.text || /^data:image\//.test(String(m.text)))) { qToast('这条消息转不了气泡'); return; }
       splitIdx = idx;
       if (isImg) {
-        splitPaint([{ text: m.img.desc || '', type: 'image', img: { u: m.img.u, w: m.img.w, h: m.img.h } }]);
+        var isTc = !!(m.img.textCard || m.text === '[文字画面]');
+        splitPaint([{ text: m.img.desc || '', type: 'image', img: isTc ? null : { u: m.img.u, w: m.img.w, h: m.img.h } }]);
       } else {
         var smart = splitExtractSmart(m.text);
         var changed = smart.length > 1 || (smart.length === 1 && smart[0].type !== 'text' && String(m.text).trim() !== smart[0].text);
@@ -18955,6 +18973,42 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       };
       fr.onerror = function () { cb('', 0, 0); };
       fr.readAsDataURL(file);
+    }
+    function splitMakeTextCard(desc) {
+      var W = 600, pad = 40;
+      var raw = String(desc || '').trim();
+      var fs = raw.length <= 56 ? 30 : (raw.length <= 140 ? 27 : (raw.length <= 280 ? 24 : 21));
+      var lineH = Math.round(fs * 1.56);
+      var cv = document.createElement('canvas');
+      var ctx = cv.getContext('2d');
+      var font = fs + 'px -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+      ctx.font = font;
+      var lines = [];
+      raw.split(/\n/).forEach(function (par) {
+        var curL = '';
+        for (var ci = 0; ci < par.length; ci++) {
+          var ch = par.charAt(ci);
+          if (curL && ctx.measureText(curL + ch).width > W - pad * 2) { lines.push(curL); curL = ch; }
+          else curL += ch;
+        }
+        lines.push(curL);
+      });
+      if (!lines.length) lines = [''];
+      if (lines.length > 64) lines = lines.slice(0, 64);
+      var top = 102;
+      var H = Math.max(260, top + lines.length * lineH + pad);
+      cv.width = W; cv.height = H;
+      ctx = cv.getContext('2d');
+      ctx.fillStyle = '#f7f7f8'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#e6e6ea'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
+      ctx.fillStyle = '#9a9aa2'; ctx.font = '600 17px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+      ctx.fillText('文字画面', pad, 48);
+      ctx.strokeStyle = '#e9e9ec'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad, 68); ctx.lineTo(W - pad, 68); ctx.stroke();
+      ctx.fillStyle = '#1c1c1e'; ctx.font = font;
+      lines.forEach(function (ln, idx2) { ctx.fillText(ln, pad, top + idx2 * lineH); });
+      var out = ''; try { out = cv.toDataURL('image/jpeg', 0.9); } catch (e) {}
+      return out;
     }
     splitImgFile.addEventListener('change', function () {
       var f = splitImgFile.files && splitImgFile.files[0];
@@ -19006,8 +19060,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (!rows.length) { qToast('内容不能为空'); return; }
       for (var ri = 0; ri < rows.length; ri++) {
         if (rows[ri].type === 'image' && !(rows[ri].img && rows[ri].img.u)) {
-          qToast('第 ' + (ri + 1) + ' 条是图片气泡，还没选图；先点「从相册选择图片」');
-          return;
+          var cardU = '';
+          try { cardU = splitMakeTextCard(rows[ri].text); } catch (eTc0) {}
+          if (!cardU) { qToast('第 ' + (ri + 1) + ' 条文字画面生成失败，换一段描述试试'); return; }
+          rows[ri].cardU = cardU;
         }
       }
       var list = curList(); var m = list[idx]; if (!m) { closeSplit(); return; }
@@ -19022,8 +19078,13 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         o.ts = base + i;
         if (r.type === 'image') {
           o.kind = 'image';
-          o.text = '[图片]';
-          o.img = { u: r.img.u, w: r.img.w || 0, h: r.img.h || 0, desc: r.text || '' };
+          if (r.img && r.img.u) {
+            o.text = '[图片]';
+            o.img = { u: r.img.u, w: r.img.w || 0, h: r.img.h || 0, desc: r.text || '' };
+          } else {
+            o.text = '[文字画面]';
+            o.img = { u: r.cardU, desc: r.text || '', textCard: true };
+          }
           delete o.transcript; delete o.duration; delete o.stk;
         } else if (r.type === 'voice') {
           o.text = r.text;
@@ -19039,7 +19100,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       });
       Array.prototype.splice.apply(list, [idx, 1].concat(out));
       saveCur(list);
-      qToast(rows.length > 1 ? ('已转为 ' + rows.length + ' 条气泡') : (rows[0].type === 'image' ? '图片气泡已替换' : '气泡已保存'));
+      qToast(rows.length > 1 ? ('已转为 ' + rows.length + ' 条气泡') : (rows[0].type === 'image' ? (rows[0].img && rows[0].img.u ? '图片气泡已替换' : '已转成文字画面') : '气泡已保存'));
     });
     /* ---- 引用预览条 ---- */
     var quoteBar = document.createElement('div');
