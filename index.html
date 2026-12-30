@@ -11242,6 +11242,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.43</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">仓库上传新增 .pdf 文件：选择 PDF 后在本地提取全文（按页、按行整理），作为设定文本存进仓库，可预览并一键导入世界书</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.42</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">仓库上传支持 .docx 文件：本地解析 Word 文档正文，按世界书 / 设定文本存入仓库，可直接预览并一键导入世界书（.txt / .md 也同样支持）</div>
           </div>
@@ -33954,7 +33958,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (repoLooksChar(o)) return 'char';
       if (repoLooksBook(o)) return 'book';
     }
-    if (/\.(txt|md|docx)$/i.test(fn)) return 'book';
+    if (/\.(txt|md|docx|pdf)$/i.test(fn)) return 'book';
     return 'other';
   }
   function repoNormalize(raw, fname, o){
@@ -34213,11 +34217,79 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       });
     } catch (e) { return Promise.reject(e); }
   }
+  var __repoPdfLibP = null;
+  function repoLoadPdfJs(){
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (__repoPdfLibP) return __repoPdfLibP;
+    var urls = [
+      'https://fastly.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
+    ];
+    __repoPdfLibP = new Promise(function(resolve, reject){
+      var idx = 0;
+      function next(){
+        if (idx >= urls.length) { __repoPdfLibP = null; reject(new Error('pdf-lib-fail')); return; }
+        var url = urls[idx++];
+        var sc = document.createElement('script');
+        sc.src = url;
+        sc.onload = function(){
+          if (window.pdfjsLib) {
+            try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = url.replace(/pdf\.min\.js$/, 'pdf.worker.min.js'); } catch(e){}
+            resolve(window.pdfjsLib);
+          } else next();
+        };
+        sc.onerror = function(){ try { sc.remove(); } catch(e){} next(); };
+        document.head.appendChild(sc);
+      }
+      next();
+    });
+    return __repoPdfLibP;
+  }
+  function repoPdfToText(buf){
+    return repoLoadPdfJs().then(function(pdfjsLib){
+      return pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+    }).then(function(pdf){
+      var pagePs = [];
+      for (var i = 1; i <= pdf.numPages; i++) pagePs.push(pdf.getPage(i));
+      return Promise.all(pagePs).then(function(pages){
+        var pagesText = [];
+        return pages.reduce(function(chain, page){
+          return chain.then(function(){
+            return page.getTextContent().then(function(tc){
+              var lines = [], curY = null, cur = '';
+              (tc.items || []).forEach(function(it){
+                if (!it || typeof it.str !== 'string') return;
+                var y = it.transform ? it.transform[5] : 0;
+                if (curY !== null && Math.abs(y - curY) > 2.5) { lines.push(cur); cur = ''; }
+                curY = y;
+                cur += it.str;
+                if (it.hasEOL) { lines.push(cur); cur = ''; curY = null; }
+              });
+              if (cur) lines.push(cur);
+              var pt = lines.map(function(l){ return l.replace(/\s+$/g, ''); }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+              if (pt) pagesText.push(pt);
+            });
+          });
+        }, Promise.resolve()).then(function(){
+          var allTxt = pagesText.join('\n\n').trim();
+          if (!allTxt) throw new Error('pdf-empty');
+          return allTxt;
+        });
+      });
+    });
+  }
   function repoReadFileText(f){
     return new Promise(function(resolve, reject){
       var rd = new FileReader();
       rd.onerror = function(){ reject(new Error('read-fail')); };
-      if (/\.docx$/i.test(f.name || '')) {
+      if (/\.pdf$/i.test(f.name || '')) {
+        rd.onload = function(){
+          repoPdfToText(rd.result).then(function(txt){ resolve(txt || ''); }, function(){ reject(new Error('pdf-fail')); });
+        };
+        rd.readAsArrayBuffer(f);
+        return;
+      }
+      if (/\\.docx$/i.test(f.name || '')) {
         rd.onload = function(){
           repoDocxToText(rd.result).then(function(txt){ resolve(txt || ''); }, function(){ reject(new Error('docx-fail')); });
         };
@@ -34234,7 +34306,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       repoFileInput.type = 'file';
       repoFileInput.id = 'repoFile';
       repoFileInput.multiple = true;
-      repoFileInput.accept = '.json,.css,.txt,.md,.docx,application/json,text/css,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      repoFileInput.accept = '.json,.css,.txt,.md,.docx,.pdf,application/json,text/css,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf';
       repoFileInput.style.display = 'none';
       document.body.appendChild(repoFileInput);
       repoFileInput.addEventListener('change', function(){
@@ -34242,12 +34314,12 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         repoFileInput.value = '';
         if (!files.length) return;
         toast('正在读取 ' + files.length + ' 个文件…');
-        var list = repoLoad(), added = 0, failed = 0, pending = files.length;
+        var list = repoLoad(), added = 0, failed = 0, pending = files.length, pdfFail = false;
         function doneOne(){
           pending--;
           if (pending === 0) {
             if (added && repoStore(list)) {
-              toast('已上传 ' + added + ' 个素材到仓库' + (failed ? '（' + failed + ' 个读取失败）' : ''));
+              toast('已上传 ' + added + ' 个素材到仓库' + (failed ? '（' + failed + ' 个读取失败' + (pdfFail ? '，PDF 可能是扫描件或未联网' : '') + '）' : ''));
               try { paint(true); } catch(ep) {}
             } else if (!added) toast('没有可读取的素材文件');
           }
@@ -34266,7 +34338,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
               list.unshift(asset); added++;
             } catch(ef) { failed++; }
             doneOne();
-          }, function(){ failed++; doneOne(); });
+          }, function(){ failed++; if (/\.pdf$/i.test(f.name || '')) pdfFail = true; doneOne(); });
         });
       });
     }
