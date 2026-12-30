@@ -6674,6 +6674,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .repo-type-btn{width:100%;height:42px;border:0;border-radius:11px;background:#f4f4f6;color:#1a1b1f;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none}
 .repo-type-btn small{font-size:11px;color:#989da6;font-weight:400;margin-left:5px}
 .repo-type-btn.on{background:#141416;color:#fff}
+.repo-pv-retag{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.repo-pv-retag span{font-size:11px;color:#989da6}
+.repo-pv-retag button{border:0;background:#f1f2f5;color:#4d535d;font-family:inherit;font-size:11.5px;padding:5px 10px;border-radius:999px;cursor:pointer;-webkit-appearance:none;appearance:none}
 .repo-preview-close{width:100%;height:42px;border:0;border-radius:12px;background:#141416;color:#fff;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none}
 </style>
 
@@ -11245,6 +11248,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.45</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">修复在某个分类下上传时所有文件都被强制归成该分类的问题：现在点「＋ 上传」每次都先选类型，默认自动识别，世界书 / 桌面美化 / 聊天美化 JSON 会自动归到正确分类</div>
+            <div class="log-li">素材预览底部新增「分类不对？改为」：人设 / 桌面美化 / 聊天美化 / 世界书可以直接一键改分类，不用删掉重新上传</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.44</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">修复仓库上传 DOCX 读出乱码的问题：之前 DOCX 被当成纯文本读进压缩包原始字节，现在会正确解压并提取 Word 正文</div>
@@ -33976,7 +33984,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var hm = first.match(/^\s*[【\[]?\s*([^：:【】\[\]\n]{1,18})\s*[】\]]?\s*$/);
       if (hm && !/[。！？,!?]/.test(hm[1]) && hm[1].length <= 18) titleName = hm[1].trim();
     }
-    var fb = String(base || '').split(/\s*[-—–_|｜]\s*/)[0].replace(/\s*by.*$/i, '').trim();
+    var fb = String(base || '').split(/\s*[-—–|｜]\s*/)[0].replace(/\s*by.*$/i, '').trim();
     var nm = fields.name || fb || titleName || titleName || '未命名角色';
     var ch = { name: nm };
     if (fields.gender) ch.gender = fields.gender;
@@ -34173,19 +34181,75 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     toast('已删除素材');
     paint(true);
   }
+  function repoReclassify(a, nt){
+    if (!a || !nt || a.type === nt) return;
+    var payload = null, rawTxt = '';
+    if (a.type === 'char') {
+      var info = (a.data && (a.data.info || a.data.persona)) || '';
+      if (typeof info === 'string') {
+        rawTxt = info;
+        var tm = info.trim();
+        if (/^[\[{]/.test(tm)) { try { payload = JSON.parse(tm); } catch(e){} }
+      }
+    } else if (a.type === 'book') {
+      var arr = Array.isArray(a.data) ? a.data : [a.data];
+      rawTxt = arr.map(function(e){ return e && (e.content || e.text || '') || ''; }).filter(Boolean).join('\n\n');
+      if (a.data && typeof a.data === 'object' && !Array.isArray(a.data)) {
+        try { payload = JSON.parse(JSON.stringify(a.data)); } catch(e){}
+      }
+    } else if (a.type === 'chat') {
+      rawTxt = String((a.data && a.data.css) || '');
+      payload = rawTxt;
+    } else if (a.type === 'desktop') {
+      payload = a.data;
+    } else {
+      rawTxt = String(a.raw || '');
+      payload = rawTxt;
+    }
+    if (payload == null) payload = rawTxt;
+    if ((nt === 'desktop' || nt === 'chat') && (!payload || typeof payload !== 'object') && !(nt === 'chat' && rawTxt)) {
+      toast('这个素材没有保留原始内容，删除后重新上传试试');
+      return;
+    }
+    var nn = repoNormalize(typeof payload === 'string' ? payload : rawTxt, a.fileName || (a.name + '.txt'), payload, nt);
+    nn.id = a.id; nn.ts = a.ts || Date.now();
+    if (a.type === 'char' && a.data && nt !== 'char' && nn.type !== 'char') {
+      if (nt === 'book' && !rawTxt.trim()) nn = null;
+    }
+    if (!nn) { toast('转换失败，删除后重新上传试试'); return; }
+    var list = repoLoad().map(function(x){ return x.id === a.id ? nn : x; });
+    if (!repoStore(list)) return;
+    toast('已改为「' + (REPO_TYPE_LABEL[nt] || '其他') + '」');
+    try { paint(true); } catch(e){}
+  }
   function repoOpenPreview(a){
     if (!repoPreviewMask) {
       repoPreviewMask = document.createElement('div');
       repoPreviewMask.className = 'repo-preview-mask';
-      repoPreviewMask.innerHTML = '<div class="repo-preview-box"><h4 id="rpvTitle"></h4><div class="repo-preview-sub" id="rpvSub"></div><div class="repo-preview-ta" id="rpvText"></div><button type="button" class="repo-preview-close" id="rpvClose">关闭</button></div>';
+      repoPreviewMask.innerHTML = '<div class="repo-preview-box"><h4 id="rpvTitle"></h4><div class="repo-preview-sub" id="rpvSub"></div><div class="repo-preview-ta" id="rpvText"></div><div class="repo-pv-retag" id="rpvRetag"></div><button type="button" class="repo-preview-close" id="rpvClose">关闭</button></div>';
       document.body.appendChild(repoPreviewMask);
-      repoPreviewMask.addEventListener('click', function(e){ if (e.target === repoPreviewMask) repoPreviewMask.classList.remove('on'); });
+      repoPreviewMask.addEventListener('click', function(e){
+        if (e.target === repoPreviewMask) { repoPreviewMask.classList.remove('on'); return; }
+        var rt = e.target.closest && e.target.closest('[data-repo-retag]');
+        if (rt) {
+          var nt = rt.getAttribute('data-repo-retag');
+          var cur = repoLoad().filter(function(x){ return x.id === repoPreviewMask.__aid; })[0];
+          if (cur) repoReclassify(cur, nt);
+          repoPreviewMask.classList.remove('on');
+        }
+      });
       repoPreviewMask.querySelector('#rpvClose').addEventListener('click', function(){ repoPreviewMask.classList.remove('on'); });
     }
     var ttl = document.getElementById('rpvTitle'), sub = document.getElementById('rpvSub'), tx = document.getElementById('rpvText');
     if (ttl) ttl.textContent = a.name || '素材预览';
     if (sub) sub.textContent = (REPO_TYPE_LABEL[a.type] || '素材') + (a.fileName ? ' · ' + a.fileName : '');
     if (tx) tx.textContent = repoPreviewText(a) || '（没有可预览的内容）';
+    repoPreviewMask.__aid = a.id;
+    var rtBox = document.getElementById('rpvRetag');
+    if (rtBox) {
+      var opts = [['char','人设'],['desktop','桌面美化'],['chat','聊天美化'],['book','世界书']].filter(function(o){ return o[0] !== a.type; });
+      rtBox.innerHTML = '<span>分类不对？改为</span>' + opts.map(function(o){ return '<button type="button" data-repo-retag="' + o[0] + '">' + o[1] + '</button>'; }).join('');
+    }
     repoPreviewMask.classList.add('on');
   }
   var REPO_ICONS = {
@@ -34229,10 +34293,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }).join('');
   }
   var repoFileInput = null;
+  var repoPendingType = '';
   var repoTypeMask = null;
   function repoStartUpload(){
-    var cur = state.repoCat || 'all';
-    if (cur === 'char' || cur === 'desktop' || cur === 'chat' || cur === 'book' || cur === 'other') { repoPickFiles(cur); return; }
     if (!repoTypeMask) {
       repoTypeMask = document.createElement('div');
       repoTypeMask.className = 'repo-preview-mask';
@@ -34409,7 +34472,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     });
   }
   function repoPickFiles(forcedType){
-    var forced = forcedType || '';
+    repoPendingType = forcedType || '';
     if (!repoFileInput) {
       repoFileInput = document.createElement('input');
       repoFileInput.type = 'file';
@@ -34443,7 +34506,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
                   try { parsed = JSON.parse(trimmed); } catch(ej) { parsed = raw; }
                 }
               }
-              var asset = repoNormalize(raw, f.name, parsed, forced);
+              var asset = repoNormalize(raw, f.name, parsed, repoPendingType);
               list.unshift(asset); added++;
             } catch(ef) { failed++; }
             doneOne();
