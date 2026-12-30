@@ -11242,6 +11242,10 @@ html,body,.phone{height:var(--app-h,100%)!important}
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.42</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">仓库上传支持 .docx 文件：本地解析 Word 文档正文，按世界书 / 设定文本存入仓库，可直接预览并一键导入世界书（.txt / .md 也同样支持）</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.41</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">撤掉仓库 App 自定义的黑色箱子图标，恢复成和其他 App 一样的默认灰色图标</div>
           </div>
@@ -33950,7 +33954,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (repoLooksChar(o)) return 'char';
       if (repoLooksBook(o)) return 'book';
     }
-    if (/\.(txt|md)$/i.test(fn)) return 'book';
+    if (/\.(txt|md|docx)$/i.test(fn)) return 'book';
     return 'other';
   }
   function repoNormalize(raw, fname, o){
@@ -34143,13 +34147,94 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }).join('');
   }
   var repoFileInput = null;
+  /* DOCX 读取：本地解析 zip 包里的 word/document.xml，不依赖外部库，离线也能用 */
+  function repoInflateRaw(bytes){
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no-inflate'));
+    var ds = new DecompressionStream('deflate-raw');
+    var w = ds.writable.getWriter();
+    w.write(bytes); w.close();
+    var out = [];
+    var rd = ds.readable.getReader();
+    return (function pump(){
+      return rd.read().then(function(res){
+        if (res.done) {
+          var total = out.reduce(function(n, a){ return n + a.length; }, 0);
+          var buf = new Uint8Array(total), off = 0;
+          out.forEach(function(a){ buf.set(a, off); off += a.length; });
+          return buf;
+        }
+        out.push(res.value);
+        return pump();
+      });
+    })();
+  }
+  function repoDocxToText(buf){
+    try {
+      var u8 = new Uint8Array(buf), dv = new DataView(buf);
+      var eocd = -1;
+      for (var i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) return Promise.reject(new Error('bad-zip'));
+      var count = dv.getUint16(eocd + 10, true);
+      var off = dv.getUint32(eocd + 16, true);
+      var target = null;
+      for (var k = 0; k < count && off + 46 <= u8.length; k++) {
+        if (dv.getUint32(off, true) !== 0x02014b50) break;
+        var method = dv.getUint16(off + 10, true);
+        var compSize = dv.getUint32(off + 20, true);
+        var nameLen = dv.getUint16(off + 28, true);
+        var extraLen = dv.getUint16(off + 30, true);
+        var commentLen = dv.getUint16(off + 32, true);
+        var lo = dv.getUint32(off + 42, true);
+        var name = '';
+        for (var j = 0; j < nameLen; j++) name += String.fromCharCode(u8[off + 46 + j]);
+        if (name === 'word/document.xml') { target = { method: method, compSize: compSize, lo: lo }; break; }
+        off += 46 + nameLen + extraLen + commentLen;
+      }
+      if (!target) return Promise.reject(new Error('no-document'));
+      var lnameLen = dv.getUint16(target.lo + 26, true);
+      var lextraLen = dv.getUint16(target.lo + 28, true);
+      var dataStart = target.lo + 30 + lnameLen + lextraLen;
+      var comp = u8.slice(dataStart, dataStart + target.compSize);
+      var xmlP = target.method === 0 ? Promise.resolve(comp) : repoInflateRaw(comp);
+      return xmlP.then(function(xbytes){
+        var xml = new TextDecoder('utf-8').decode(xbytes);
+        var doc = new DOMParser().parseFromString(xml, 'application/xml');
+        var paras = doc.getElementsByTagName('w:p');
+        var lines = [];
+        for (var pi = 0; pi < paras.length; pi++) {
+          var ts = paras[pi].getElementsByTagName('w:t');
+          var line = '';
+          for (var ti = 0; ti < ts.length; ti++) line += ts[ti].textContent || '';
+          lines.push(line);
+        }
+        return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      });
+    } catch (e) { return Promise.reject(e); }
+  }
+  function repoReadFileText(f){
+    return new Promise(function(resolve, reject){
+      var rd = new FileReader();
+      rd.onerror = function(){ reject(new Error('read-fail')); };
+      if (/\.docx$/i.test(f.name || '')) {
+        rd.onload = function(){
+          repoDocxToText(rd.result).then(function(txt){ resolve(txt || ''); }, function(){ reject(new Error('docx-fail')); });
+        };
+        rd.readAsArrayBuffer(f);
+      } else {
+        rd.onload = function(){ resolve(String(rd.result || '')); };
+        rd.readAsText(f);
+      }
+    });
+  }
   function repoPickFiles(){
     if (!repoFileInput) {
       repoFileInput = document.createElement('input');
       repoFileInput.type = 'file';
       repoFileInput.id = 'repoFile';
       repoFileInput.multiple = true;
-      repoFileInput.accept = '.json,.css,.txt,.md,application/json,text/css,text/plain';
+      repoFileInput.accept = '.json,.css,.txt,.md,.docx,application/json,text/css,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       repoFileInput.style.display = 'none';
       document.body.appendChild(repoFileInput);
       repoFileInput.addEventListener('change', function(){
@@ -34158,11 +34243,18 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         if (!files.length) return;
         toast('正在读取 ' + files.length + ' 个文件…');
         var list = repoLoad(), added = 0, failed = 0, pending = files.length;
+        function doneOne(){
+          pending--;
+          if (pending === 0) {
+            if (added && repoStore(list)) {
+              toast('已上传 ' + added + ' 个素材到仓库' + (failed ? '（' + failed + ' 个读取失败）' : ''));
+              try { paint(true); } catch(ep) {}
+            } else if (!added) toast('没有可读取的素材文件');
+          }
+        }
         files.forEach(function(f){
-          var rd = new FileReader();
-          rd.onload = function(){
+          repoReadFileText(f).then(function(raw){
             try {
-              var raw = String(rd.result || '');
               var parsed = raw;
               if (!/\.css$/i.test(f.name)) {
                 var trimmed = raw.trim();
@@ -34173,16 +34265,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
               var asset = repoNormalize(raw, f.name, parsed);
               list.unshift(asset); added++;
             } catch(ef) { failed++; }
-            pending--;
-            if (pending === 0) {
-              if (added && repoStore(list)) {
-                toast('已上传 ' + added + ' 个素材到仓库' + (failed ? '（' + failed + ' 个读取失败）' : ''));
-                try { paint(true); } catch(ep) {}
-              } else if (!added) toast('没有可读取的素材文件');
-            }
-          };
-          rd.onerror = function(){ failed++; pending--; if (pending === 0) toast('文件读取失败'); };
-          rd.readAsText(f);
+            doneOne();
+          }, function(){ failed++; doneOne(); });
         });
       });
     }
