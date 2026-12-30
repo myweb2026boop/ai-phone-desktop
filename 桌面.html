@@ -9734,6 +9734,107 @@ html,body,.phone{height:var(--app-h,100%)!important}
 }
 #kreactGrid .kreact-em.sel{background:#f0f0f2}
 #kreactGrid .kreact-em:active{background:#ececee}
+
+/* ===== v3.62 歌曲分享卡片 ===== */
+.message-wrapper .song-card{
+  box-sizing:border-box;width:228px;max-width:66vw;flex:0 0 auto;align-self:flex-start;
+  background:#fff;border-radius:16px;overflow:hidden;padding:0;margin:0;
+  border:1px solid rgba(0,0,0,.07);
+  box-shadow:0 6px 20px rgba(0,0,0,.09);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:#141416;text-align:left;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;
+}
+.message-wrapper.sent .song-card{align-self:flex-end}
+.message-wrapper .song-cover-wrap{
+  position:relative;display:block;width:100%;aspect-ratio:1 / 1;overflow:hidden;
+  background:linear-gradient(135deg,#ffd6e8 0%,#ff9cc4 52%,#ee5d98 100%);
+}
+.message-wrapper .song-cover{
+  position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;
+}
+.message-wrapper .song-cover-ph{
+  position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#ffd6e8 0%,#ff9cc4 52%,#ee5d98 100%);
+  color:rgba(255,255,255,.92);font-size:52px;font-weight:700;line-height:1;
+  text-shadow:0 4px 16px rgba(160,30,90,.22);
+}
+.message-wrapper .song-body{padding:11px 13px 0;box-sizing:border-box}
+.message-wrapper .song-name{
+  font-size:16px;font-weight:700;color:#141416;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.message-wrapper .song-artist{
+  margin-top:2px;font-size:11.5px;color:#8c8c93;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.message-wrapper .song-div{height:1px;background:#ececf0;margin:9px 0 8px}
+.message-wrapper .song-lyrics{
+  font-size:12.5px;line-height:1.78;color:#3b3b41;white-space:pre-line;word-break:break-word;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden;
+  min-height:22px;
+}
+.message-wrapper .song-card.pending .song-lyrics{color:#9a9aa2}
+.message-wrapper .song-foot{
+  display:flex;align-items:center;gap:7px;margin:10px -13px 0;padding:9px 13px 10px;
+  background:#fafafa;border-top:1px solid #f0f0f2;box-sizing:border-box;
+}
+.message-wrapper .song-foot-av{
+  width:22px;height:22px;border-radius:50%;flex:0 0 22px;background:#ececf0 center/cover no-repeat;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font-size:10px;font-weight:600;color:#8a8a92;
+}
+.message-wrapper .song-foot-name{
+  font-size:11.5px;color:#606067;line-height:1.3;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.message-wrapper .song-foot-tag{font-size:11.5px;color:#9a9aa2;flex:0 0 auto}
+.message-wrapper .song-foot-note{
+  margin-left:auto;display:flex;align-items:center;justify-content:center;color:#b3b3bb;flex:0 0 auto;
+}
+.message-wrapper .song-foot-note svg{width:15px;height:15px;display:block}
+/* 兼容古早微信全局样式 */
+html.wx-gray-exact body #chatapp .message-wrapper .song-card{background:#fff !important;box-shadow:0 5px 18px rgba(0,0,0,.08) !important}
+
+/* ===== 音乐 App 分享面板 ===== */
+#muShareMask{
+  position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.38);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;transition:opacity .2s ease;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#muShareMask.on{opacity:1}
+#muShareMask,#muShareMask *{box-sizing:border-box}
+#muShareSheet{
+  width:100%;max-width:520px;max-height:82vh;background:#fff;color:#1b1b1e;
+  border-radius:24px 24px 0 0;padding:14px 0 calc(env(safe-area-inset-bottom,0px) + 10px);
+  display:flex;flex-direction:column;overflow:hidden;
+  transform:translateY(24px);transition:transform .24s cubic-bezier(.2,.8,.25,1);
+  box-shadow:0 -14px 44px rgba(0,0,0,.16);
+}
+#muShareMask.on #muShareSheet{transform:translateY(0)}
+.mu-share-grip{width:38px;height:4px;border-radius:4px;background:#e3e3e7;margin:0 auto 10px;flex:0 0 auto}
+.mu-share-head{display:flex;align-items:center;padding:0 18px 10px;flex:0 0 auto}
+.mu-share-title{font-size:17px;font-weight:700;letter-spacing:.2px;line-height:1.3}
+.mu-share-close{
+  margin-left:auto;appearance:none;-webkit-appearance:none;border:0;background:#f2f2f5;color:#66666e;
+  width:29px;height:29px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;line-height:1;padding:0;
+}
+.mu-share-song{display:flex;align-items:center;gap:11px;margin:0 18px 8px;padding:9px 11px;background:#f7f7f9;border-radius:14px;flex:0 0 auto}
+.mu-share-song-cover{width:42px;height:42px;border-radius:9px;background:#e9e9ee center/cover no-repeat;flex:0 0 42px;overflow:hidden;position:relative}
+.mu-share-song-cover .mu-share-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b86b8d;font-size:20px;background:linear-gradient(135deg,#ffe2ee,#ffa9cc)}
+.mu-share-song-meta{min-width:0;flex:1}
+.mu-share-song-name{font-size:14.5px;font-weight:650;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-share-song-artist{font-size:11.5px;color:#93939b;line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-share-sub{font-size:12px;color:#9a9aa2;padding:4px 18px 6px;flex:0 0 auto}
+.mu-share-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 10px 4px;flex:1 1 auto;min-height:80px}
+.mu-share-row{display:flex;align-items:center;gap:12px;padding:9px 9px;border-radius:13px;cursor:pointer}
+.mu-share-row:active{background:#f4f4f6}
+.mu-share-av{width:41px;height:41px;border-radius:50%;flex:0 0 41px;background:#ececf1 center/cover no-repeat;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#8b8b93}
+.mu-share-rn{font-size:15px;font-weight:550;color:#202024;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-share-rs{font-size:11.5px;color:#9a9aa2;margin-top:2px}
+.mu-share-arrow{margin-left:auto;color:#c2c2ca;flex:0 0 auto;display:flex;align-items:center}
+.mu-share-arrow svg{width:17px;height:17px;display:block}
+.mu-share-empty{padding:28px 20px 34px;text-align:center;font-size:13.5px;color:#9a9aa2;line-height:1.7}
 </style>
 </head>
 <body>
@@ -11275,6 +11376,11 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.62</span><span class="log-d">2026-12-31</span></div>
+            <div class="log-li">新增「歌曲分享」：音乐 App 顶栏点分享，可把当前歌曲和歌词发给角色；角色也能在回复和主动消息里分享歌曲卡片；歌曲卡片改为正方形封面 → 分割线歌词 → 底部分享者头像和名字 +「分享歌曲」</div>
+            <div class="log-li">角色可主动点歌、切歌：支持点歌并播放、下一首、上一首、暂停和继续播放；聊天上下文也会带上分享歌曲与歌词内容</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.61</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">修正「转气泡」的图片气泡：识别到「[你发送了一张图片，画面描述：…]」后直接转成「文字画面」文字图片（不用选图，直接保存就会生成带「文字画面」标题的卡片样式）；也可以再点「换成真实图片（可选）」从相册换成真实照片；已有文字画面也能长按转气泡改描述后重新生成</div>
@@ -15064,6 +15170,85 @@ html,body,.phone{height:var(--app-h,100%)!important}
               var okb = b.querySelector('.tf-btn.ok'); if (okb) okb.click();
             });
           }
+        } else if (msg.kind === 'song' && msg.song) {
+          var scg = msg.song || {};
+          b = document.createElement('div');
+          b.className = 'song-card' + (scg.pending ? ' pending' : '');
+          var scCoverWrap = document.createElement('div');
+          scCoverWrap.className = 'song-cover-wrap';
+          var scPh = document.createElement('div');
+          scPh.className = 'song-cover-ph';
+          scPh.textContent = '♪';
+          scCoverWrap.appendChild(scPh);
+          if (scg.cover) {
+            var scImg = document.createElement('img');
+            scImg.className = 'song-cover';
+            scImg.src = scg.cover;
+            scImg.alt = '';
+            scImg.loading = 'lazy';
+            scImg.onerror = function () { try { this.style.display = 'none'; } catch (e) {} };
+            scCoverWrap.appendChild(scImg);
+          }
+          b.appendChild(scCoverWrap);
+          var scBody = document.createElement('div');
+          scBody.className = 'song-body';
+          var scName = document.createElement('div');
+          scName.className = 'song-name';
+          scName.textContent = scg.name || '未知歌曲';
+          var scArtist = document.createElement('div');
+          scArtist.className = 'song-artist';
+          scArtist.textContent = scg.artist || '未知歌手';
+          var scDiv = document.createElement('div');
+          scDiv.className = 'song-div';
+          var scLyr = document.createElement('div');
+          scLyr.className = 'song-lyrics';
+          var scLyrRaw = String(scg.lyrics || scg.lyric || '').trim();
+          if (!scLyrRaw) {
+            scLyr.textContent = scg.pending ? '歌词加载中…' : '把这首歌分享给你听';
+          } else {
+            var scLines = scLyrRaw.split(/\r?\n/).map(function (ln) {
+              return String(ln || '').replace(/\[\d{1,3}:\d{1,2}(?:\.\d{1,3})?\]/g, '').trim();
+            }).filter(Boolean);
+            if (scLines.length > 14) scLines = scLines.slice(0, 14);
+            scLyr.textContent = scLines.join('\n') || '把这首歌分享给你听';
+          }
+          scBody.appendChild(scName); scBody.appendChild(scArtist);
+          scBody.appendChild(scDiv); scBody.appendChild(scLyr);
+          b.appendChild(scBody);
+          var scFoot = document.createElement('div');
+          scFoot.className = 'song-foot';
+          var scSharerName = String(scg.sharerName || '').trim();
+          var scSharerAv = String(scg.sharerAvatar || '').trim();
+          if (msg.t === 'u') {
+            if (!scSharerName || !scSharerAv) {
+              try {
+                var scMe = me();
+                if (!scSharerName) scSharerName = scMe.name || '我';
+                if (!scSharerAv) scSharerAv = scMe.avatar || '';
+              } catch (eMe) {}
+            }
+          } else if (!scSharerName || !scSharerAv) {
+            if (!scSharerName) scSharerName = (typeof dispOf === 'function' && dispOf(cur)) || (c && c.name) || cur || 'TA';
+            if (!scSharerAv) {
+              scSharerAv = (c && c.avatar) || '';
+              if (!scSharerAv) { try { scSharerAv = window.__charAvatar ? window.__charAvatar.get(cur) : ''; } catch (eAv) {} }
+            }
+          }
+          var scAv = document.createElement('div');
+          scAv.className = 'song-foot-av';
+          if (scSharerAv) scAv.style.backgroundImage = 'url("' + scSharerAv + '")';
+          else scAv.textContent = String(scSharerName || '?').slice(0, 1);
+          var scNm = document.createElement('span');
+          scNm.className = 'song-foot-name';
+          scNm.textContent = scSharerName || (msg.t === 'u' ? '我' : 'TA');
+          var scTag = document.createElement('span');
+          scTag.className = 'song-foot-tag';
+          scTag.textContent = '· 分享歌曲';
+          var scNote = document.createElement('span');
+          scNote.className = 'song-foot-note';
+          scNote.textContent = '♫';
+          scFoot.appendChild(scAv); scFoot.appendChild(scNm); scFoot.appendChild(scTag); scFoot.appendChild(scNote);
+          b.appendChild(scFoot);
         } else if (msg.kind === 'pv') {
           b = document.createElement('div');
           b.className = 'pv-card';
@@ -16557,6 +16742,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         '6. 撤回自己消息：你当然会撤回自己刚发出去的话。当你说错话、打错字、语气太重、发重了、说漏嘴、表白/吃醋后后悔、或想改口时，在本次回复中单独一行输出 [[RECALL]] 撤回自己上一条已发消息，[[RECALL:2]] 撤回自己倒数第二条已发消息（只数你自己的消息；只能撤回自己的消息）。想撤回旧消息再改口时，把 [[RECALL]] 放在本次回复最前面单独一行，再输出新的内容；它是你自己会用的功能，不要等 user 要求，也不要只在心里想想却不输出标记。撤回后原内容不会被你遗忘：user 撤回的消息你仍然知道内容，可以结合上下文、人设、世界书和记忆在合适时机自然提起；你撤回的旧消息也仍然记得。\n' +
         '7. 引用消息：你当然会引用，不只是引用 user，也会引用你自己以前说过的话。当 user 的话你想专门回应、对方连发多条需要针对性接某一句、话题跑偏想把某句话拉回来、想接着自己之前的承诺/吐槽/表白/立过的 flag 往下说，或想强调某条消息时，在要回复的那个气泡前单独一行输出 [[QUOTE:n]]，n 为本次回复前聊天记录里的倒数第 n 条消息（1 为最近一条，user 和你的消息一起数）。比如最后一条是 user 刚发的，你要引用它通常是 [[QUOTE:1]]；想引用你自己上一条，通常是 [[QUOTE:2]]。可以引用 user，也可以引用自己以前的消息；一条回复最多引用一次。像真人一样在合适的时候自然用，不要每句都引用。\n' +
         '8. 未回复消息补回：如果 user 连续发来多条消息，必须按时间顺序逐条接住，不许只回最后一句，也不许倒顺序。\n' +
+        '9. 分享歌曲：当你想把正在听或想推荐的一首歌连同歌词分享给 user 时，单独一行输出 [[SONG:歌名|歌手|歌词]]，歌名必填，歌手和歌词可省略；App 会自动找正方形封面并补全歌词，生成歌曲分享卡片。歌词可以只写最想分享的几句，也可以省略让 App 自动获取；不要编造不存在的歌名和歌手，不要解释标记。\n' +
+        '10. 主动点歌/切歌：你当然可以主动用音乐 App 给 user 点歌、切歌或控制播放。点歌并播放：单独一行输出 [[PLAY:歌名|歌手]]（歌手可省略，App 会搜索并加入播放列表立即播放）；下一首 [[NEXT]]；上一首 [[PREV]]；暂停 [[PAUSE]]；继续播放 [[RESUME]]。只在自然、符合当下气氛时用，不要每句都点歌；点歌失败时自然换个话题或换一首，不要假装已经播放成功。\n' +
+        '11. 收到 user 分享的歌曲卡片时，你可以在回复里自然回应歌名、歌手或歌词内容；想回赠歌曲时用 [[SONG:歌名|歌手|歌词]]。\n' +
         '这些标记只在确实需要时使用，不要向用户解释标记或规则。';
       var reactProtocol = '[Online Reaction/Emoji Tagging Protocol]\n' +
         'This feature is strictly for ONLINE chat only.\n' +
@@ -16911,6 +17099,17 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           msgs.push({ role: 'assistant', content: '[你发送了一张图片' + (x.img.desc ? '，画面描述：' + x.img.desc : '') + ']' });
           return;
         }
+        if (x.kind === 'song' && x.song) {
+          var xsg = x.song || {};
+          var xsgHead = String(xsg.name || '未知歌曲') + (xsg.artist ? ' - ' + xsg.artist : '');
+          var xsgLyr = String(xsg.lyrics || xsg.lyric || '').replace(/\s+/g, ' ').trim();
+          if (xsgLyr.length > 460) xsgLyr = xsgLyr.slice(0, 460) + '…';
+          msgs.push({
+            role: x.t === 'u' ? 'user' : 'assistant',
+            content: (x.t === 'u' ? '[用户分享了一首歌给你：《' : '[你分享了这首歌给用户：《') + xsgHead + '》' + (xsgLyr ? '；歌词：' + xsgLyr : '；歌词暂未获取到') + ']'
+          });
+          return;
+        }
         if (x.kind === 'transfer') {
           var tfAmt = Number(x.amount || 0).toFixed(2);
           var tfNote = x.note || (x.text && x.text !== '微信转账' ? x.text : '');
@@ -17056,6 +17255,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           }
           pendingZh.push(z);
         }
+        txt = String(txt).replace(/\[\[\s*(song|play)\s*:\s*([\s\S]*?)\]\]/gi, function (allTk, tkNm, tkVal) {
+          return '[[' + tkNm + ':' + String(tkVal).replace(/\r?\n+/g, '\u2028') + ']]';
+        });
         var lines = txt.replace(/\r/g, '').split('\n');
         for (var li = 0; li < lines.length; li++) {
           var pulledLine = pullZhBlocks(lines[li] || '');
@@ -17068,7 +17270,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           var itemsBeforeLine = items.length;
           var localVoice = voiceNext;
           voiceNext = false;
-          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|react|avatar|send)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
+          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|react|avatar|send|song|play|next|prev|pause|resume)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
           var lastPos = 0, mtk;
           var addPlain = function (str) {
             var clean = String(str || '').trim();
@@ -17149,6 +17351,21 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
                   }
                 }
               }
+            } else if (tk === 'song' || tk === 'play') {
+              if (val) {
+                var sgParts = val.split(/\s*[|｜]\s*/);
+                var sgName = String(sgParts[0] || '').replace(/\u2028/g, ' ').trim();
+                var sgArtist = sgParts.length > 1 ? String(sgParts[1] || '').replace(/\u2028/g, ' ').trim() : '';
+                var sgLyric = sgParts.length > 2 ? sgParts.slice(2).join(' | ').replace(/\u2028/g, '\n').trim() : '';
+                if (sgName) {
+                  if (tk === 'song') items.push({ kind: 'song', name: sgName.slice(0, 80), artist: sgArtist.slice(0, 80), lyric: sgLyric.slice(0, 2400) });
+                  else items.push({ kind: 'play', name: sgName.slice(0, 80), artist: sgArtist.slice(0, 80) });
+                }
+              } else if (tk === 'play') {
+                items.push({ kind: 'resume' });
+              }
+            } else if (tk === 'next' || tk === 'prev' || tk === 'pause' || tk === 'resume') {
+              items.push({ kind: tk });
             }
             lastPos = reTok.lastIndex;
           }
@@ -17884,6 +18101,30 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         for (var ii = 0; ii < items.length; ii++) {
           var it = items[ii];
           if (it.kind === 'react') { if (applyCharReaction(it.mode || 'n', it.n, it.emoji)) didAction = true; continue; }
+          if (it.kind === 'play' || it.kind === 'next' || it.kind === 'prev' || it.kind === 'pause' || it.kind === 'resume') {
+            (function (act) {
+              var mctl = window.__musicCtl;
+              if (!mctl) return;
+              if (act.kind === 'play') {
+                try {
+                  var mp = mctl.playQuery(act.name, act.artist);
+                  if (mp && mp.then) mp.then(function (res) {
+                    if (res && res.ok && res.track) { if (typeof qToast === 'function') qToast('正在为你播放《' + (res.track.name || act.name) + '》'); }
+                    else if (typeof qToast === 'function') qToast('没找到《' + act.name + '》，换一首试试');
+                  }, function () { if (typeof qToast === 'function') qToast('点歌没成功，稍后再试'); });
+                } catch (ePlay) {}
+              } else {
+                try {
+                  var mres = typeof mctl[act.kind] === 'function' ? mctl[act.kind]() : null;
+                  if (mres && mres.ok === false && typeof qToast === 'function') {
+                    qToast(act.kind === 'next' || act.kind === 'prev' ? '播放列表还是空的，暂时没歌可切' : '音乐现在没有在播放');
+                  }
+                } catch (eAct) {}
+              }
+            })(it);
+            didAction = true;
+            continue;
+          }
           if (it.kind === 'avatar') {
             if (avatarAllowed) {
               try { if (applyAvatarItem(it)) didAvatar = true; } catch (eavit) {}
@@ -17892,7 +18133,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           }
           if (it.kind === 'tfaction') { if (applyTransferAction(it.status)) didAction = true; continue; }
           if (it.kind === 'recall') { if (doCharRecall(it.n || 1)) didAction = true; continue; }
-          if (it.kind === 'text' || it.kind === 'voice' || it.kind === 'sticker' || it.kind === 'shot' || it.kind === 'img' || it.kind === 'albumSend') {
+          if (it.kind === 'text' || it.kind === 'voice' || it.kind === 'sticker' || it.kind === 'shot' || it.kind === 'img' || it.kind === 'albumSend' || it.kind === 'song') {
             if (shownCount >= replyMax) continue;
             shownCount++;
           }
@@ -17957,6 +18198,58 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             pushTo(name, { t: 'c', kind: 'image', text: '[文字画面]', img: { u: cardU, desc: descImg, textCard: true }, ts: imgTs });
             imgTasks.push({ desc: descImg, ts: imgTs, faceTarget: it.faceTarget || '' });
             summaryParts.push('[图片]');
+          } else if (it.kind === 'song') {
+            var sName = String(it.name || '').trim() || '未知歌曲';
+            var sArtist = String(it.artist || '').trim();
+            var sLyric0 = String(it.lyric || '');
+            var sTs = itemTs();
+            var sChar = null;
+            try { sChar = (typeof charOf === 'function' && charOf(name)) || c || {}; } catch (eSC) { sChar = c || {}; }
+            var sShareName = '';
+            try { sShareName = (typeof dispOf === 'function' && dispOf(name)) || ''; } catch (eSD) {}
+            if (!sShareName) sShareName = (sChar && sChar.name) || name;
+            var sShareAv = (sChar && sChar.avatar) || '';
+            if (!sShareAv) { try { sShareAv = window.__charAvatar ? window.__charAvatar.get(name) : ''; } catch (eSA) {} }
+            pushTo(name, {
+              t: 'c', kind: 'song', text: '[歌曲] ' + sName + (sArtist ? ' - ' + sArtist : ''), ts: sTs,
+              song: { name: sName, artist: sArtist, cover: '', lyrics: sLyric0, pending: true, sharerName: sShareName, sharerAvatar: sShareAv }
+            });
+            summaryParts.push('[歌曲] ' + sName + (sArtist ? ' - ' + sArtist : ''));
+            (function (cname, sn, sa, slyr, sts) {
+              function applySongInfo(info) {
+                if (!info) info = { name: sn, artist: sa, cover: '', lyrics: slyr };
+                var mmS = allMsgs();
+                var arrS = mmS[cname] || [];
+                var hitS = null;
+                for (var hsi = arrS.length - 1; hsi >= 0; hsi--) {
+                  if (arrS[hsi] && arrS[hsi].ts === sts && arrS[hsi].kind === 'song') { hitS = arrS[hsi]; break; }
+                }
+                if (!hitS) return;
+                var soS = hitS.song || (hitS.song = {});
+                if (info.name) soS.name = String(info.name);
+                if (info.artist) soS.artist = String(info.artist);
+                if (info.cover) soS.cover = String(info.cover);
+                var lyrS = info.lyrics;
+                if (Array.isArray(lyrS)) lyrS = lyrS.join('\n');
+                lyrS = String(lyrS || '').trim();
+                if (lyrS) soS.lyrics = lyrS;
+                if (info.uid) soS.uid = String(info.uid);
+                if (info.source) soS.source = String(info.source);
+                soS.pending = false;
+                saveMsgs(mmS);
+                if (window.__chatRerender) { try { window.__chatRerender(); } catch (eSR) {} }
+                if (window.__chatListRefresh) { try { window.__chatListRefresh(); } catch (eSL) {} }
+              }
+              if (window.__musicShareResolve) {
+                try {
+                  window.__musicShareResolve(sn, sa, slyr, applySongInfo);
+                } catch (eMsr) {
+                  applySongInfo({ name: sn, artist: sa, cover: '', lyrics: slyr });
+                }
+              } else {
+                applySongInfo({ name: sn, artist: sa, cover: '', lyrics: slyr });
+              }
+            })(name, sName, sArtist, sLyric0, sTs);
           }
         }
 
@@ -19185,7 +19478,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }
     var lpTimer = null, lpStart = null, suppressClickUntil = 0;
     /* 只有按在气泡/头像/卡片这些实体上才算长按消息；按在行内空白、列表空白一律不响应 */
-    var HIT_SEL = '.message-bubble,.message-avatar,.rec-card,.gift-card,.transfer-card,.message-image,.img-bubble,.image-bubble,.sticker-bubble,.text-scene-card,.voice-bubble,.voice-transcript,.cpl-card,.kr-tip,img,video,audio';
+    var HIT_SEL = '.message-bubble,.message-avatar,.rec-card,.gift-card,.transfer-card,.message-image,.img-bubble,.image-bubble,.sticker-bubble,.text-scene-card,.song-card,.voice-bubble,.voice-transcript,.cpl-card,.kr-tip,img,video,audio';
     function hitFromEvent(target) {
       var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
       var kt0 = el && el.closest ? el.closest('.kr-tip') : null;
@@ -33042,6 +33335,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   var MU_IC = {
     back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12H4M10.2 5.8 4 12l6.2 6.2"/></svg>',
     download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v12.2M7.6 11.3 12 15.7l4.4-4.4M5 20.2h14"/></svg>',
+    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.4V4.1M8.2 7.8 12 4l3.8 3.8"/><path d="M5.5 12.4v5.7a1.3 1.3 0 0 0 1.3 1.3h10.4a1.3 1.3 0 0 0 1.3-1.3v-5.7"/></svg>',
     circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.2"/></svg>',
     close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.8 6h2.3v12H5.8zM18.8 6v12l-9.4-6z"/></svg>',
@@ -33266,7 +33560,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var tr = muCur();
     var hasCover = !!(tr && tr.cover);
     var h = '<div class="mu-panel">';
-    h += '<div class="mu-topbar"><button class="mu-ib" id="muBack" aria-label="返回">'+MU_IC.back+'</button><div class="mu-topgrp"><button class="mu-ib" id="muTopDownload" aria-label="下载当前歌曲">'+MU_IC.download+'</button><button class="mu-ib" id="muTopCircle" aria-label="播放或暂停">'+MU_IC.circle+'</button><button class="mu-ib" id="muClose" aria-label="关闭">'+MU_IC.close+'</button></div></div>';
+    h += '<div class="mu-topbar"><button class="mu-ib" id="muBack" aria-label="返回">'+MU_IC.back+'</button><div class="mu-topgrp"><button class="mu-ib" id="muTopShare" aria-label="分享当前歌曲">'+MU_IC.share+'</button><button class="mu-ib" id="muTopDownload" aria-label="下载当前歌曲">'+MU_IC.download+'</button><button class="mu-ib" id="muTopCircle" aria-label="播放或暂停">'+MU_IC.circle+'</button><button class="mu-ib" id="muClose" aria-label="关闭">'+MU_IC.close+'</button></div></div>';
     h += '<div class="mu-cover'+(hasCover ? ' has-cover' : '')+'" id="muCover" role="button" aria-label="播放或暂停">';
     if(tr){
       h += '<img id="muCoverImg" data-mu-cover="'+E(muKey(tr))+'"'+(hasCover ? ' src="'+E(tr.cover)+'" class="on"' : '')+' alt="">';
@@ -33831,6 +34125,337 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       muToast('已打开音频下载链接');
     }).catch(function(){ muToast('获取下载地址失败'); });
   }
+  /* ===== v3.62 歌曲分享 + 点歌切歌桥接 ===== */
+  function muMeInfo(){
+    try{
+      if(window.__meInfo){
+        var mi = window.__meInfo();
+        if(mi) return { name: mi.nick || mi.name || '我', avatar: mi.avatar || '' };
+      }
+    }catch(e0){}
+    try{
+      var d = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+      var u = (d.user || [])[0];
+      if(u) return { name: u.nick || u.name || '我', avatar: u.avatar || '' };
+    }catch(e1){}
+    var nm = '我', av = '';
+    try{
+      nm = (localStorage.getItem('setcard.nick') || '我').replace(/^"|"$/g, '') || '我';
+      av = localStorage.getItem('setcard.avatar') || '';
+      if(av.charAt(0) === '"') av = JSON.parse(av);
+      if(av && av.charAt(0) !== 'd') av = '';
+    }catch(e2){}
+    return { name: nm, avatar: av };
+  }
+  function muFindCharByName(nm){
+    var want = String(nm || '').trim();
+    if(!want) return null;
+    try{
+      var d = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+      var arr = d.char || [];
+      for(var i=0;i<arr.length;i++) if(arr[i] && String(arr[i].name || '').trim() === want) return arr[i];
+    }catch(e0){}
+    return null;
+  }
+  function muShareTargets(){
+    var out = [], seen = {};
+    function add(nm, av){
+      nm = String(nm || '').trim();
+      if(!nm || seen[nm]) return;
+      seen[nm] = 1;
+      var ch = muFindCharByName(nm);
+      out.push({ name: nm, avatar: (ch && ch.avatar) || av || '' });
+    }
+    try{
+      var rs = JSON.parse(localStorage.getItem('chat.rows') || '[]') || [];
+      rs.forEach(function(r){ if(r && r.n && !r.group) add(r.n, r.av || ''); });
+    }catch(e0){}
+    try{
+      var d = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+      (d.char || []).forEach(function(x){ if(x && x.name) add(x.name, x.avatar || ''); });
+    }catch(e1){}
+    return out;
+  }
+  function muShareEnsureRow(name){
+    try{
+      var rs = JSON.parse(localStorage.getItem('chat.rows') || '[]') || [];
+      var has = false;
+      for(var i=0;i<rs.length;i++) if(rs[i] && rs[i].n === name){ has = true; break; }
+      if(has) return;
+      var ch = muFindCharByName(name);
+      var row = { n: name, av: (ch && ch.avatar) || '', role: (ch && ch.role) || '' };
+      if(window.__chatAddRow){
+        window.__chatAddRow(row);
+      }else{
+        rs.push(row);
+        localStorage.setItem('chat.rows', JSON.stringify(rs));
+        if(window.__chatListRefresh){ try{ window.__chatListRefresh(); }catch(eR){} }
+      }
+    }catch(e0){}
+  }
+  function muCloseShare(){
+    var mask = document.getElementById('muShareMask');
+    if(!mask) return;
+    mask.classList.remove('on');
+    setTimeout(function(){ try{ if(mask.parentNode) mask.parentNode.removeChild(mask); }catch(e0){} }, 220);
+  }
+  function muOpenShare(){
+    var tr = muCur();
+    if(!tr){ muToast('先选择一首歌'); return; }
+    muCloseShare();
+    var oldMask = document.getElementById('muShareMask');
+    if(oldMask && oldMask.parentNode) oldMask.parentNode.removeChild(oldMask);
+    var targets = muShareTargets();
+    var mask = document.createElement('div');
+    mask.id = 'muShareMask';
+    var sheet = document.createElement('div');
+    sheet.id = 'muShareSheet';
+    var grip = document.createElement('div'); grip.className = 'mu-share-grip';
+    var head = document.createElement('div'); head.className = 'mu-share-head';
+    var title = document.createElement('div'); title.className = 'mu-share-title'; title.textContent = '分享歌曲给好友';
+    var closeBtn = document.createElement('button'); closeBtn.type = 'button'; closeBtn.className = 'mu-share-close'; closeBtn.id = 'muShareClose'; closeBtn.setAttribute('aria-label', '关闭'); closeBtn.textContent = '×';
+    closeBtn.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); muCloseShare(); };
+    head.appendChild(title); head.appendChild(closeBtn);
+    var songRow = document.createElement('div'); songRow.className = 'mu-share-song';
+    var cov = document.createElement('div'); cov.className = 'mu-share-song-cover';
+    if(tr.cover) cov.style.backgroundImage = 'url("' + tr.cover + '")';
+    else { var ph = document.createElement('span'); ph.className = 'mu-share-ph'; ph.textContent = '♪'; cov.appendChild(ph); }
+    var meta = document.createElement('div'); meta.className = 'mu-share-song-meta';
+    var nmEl = document.createElement('div'); nmEl.className = 'mu-share-song-name'; nmEl.textContent = tr.name || '未知歌曲';
+    var arEl = document.createElement('div'); arEl.className = 'mu-share-song-artist'; arEl.textContent = muArtists(tr) || '未知歌手';
+    meta.appendChild(nmEl); meta.appendChild(arEl);
+    songRow.appendChild(cov); songRow.appendChild(meta);
+    var sub = document.createElement('div'); sub.className = 'mu-share-sub'; sub.textContent = '选择一位好友，把这首歌和歌词分享给 TA';
+    var list = document.createElement('div'); list.className = 'mu-share-list';
+    if(!targets.length){
+      var empty = document.createElement('div'); empty.className = 'mu-share-empty';
+      empty.textContent = '还没有聊天角色，先去 Address 添加角色后再来分享吧';
+      list.appendChild(empty);
+    }else{
+      targets.forEach(function(t){
+        var row = document.createElement('div'); row.className = 'mu-share-row';
+        var av = document.createElement('div'); av.className = 'mu-share-av';
+        if(t.avatar) av.style.backgroundImage = 'url("' + t.avatar + '")';
+        else av.textContent = String(t.name || '?').slice(0, 1);
+        var tx = document.createElement('div'); tx.style.minWidth = '0'; tx.style.flex = '1';
+        var rn = document.createElement('div'); rn.className = 'mu-share-rn'; rn.textContent = t.name;
+        var rs = document.createElement('div'); rs.className = 'mu-share-rs'; rs.textContent = '分享歌曲和歌词';
+        tx.appendChild(rn); tx.appendChild(rs);
+        var arrow = document.createElement('span'); arrow.className = 'mu-share-arrow';
+        arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
+        row.appendChild(av); row.appendChild(tx); row.appendChild(arrow);
+        row.onclick = function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          muCloseShare();
+          setTimeout(function(){ muShareSongTo(t.name); }, 180);
+        };
+        list.appendChild(row);
+      });
+    }
+    sheet.appendChild(grip); sheet.appendChild(head); sheet.appendChild(songRow); sheet.appendChild(sub); sheet.appendChild(list);
+    mask.appendChild(sheet);
+    mask.addEventListener('click', function(ev){ if(ev.target === mask) muCloseShare(); });
+    document.body.appendChild(mask);
+    requestAnimationFrame(function(){ mask.classList.add('on'); });
+  }
+  function muLyricLinesFromRaw(text){
+    var parsed = muParseLrc(text);
+    if(parsed.length) return parsed.map(function(x){ return x.text; });
+    return String(text || '').split(/\r?\n/).map(function(l){ return l.replace(/\[[^\]]*\]/g, '').trim(); }).filter(Boolean);
+  }
+  function muCachedLyricText(tr){
+    try{
+      var c = MU.lyricCache[muKey(tr)];
+      if(c && c.length) return c.map(function(x){ return x.text; }).join('\n');
+    }catch(e0){}
+    return '';
+  }
+  function muGetTrackLyrics(tr){
+    var key = muKey(tr);
+    if(MU.lyricCache[key] && MU.lyricCache[key].length){
+      return Promise.resolve(MU.lyricCache[key].map(function(x){ return x.text; }));
+    }
+    return muApi({types:'lyric', source:tr.source || 'netease', id:tr.lyric_id || tr.id}, true).then(function(d){
+      var text = typeof d === 'string' ? d : (d && (d.lyric || d.tlyric || d.lrc) ? (d.lyric || d.tlyric || d.lrc) : '');
+      var parsed = muParseLrc(text);
+      if(parsed.length) MU.lyricCache[key] = parsed;
+      return parsed.length ? parsed.map(function(x){ return x.text; }) : muLyricLinesFromRaw(text);
+    }).catch(function(){ return []; });
+  }
+  function muSearchTrackP(name, artist){
+    var nm = String(name || '').trim();
+    var ar = String(artist || '').trim();
+    if(!nm) return Promise.resolve(null);
+    var q = (nm + ' ' + ar).trim();
+    function run(src){
+      return muApi({types:'search', source:src, name:q, count:12, pages:1}, true).then(function(d){
+        var arr = Array.isArray(d) ? d : [];
+        var tracks = arr.map(function(r){ return muTrackFromSearch(r, src); }).filter(function(t){ return t.id && t.name; });
+        if(!tracks.length) return null;
+        var qn = nm.toLowerCase().replace(/\s+/g, '');
+        var qa = ar.toLowerCase().replace(/\s+/g, '');
+        var best = null, bs = 0;
+        tracks.forEach(function(t){
+          var tn = String(t.name || '').toLowerCase().replace(/\s+/g, '');
+          var ta = muArtists(t).toLowerCase().replace(/\s+/g, '');
+          var sc = 0;
+          if(tn === qn) sc += 8;
+          else if(tn.indexOf(qn) > -1 || qn.indexOf(tn) > -1) sc += 4;
+          if(qa){
+            if(ta === qa) sc += 6;
+            else if(ta.indexOf(qa) > -1 || qa.indexOf(ta) > -1) sc += 3;
+          }
+          if(sc > bs){ bs = sc; best = t; }
+        });
+        return bs > 0 ? best : null;
+      }).catch(function(){ return null; });
+    }
+    var first = MU.source || 'netease';
+    var second = first === 'netease' ? 'joox' : 'netease';
+    return run(first).then(function(t){ return t || run(second); }).catch(function(){ return run(second); }).catch(function(){ return null; });
+  }
+  function muRaceTimeout(p, ms, fallback){
+    return new Promise(function(resolve){
+      var done = false;
+      var timer = setTimeout(function(){ if(!done){ done = true; resolve(fallback); } }, ms);
+      Promise.resolve(p).then(function(v){
+        if(done) return;
+        done = true; clearTimeout(timer); resolve(v);
+      }, function(){
+        if(done) return;
+        done = true; clearTimeout(timer); resolve(fallback);
+      });
+    });
+  }
+  function muResolveSongMeta(name, artist, lyric){
+    var given = muLyricLinesFromRaw(lyric);
+    return muSearchTrackP(name, artist).then(function(tr){
+      if(!tr) return { name:name, artist:artist, cover:'', lyrics:given };
+      return Promise.all([
+        muFetchCover(tr).catch(function(){ return tr.cover || ''; }),
+        muGetTrackLyrics(tr)
+      ]).then(function(res){
+        var lyr = (res[1] && res[1].length) ? res[1] : given;
+        return {
+          name: tr.name || name, artist: muArtists(tr) || artist,
+          cover: res[0] || tr.cover || '', lyrics: lyr,
+          uid: muKey(tr), source: tr.source || '', id: tr.id || '', lyric_id: tr.lyric_id || '', pic_id: tr.pic_id || ''
+        };
+      });
+    }).catch(function(){ return { name:name, artist:artist, cover:'', lyrics:given }; });
+  }
+  function muPatchSongMsg(charName, ts, patch){
+    try{
+      var mm = JSON.parse(localStorage.getItem('chat.msgs') || '{}') || {};
+      var arr = mm[charName] || [];
+      var hit = null;
+      for(var i=arr.length-1;i>=0;i--){
+        if(arr[i] && arr[i].ts === ts && arr[i].kind === 'song'){ hit = arr[i]; break; }
+      }
+      if(!hit) return;
+      var so = hit.song || (hit.song = {});
+      if(patch.name) so.name = String(patch.name);
+      if(patch.artist) so.artist = String(patch.artist);
+      if(patch.cover) so.cover = String(patch.cover);
+      if(patch.lyrics){
+        var lt = Array.isArray(patch.lyrics) ? patch.lyrics.join('\n') : String(patch.lyrics);
+        lt = lt.trim();
+        if(lt) so.lyrics = lt;
+      }
+      if(patch.uid) so.uid = String(patch.uid);
+      if(patch.source) so.source = String(patch.source);
+      so.pending = false;
+      localStorage.setItem('chat.msgs', JSON.stringify(mm));
+      if(window.__chatRerender){ try{ window.__chatRerender(); }catch(eR){} }
+      if(window.__chatListRefresh){ try{ window.__chatListRefresh(); }catch(eL){} }
+    }catch(e0){}
+  }
+  function muShareSongTo(name){
+    var tr = muCur();
+    if(!tr) return;
+    muShareEnsureRow(name);
+    var me = muMeInfo();
+    var ts = Date.now();
+    var key = muKey(tr);
+    var cachedLyr = muCachedLyricText(tr);
+    var msg = {
+      t: 'u', kind: 'song',
+      text: '[歌曲] ' + (tr.name || '未知歌曲') + (muArtists(tr) ? ' - ' + muArtists(tr) : ''),
+      ts: ts,
+      song: {
+        name: tr.name || '未知歌曲', artist: muArtists(tr) || '', cover: tr.cover || '',
+        lyrics: cachedLyr, pending: true, uid: key, source: tr.source || '', id: tr.id || '',
+        lyric_id: tr.lyric_id || '', pic_id: tr.pic_id || '',
+        sharerName: me.name || '我', sharerAvatar: me.avatar || ''
+      }
+    };
+    if(window.__chatPush){
+      window.__chatPush(name, msg);
+    }else{
+      try{
+        var mm = JSON.parse(localStorage.getItem('chat.msgs') || '{}') || {};
+        if(!mm[name]) mm[name] = [];
+        mm[name].push(msg);
+        localStorage.setItem('chat.msgs', JSON.stringify(mm));
+        if(window.__chatListRefresh) window.__chatListRefresh();
+      }catch(e0){}
+    }
+    muToast('已分享给 ' + name);
+    Promise.all([
+      muRaceTimeout(muFetchCover(tr).catch(function(){ return tr.cover || ''; }), 5000, tr.cover || ''),
+      muRaceTimeout(muGetTrackLyrics(tr), 6000, [])
+    ]).then(function(res){
+      muPatchSongMsg(name, ts, { cover: res[0] || tr.cover || '', lyrics: res[1] || [] });
+    });
+  }
+  function muPlayQuery(name, artist){
+    return muRaceTimeout(muSearchTrackP(name, artist), 8000, null).then(function(tr){
+      if(!tr) return { ok:false, reason:'notfound' };
+      var key = muKey(tr), idx = -1;
+      for(var i=0;i<MU.playlist.length;i++){ if(muKey(MU.playlist[i]) === key){ idx = i; break; } }
+      if(idx < 0){ MU.playlist.push(tr); idx = MU.playlist.length - 1; }
+      muSave();
+      muPlayIndex(idx, true);
+      return { ok:true, track:tr };
+    });
+  }
+  function muCtlPause(){
+    if(!MU.playlist.length || !MU.playing) return { ok:false };
+    muTogglePlay();
+    return { ok:true };
+  }
+  function muCtlResume(){
+    if(!MU.playlist.length){
+      if(!MU.chartLoading) muLoadChart(true);
+      return { ok:false };
+    }
+    if(!MU.playing) muTogglePlay();
+    return { ok:true };
+  }
+  window.__musicShareResolve = function(name, artist, lyric, cb){
+    var done = false;
+    var baseInfo = { name:name, artist:artist, cover:'', lyrics:muLyricLinesFromRaw(lyric) };
+    function finish(info){
+      if(done) return;
+      done = true;
+      clearTimeout(tm);
+      if(typeof cb === 'function') cb(info || baseInfo);
+    }
+    var tm = setTimeout(function(){ finish(baseInfo); }, 5200);
+    try{
+      muResolveSongMeta(name, artist, lyric).then(finish, function(){ finish(baseInfo); });
+    }catch(e0){ finish(baseInfo); }
+  };
+  window.__musicCtl = {
+    playQuery: muPlayQuery,
+    next: function(){ if(!MU.playlist.length) return { ok:false }; muSkip(1); return { ok:true }; },
+    prev: function(){ if(!MU.playlist.length) return { ok:false }; muSkip(-1); return { ok:true }; },
+    pause: muCtlPause,
+    resume: muCtlResume,
+    current: function(){ var t = muCur(); return t ? { name:t.name, artist:muArtists(t), playing:!!MU.playing } : null; },
+    openShare: muOpenShare
+  };
+
   function muSetVolume(v){
     MU.volume = Math.max(0, Math.min(1, (Number(v) || 0) / 100));
     if(muAudio) muAudio.volume = MU.volume;
@@ -33876,6 +34501,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     closeLife();
   }
   function muBack(){
+    if(document.getElementById('muShareMask')){ muCloseShare(); return; }
     if(MU.searchOpen){ muCloseSearch(); return; }
     if(MU.lyricsOpen){ muCloseLyrics(); return; }
     var vp = document.getElementById('muVolPop'), mp = document.getElementById('muMorePop');
@@ -33883,6 +34509,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     muCloseApp();
   }
   function muCloseOverlays(){
+    muCloseShare();
     if(MU.searchOpen) muCloseSearch();
     if(MU.lyricsOpen) muCloseLyrics();
     muClosePops();
@@ -33894,6 +34521,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     on('muBack', muBack);
     on('muClose', muCloseApp);
     on('muTopDownload', muDownload);
+    on('muTopShare', muOpenShare);
     on('muTopCircle', muTogglePlay);
     on('muCover', muTogglePlay);
     on('muNow', muOpenLyrics);
@@ -39058,7 +39686,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       '1. messages 为 1-3 条线上短句碎片，每条口语自然、有角色自己的语气，按先后顺序发；不要长文说教、不要八股、不要爹味、不要预设 user 的反应、不要替 user 说话；\n' +
       '2. 禁止“在吗”“吃了吗”“忙什么呢”这类模板复读；禁止动作、神态、旁白式描写或线下肢体接触；不得提及系统、提示词、JSON、主动消息；\n' +
       '3. 可以偶尔自然分享刚想到的事、关心、小情绪或符合人设的话题，但必须符合当前时间、关系阶段和记忆，不编造未发生的共同经历；\n' +
-      '4. attachments 可为空数组；允许的能力：贴表情回应、发照片，本次不换头像。贴表情格式：{"type":"emoji_reaction","target":"self:第几条消息(从1开始，可省略默认最后一条)","emoji":"单个系统表情"}；发照片格式：{"type":"photo","desc":"具体完整的画面描述，写清主体、动作、神情、服装、场景、光线和氛围"}；每次最多 1 个表情回应和 1 张照片，只在确实自然时使用。\n' +
+      '4. attachments 可为空数组；允许的能力：贴表情回应、发照片、分享歌曲、主动点歌或切歌，本次不换头像。贴表情格式：{"type":"emoji_reaction","target":"self:第几条消息(从1开始，可省略默认最后一条)","emoji":"单个系统表情"}；发照片格式：{"type":"photo","desc":"具体完整的画面描述，写清主体、动作、神情、服装、场景、光线和氛围"}；分享歌曲格式：{"type":"song","name":"歌名","artist":"歌手","lyric":"可选歌词或最想分享的几句"}；主动点歌或切歌格式：{"type":"music_action","action":"play","name":"歌名","artist":"歌手"}，action 还可以是 next、prev、pause、resume（这些动作不需要 name）。每次最多 1 个表情回应、1 张照片、1 首歌和 1 次音乐操作，只在确实自然时使用。\n' +
       '三、输出格式：只输出一个严格 JSON 对象，不要 Markdown 代码块、不要解释、不要多余文字：\n' +
       '不发时：{"shouldSend":false,"reason":"简短原因","delayMs":0,"messages":[],"attachments":[],"updateCooldown":0}\n' +
       '要发时：{"shouldSend":true,"reason":"简短原因","delayMs":0,"messages":["短句1","短句2"],"attachments":[],"updateCooldown":0}\n' +
@@ -39123,7 +39751,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
   function normalizeAttachments(raw) {
     var arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
-    var out = [], hasEmoji = false, hasPhoto = false;
+    var out = [], hasEmoji = false, hasPhoto = false, hasSong = false, hasMusic = false;
     for (var i = 0; i < arr.length; i++) {
       var a = arr[i];
       if (!a || typeof a !== 'object') continue;
@@ -39140,10 +39768,27 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         if (!desc) continue;
         out.push({ type: 'photo', desc: desc.slice(0, 500) });
         hasPhoto = true;
+      } else if (type === 'song' || type === 'share_song') {
+        if (hasSong) continue;
+        var sName = String(a.name || a.title || a.song || '').trim();
+        if (!sName) continue;
+        var sArtist = String(a.artist || a.singer || '').trim();
+        var sLyric = String(a.lyric || a.lyrics || a.desc || '').trim();
+        out.push({ type: 'song', name: sName.slice(0, 80), artist: sArtist.slice(0, 80), lyric: sLyric.slice(0, 2400) });
+        hasSong = true;
+      } else if (type === 'music_action' || type === 'music_control') {
+        if (hasMusic) continue;
+        var act = String(a.action || a.act || '').toLowerCase().trim();
+        if (act === 'play' || act === 'next' || act === 'prev' || act === 'pause' || act === 'resume') {
+          var mn = String(a.name || a.title || a.song || '').trim();
+          if (act === 'play' && !mn) continue;
+          out.push({ type: 'music_action', action: act, name: mn.slice(0, 80), artist: String(a.artist || a.singer || '').trim().slice(0, 80) });
+          hasMusic = true;
+        }
       }
-      if (hasEmoji && hasPhoto) break;
+      if (hasEmoji && hasPhoto && hasSong && hasMusic) break;
     }
-    return out;
+  return out;
   }
   function parseDecision(text, c) {
     var s = String(text == null ? '' : text).trim();
@@ -39312,6 +39957,73 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       setTimeout(fin, 150000);
     });
   }
+  function patchProactiveSong(name, ts, info) {
+    if (!info) return;
+    try {
+      var mm = rawMsgsMap();
+      var arr = mm[name] || [];
+      var hit = null;
+      for (var i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] && arr[i].ts === ts && arr[i].kind === 'song') { hit = arr[i]; break; }
+      }
+      if (!hit) return;
+      var so = hit.song || (hit.song = {});
+      if (info.name) so.name = String(info.name);
+      if (info.artist) so.artist = String(info.artist);
+      if (info.cover) so.cover = String(info.cover);
+      var lyr = info.lyrics;
+      if (Array.isArray(lyr)) lyr = lyr.join('\n');
+      lyr = String(lyr || '').trim();
+      if (lyr) so.lyrics = lyr;
+      if (info.uid) so.uid = String(info.uid);
+      if (info.source) so.source = String(info.source);
+      so.pending = false;
+      lsSet('chat.msgs', JSON.stringify(mm));
+      if (typeof window.__chatRerender === 'function') { try { window.__chatRerender(); } catch (e1) {} }
+      if (window.__chatListRefresh) { try { window.__chatListRefresh(); } catch (e2) {} }
+    } catch (e0) {}
+  }
+  function sendProactiveSong(name, att, pid, ts) {
+    var sName = String(att.name || '未知歌曲').trim() || '未知歌曲';
+    var sArtist = String(att.artist || '').trim();
+    var sLyric = String(att.lyric || '').trim();
+    var cObj = null;
+    try {
+      var dd = JSON.parse(localStorage.getItem('addr.data') || '{}') || {};
+      (dd.char || []).forEach(function (x) { if (x && String(x.name || '').trim() === String(name || '').trim()) cObj = x; });
+    } catch (eC) {}
+    var sMsg = {
+      t: 'c', kind: 'song',
+      text: '[歌曲] ' + sName + (sArtist ? ' - ' + sArtist : ''),
+      ts: ts, proactive: true, src: 'proactive', proactiveId: pid, __skipNotify: true,
+      song: {
+        name: sName, artist: sArtist, cover: '', lyrics: sLyric, pending: true,
+        sharerName: (cObj && cObj.name) || name, sharerAvatar: (cObj && cObj.avatar) || ''
+      }
+    };
+    if (window.__chatPush) { try { window.__chatPush(name, sMsg); } catch (eP) {} }
+    function apply(info) {
+      if (!info) info = { name: sName, artist: sArtist, cover: '', lyrics: sLyric };
+      patchProactiveSong(name, ts, info);
+    }
+    if (window.__musicShareResolve) {
+      try { window.__musicShareResolve(sName, sArtist, sLyric, apply); } catch (eM) { apply(null); }
+    } else {
+      apply(null);
+    }
+    return Promise.resolve();
+  }
+  function applyProactiveMusicAction(att) {
+    try {
+      var ctl = window.__musicCtl;
+      if (!ctl || !att) return;
+      if (att.action === 'play') {
+        if (typeof ctl.playQuery === 'function') { var p = ctl.playQuery(att.name, att.artist); if (p && p.catch) p.catch(function () {}); }
+      } else if (typeof ctl[att.action] === 'function') {
+        ctl[att.action]();
+      }
+    } catch (e0) {}
+  }
   function sendProactive(name, dec, token) {
     var startNow = Date.now();
     var st = ensureFromHistory(name, startNow);
@@ -39326,8 +40038,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
     var msgs = (dec.messages || []).slice(0, clamp(cfg.maxBubbles, 1, 3));
     var atts = normalizeAttachments(dec.attachments || []);
-    var emojiAtt = null, photoAtt = null;
-    atts.forEach(function (a) { if (a.type === 'emoji_reaction' && !emojiAtt) emojiAtt = a; if (a.type === 'photo' && !photoAtt) photoAtt = a; });
+    var emojiAtt = null, photoAtt = null, songAtt = null, musicAtt = null;
+    atts.forEach(function (a) { if (a.type === 'emoji_reaction' && !emojiAtt) emojiAtt = a; if (a.type === 'photo' && !photoAtt) photoAtt = a; if (a.type === 'song' && !songAtt) songAtt = a; if (a.type === 'music_action' && !musicAtt) musicAtt = a; });
     var reactionIdx = -1;
     if (emojiAtt) {
       var target = String(emojiAtt.target || '');
@@ -39359,12 +40071,16 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       });
     });
     return chain.then(function () {
+      if (songAtt) return sendProactiveSong(name, songAtt, pid + '_song', baseTs + out.length + 1);
+    }).then(function () {
       if (photoAtt) return sendPhotoAttachment(name, photoAtt.desc, pid + '_img', baseTs + out.length + 2);
+    }).then(function () {
+      if (musicAtt) applyProactiveMusicAction(musicAtt);
     }).then(function () {
       var endNow = Date.now();
       var st2 = ensureFromHistory(name, endNow);
       resetDay(st2, endNow);
-      var total = out.length + (photoAtt ? 1 : 0);
+      var total = out.length + (photoAtt ? 1 : 0) + (songAtt ? 1 : 0);
       st2.lastProactiveAt = Math.max(st2.lastProactiveAt || 0, endNow);
       st2.proactiveCountToday = (st2.proactiveCountToday || 0) + 1;
       var userRepliedDuringSend = (st2.lastUserMessageAt || 0) > baseTs;
@@ -39384,7 +40100,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       cd = Math.min(cd, 7 * 24 * 3600000);
       st2.cooldownUntil = endNow + cd;
       st2.pendingTrigger = null;
-      st2.lastProactiveText = (dec.messages || []).join(' / ').slice(0, 200) + (photoAtt ? ' / [照片]' : '');
+      st2.lastProactiveText = (dec.messages || []).join(' / ').slice(0, 200) + (photoAtt ? ' / [照片]' : '') + (songAtt ? ' / [歌曲] ' + (songAtt.name || '') : '') + (musicAtt ? ' / [音乐操作]' : '');
       st2.nextCheckAt = cfg.nextCheckAt || (endNow + cfg.checkIntervalMin * 60000);
       states[name] = st2;
       saveStates();
