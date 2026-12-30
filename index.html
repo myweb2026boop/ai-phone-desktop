@@ -11424,6 +11424,11 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.65</span><span class="log-d">2026-12-31</span></div>
+            <div class="log-li">音乐 App 换用新的音乐接口：热歌榜、搜索、封面、歌词和歌曲直链恢复正常，修复所有歌都提示播放失败的问题</div>
+            <div class="log-li">旧播放列表里缺少封面的歌曲会自动按歌名补齐封面；旧的 JOOX 歌曲也能自动匹配网易云音源播放</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.64</span><span class="log-d">2026-12-31</span></div>
             <div class="log-li">音乐 App 的 Lyrics 歌词页支持长按任意一句歌词进入多选面板：自动过滤制作信息并合并重复句，最多勾选 8 句，选择要发送的角色后生成歌词卡片发给 TA</div>
             <div class="log-li">歌词页长按不会触发系统选字；返回键会先关闭歌词选择面板，再退出歌词页</div>
@@ -33643,10 +33648,11 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     return h;
   }
 
-  /* ============ 音乐 App（GD 音乐聚合平台） ============ */
+  /* ============ 音乐 App（music.op.wiki 接口） ============ */
   var MU_API = 'https://music-api.gdstudio.xyz/api.php';
+  var MU_OPEN = 'https://music.op.wiki';
   var MU_CHART_ID = '3778678';
-  var MU_SOURCES = [['netease','网易云'],['joox','JOOX']];
+  var MU_SOURCES = [['netease','网易云']];
   var MU_SILENT = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
   var MU_IC = {
     back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12H4M10.2 5.8 4 12l6.2 6.2"/></svg>',
@@ -33675,7 +33681,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     volume: typeof muSaved.volume === 'number' ? Math.max(0, Math.min(1, muSaved.volume)) : 0.8,
     mode: muSaved.mode === 'one' || muSaved.mode === 'shuffle' ? muSaved.mode : 'list',
     liked: muSaved.liked && typeof muSaved.liked === 'object' ? muSaved.liked : {},
-    source: muSaved.source === 'joox' ? 'joox' : 'netease',
+    source: 'netease',
     chartLoading: false,
     chartErr: '',
     searchOpen: false,
@@ -33722,6 +33728,97 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     muToastEl.textContent = msg; muToastEl.classList.add('on');
     clearTimeout(muToastT); muToastT = setTimeout(function(){ if(muToastEl) muToastEl.classList.remove('on'); }, 1800);
   }
+  function muOpenPlatform(src){ return 'netease'; }
+  function muOpenAbs(u){
+    u = String(u || '');
+    if(!u) return '';
+    if(/^https?:\/\//i.test(u)) return u.replace(/^http:/, 'https:');
+    return MU_OPEN + (u.charAt(0) === '/' ? u : '/' + u);
+  }
+  function muOpenJson(path, opts){
+    opts = opts || {};
+    var ctrl = null, timer = null;
+    try{ ctrl = new AbortController(); }catch(e){ ctrl = null; }
+    var timeoutP = new Promise(function(_, reject){
+      timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} reject(new Error('timeout')); }, 18000);
+    });
+    var fopts = {method: opts.method || 'GET', cache:'no-store', headers: opts.headers || {}, signal: ctrl ? ctrl.signal : undefined};
+    if(opts.body) fopts.body = opts.body;
+    var req;
+    try{ req = fetch(muOpenAbs(path), fopts); }catch(e){ req = Promise.reject(e); }
+    return Promise.race([req, timeoutP]).then(function(r){
+      clearTimeout(timer);
+      if(!r.ok){ return r.text().catch(function(){ return ''; }).then(function(t){ throw new Error('HTTP ' + r.status + (t ? ' ' + t.slice(0, 60) : '')); }); }
+      return r.json();
+    }, function(e){ clearTimeout(timer); throw e; });
+  }
+  function muOpenSearchApi(q, platform, limit){
+    return muOpenJson('/api/v1/search?platform=' + encodeURIComponent(platform) + '&q=' + encodeURIComponent(q) + '&limit=' + encodeURIComponent(limit || 20)).then(function(arr){
+      if(!Array.isArray(arr)) throw new Error('bad search');
+      return arr.map(function(x){
+        var pl = x && x.platform ? String(x.platform) : platform;
+        return {id:String(x.id || ''), name:x.song || '未知歌曲', artist:[x.singer || ''], album:'', cover:x.cover || '', source:pl, dt:0};
+      }).filter(function(x){ return x.id; });
+    });
+  }
+  function muOpenPlaylist(id){
+    var url = 'https://music.163.com/playlist?id=' + encodeURIComponent(id);
+    return muOpenJson('/api/v1/collections/resolve?platform=netease&url=' + encodeURIComponent(url) + '&limit=30').then(function(d){
+      var items = d && Array.isArray(d.items) ? d.items : [];
+      if(!items.length) throw new Error('empty');
+      return {playlist:{tracks: items.map(function(x){
+        return {id:String(x.id || ''), name:x.song || '', ar:[{name:x.singer || ''}], al:{name:'', picUrl:x.cover || ''}, dt:(x.duration || 0) * 1000};
+      })}};
+    });
+  }
+  function muOpenLyric(id, platform){
+    return muOpenJson('/api/v1/lyrics?platform=' + encodeURIComponent(platform) + '&track_id=' + encodeURIComponent(String(id || ''))).then(function(d){
+      return {lyric: (d && (d.plain || d.lyric || d.lrc)) || ''};
+    });
+  }
+  function muPlayErr(msg){ var e = new Error(msg || 'playback failed'); e.playback = true; return e; }
+  function muOpenPoll(d, started){
+    var p = d && d.playback ? d.playback : d;
+    if(p && p.status === 'completed' && p.audio_url) return Promise.resolve({url:muOpenAbs(p.audio_url), cover:p.cover_url ? muOpenAbs(p.cover_url) : '', duration:p.duration || 0});
+    if(!p || p.status === 'failed' || p.error) return Promise.reject(muPlayErr((p && p.error) || 'playback failed'));
+    if(Date.now() - started > 22000) return Promise.reject(muPlayErr('playback timeout'));
+    var st = d && d.status_url ? d.status_url : (p && p.id ? '/api/v1/playbacks/' + encodeURIComponent(p.id) : '');
+    if(!st) return Promise.reject(muPlayErr('no status url'));
+    return muDelay(800).then(function(){ return muOpenJson(st); }).then(function(nx){ return muOpenPoll(nx, started); });
+  }
+  function muOpenUrl(params){
+    var platform = 'netease';
+    var id = String(params.id || '');
+    var nm = String(params.name || '').trim();
+    var ar = String(params.artist || '').trim();
+    var query = (nm + (ar ? ' ' + ar : '')).trim();
+    function start(useId, useQuery){
+      var body = {platform:platform, query:useQuery || nm || id, quality:'standard'};
+      if(useId) body.selected_id = useId;
+      return muOpenPlayback(body).then(function(d){ return muOpenPoll(d, Date.now()); });
+    }
+    function muOpenPlayback(body){
+      return muOpenJson('/api/v1/playbacks', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    }
+    if(params.source === 'joox'){
+      return muSearchTrackP(nm, ar).then(function(best){
+        if(!best) throw muPlayErr('no match');
+        return start(String(best.id), query);
+      });
+    }
+    return start(id, query).catch(function(e){
+      if(!id || !query || !e || !e.playback) throw e;
+      return start('', query);
+    });
+  }
+  function muOpenApi(params){
+    var t = params && params.types;
+    if(t === 'search') return muOpenSearchApi(params.name || '', muOpenPlatform(params.source), params.count || 20);
+    if(t === 'playlist') return muOpenPlaylist(params.id);
+    if(t === 'lyric') return muOpenLyric(params.id, muOpenPlatform(params.source));
+    if(t === 'url') return muOpenUrl(params);
+    return Promise.reject(new Error('unsupported'));
+  }
   var muApiTasks = [], muApiBusy = false, muApiLast = 0;
   function muDelay(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
   function muApiPump(){
@@ -33757,7 +33854,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       muApiBusy = false; muApiPump();
     });
   }
-  function muApi(params, high){
+  function muLegacyApi(params, high){
     var q = [];
     Object.keys(params).forEach(function(k){ if(params[k] !== undefined && params[k] !== null) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k])); });
     var url = MU_API + '?' + q.join('&');
@@ -33765,6 +33862,12 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var task = {url:url, resolve:resolve, reject:reject, high:!!high};
       if(high) muApiTasks.unshift(task); else muApiTasks.push(task);
       muApiPump();
+    });
+  }
+  function muApi(params, high){
+    return muOpenApi(params).catch(function(e){
+      if(params && params.types === 'url') throw e;
+      return muLegacyApi(params, high);
     });
   }
   function muWithParam(u){
@@ -33786,7 +33889,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     return {
       id:String(r.id || r.url_id || ''), url_id:String(r.url_id || r.id || ''), lyric_id:String(r.lyric_id || r.id || ''),
       source:r.source || source || 'netease', name:r.name || '未知歌曲', artist:ar, album:r.album || '',
-      pic_id:r.pic_id ? String(r.pic_id) : '', cover:'', duration:r.dt ? Math.round(r.dt / 1000) : 0
+      pic_id:r.pic_id ? String(r.pic_id) : '', cover:r.cover ? muWithParam(r.cover) : '', duration:r.dt ? Math.round(r.dt / 1000) : 0
     };
   }
   function muFindByUid(uid){
@@ -33794,14 +33897,31 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     for(var j=0;j<MU.search.results.length;j++) if(muKey(MU.search.results[j]) === uid) return MU.search.results[j];
     return null;
   }
+  function muBestCoverMatch(arr, tr){
+    var qn = String(tr.name || '').toLowerCase().replace(/\s+/g, '');
+    var qa = muArtists(tr).toLowerCase().replace(/\s+/g, '');
+    var best = null, bs = -1;
+    (arr || []).forEach(function(r){
+      if(!r || !r.cover) return;
+      var tn = String(r.name || r.song || '').toLowerCase().replace(/\s+/g, '');
+      var ta = Array.isArray(r.artist) ? r.artist.join(' ').toLowerCase().replace(/\s+/g, '') : String(r.artist || r.singer || '').toLowerCase().replace(/\s+/g, '');
+      var sc = 0;
+      if(qn && tn === qn) sc += 8; else if(qn && (tn.indexOf(qn) > -1 || qn.indexOf(tn) > -1)) sc += 3;
+      if(qa){ if(ta === qa) sc += 6; else if(ta.indexOf(qa) > -1 || qa.indexOf(ta) > -1) sc += 2; }
+      if(sc > bs){ bs = sc; best = r; }
+    });
+    return best;
+  }
   function muFetchCover(tr){
     var key = muKey(tr);
     if(tr.cover) return Promise.resolve(tr.cover);
     if(MU.coverCache[key]) return Promise.resolve(MU.coverCache[key]);
-    if(!tr.pic_id) return Promise.resolve('');
+    if(!tr.name) return Promise.resolve('');
     if(MU.coverPending[key]) return MU.coverPending[key];
-    var p = muApi({types:'pic', source:tr.source || 'netease', id:tr.pic_id, size:500}).then(function(d){
-      var u = d && d.url ? String(d.url).replace(/^http:/, 'https:') : '';
+    var q = (String(tr.name || '') + ' ' + muArtists(tr)).trim();
+    var p = muApi({types:'search', source:tr.source || 'netease', name:q, count:8, pages:1}, true).then(function(arr){
+      var best = muBestCoverMatch(arr, tr);
+      var u = best && best.cover ? muWithParam(best.cover) : '';
       if(u){ MU.coverCache[key] = u; tr.cover = u; var cur = muCur(); if(cur && muKey(cur) === key) muUpdateMediaInfo(); }
       return u;
     }).catch(function(){ return ''; }).then(function(u){ delete MU.coverPending[key]; return u; });
@@ -33996,7 +34116,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var row = document.getElementById('muSourceRow'); if(!row) return;
     var h = '';
     MU_SOURCES.forEach(function(s){ h += '<button type="button" class="mu-source-chip'+(MU.source === s[0] ? ' on' : '')+'" data-mu-source="'+s[0]+'">'+s[1]+'</button>'; });
-    h += '<span class="mu-source-hint">GD 音乐聚合</span>';
+    h += '<span class="mu-source-hint">网易云音乐</span>';
     row.innerHTML = h;
   }
   function muSearchHtml(){
@@ -34045,14 +34165,6 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       muPaintSearch();
     }).catch(function(){
       if(seq !== MU.search.seq) return;
-      if(!MU.search.fallbackTried){
-        MU.search.fallbackTried = true;
-        MU.source = src === 'netease' ? 'joox' : 'netease';
-        muSave();
-        muToast(src === 'joox' ? 'JOOX 暂不可用，已切换网易云' : '网易云暂不可用，已切换 JOOX');
-        muDoSearch(q, true);
-        return;
-      }
       MU.search.loading = false; MU.search.err = '搜索失败，请检查网络后重试';
       muPaintSearch();
     });
@@ -34264,7 +34376,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         navigator.mediaSession.metadata = new MediaMetadata({
           title: tr.name || '未知歌曲',
           artist: muArtists(tr) || 'GD 音乐',
-          album: tr.album || 'GD 音乐聚合',
+          album: tr.album || '网易云音乐',
           artwork: artwork
         });
       }
@@ -34310,11 +34422,14 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     if(tr.id && tr.id !== tr.url_id) ids.push(tr.id);
     var tries = [];
     ids.forEach(function(id){ tries.push({id:id, br:320}); });
-    ids.forEach(function(id){ tries.push({id:id, br:128}); });
     function attempt(i){
       if(i >= tries.length) return Promise.reject(new Error('no url'));
-      return muApi({types:'url', source:tr.source || 'netease', id:tries[i].id, br:tries[i].br}, true).then(function(d){
-        if(d && d.url) return String(d.url);
+      return muApi({types:'url', source:tr.source || 'netease', id:tries[i].id, br:tries[i].br, name:tr.name || '', artist:muArtists(tr)}, true).then(function(d){
+        if(d && d.url){
+          if(d.cover && !tr.cover){ tr.cover = d.cover; muSave(); }
+          if(d.duration && (!tr.duration || Math.abs(tr.duration - d.duration) > 2)){ tr.duration = Math.round(d.duration); muSave(); }
+          return String(d.url);
+        }
         return attempt(i + 1);
       }).catch(function(){ return attempt(i + 1); });
     }
@@ -34627,9 +34742,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         return bs > 0 ? best : null;
       }).catch(function(){ return null; });
     }
-    var first = MU.source || 'netease';
-    var second = first === 'netease' ? 'joox' : 'netease';
-    return run(first).then(function(t){ return t || run(second); }).catch(function(){ return run(second); }).catch(function(){ return null; });
+    return run('netease').then(function(t){ return t || null; }).catch(function(){ return null; });
   }
   function muRaceTimeout(p, ms, fallback){
     return new Promise(function(resolve){
