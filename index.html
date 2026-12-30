@@ -6670,6 +6670,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .repo-preview-box h4{margin:0 0 4px;font-size:15px;font-weight:600;color:#141416;text-align:center}
 .repo-preview-sub{text-align:center;font-size:11.5px;color:#989da6;margin-bottom:9px}
 .repo-preview-ta{flex:1 1 auto;min-height:160px;max-height:43vh;overflow:auto;white-space:pre-wrap;word-break:break-all;background:#f4f4f6;border-radius:10px;padding:9px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.55;color:#2d3036;margin-bottom:10px;-webkit-user-select:text;user-select:text}
+.repo-type-list{display:flex;flex-direction:column;gap:7px;margin-bottom:4px}
+.repo-type-btn{width:100%;height:42px;border:0;border-radius:11px;background:#f4f4f6;color:#1a1b1f;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none}
+.repo-type-btn small{font-size:11px;color:#989da6;font-weight:400;margin-left:5px}
+.repo-type-btn.on{background:#141416;color:#fff}
 .repo-preview-close{width:100%;height:42px;border:0;border-radius:12px;background:#141416;color:#fff;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none}
 </style>
 
@@ -11241,6 +11245,12 @@ html,body,.phone{height:var(--app-h,100%)!important}
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.44</span><span class="log-d">2026-12-30</span></div>
+            <div class="log-li">修复仓库上传 DOCX 读出乱码的问题：之前 DOCX 被当成纯文本读进压缩包原始字节，现在会正确解压并提取 Word 正文</div>
+            <div class="log-li">上传支持按分类归类：先切到「人设 / 桌面美化 / 聊天美化 / 世界书 / 其他」再点「＋ 上传」，文件直接存进对应分类；在「全部」里上传会弹出类型选择（自动识别 / 人设 / 桌面美化 / 聊天美化 / 世界书 / 其他）</div>
+            <div class="log-li">人设分类支持 TXT / DOCX / PDF 角色卡：自动识别姓名、性别、年龄、身份、性格、背景故事、外貌、说话风格等字段，整份设定存进人设，可预览、一键导入到 Address</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.43</span><span class="log-d">2026-12-30</span></div>
             <div class="log-li">仓库上传新增 .pdf 文件：选择 PDF 后在本地提取全文（按页、按行整理），作为设定文本存进仓库，可预览并一键导入世界书</div>
@@ -33654,7 +33664,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     var title = TITLES[app] || '', act = '', fn = null;
     if(app==='repo'){
       act = '＋ 上传';
-      fn = function(){ repoPickFiles(); };
+      fn = function(){ repoStartUpload(); };
     } else if(app==='phone' && state.thread != null){
       var c = ensureSms().filter(function(x){return x.id===state.thread;})[0];
       title = c ? c.title : '短信';
@@ -33935,6 +33945,52 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   function repoBaseName(fn){ return String(fn || '').replace(/^.*[\\\/]/, '').replace(/\.[^.]+$/, '').trim(); }
   function repoLooksChar(o){ return !!(o && typeof o === 'object' && !Array.isArray(o) && (o.name || o.n) && (o.info || o.desc || o.persona || o.setting || o.personality || o.background || o.role || o.gender || o.age || o.speechStyle || o.voice || o.relationship)); }
   function repoLooksBook(o){ return !!(o && typeof o === 'object' && (o.keywords || o.keys || o.trigger || o.triggerKeys) && (o.content || o.text || o.body || o.desc)); }
+  function repoTextLooksChar(txt){
+    var t = String(txt || '').slice(0, 1200);
+    return /(?:^|\n)\s*[【\[]?\s*(?:姓名|名字|角色名|Name)\s*[】\]]?\s*[：:]/.test(t) && /(?:性别|年龄|性格|身份|外貌|背景故事|角色设定)/.test(t);
+  }
+  function repoParseCharText(raw, base){
+    var txt = String(raw || '').replace(/\r/g, '').trim();
+    var fields = {};
+    var map = {
+      '姓名':'name','名字':'name','角色名':'name','name':'name',
+      '性别':'gender','年龄':'age','生日':'birthday',
+      '身份':'role','职业':'role','角色':'role','定位':'role','身份定位':'role',
+      '性格':'personality','性格特点':'personality',
+      '背景':'background','背景故事':'background','身世':'background',
+      '外貌':'appearance','外观':'appearance','长相':'appearance',
+      '说话风格':'speechStyle','口吻':'speechStyle','语气':'speechStyle','语言风格':'speechStyle',
+      '简介':'summary','介绍':'summary','人设':'summary','角色设定':'summary'
+    };
+    txt.split(/\n+/).forEach(function(line){
+      var m = line.match(/^\s*[【\[]?\s*([^：:\[\]【】]{1,10}?)\s*[】\]]?\s*[：:]\s*(.+)$/);
+      if (!m) return;
+      var k = m[1].trim().toLowerCase(), v = m[2].trim();
+      if (!v) return;
+      var f = map[k] || map[m[1].trim()];
+      if (f && !fields[f]) fields[f] = v;
+    });
+    var titleName = '';
+    if (!fields.name) {
+      var first = txt.split(/\n+/)[0] || '';
+      var hm = first.match(/^\s*[【\[]?\s*([^：:【】\[\]\n]{1,18})\s*[】\]]?\s*$/);
+      if (hm && !/[。！？,!?]/.test(hm[1]) && hm[1].length <= 18) titleName = hm[1].trim();
+    }
+    var fb = String(base || '').split(/\s*[-—–_|｜]\s*/)[0].replace(/\s*by.*$/i, '').trim();
+    var nm = fields.name || fb || titleName || titleName || '未命名角色';
+    var ch = { name: nm };
+    if (fields.gender) ch.gender = fields.gender;
+    if (fields.age) ch.age = fields.age;
+    if (fields.role) ch.role = fields.role;
+    if (fields.personality) ch.personality = fields.personality;
+    if (fields.background) ch.background = fields.background;
+    if (fields.appearance) ch.appearance = fields.appearance;
+    if (fields.speechStyle) ch.speechStyle = fields.speechStyle;
+    ch.info = txt;
+    ch.persona = txt;
+    ch.desc = (fields.personality || fields.summary || txt).replace(/\s+/g, ' ').slice(0, 80);
+    return ch;
+  }
   function repoLooksDesktop(o){ return !!(o && typeof o === 'object' && !Array.isArray(o) && (o.export_info || o.appIcons || o.widgetData || o.globalCss || o.cphoneAppIcons || o.myphoneAppIcons || (o.names && (o.radius != null || o.bg != null || o.icons || o.css != null)) || (o.radius != null && o.bg != null))); }
   function repoLooksChat(o){ return !!(o && typeof o === 'object' && !Array.isArray(o) && (o.chatCss != null || (typeof o.css === 'string' && !o.names && !o.icons && o.radius == null && o.bg == null)) || o.type === 'chat-css'); }
   function repoDetect(o, fname, raw){
@@ -33958,15 +34014,20 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (repoLooksChar(o)) return 'char';
       if (repoLooksBook(o)) return 'book';
     }
-    if (/\.(txt|md|docx|pdf)$/i.test(fn)) return 'book';
+    if (/\.(txt|md|docx|pdf)$/i.test(fn)) return (typeof o === 'string' && repoTextLooksChar(o)) ? 'char' : 'book';
     return 'other';
   }
-  function repoNormalize(raw, fname, o){
-    var type = repoDetect(o, fname, raw);
+  function repoNormalize(raw, fname, o, forced){
+    var type = forced || repoDetect(o, fname, raw);
     var base = repoBaseName(fname) || '未命名素材';
     var data = o;
     var name = base, desc = '';
-    if (type === 'char') {
+    if (type === 'char' && (typeof o === 'string' || (o && typeof o === 'object' && !Array.isArray(o) && !(o.name || o.n)))) {
+      var tc = repoParseCharText(typeof o === 'string' ? o : String(raw || ''), base);
+      data = tc; name = tc.name;
+      var cbits = [tc.gender, tc.age, tc.role].filter(Boolean);
+      desc = cbits.length ? ('角色人设 · ' + cbits.join(' · ')) : '角色人设';
+    } else if (type === 'char') {
       var chars = Array.isArray(o) ? o : (o && Array.isArray(o.char) ? o.char : [o]);
       chars = chars.filter(function(c){ return c && typeof c === 'object' && (c.name || c.n); });
       data = chars.length === 1 ? chars[0] : (chars.length ? chars : o);
@@ -34003,7 +34064,24 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     try {
       if (a.type === 'chat') return String((a.data && a.data.css) || '');
       if (a.type === 'book') return JSON.stringify(a.data, null, 1).slice(0, 4000);
-      if (a.type === 'char') return JSON.stringify(a.data, null, 1).slice(0, 4000);
+      if (a.type === 'char') {
+        var cs = Array.isArray(a.data) ? a.data : [a.data];
+        return cs.map(function(c){
+          if (!c || typeof c !== 'object') return String(c || '');
+          var body = c.info || c.persona || '';
+          if (body) {
+            if (c.name && body.indexOf(c.name) < 0) body = c.name + '\n' + body;
+            return body;
+          }
+          var lines = [c.name || '未命名角色'];
+          if (c.gender) lines.push('性别：' + c.gender);
+          if (c.age) lines.push('年龄：' + c.age);
+          if (c.role) lines.push('身份：' + c.role);
+          if (c.personality) lines.push('性格：' + c.personality);
+          if (c.speechStyle) lines.push('说话风格：' + c.speechStyle);
+          return lines.join('\n');
+        }).join('\n\n').slice(0, 4000);
+      }
       return JSON.stringify(a.data, null, 1).slice(0, 4000);
     } catch(e){ return ''; }
   }
@@ -34151,6 +34229,36 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }).join('');
   }
   var repoFileInput = null;
+  var repoTypeMask = null;
+  function repoStartUpload(){
+    var cur = state.repoCat || 'all';
+    if (cur === 'char' || cur === 'desktop' || cur === 'chat' || cur === 'book' || cur === 'other') { repoPickFiles(cur); return; }
+    if (!repoTypeMask) {
+      repoTypeMask = document.createElement('div');
+      repoTypeMask.className = 'repo-preview-mask';
+      repoTypeMask.innerHTML = '<div class="repo-preview-box"><h4>上传素材</h4><div class="repo-preview-sub">先选一下这批文件是什么类型</div><div class="repo-type-list">' +
+        '<button type="button" class="repo-type-btn on" data-repo-picktype="auto">自动识别</button>' +
+        '<button type="button" class="repo-type-btn" data-repo-picktype="char">人设 <small>角色卡 / 角色设定文档</small></button>' +
+        '<button type="button" class="repo-type-btn" data-repo-picktype="desktop">桌面美化 <small>桌面美化 JSON / EPhone 美化包</small></button>' +
+        '<button type="button" class="repo-type-btn" data-repo-picktype="chat">聊天美化 <small>聊天 CSS 美化</small></button>' +
+        '<button type="button" class="repo-type-btn" data-repo-picktype="book">世界书 <small>设定文本 / 世界书 JSON</small></button>' +
+        '<button type="button" class="repo-type-btn" data-repo-picktype="other">其他</button>' +
+        '</div><button type="button" class="repo-preview-close" data-repo-pickclose="1">取消</button></div>';
+      document.body.appendChild(repoTypeMask);
+      repoTypeMask.addEventListener('click', function(e){
+        if (e.target === repoTypeMask) { repoTypeMask.classList.remove('on'); return; }
+        var cl = e.target.closest && e.target.closest('[data-repo-pickclose]');
+        if (cl) { repoTypeMask.classList.remove('on'); return; }
+        var bt = e.target.closest && e.target.closest('[data-repo-picktype]');
+        if (bt) {
+          var tp = bt.getAttribute('data-repo-picktype');
+          repoTypeMask.classList.remove('on');
+          repoPickFiles(tp === 'auto' ? '' : tp);
+        }
+      });
+    }
+    repoTypeMask.classList.add('on');
+  }
   /* DOCX 读取：本地解析 zip 包里的 word/document.xml，不依赖外部库，离线也能用 */
   function repoInflateRaw(bytes){
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no-inflate'));
@@ -34289,7 +34397,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         rd.readAsArrayBuffer(f);
         return;
       }
-      if (/\\.docx$/i.test(f.name || '')) {
+      if (/\.docx$/i.test(f.name || '')) {
         rd.onload = function(){
           repoDocxToText(rd.result).then(function(txt){ resolve(txt || ''); }, function(){ reject(new Error('docx-fail')); });
         };
@@ -34300,7 +34408,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       }
     });
   }
-  function repoPickFiles(){
+  function repoPickFiles(forcedType){
+    var forced = forcedType || '';
     if (!repoFileInput) {
       repoFileInput = document.createElement('input');
       repoFileInput.type = 'file';
@@ -34334,7 +34443,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
                   try { parsed = JSON.parse(trimmed); } catch(ej) { parsed = raw; }
                 }
               }
-              var asset = repoNormalize(raw, f.name, parsed);
+              var asset = repoNormalize(raw, f.name, parsed, forced);
               list.unshift(asset); added++;
             } catch(ef) { failed++; }
             doneOne();
