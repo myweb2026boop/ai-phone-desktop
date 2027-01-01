@@ -6163,6 +6163,7 @@ body *:not(input):not(textarea):not([contenteditable="true"]){-webkit-user-selec
 input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important}
 #crBody,#crBody *:not(input):not(textarea):not([contenteditable="true"]){-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important}
 #crBody .kr-tip{text-align:center;font-size:12.5px;color:#9a9aa1;padding:9px 0;margin:2px auto;letter-spacing:.2px}
+#crBody .kr-tip.remark-note{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important;color:#8f8f95!important;font-size:13px!important;line-height:1.5!important;padding:8px 12px!important}
 .message-wrapper.sent .message-bubble .bubble-zh.kzh-show{display:block !important;opacity:.55}
 /* 生成回复：输入中提示 / 房间内提示条 */
 #crTyping{display:none !important}
@@ -11428,6 +11429,11 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.80</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">char 现在可以查看 user 在通讯录里对自己的备注，并可在聊天中主动把自己的备注改成新称呼</div>
+            <div class="log-li">char 修改备注后，聊天里会显示对应的系统提示，同时同步更新聊天顶栏名字、聊天列表与通讯录备注</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.79</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">仅微信全局美化：底部标签栏往上抬起 14px，不再贴得离屏幕底边太近</div>
           </div>
@@ -15057,6 +15063,14 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
           chatPinBottom = true;
           return;
         }
+        if (msg.kind === 'remark') {
+          var rmkEl = document.createElement('div');
+          rmkEl.className = 'kr-tip remark-note';
+          rmkEl.setAttribute('data-i', String(idx));
+          rmkEl.textContent = msg.text || '';
+          body.appendChild(rmkEl);
+          return;
+        }
         if (msg.kind === 'recall') {
           var tipEl = document.createElement('div');
           tipEl.className = 'kr-tip withdrawn-message';
@@ -16749,12 +16763,22 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         return [mb, ob].filter(Boolean).join('\n\n');
       } catch (e) { return ''; }
     };
+    window.__charRemarkOf = function (name) {
+      try {
+        var rs = JSON.parse(localStorage.getItem('chat.rows') || '[]') || [];
+        for (var i = 0; i < rs.length; i++) {
+          if (rs[i] && rs[i].n === name) return String(rs[i].note || '').trim();
+        }
+      } catch (e) {}
+      return '';
+    };
     window.__charRichContext = function (name, opts) {
       opts = opts || {};
       var c = charOf(name);
       var out = [];
       /* 先准备 user 设定与最近聊天，供世界书关键词命中与位置注入 */
       var ub = __charUserBlock(name);
+      var remarkNoteRich = ''; try { remarkNoteRich = window.__charRemarkOf(name) || ''; } catch (er0) {}
       var chatCtx = opts.includeChat === false ? '' : __charChatContextText(name, opts.maxChat || 12);
       var mem = '';
       try { mem = window.__charMemoryBlock(name, opts.memoryQuery || ''); } catch (em0) {}
@@ -16788,6 +16812,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (base) out.push('【系统内置提示词 · 必须遵守】\n' + base);
       /* 3. user 设定 */
       if (ub) out.push(ub);
+      /* user 在通讯录里给 char 的备注（可查看） */
+      if (remarkNoteRich) out.push('【user 给你的通讯录备注】\nuser 在通讯录里给你的备注是「' + remarkNoteRich + '」。你知道这是 user 对你的备注。');
+      else out.push('【user 给你的通讯录备注】\nuser 在通讯录里还没有给你设置备注，通讯录显示的是你的本名。');
       /* 5. 长期记忆（聊天记忆检索 + 线下/归档记忆） */
       if (mem) out.push('【char 的记忆 · 必须自然带入】\n' + mem);
       /* 6. 最近聊天上下文 */
@@ -16842,6 +16869,12 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var base = (__sp || BUILTIN_SYS).split('[Character Name]').join((c && c.name) || '这个角色');
       if (__sp && MSG_FULLREAD_PROTOCOL && base.indexOf('【全量消息读取与禁敷衍话术协议】') < 0) base += '\n\n' + MSG_FULLREAD_PROTOCOL;
       if (__sp && LONG_TEXT_PROTOCOL && base.indexOf('【强制单气泡完整小作文协议（最高覆盖）】') < 0) base += '\n\n' + LONG_TEXT_PROTOCOL;
+      var remarkNoteNow = '';
+      try { remarkNoteNow = window.__charRemarkOf(name) || ''; } catch (er1) {}
+      var myCharName = (c && c.name) || name || '你';
+      var remarkBlock = '【你与 user 的通讯录备注】\n' +
+        (remarkNoteNow ? 'user 在通讯录里给你的备注是「' + remarkNoteNow + '」。你清楚知道 user 对你的这个备注，可以自然理解它，但不要无故反复提起。' : 'user 目前在通讯录里还没有给你设置备注，通讯录显示的是你的本名。') +
+        '\n你可以查看并修改 user 通讯录里对你自己（' + myCharName + '）的备注。只有当你自己真的想改、且符合当下关系和语境时才改，不要因为 user 随口提到备注就机械修改；不想改就完全不用表示。想改时，在本次回复最后单独一行输出 [[REMARK:新备注]]，新备注写 1～12 个字，不要带「」引号或额外标点。App 会自动改写 user 通讯录里你的备注，并在聊天里显示系统提示：【' + myCharName + ' 把自己在你通讯录里的备注改成了「新备注」】。不要自己手写这条系统提示，也不要在正文里解释或提及 [[REMARK:...]] 标记。';
       var uBlock = '';
       try {
         var ui = null;
@@ -17295,9 +17328,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           sysWithBook = sys ? (sys + '\n\n' + bkBlock) : bkBlock;
         }
       } catch (wbE) {}
-      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (reactProtocol ? '\n\n' + reactProtocol : '') + (reactBlock ? '\n\n' + reactBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') });
+      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (remarkBlock ? '\n\n' + remarkBlock : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (reactProtocol ? '\n\n' + reactProtocol : '') + (reactBlock ? '\n\n' + reactBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
+        if (x.kind === 'remark') return;
         if (x.kind === 'recall') {
           var ro0 = x.recalled || x.orig || null;
           var rdesc0 = recalledPlain(ro0).replace(/\s+/g, ' ').trim().slice(0, 500);
@@ -17542,7 +17576,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           var itemsBeforeLine = items.length;
           var localVoice = voiceNext;
           voiceNext = false;
-          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|react|avatar|send|song|lyric|play|next|prev|pause|resume)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
+          var reTok = /\[\[\s*(sticker|stk|voice|img|chat_shot|transfer|recall|quote|react|avatar|send|song|lyric|play|next|prev|pause|resume|remark)(?:\s*:\s*([\s\S]*?))?\s*\]\]/gi;
           var lastPos = 0, mtk;
           var addPlain = function (str) {
             var clean = String(str || '').trim();
@@ -17564,6 +17598,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             var val = String(mtk[2] == null ? '' : mtk[2]).trim();
             if (tk === 'voice') {
               localVoice = true;
+            } else if (tk === 'remark') {
+              if (val) items.push({ kind: 'remark', value: val });
             } else if (tk === 'quote') {
               var qn0 = parseInt(val, 10);
               if (!(qn0 > 0)) qn0 = 1;
@@ -17761,6 +17797,30 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             }
           }
           return false;
+        }
+        function cleanRemarkValue(v) {
+          var r = String(v == null ? '' : v).trim();
+          r = r.replace(/^[「『“”"'《【\[]+/, '').replace(/[」』“”"'》】\]]+$/, '').trim();
+          r = r.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!r) return '';
+          try { if (typeof Array.from === 'function') return Array.from(r).slice(0, 12).join(''); } catch (e) {}
+          return r.slice(0, 12);
+        }
+        function applyCharRemark(v) {
+          var clean = cleanRemarkValue(v);
+          if (!clean) return false;
+          var rarr = [];
+          try { rarr = JSON.parse(localStorage.getItem('chat.rows') || '[]') || []; } catch (e) { rarr = []; }
+          if (!Array.isArray(rarr)) rarr = [];
+          var row = null;
+          for (var i = 0; i < rarr.length; i++) { if (rarr[i] && rarr[i].n === name) { row = rarr[i]; break; } }
+          if (!row) { row = { n: name }; rarr.push(row); }
+          if (String(row.note || '').trim() === clean) return false;
+          row.note = clean;
+          try { localStorage.setItem('chat.rows', JSON.stringify(rarr)); } catch (e2) { return false; }
+          try { if (window.__chatSyncName) window.__chatSyncName(name); } catch (e3) {}
+          try { if (window.__chatListRefresh) window.__chatListRefresh(); } catch (e4) {}
+          return true;
         }
         function doCharRecall(n) {
           var ma = allMsgs();
@@ -18464,6 +18524,14 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
             continue;
           }
           if (it.kind === 'tfaction') { if (applyTransferAction(it.status)) didAction = true; continue; }
+          if (it.kind === 'remark') {
+            var rkClean = cleanRemarkValue(it.value);
+            if (rkClean && applyCharRemark(rkClean)) {
+              pushTo(name, { t: 'c', kind: 'remark', text: '【' + ((c && c.name) || name) + ' 把自己在你通讯录里的备注改成了「' + rkClean + '」】', ts: nextTs(), __skipNotify: true });
+              didAction = true;
+            }
+            continue;
+          }
           if (it.kind === 'recall') { if (doCharRecall(it.n || 1)) didAction = true; continue; }
           if (it.kind === 'text' || it.kind === 'voice' || it.kind === 'sticker' || it.kind === 'shot' || it.kind === 'img' || it.kind === 'albumSend' || it.kind === 'song' || it.kind === 'lyric') {
             if (shownCount >= replyMax) continue;
