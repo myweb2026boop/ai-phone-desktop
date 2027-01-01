@@ -11428,6 +11428,10 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.75</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">仿微信主题的气泡宽度放宽到贴合屏幕可用宽度，一行能容纳更多字，长消息不再过早换行、也不会变窄长条</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.74</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">将「强制单气泡完整小作文协议」替换为新的最高覆盖版本：触发条件、单气泡形态、完整闭环与 600～1200 字体量、去八股但不逃避的要求全部按新协议执行</div>
             <div class="log-li">同步检查并清理提示词冲突：日常碎句、回复条数上限、心理防御、去戏剧化、人设锚点与协议注入去重引用全部改为指向新协议，避免旧协议名残留或两套规则打架</div>
@@ -35797,6 +35801,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom#chatRoom#chatRoom #chat-room-screen #crBody .message-timestamp-block .chat-timestamp{display:inline-block !important;font-size:var(--wc-divider-font-size,13px) !important;font-weight:400 !important;line-height:1.2 !important;padding:2px 5px !important;color:var(--wc-sys-text,#6A6A6A) !important;-webkit-text-fill-color:var(--wc-sys-text,#6A6A6A) !important;background:transparent !important;border:none !important;border-radius:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;letter-spacing:normal !important;text-shadow:none !important}'
     ,'html.wx-gray-exact.wx-theme-v2 #chatRoom #chat-room-screen #chat-room-header-default .title,html.wx-gray-exact.wx-theme-v2 #chatRoom #chat-room-screen #chat-room-header-default .title *{color:var(--wc-main-text) !important;-webkit-text-fill-color:var(--wc-main-text) !important}'
     ,'html.wx-gray-exact.wx-theme-v2 #crBody .message-wrapper .message-avatar.init{background:var(--wc-bubble-received,#E6E6E6) !important}'
+    ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom#chatRoom#chatRoom #crBody .message-bubble-col{max-width:calc(100vw - 80px) !important}'
+    ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom#chatRoom#chatRoom #crBody .message-wrapper .message-bubble{max-width:calc(100vw - 80px) !important}'
   ].join('\n');
   function ensureStyleEl(id){
     var el = document.getElementById(id);
