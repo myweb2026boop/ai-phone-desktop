@@ -11463,6 +11463,11 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.84</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">仅微信全局美化：聊天底栏图标和文字整体再往下移一点，不再抬得过高，其他主题不受影响</div>
+            <div class="log-li">优化底栏切换流畅度：通讯录一次渲染只读取解析一遍聊天记录和联系人数据，不再每个联系人重复解析大型聊天记录；发现和我的页面在数据没变化时不重复重建内容，来回切换更顺</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.83</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">第二页桌面小组件（City of love 缩略图、音乐封面）也纳入首屏预绘，不再等脚本执行后才开始加载图片，第二页打开时和第一页一样直接显示图片</div>
           </div>
@@ -24997,23 +25002,34 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   var kw = '';
   var searchIn = document.getElementById('cacSearchIn');
   var shown = false;
+  var _rowsCache = null, _addrCache = null, _msgsCache = null;
+  function clearDataCache() { _rowsCache = null; _addrCache = null; _msgsCache = null; }
 
   function loadJSON(k, d) {
     try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; }
   }
   function rowsAll() {
+    if (_rowsCache) return _rowsCache;
     var v = loadJSON('chat.rows', []);
-    return Array.isArray(v) ? v : [];
+    _rowsCache = Array.isArray(v) ? v : [];
+    return _rowsCache;
   }
   function charOf(n) {
-    var d = loadJSON('addr.data', { char: [], user: [] });
-    var a = Array.isArray(d.char) ? d.char : [];
+    if (!_addrCache) {
+      var d0 = loadJSON('addr.data', { char: [], user: [] });
+      _addrCache = Array.isArray(d0.char) ? d0.char : [];
+    }
+    var a = _addrCache;
     for (var i = 0; i < a.length; i++) if (a[i] && a[i].name === n) return a[i];
     return null;
   }
   function msgsOf(n) {
-    var m = loadJSON('chat.msgs', {});
-    return Array.isArray(m[n]) ? m[n] : [];
+    if (!_msgsCache) {
+      var m = loadJSON('chat.msgs', {});
+      _msgsCache = (m && typeof m === 'object') ? m : {};
+    }
+    var m2 = _msgsCache;
+    return Array.isArray(m2[n]) ? m2[n] : [];
   }
   function lastOf(n) {
     var a = msgsOf(n);
@@ -25109,6 +25125,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
 
   function render() {
+    clearDataCache();
     listEl.innerHTML = '';
     if (tab === 'grp') {
       var cs = contacts().filter(function (r) { return match(r.n); });
@@ -25356,6 +25373,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
 
   var posts = [];
+  var _viewDirty = true;
   function reload() {
     var raw = loadJSON('mom.posts', []);
     if (!Array.isArray(raw)) raw = [];
@@ -25490,6 +25508,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
 
   function render() {
+    _viewDirty = false;
     var me = vInfo();
     meNameEl.textContent = me.nick || (me.base && me.base.name) || '';
     if (meAvEl) {
@@ -27700,8 +27719,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   };
 
   function openMe() {
-    reload();
-    render();
+    if (_viewDirty) { reload(); render(); }
     app.classList.remove('cac-on');
     app.classList.remove('mom-on');
     app.classList.add('me-on');
@@ -27712,8 +27730,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
   /* ---------- 打开 / 关闭 ---------- */
   function openMoments() {
-    reload();
-    render();
+    if (_viewDirty) { reload(); render(); }
     app.classList.remove('cac-on');
     app.classList.remove('me-on');
     app.classList.add('mom-on');
@@ -28088,6 +28105,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   window.__chatListRefresh = function () {
     if (prevRefresh) prevRefresh();
     if (app.classList.contains('mom-on') || app.classList.contains('me-on')) { reload(); render(); }
+    else { _viewDirty = true; }
   };
 })();
 
@@ -35950,7 +35968,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-sender{display:inline-block !important;flex:0 0 auto !important;width:auto !important;max-width:150px !important;height:auto !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:0 !important;text-indent:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;line-height:1 !important;font-size:12px !important;font-weight:500 !important;color:#6B6B6B !important;-webkit-text-fill-color:#6B6B6B !important}',
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-sender::after{content:"：" !important;display:inline !important;margin-left:0 !important;text-indent:0 !important;color:inherit !important;-webkit-text-fill-color:inherit !important}',
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-text{display:block !important;flex:0 1 auto !important;min-width:0 !important;width:auto !important;max-width:100% !important;margin:0 0 0 2px !important;padding:0 !important;line-height:1 !important;font-size:13px !important;font-weight:400 !important;color:#7A7A7A !important;-webkit-text-fill-color:#7A7A7A !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;-webkit-line-clamp:unset !important}'
-    ,'html.wx-gray-exact body #chatapp .ca-tabs{height:calc(44px + 26px) !important;min-height:0 !important;padding:0 0 26px !important;margin-bottom:0 !important;box-sizing:border-box !important}'
+    ,'html.wx-gray-exact body #chatapp .ca-tabs{height:calc(44px + 10px) !important;min-height:0 !important;padding:0 0 10px !important;margin-bottom:0 !important;box-sizing:border-box !important}'
     ,'html.wx-gray-exact body #chatapp.mom-on .mom-nav{display:none !important}'
     ,'html.wx-gray-exact body #chatapp .ca-tab{height:44px !important;min-height:0 !important;box-sizing:border-box !important;padding:0 !important;gap:2px !important}'
     ,'html.wx-gray-exact body #chatRoom #crBody .message-wrapper.received .sticker-bubble{margin-left:10px !important}'
