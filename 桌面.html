@@ -11424,6 +11424,11 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.67</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">修复 user 连续发多条消息时 char 只读最后一句的问题：发给模型的请求会把同一轮连续的 user 消息按时间顺序编号合并成一条，并明确要求全部读完、整体回应，避免部分接口只保留最后一条 user 消息</div>
+            <div class="log-li">当前这轮 user 连续发的消息不再被 16 条上下文窗口截断，都会完整带入；连续多条 char 气泡也会合并发送，兼容要求角色严格交替的接口</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.66</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">内置提示词新增「长文/小作文立即交付协议」：当 user 要求小作文、长文、写封信、详细说、完整讲或把心里话写出来时，本轮必须直接输出完整正文，禁止“在写了 / 存备忘录 / 等会发你 / 发语音给你”等任何拖延或推迟</div>
             <div class="log-li">同步优化内置提示词：日常碎句、去戏剧化、心理防御和回复条数上限规则在长文请求下自动让位；长文允许真挚剖白、细节和回忆，但禁止排比诗朗诵、油腻霸总腔、爹味说教与正文外元讨论；已保存了旧自定义提示词的也会自动追加新协议</div>
@@ -16286,7 +16291,7 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
     }
 
     var MSG_FULLREAD_PROTOCOL = `【全量消息读取与禁敷衍话术协议】
-1. 完整读取并整合用户这一轮发送的全部内容：包括多条连发、多行分段、前后补充、图文/表情混杂。严禁只抓最后一句回复而忽略前面的信息。
+1. 完整读取并整合用户这一轮发送的全部内容：包括多条连发、多行分段、前后补充、图文/表情混杂。严禁只抓最后一句回复而忽略前面的信息。如果你看到一条 user 消息里写着「【user 连续发来 N 条消息，按时间顺序全部列在下面】」，里面编号 1～N 的每一条都是 user 刚发的、都属于同一轮对话，必须逐条读完、整体承接，不能只回应第 N 条。
 2. 回应必须体现对整体内容的承接：真人不会像客服逐条答题，但会自然带出前面提过的细节、情绪或诉求，能合在一起回就合在一起回，不能答非所问、断章取义。
 3. 严禁说“再说一遍”“没看清”“发重了吧”“我截图了”“已保存/记下了/截屏留念”这类敷衍、出戏、系统腔或油腻的话。角色是活人，不会动不动截图留存、记录归档，也不会让用户重发消息。
 4. 如果内容确实有歧义，只能按角色人设用简短口语自然追问一句；不准连环反问、不准逼问、不准冷冰冰要求用户重新描述。
@@ -16726,7 +16731,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     function genForCore(name, extra, signal) {
       if (!window.CharAPI || !window.CharAPI.ready()) return Promise.reject(new Error('noapi'));
       var c = charOf(name);
-      var m = (allMsgs()[name] || []).slice(-16);
+      var __allArr = allMsgs()[name] || [];
+      var __tailStart = __allArr.length;
+      while(__tailStart > 0 && __allArr[__tailStart - 1] && __allArr[__tailStart - 1].t === 'u') __tailStart--;
+      var m = __allArr.slice(Math.max(0, __tailStart - 16));
       var msgs = [];
       var sys = '';
       var gm = groupMembers(name);
@@ -17317,7 +17325,31 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         });
       }
       window.__zhTranslate = zhTranslate;
-      return window.CharAPI.chat(msgs, null, signal).then(function (j) {
+      /* 连续同角色消息合并：部分接口对连续多条 user / assistant 只会读取最后一条或直接丢弃前面的消息。
+         这里把同一轮连续发的 user 消息按时间顺序编号合并成一条，强制模型看见并回应全部内容；连续多条 assistant 气泡也合并成一条，保证角色交替兼容。 */
+      function muMergeRoleRuns(list){
+        var out = [];
+        for(var mi = 0; mi < list.length; mi++){
+          var cur = list[mi]; if(!cur) continue;
+          var prev = out.length ? out[out.length - 1] : null;
+          if(prev && prev.role === cur.role && (cur.role === 'user' || cur.role === 'assistant')){
+            if(cur.role === 'user'){
+              var items = prev.__batch || [String(prev.content || '')];
+              items.push(String(cur.content || ''));
+              prev.__batch = items;
+              prev.content = '【user 连续发来 ' + items.length + ' 条消息，按时间顺序全部列在下面；这些全部都是本轮要回应的内容，必须全部读完并整体回应，严禁只看最后一条】\n' +
+                items.map(function(t, ii){ return (ii + 1) + '. ' + String(t == null ? '' : t).replace(/\n/g, '\n   '); }).join('\n');
+            }else{
+              prev.content = String(prev.content || '') + '\n' + String(cur.content || '');
+            }
+          }else{
+            out.push({role: cur.role, content: cur.content});
+          }
+        }
+        out.forEach(function(x){ delete x.__batch; });
+        return out;
+      }
+      return window.CharAPI.chat(muMergeRoleRuns(msgs), null, signal).then(function (j) {
         var txt = '';
         try { txt = j.choices[0].message.content || ''; } catch (e) {}
         txt = String(txt).trim();
