@@ -11428,6 +11428,10 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.72</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">修复仿微信主题在手机上底部额外多出一截空白的问题：去掉与输入栏高度重复计算的底部安全区，消息区底部对齐实际输入栏高度，最后一条消息紧贴输入栏上方</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.71</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">仿微信主题的时间戳改用主题文件自身的样式变量：字号、字重、行高、内边距和颜色完全跟随 --wc-divider-font-size / --wc-sys-text，不再被应用默认的黑色大字覆盖</div>
             <div class="log-li">修复对话较短时最后一条消息悬空的问题：消息会从底部贴住输入栏上方，最后一条消息下方不再留出一大截空白</div>
@@ -35736,7 +35740,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     ,'html.wx-gray-exact body #chatRoom #crBody .message-wrapper.sent .sticker-bubble{margin-right:10px !important}'
     ,'html.wx-gray-exact.wx-theme-v2 #chatRoom #crBody{background:transparent !important}'
     ,'html.wx-gray-exact body #chatRoom #crBody{padding-bottom:calc(76px + var(--cr-input-extra, 0px) + env(safe-area-inset-bottom, 0px)) !important}'
-    ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom #crBody{padding-top:calc(max(100px, env(safe-area-inset-top, 0px) + 48px) + 6px) !important;padding-bottom:calc(104px + var(--cr-input-extra, 0px) + env(safe-area-inset-bottom, 0px)) !important}'
+    ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom #crBody{padding-top:calc(max(100px, env(safe-area-inset-top, 0px) + 48px) + 6px) !important;padding-bottom:calc(max(90px, calc(55px + env(safe-area-inset-bottom, 0px))) + var(--cr-input-extra, 0px) + 2px) !important}'
     ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom#chatRoom#chatRoom #chat-room-screen #chat-room-header-default .title-container{top:calc((max(15px, env(safe-area-inset-top, 0px)) + max(100px, env(safe-area-inset-top, 0px) + 48px) - 15px) / 2) !important;bottom:auto !important;transform:translate(-50%,-50%) !important}'
     ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom#chatRoom#chatRoom #chat-room-screen #chat-room-header-default #chat-settings-btn{position:absolute !important;right:max(var(--wc-header-padding-x,20px), calc(env(safe-area-inset-right, 0px) + 12px)) !important;top:calc((max(15px, env(safe-area-inset-top, 0px)) + max(100px, env(safe-area-inset-top, 0px) + 48px) - 15px) / 2) !important;transform:translateY(-50%) !important;display:inline-block !important;margin:0 !important}'
     ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom#chatRoom#chatRoom #chat-room-screen #crBody{display:flex !important;flex-direction:column !important}'
