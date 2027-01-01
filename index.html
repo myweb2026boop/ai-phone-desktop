@@ -8304,10 +8304,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       var s = ''; try { s = localStorage.getItem('desk.slot.' + p) || ''; } catch (e) {}
       if (s) css += 'body:not(.desk-visual-ready) .thumb[data-slot="' + p + '"]{background-image:url("' + esc(s) + '");background-size:cover;background-position:center}';
     });
-    [['msg', '.w-msg .wm-thumb'], ['music', '.w-music .wm-cover']].forEach(function (w) {
-      var s = ''; try { s = localStorage.getItem('desk.wid.' + w[0]) || ''; } catch (e) {}
-      if (s) css += 'body:not(.desk-visual-ready) ' + w[1] + '{background-image:url("' + esc(s) + '");background-size:cover;background-position:center}';
-    });
     var st = document.getElementById('deskBootCss');
     if (!st) { st = document.createElement('style'); st.id = 'deskBootCss'; document.head.appendChild(st); }
     st.textContent = css;
@@ -10062,6 +10058,28 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       </div>
     </section>
 
+    <script id="p2-img-early">
+    /* 第二页两个小组件图片：这里 DOM 刚就绪就立刻铺底并预解码，不再把大图片塞进 head 样式拖慢第一页 */
+    (function(){
+      try{
+        [['msg', '.w-msg .wm-thumb'], ['music', '.w-music .wm-cover']].forEach(function(w){
+          var src = '';
+          try{ src = localStorage.getItem('desk.wid.' + w[0]) || ''; }catch(e0){}
+          if(!src) return;
+          var el = document.querySelector(w[1]);
+          if(!el) return;
+          var u = String(src).replace(/["\\\n\r]/g, function(c){ return c === '"' ? '%22' : (c === '\\' ? '%5C' : ''); });
+          el.style.backgroundImage = 'url("' + u + '")';
+          el.style.backgroundSize = 'cover';
+          el.style.backgroundPosition = 'center';
+          var im = new Image();
+          im.src = src;
+          if(im.decode){ im.decode().catch(function(){}); }
+        });
+      }catch(e){}
+    })();
+    </script>
+
   </div>
 
   <!-- ================= Address App ================= -->
@@ -11462,6 +11480,11 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.85</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">恢复第一页加载速度：不再把第二页两张组件图片塞进头部首屏样式，第一页不再被额外的大图片样式拖慢</div>
+            <div class="log-li">第二页图片提前到页面结构刚解析出来时就铺底并预解码，同时保留到真实图片加载完成后再撤掉，避免第二页仍先显示灰色方块</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.84</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">仅微信全局美化：聊天底栏图标和文字整体再往下移一点，不再抬得过高，其他主题不受影响</div>
@@ -13229,8 +13252,17 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
     function apply(el, src) {
       var img = el.querySelector(el.hasAttribute('data-slot') ? '.slotimg' : '.wpick');
       if (!img) return;
-      if (src) { img.src = src; el.classList.add('has-img'); }
-      else { img.removeAttribute('src'); el.classList.remove('has-img'); }
+      if (src) {
+        img.onload = function () { try { el.style.backgroundImage = ''; } catch (e0) {} };
+        img.onerror = function () { try { el.style.backgroundImage = ''; } catch (e0) {} };
+        img.src = src;
+        el.classList.add('has-img');
+        if (img.complete && img.naturalWidth) { try { el.style.backgroundImage = ''; } catch (e1) {} }
+      } else {
+        try { el.style.backgroundImage = ''; } catch (e2) {}
+        img.removeAttribute('src');
+        el.classList.remove('has-img');
+      }
     }
 
     var cells = [].slice.call(document.querySelectorAll('[data-slot], [data-wid]'));
