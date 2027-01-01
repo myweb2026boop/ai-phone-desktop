@@ -8304,6 +8304,10 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       var s = ''; try { s = localStorage.getItem('desk.slot.' + p) || ''; } catch (e) {}
       if (s) css += 'body:not(.desk-visual-ready) .thumb[data-slot="' + p + '"]{background-image:url("' + esc(s) + '");background-size:cover;background-position:center}';
     });
+    [['msg', '.w-msg .wm-thumb'], ['music', '.w-music .wm-cover']].forEach(function (w) {
+      var s = ''; try { s = localStorage.getItem('desk.wid.' + w[0]) || ''; } catch (e) {}
+      if (s) css += 'body:not(.desk-visual-ready) ' + w[1] + '{background-image:url("' + esc(s) + '");background-size:cover;background-position:center}';
+    });
     var st = document.getElementById('deskBootCss');
     if (!st) { st = document.createElement('style'); st.id = 'deskBootCss'; document.head.appendChild(st); }
     st.textContent = css;
@@ -11458,6 +11462,10 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.83</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">第二页桌面小组件（City of love 缩略图、音乐封面）也纳入首屏预绘，不再等脚本执行后才开始加载图片，第二页打开时和第一页一样直接显示图片</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.82</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">删除上一版延迟隐藏页面样式的改动，修复桌面左侧边缘多出双返回箭头的问题，页面隐藏与布局恢复为正常随页加载</div>
