@@ -60,6 +60,27 @@
     window.visualViewport.addEventListener('scroll',apply,{passive:true});
   }
 })();
+/* 首屏尚未全部初始化时，先把桌面图标点击暂存起来，初始化完成后自动打开，避免出现只加载了一半的界面 */
+(function(){
+  var ready=false, queued=null;
+  function appIcon(t){
+    try{
+      var el=t && t.closest ? t.closest('.app,.dockapp') : null;
+      return el && el.closest('.page') ? el : null;
+    }catch(e){ return null; }
+  }
+  document.addEventListener('click', function(e){
+    if(ready) return;
+    var el=appIcon(e.target);
+    if(!el) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if(!queued) queued=el;
+  }, true);
+  window.__phoneMarkReady=function(){
+    if(ready) return; ready=true;
+    if(queued){ var el=queued; queued=null; setTimeout(function(){ try{ el.click(); }catch(e){} },0); }
+  };
+})();
 </script>
 <link rel="preconnect" href="https://i.postimg.cc" crossorigin />
 <link rel="dns-prefetch" href="https://i.postimg.cc" />
@@ -4492,7 +4513,7 @@ html body #chat-room-header-default #chat-settings-btn {
   #chat-room-screen .chat-input-wrapper{transform:translateY(18px) !important}
 </style>
 
-<style media="not all" id="display-ui">
+<style id="display-ui">
   /* ===== 显示页 ===== */
   #dispPage{padding-bottom:calc(var(--s) * 40);background:#f2f2f3}
   #sysPage, #logPage, #proactivePage{background:#f2f2f3}
@@ -5618,7 +5639,7 @@ html body #chat-room-header-default #chat-settings-btn {
   #chat-room-screen{--font-size:calc(16px * var(--fs,1)) !important}
 </style>
 
-<style media="not all" id="x-v2-css">
+<style id="x-v2-css">
   /* X 多账号 / 分身 / NPC 增强 */
   #xApp .x-topbar{gap:calc(var(--s) * 9)}
   #xApp .x-topbar .x-hact{margin-left:0 !important}
@@ -6271,7 +6292,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 #kselBar .ks-count{flex:1 1 auto;min-width:0;font-size:14.5px;color:#141416;font-weight:600;white-space:nowrap}
 #kselBar .ks-del{background:#ffeae7 !important;color:#e0331f !important}
 </style>
-<style media="not all" id="x-dm-css">
+<style id="x-dm-css">
 /* ===== 推特站内私信 ===== */
 #xDm{position:absolute;inset:0;z-index:80;background:#f4f5f6;display:none;flex-direction:column;font-family:inherit;font-size:14px}
 #xDm.on{display:flex}
@@ -6471,7 +6492,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   /* 聊天页本身是浅色界面，卡片保持一致，不跟随系统变黑，避免与气泡底色冲突 */
 }
 </style>
-<style media="not all" id="life-css">
+<style id="life-css">
 /* ===== 生活类 App ===== */
 .life-approw{margin-top:calc(var(--s) * 16);padding:0 2px;grid-template-columns:repeat(5,1fr);column-gap:calc(var(--s) * 4)}
 .life-body{background:#f5f5f7;position:relative}
@@ -6609,7 +6630,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .life-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%) translateY(8px);background:rgba(20,20,26,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;z-index:99998;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
 .life-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
-<style media="not all" id="life-css2">
+<style id="life-css2">
 /* ===== 生活类 App · 合并版 ===== */
 .life-body{background:#f5f5f7;position:relative}
 .life-tabsbar{position:sticky;top:0;z-index:6;background:#f5f5f7;padding:10px 16px 6px}
@@ -6695,7 +6716,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .repo-preview-close{width:100%;height:42px;border:0;border-radius:12px;background:#141416;color:#fff;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none}
 </style>
 
-<style media="not all" id="music-css">
+<style id="music-css">
 /* ===== 音乐 App（白底 · 参考图版式） ===== */
 #lifeApp.music-on{background:#fff}
 #lifeApp.music-on .fapp-top,#lifeApp.music-on .life-tabsbar{display:none}
@@ -6875,7 +6896,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 .call-pop-card .life-call-mini .cc{width:60px;height:60px}
 .call-pop-card .life-call-hang{width:68px;height:68px}
 </style>
-<style media="not all" id="food-css">
+<style id="food-css">
 .av-food{background:#fff3cc;color:#c98a00}
 .food-app{position:absolute;inset:0;z-index:75;background:#f5f6f8;transform:translateY(100%);transition:transform .32s cubic-bezier(.22,.61,.36,1);display:flex;flex-direction:column;overflow:hidden;font-family:inherit;color:#15161a}
 .food-app.open{transform:translateY(0)}
@@ -7512,7 +7533,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   .couple-wrapper .cpl-go svg{width:calc(var(--s) * 12);height:calc(var(--s) * 12);display:block}
   .couple-wrapper .cpl-sub{color:#a8a8b0}
 </style>
-<style media="not all" id="offline-css">
+<style id="offline-css">
   .offline-page{position:absolute;inset:0;z-index:66;background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.22,.61,.36,1);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif;color:#0f1419}
   .offline-page.open{transform:translateX(0)}
   .of-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:calc(env(safe-area-inset-top, 0px) + 10px);box-sizing:border-box}
@@ -8605,7 +8626,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
   };
 })();
 </script>
-<style media="not all" id="offline-redesign">
+<style id="offline-redesign">
   /* ================= 线下 v6：小小日记 · 极简日记编辑排版（小红书 SillyTavern Diary / 14A） ================= */
   #ofSheet,#ofSub,#ofConfirm,#ofArchiving{
     --ofx-serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC","AR PL UMing CN",Georgia,"Times New Roman",serif;
@@ -11438,13 +11459,13 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
-            <div class="log-h"><span class="log-v">3.81</span><span class="log-d">2027-01-01</span></div>
-            <div class="log-li">启动提速：微信主题与互动模板改为压缩按需解压，单文件从约 4MB 减到约 2.8MB，降低每次启动的页面解析耗时</div>
+            <div class="log-h"><span class="log-v">3.82</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">删除上一版延迟隐藏页面样式的改动，修复桌面左侧边缘多出双返回箭头的问题，页面隐藏与布局恢复为正常随页加载</div>
+            <div class="log-li">启动提速：微信主题与互动模板改为压缩按需解压，单文件从约 4MB 减到约 2.8MB，降低启动时的页面解析耗时</div>
             <div class="log-li">启动提速：合并相邻内联脚本，减少启动时 15 个脚本块的编译切换开销</div>
             <div class="log-li">启动提速：已存过主题仓库的用户启动时不再解压比对主题全文，直接进入界面</div>
-            <div class="log-li">启动提速：线下、外卖、音乐、生活、推特、设置子页等隐藏页面样式改为首次点击时再启用，避免启动时白解析约 300KB CSS</div>
             <div class="log-li">启动时不再读取 visualViewport 强行触发整页同步排版；键盘弹起时仍按可视区域高度适配</div>
-            <div class="log-li">不改界面与功能，只调整加载顺序与资源存放方式，让首次打开更快、各功能更早可用</div>
+            <div class="log-li">启动尚未完成时点击桌面图标会先暂存，等皮肤与全部功能初始化完成后自动打开，不再点出只加载一半的界面</div>
           </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.80</span><span class="log-d">2027-01-01</span></div>
@@ -41531,19 +41552,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   setInterval(function () { tick(); }, 20000);
 })();
 
-/* 隐藏子页面样式延迟到首次交互时再启用，避免启动时解析约 300KB 暂时用不到的 CSS */
-(function(){
-  var ids=['offline-css','offline-redesign','food-css','life-css','life-css2','music-css','x-v2-css','x-dm-css','display-ui'];
-  var done=false;
-  function on(){
-    if(done) return; done=true;
-    for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el) el.media='all'; }
-    ['pointerdown','touchstart','mousedown','click','keydown','wheel'].forEach(function(ev){ window.removeEventListener(ev,on,true); });
-  }
-  ['pointerdown','touchstart','mousedown','click','keydown','wheel'].forEach(function(ev){ window.addEventListener(ev,on,{capture:true,passive:true}); });
-  function later(){ setTimeout(on,900); }
-  if(document.readyState==='complete') later(); else window.addEventListener('load',later);
-})();
+/* 启动未完成前先暂存桌面图标点击，等全部脚本与皮肤初始化完成后再打开，避免点开半成品界面 */
+window.__phoneMarkReady = window.__phoneMarkReady || function(){};
+setTimeout(function(){ try{ window.__phoneMarkReady(); }catch(e){} }, 0);
 </script>
 
 </body>
