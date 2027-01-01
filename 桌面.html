@@ -11428,6 +11428,11 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.70</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">修复仿微信全局主题顶栏「…」按钮位置：从返回键旁边移回右上角，并与聊天标题垂直居中对齐，和默认顶栏布局一致</div>
+            <div class="log-li">修复仿微信全局主题消息区顶部留白：消息不再被固定顶栏遮挡，底部多余的空白也一并去掉，最后一条消息仍完整停在输入栏上方</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.69</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">修复全局仿微信主题下聊天消息被输入栏遮挡的问题：消息区底部留白按输入栏高度重新对齐，表情包、图片和最后一条消息都能完整显示在输入栏上方</div>
             <div class="log-li">修复聊天里的图片、表情异步加载变高后最后一条消息掉到屏幕底部的问题：加载完成后如果原本停留在底部，会自动继续贴住最新消息</div>
@@ -35726,7 +35731,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     ,'html.wx-gray-exact body #chatRoom #crBody .message-wrapper.sent .sticker-bubble{margin-right:10px !important}'
     ,'html.wx-gray-exact.wx-theme-v2 #chatRoom #crBody{background:transparent !important}'
     ,'html.wx-gray-exact body #chatRoom #crBody{padding-bottom:calc(76px + var(--cr-input-extra, 0px) + env(safe-area-inset-bottom, 0px)) !important}'
-    ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom #crBody{padding-bottom:calc(104px + var(--cr-input-extra, 0px) + env(safe-area-inset-bottom, 0px)) !important}'
+    ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom #crBody{padding-top:calc(max(100px, env(safe-area-inset-top, 0px) + 48px) + 6px) !important;padding-bottom:calc(104px + var(--cr-input-extra, 0px) + env(safe-area-inset-bottom, 0px)) !important}'
+    ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom#chatRoom#chatRoom #chat-room-screen #chat-room-header-default .title-container{top:calc((max(15px, env(safe-area-inset-top, 0px)) + max(100px, env(safe-area-inset-top, 0px) + 48px) - 15px) / 2) !important;bottom:auto !important;transform:translate(-50%,-50%) !important}'
+    ,'html.wx-gray-exact.wx-theme-v2 body #chatRoom#chatRoom#chatRoom #chat-room-screen #chat-room-header-default #chat-settings-btn{position:absolute !important;right:max(var(--wc-header-padding-x,20px), calc(env(safe-area-inset-right, 0px) + 12px)) !important;top:calc((max(15px, env(safe-area-inset-top, 0px)) + max(100px, env(safe-area-inset-top, 0px) + 48px) - 15px) / 2) !important;transform:translateY(-50%) !important;display:inline-block !important;margin:0 !important}'
     ,'html.wx-gray-exact.wx-theme-v2 #chatRoom #chat-room-screen #chat-room-header-default .title,html.wx-gray-exact.wx-theme-v2 #chatRoom #chat-room-screen #chat-room-header-default .title *{color:var(--wc-main-text) !important;-webkit-text-fill-color:var(--wc-main-text) !important}'
     ,'html.wx-gray-exact.wx-theme-v2 #crBody .message-wrapper .message-avatar.init{background:var(--wc-bubble-received,#E6E6E6) !important}'
   ].join('\n');
