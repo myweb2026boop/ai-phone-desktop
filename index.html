@@ -33,8 +33,14 @@
     return h;
   }
   var lastH=0;
+  function pinTop(){
+    try{ if(window.scrollY||window.pageYOffset) window.scrollTo(0,0); }catch(e0){}
+    try{ var de=document.documentElement; if(de && de.scrollTop) de.scrollTop=0; }catch(e1){}
+    try{ var bd=document.body; if(bd && bd.scrollTop) bd.scrollTop=0; }catch(e2){}
+  }
   function apply(){
     var h=visibleHeight(); if(!h) return;
+    pinTop();
     var body=document.body, ph=document.getElementById('phone');
     if(h===lastH && root.style.getPropertyValue('--app-h')===h+'px' && (!body || body.style.height===h+'px') && (!ph || ph.style.height===h+'px')) return;
     lastH=h;
@@ -43,9 +49,10 @@
     root.style.height=h+'px';
     if(body) body.style.height=h+'px';
     if(ph) ph.style.height=h+'px';
-    try{ if(window.scrollY||window.pageYOffset) window.scrollTo(0,0); }catch(e){}
+    pinTop();
   }
   window.__applyViewportFit=apply;
+  window.__pinAppTop=pinTop;
   apply();
   var burst=[0,16,40,90,180,360,700,1200,2200];
   for(var i=0;i<burst.length;i++) setTimeout(apply,burst[i]);
@@ -54,6 +61,15 @@
   window.addEventListener('pageshow',apply,{passive:true});
   window.addEventListener('focus',apply,{passive:true});
   window.addEventListener('load',apply,{passive:true});
+  /* iOS/WebView 在输入框聚焦或键盘弹起时可能把整页向上顶走，导致顶栏消失、输入栏跑到顶部；任何时候都钉回页面顶部 */
+  window.addEventListener('scroll',pinTop,{passive:true});
+  document.addEventListener('focusin',function(e){
+    var t=e.target;
+    if(!t || !(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;
+    pinTop();
+    var ds=[40,120,260,450,700];
+    for(var i=0;i<ds.length;i++) setTimeout(pinTop,ds[i]);
+  },true);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) apply(); });
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',apply,{passive:true});
@@ -11480,6 +11496,10 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.87</span><span class="log-d">2027-01-02</span></div>
+            <div class="log-li">修复聊天时键盘弹起偶尔把整个页面向上顶走、只剩输入栏悬在顶部且内容空白的问题；聚焦输入框和键盘变化时自动把页面钉回顶部</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.86</span><span class="log-d">2027-01-02</span></div>
             <div class="log-li">角色修改通讯录备注的系统提示改为始终单行显示，不再折成两行；名字特别长时也只横向滚动，不换行</div>
