@@ -6189,7 +6189,7 @@ body *:not(input):not(textarea):not([contenteditable="true"]){-webkit-user-selec
 input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important}
 #crBody,#crBody *:not(input):not(textarea):not([contenteditable="true"]){-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important}
 #crBody .kr-tip{text-align:center;font-size:12.5px;color:#9a9aa1;padding:9px 0;margin:2px auto;letter-spacing:.2px}
-#crBody .kr-tip.remark-note{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important;color:#8f8f95!important;font-size:13px!important;line-height:1.5!important;padding:8px 12px!important}
+#crBody .kr-tip.remark-note{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important;color:#8f8f95!important;font-size:13px!important;line-height:1.5!important;padding:8px 8px!important;white-space:nowrap!important;max-width:calc(100% - 12px)!important;width:auto!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}#crBody .kr-tip.remark-note::-webkit-scrollbar{display:none}
 .message-wrapper.sent .message-bubble .bubble-zh.kzh-show{display:block !important;opacity:.55}
 /* 生成回复：输入中提示 / 房间内提示条 */
 #crTyping{display:none !important}
@@ -11480,6 +11480,10 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.86</span><span class="log-d">2027-01-02</span></div>
+            <div class="log-li">角色修改通讯录备注的系统提示改为始终单行显示，不再折成两行；名字特别长时也只横向滚动，不换行</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.85</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">恢复第一页加载速度：不再把第二页两张组件图片塞进头部首屏样式，第一页不再被额外的大图片样式拖慢</div>
