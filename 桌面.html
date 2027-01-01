@@ -11428,6 +11428,10 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.79</span><span class="log-d">2027-01-01</span></div>
+            <div class="log-li">仅微信全局美化：底部标签栏往上抬起 14px，不再贴得离屏幕底边太近</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.78</span><span class="log-d">2027-01-01</span></div>
             <div class="log-li">提升启动速度：减少启动时重复的视口高度适配与整页重排，桌面出现后不再被额外卡住</div>
             <div class="log-li">聊天输入框不再在启动时强制测量排版，空输入时快速复位，打字时仍会自动增高</div>
@@ -35813,7 +35817,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-sender{display:inline-block !important;flex:0 0 auto !important;width:auto !important;max-width:150px !important;height:auto !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:0 !important;text-indent:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;line-height:1 !important;font-size:12px !important;font-weight:500 !important;color:#6B6B6B !important;-webkit-text-fill-color:#6B6B6B !important}',
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-sender::after{content:"：" !important;display:inline !important;margin-left:0 !important;text-indent:0 !important;color:inherit !important;-webkit-text-fill-color:inherit !important}',
     'html.wx-gray-exact body #chatRoom#chatRoom#chatRoom #crBody .quoted-message .quoted-text{display:block !important;flex:0 1 auto !important;min-width:0 !important;width:auto !important;max-width:100% !important;margin:0 0 0 2px !important;padding:0 !important;line-height:1 !important;font-size:13px !important;font-weight:400 !important;color:#7A7A7A !important;-webkit-text-fill-color:#7A7A7A !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;-webkit-line-clamp:unset !important}'
-    ,'html.wx-gray-exact body #chatapp .ca-tabs{height:44px !important;min-height:0 !important;padding:0 !important;margin-bottom:0 !important;box-sizing:border-box !important}'
+    ,'html.wx-gray-exact body #chatapp .ca-tabs{height:calc(44px + 26px) !important;min-height:0 !important;padding:0 0 26px !important;margin-bottom:0 !important;box-sizing:border-box !important}'
     ,'html.wx-gray-exact body #chatapp.mom-on .mom-nav{display:none !important}'
     ,'html.wx-gray-exact body #chatapp .ca-tab{height:44px !important;min-height:0 !important;box-sizing:border-box !important;padding:0 !important;gap:2px !important}'
     ,'html.wx-gray-exact body #chatRoom #crBody .message-wrapper.received .sticker-bubble{margin-left:10px !important}'
