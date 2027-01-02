@@ -11497,6 +11497,10 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       <div class="log-wrap">
         <div class="log-card">
           <div class="log-item">
+            <div class="log-h"><span class="log-v">3.89</span><span class="log-d">2027-01-02</span></div>
+            <div class="log-li">修复角色聊几句就忘记自己上一句的问题：聊天上下文从「按单条气泡 16 条截断」改为按轮保留最近 10 轮完整对话（最多 64 条并保证从 user 轮开头切入），并在系统提示末尾新增「你刚才自己说过的话 · 连续性锁定」，把角色最近 8 条自己发出的内容放到最高优先级锚点，回复必须承接自己上一句、不得前后矛盾</div>
+          </div>
+          <div class="log-item">
             <div class="log-h"><span class="log-v">3.88</span><span class="log-d">2027-01-02</span></div>
             <div class="log-li">聊天设置 → 权限设置新增「绑定美化」：每个 char 可以单独绑定一个全局美化或聊天美化，只在该角色的聊天详情页生效；不绑定则跟随仓库当前全局设置，退出聊天后自动恢复原主题</div>
           </div>
@@ -16949,9 +16953,35 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (!window.CharAPI || !window.CharAPI.ready()) return Promise.reject(new Error('noapi'));
       var c = charOf(name);
       var __allArr = allMsgs()[name] || [];
-      var __tailStart = __allArr.length;
-      while(__tailStart > 0 && __allArr[__tailStart - 1] && __allArr[__tailStart - 1].t === 'u') __tailStart--;
-      var m = __allArr.slice(Math.max(0, __tailStart - 16));
+      var m = [];
+      try {
+        /* 按「轮」保留最近 10 轮完整对话（不再按单条气泡数 16 条截断），
+           避免角色一条回复拆成多个气泡后，两三句话就把上文挤掉；并保证从 user 的一轮开头切入 */
+        var __ctxTurns = 10, __ctxStart = 0, __ctxTurnCount = 0, __ctxLastStart = -1;
+        for (var __ci = __allArr.length - 1; __ci >= 0; __ci--) {
+          var __cx = __allArr[__ci];
+          var __isTurnStart = !!(__cx && __cx.t === 'u' && (__ci === 0 || (__allArr[__ci - 1] && __allArr[__ci - 1].t === 'c')));
+          if (__isTurnStart) {
+            if (__ctxTurnCount >= __ctxTurns) { __ctxStart = __ctxLastStart >= 0 ? __ctxLastStart : 0; break; }
+            __ctxTurnCount++;
+            __ctxLastStart = __ci;
+          }
+        }
+        if (__allArr.length - __ctxStart > 64) {
+          var __minStart = __allArr.length - 64;
+          while (__minStart < __allArr.length) {
+            var __mx = __allArr[__minStart];
+            if (__mx && __mx.t === 'u' && (__minStart === 0 || (__allArr[__minStart - 1] && __allArr[__minStart - 1].t === 'c'))) break;
+            __minStart++;
+          }
+          if (__minStart < __allArr.length) __ctxStart = __minStart;
+        }
+        m = __allArr.slice(__ctxStart);
+      } catch (eCtx) {
+        var __tailStart = __allArr.length;
+        while(__tailStart > 0 && __allArr[__tailStart - 1] && __allArr[__tailStart - 1].t === 'u') __tailStart--;
+        m = __allArr.slice(Math.max(0, __tailStart - 16));
+      }
       var msgs = [];
       var sys = '';
       var gm = groupMembers(name);
@@ -17430,6 +17460,38 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       } catch (eav0) {}
       var personaAnchor = '';
       try { personaAnchor = __charPersonaAnchor((c && c.name) || name, c); } catch (ePan0) {}
+      /* 把角色最近亲口说过的话直接锚定到系统提示末尾，防止模型忘记自己上一句/上一轮内容 */
+      var continuityBlock = '';
+      try {
+        var __cbOwn = [];
+        for (var __cbi = m.length - 1; __cbi >= 0 && __cbOwn.length < 8; __cbi--) {
+          var __cbm = m[__cbi];
+          if (!__cbm || __cbm.t !== 'c' || __cbm.kind === 'remark' || __cbm.kind === 'recall') continue;
+          var __cbt = '';
+          if (__cbm.xhs) __cbt = (window.__xhsPlain ? window.__xhsPlain(__cbm.xhs) : '[分享的小红书内容]');
+          else if (__cbm.kind === 'voice') __cbt = String(__cbm.transcript || __cbm.text || '');
+          else if (__cbm.kind === 'sticker') __cbt = '[表情包' + ((__cbm.stk && (__cbm.stk.t || __cbm.stk.desc)) ? '：' + (__cbm.stk.t || __cbm.stk.desc) : '') + ']';
+          else if (__cbm.kind === 'image') __cbt = '[图片' + ((__cbm.img && __cbm.img.desc) ? '：' + __cbm.img.desc : '') + ']';
+          else if (__cbm.kind === 'transfer') __cbt = '[转账：' + (__cbm.title || '') + (__cbm.note || __cbm.text ? '，' + (__cbm.note || __cbm.text) : '') + ']';
+          else if (__cbm.song) __cbt = '[分享了歌曲：《' + ((__cbm.song && __cbm.song.name) || '未知歌曲') + '》]';
+          else if (__cbm.lyric) __cbt = '[分享了歌词：《' + ((__cbm.lyric && __cbm.lyric.name) || '未知歌曲') + '》]';
+          else __cbt = String(__cbm.text || '');
+          __cbt = __cbt.replace(/<\s*zh(?:\s[^>]*)?>[\s\S]*?<\s*\/\s*zh\s*>/gi, ' ')
+            .replace(/<\s*\/?\s*zh(?:\s[^>]*)?>/gi, ' ')
+            .replace(/\[\[[^\]]+\]\]/g, ' ')
+            .replace(/\s+/g, ' ').trim();
+          if (!__cbt) continue;
+          if (__cbt.length > 160) __cbt = __cbt.slice(0, 160) + '…';
+          __cbOwn.push(__cbt);
+        }
+        if (__cbOwn.length) {
+          __cbOwn.reverse();
+          continuityBlock = '【你刚才自己说过的话 · 连续性锁定（最高优先）】\n' +
+            '下面这些话是你本人刚刚在聊天里已经说出口的内容（从早到晚，最后一条是你最近一次说的）：\n' +
+            __cbOwn.map(function (t, i) { return (i + 1) + '. ' + t; }).join('\n') + '\n' +
+            '回复前必须先对照上面你自己说过的话：绝不能忘记、否认或说反自己刚说过的话；不要重复自己已经说过的同义内容；user 的新消息如果是在接你的上一句，你必须顺着你自己的上一句自然接下去；如果这些内容与旧记忆有冲突，以你刚刚实际说过的话和当前聊天记录为准。';
+        }
+      } catch (eCb0) {}
       var sysWithBook = sys;
       try {
         if (window.__bookCompose && wbEntriesChat.length) {
@@ -17440,7 +17502,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
           sysWithBook = sys ? (sys + '\n\n' + bkBlock) : bkBlock;
         }
       } catch (wbE) {}
-      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (remarkBlock ? '\n\n' + remarkBlock : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (reactProtocol ? '\n\n' + reactProtocol : '') + (reactBlock ? '\n\n' + reactBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') });
+      msgs.push({ role: 'system', content: (sysWithBook || '') + (base ? '\n\n' + base : '') + (remarkBlock ? '\n\n' + remarkBlock : '') + (uBlock ? '\n\n' + uBlock : '') + (pBlock ? '\n\n' + pBlock : '') + (lBlock ? '\n\n' + lBlock : '') + (payBlock ? '\n\n' + payBlock : '') + (memBlock ? '\n\n' + memBlock : '') + (longStoryBlock ? '\n\n' + longStoryBlock : '') + (offlineMemBlock ? '\n\n' + offlineMemBlock : '') + (stkBlock ? '\n\n' + stkBlock : '') + (tfBlock ? '\n\n' + tfBlock : '') + (capBlock ? '\n\n' + capBlock : '') + (reactProtocol ? '\n\n' + reactProtocol : '') + (reactBlock ? '\n\n' + reactBlock : '') + (albumShareBlock ? '\n\n' + albumShareBlock : '') + (PHOTO_SHARING_RULES ? '\n\n' + PHOTO_SHARING_RULES : '') + (avatarVisionBlock ? '\n\n' + avatarVisionBlock : '') + (avatarSilenceBlock ? '\n\n' + avatarSilenceBlock : '') + (avatarBlock ? '\n\n' + avatarBlock : '') + (timeBlock ? '\n\n' + timeBlock : '') + (wbReview ? '\n\n' + wbReview : '') + (personaAnchor ? '\n\n' + personaAnchor : '') + (continuityBlock ? '\n\n' + continuityBlock : '') });
       if (extra) msgs.push({ role: 'system', content: extra });
       m.forEach(function (x) {
         if (x.kind === 'remark') return;
