@@ -8612,7 +8612,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
       Object.keys(al).forEach(function (k) { if (al[k] === oldName) al[k] = newName; });
       al[oldName] = newName;
       save('chat.alias', al);
-      ['chat.msgs', 'chat.bg', 'chat.bind', 'chat.lang', 'chat.replyMax', 'chat.avatarAuto', 'chat.avatarLog', 'chat.avatarDesc', 'chat.stkBind', 'chat.drafts', 'chat.timeSense', 'chat.memoryArchive', 'chat.bookBind'].forEach(function (k) { migrateObjKey(k, oldName, newName); });
+      ['chat.msgs', 'chat.bg', 'chat.bind', 'chat.lang', 'chat.replyMax', 'chat.avatarAuto', 'chat.avatarLog', 'chat.avatarDesc', 'chat.stkBind', 'chat.skinBind', 'chat.drafts', 'chat.timeSense', 'chat.memoryArchive', 'chat.bookBind'].forEach(function (k) { migrateObjKey(k, oldName, newName); });
       ['chat.pins'].forEach(function (k) { migrateArrayKey(k, oldName, newName); });
       var rs = rows(), hit = false, dup = false, i;
       for (i = 0; i < rs.length; i++) if (rs[i] && rs[i].n === newName) dup = true;
@@ -11496,6 +11496,10 @@ html.wx-gray-exact body #chatapp .message-wrapper .lyric-card{background:#fff !i
       </div>
       <div class="log-wrap">
         <div class="log-card">
+          <div class="log-item">
+            <div class="log-h"><span class="log-v">3.88</span><span class="log-d">2027-01-02</span></div>
+            <div class="log-li">聊天设置 → 权限设置新增「绑定美化」：每个 char 可以单独绑定一个全局美化或聊天美化，只在该角色的聊天详情页生效；不绑定则跟随仓库当前全局设置，退出聊天后自动恢复原主题</div>
+          </div>
           <div class="log-item">
             <div class="log-h"><span class="log-v">3.87</span><span class="log-d">2027-01-02</span></div>
             <div class="log-li">修复聊天时键盘弹起偶尔把整个页面向上顶走、只剩输入栏悬在顶部且内容空白的问题；聚焦输入框和键盘变化时自动把页面钉回顶部</div>
@@ -20306,6 +20310,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       render();
       try{ var sp=document.getElementById('stkPanel'); if(sp && sp.classList.contains('on')){ sp.classList.remove('on'); } }catch(e0){}
       room.classList.add('open');
+      try { if (window.__syncCharBeauty) window.__syncCharBeauty(); } catch (eSkin) {}
       try { fitInput(); } catch (e0) {}
       requestAnimationFrame(layoutReactionBadges);
       setTimeout(layoutReactionBadges, 80);
@@ -22381,6 +22386,90 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     });
   }
 
+  function skinBindMap() { try { var v = JSON.parse(localStorage.getItem('chat.skinBind') || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; } }
+  function skinBindListAsset(id) {
+    if (!id) return null;
+    try { return window.__skinBeautyById ? window.__skinBeautyById(id) : null; } catch (e) { return null; }
+  }
+  function skinBindLabel(name) {
+    var nm = name || curName || window.__curRoom || '';
+    var a = skinBindListAsset(skinBindMap()[nm] || '');
+    return a ? a.label : '跟随全局';
+  }
+  function openSkinBindChooser() {
+    var nm = curName || window.__curRoom || '';
+    var bm = skinBindMap();
+    var cur = bm[nm] || '';
+    if (cur && !skinBindListAsset(cur)) cur = '';
+    openInfo('绑定美化', function (box) {
+      var note = document.createElement('div');
+      note.className = 'ci-note';
+      note.textContent = '选一个美化后，只对「' + (nm || '这个角色') + '」的聊天详情页生效；不绑定则跟随仓库当前启用的全局美化 / 聊天美化。';
+      box.appendChild(note);
+      var globals = [], chats = [];
+      try {
+        (window.__skinBeautyCandidates ? window.__skinBeautyCandidates() : []).forEach(function (a) {
+          if (!a) return;
+          if (a.kind === 'global') globals.push(a);
+          else if (a.kind === 'chat') chats.push(a);
+        });
+      } catch (e) {}
+      if (!globals.length && !chats.length) {
+        var empty = document.createElement('div');
+        empty.className = 'ci-note';
+        empty.textContent = '仓库里还没有可绑定的美化素材';
+        box.appendChild(empty);
+      }
+      var ticks = [];
+      function addRow(id, label, kind) {
+        var r = document.createElement('div');
+        r.className = 'ci-row tap';
+        var k = document.createElement('span');
+        k.className = 'ci-k';
+        k.textContent = label;
+        r.appendChild(k);
+        if (kind) {
+          var v = document.createElement('span');
+          v.className = 'ci-v';
+          v.textContent = kind;
+          r.appendChild(v);
+        }
+        var tick = document.createElement('span');
+        tick.className = 'ci-v';
+        tick.style.width = '18px';
+        tick.style.textAlign = 'right';
+        tick.textContent = cur === id ? '✓' : '';
+        r.appendChild(tick);
+        ticks.push({ id: id, el: tick });
+        r.addEventListener('click', function () {
+          cur = id;
+          if (id) bm[nm] = id; else delete bm[nm];
+          try { localStorage.setItem('chat.skinBind', JSON.stringify(bm)); } catch (e) {}
+          ticks.forEach(function (t) { t.el.textContent = cur === t.id ? '✓' : ''; });
+          paintPriv();
+          try { if (window.__syncCharBeauty) window.__syncCharBeauty(); } catch (e2) {}
+          toast(id ? '已为「' + (nm || '当前角色') + '」绑定美化：' + label : '已设为跟随全局美化');
+        });
+        box.appendChild(r);
+      }
+      addRow('', '跟随全局', '');
+      if (globals.length) {
+        var gh = document.createElement('div');
+        gh.className = 'ci-note';
+        gh.textContent = '全局美化';
+        box.appendChild(gh);
+        globals.forEach(function (a) { addRow(a.id, a.label, '全局'); });
+      }
+      if (chats.length) {
+        var ch = document.createElement('div');
+        ch.className = 'ci-note';
+        ch.textContent = '聊天美化';
+        box.appendChild(ch);
+        chats.forEach(function (a) { addRow(a.id, a.label, '聊天'); });
+      }
+    });
+  }
+
   function privIco(svg, bg) {
     var a = document.createElement('span');
     a.className = 'ci-av ci-ico';
@@ -22416,6 +22505,7 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       var icoCam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6h3.1L8.5 6.4h7l1.4 2.2H20v10H4z"/><circle cx="12" cy="13.3" r="3"/></svg>';
       var icoLang = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.5 2.3 3.8 5 3.8 8.2s-1.3 5.9-3.8 8.2c-2.5-2.3-3.8-5-3.8-8.2s1.3-5.9 3.8-8.2z"/></svg>';
       var icoBook = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.4A2.4 2.4 0 0 1 6.9 3H19.5v15.6H6.9a2.4 2.4 0 0 0-2.4 2.4z"/><path d="M4.5 18.6A2.4 2.4 0 0 1 6.9 16h12.6M8 7.4h7"/></svg>';
+      var icoSkin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c4.7 0 8.5 3.6 8.5 8.1 0 2.7-2.2 4.9-4.9 4.9h-1.1c-.7 0-1.3.6-1.3 1.3 0 .3.1.6.3.9.2.3.4.7.4 1.1 0 1.1-.8 1.7-1.9 1.7-4.7 0-8.5-3.8-8.5-8.5S7.3 3.5 12 3.5z"/><circle cx="8.2" cy="11.2" r="1.1"/><circle cx="11.2" cy="7.9" r="1.1"/><circle cx="15.3" cy="8.6" r="1.1"/><circle cx="16.9" cy="12.1" r="1.1"/></svg>';
 
       /* 绑定专属 user */
       box.appendChild(privRow(privIco(icoUser, b && b.u && b.u.avatar ? b.u.avatar : ''), '绑定专属 user', b ? (b.u.nick || b.u.name || '') : '未绑定', openBindChooser));
@@ -22452,6 +22542,9 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
 
       /* 局部绑定世界书 */
       box.appendChild(privRow(privIco(icoBook, ''), '局部绑定世界书', bookBindLabel(), openBookBindChooser));
+
+      /* 单独绑定美化（只对这个角色生效） */
+      box.appendChild(privRow(privIco(icoSkin, ''), '绑定美化', skinBindLabel(curName), openSkinBindChooser));
 
       /* 回复语言 */
       box.appendChild(privRow(privIco(icoLang, ''), '回复语言', langLabel(langMap()[curName]), openLangChooser));
@@ -35889,6 +35982,36 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   __wxDef('WX_VARIANTS', 'WX_VARIANTS');
   var WX_ASSET_ID = 'builtin-wx-global';
   function isGlobalAsset(a){ return !!(a && a.data && a.data.kind === 'global' && (typeof a.data.css === 'string' || typeof a.data.themeKey === 'string' || typeof a.data.raw === 'string')); }
+  window.__isGlobalSkinAsset = isGlobalAsset;
+  window.__skinBeautyLabel = function(a){
+    var nm = String((a && (a.name || (a.data && a.data.name))) || '美化');
+    if (a && isGlobalAsset(a)) nm = nm.replace(/^uwu/, '').replace(/by愿愿$/i, '');
+    return nm || '美化';
+  };
+  window.__skinBeautyCandidates = function(){
+    var out = [];
+    try {
+      repoLoad().forEach(function(a){
+        if (!a) return;
+        if (isGlobalAsset(a)) out.push({ id: a.id, label: window.__skinBeautyLabel(a), kind: 'global' });
+        else if (a.type === 'chat') out.push({ id: a.id, label: window.__skinBeautyLabel(a), kind: 'chat' });
+      });
+    } catch(e){}
+    return out;
+  };
+  window.__skinBeautyById = function(id){
+    if (!id) return null;
+    try {
+      var list = repoLoad();
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i];
+        if (!a || a.id !== id) continue;
+        if (isGlobalAsset(a)) return { id: a.id, label: window.__skinBeautyLabel(a), kind: 'global' };
+        if (a.type === 'chat') return { id: a.id, label: window.__skinBeautyLabel(a), kind: 'chat' };
+      }
+    } catch(e){}
+    return null;
+  };
   function wxVariantRaw(a){
     if (!a || !a.data) return '';
     if (a.data.themeKey && WX_VARIANTS[a.data.themeKey]) return WX_VARIANTS[a.data.themeKey].raw;
@@ -36110,7 +36233,8 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
     }
     syncGrayChatLayout(!!on);
   }
-  function setGlobalSkin(id, silent){
+  function setGlobalSkin(id, silent, opts){
+    var keepStore = !!(opts && opts.keepStore);
     var st = document.getElementById('wxGlobalCss');
     var target = id && id !== 'default' ? id : 'default';
     var qqStyle = document.getElementById('qq-xiaoshuilan');
@@ -36124,8 +36248,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
       if (chatTopFix) chatTopFix.disabled = false;
       if (chatBotFix) chatBotFix.disabled = false;
       setGrayExactMode(false, '', '', false);
-      try { localStorage.removeItem('chat.global.skin'); } catch(e){}
-      var m0 = repoMetaLoad(); m0.global = ''; repoMetaSave(m0);
+      if (!keepStore) {
+        try { localStorage.removeItem('chat.global.skin'); } catch(e){}
+        var m0 = repoMetaLoad(); m0.global = ''; repoMetaSave(m0);
+      }
       if (!silent) toast('已切换为默认全局');
     } else {
       var a = repoLoad().filter(function(x){ return x.id === target && isGlobalAsset(x); })[0];
@@ -36147,8 +36273,10 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
         var uu = String(css).match(/https:\/\/[^')"\s]+/g) || [];
         uu.forEach(function(u){ var im = new Image(); im.src = u; });
       } catch(e){}
-      try { localStorage.setItem('chat.global.skin', a.id); } catch(e){}
-      var m = repoMetaLoad(); m.global = a.id; repoMetaSave(m);
+      if (!keepStore) {
+        try { localStorage.setItem('chat.global.skin', a.id); } catch(e){}
+        var m = repoMetaLoad(); m.global = a.id; repoMetaSave(m);
+      }
       if (!silent) toast('已切换为「' + a.name + '」');
     }
     try { if (typeof paint === 'function') paint(true); } catch(e){}
@@ -36198,6 +36326,59 @@ Remember past photos, timing, and continuity across turns. Do not mention or tre
   }
   repoSeedBuiltin();
   restoreGlobalSkin();
+  /* ===== 每个 char 单独绑定美化：进入该角色聊天时临时套用，退出后恢复仓库当前全局设置 ===== */
+  var _charBeautyTmp = { tempGlobal: false, lastCss: (function(){ try { return localStorage.getItem('chat.beauty.css') || ''; } catch(e){ return ''; } })() };
+  function charBeautyBindMap(){
+    try { var v = JSON.parse(localStorage.getItem('chat.skinBind') || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch(e){ return {}; }
+  }
+  function charBeautyAsset(name){
+    var id = name ? charBeautyBindMap()[name] : '';
+    if (!id) return null;
+    var list = repoLoad();
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (!a || a.id !== id) continue;
+      if (isGlobalAsset(a) || a.type === 'chat') return a;
+    }
+    return null;
+  }
+  function syncCharBeauty(){
+    try {
+      var roomEl = document.getElementById('chatRoom');
+      var open = !!(roomEl && roomEl.classList.contains('open'));
+      var nm = open ? (window.__curRoom || '') : '';
+      var a = open ? charBeautyAsset(nm) : null;
+      var baseGlobal = globalSkinId();
+      var wantTempGlobal = !!(a && isGlobalAsset(a) && a.id !== baseGlobal);
+      var baseCss = '';
+      try { baseCss = localStorage.getItem('chat.beauty.css') || ''; } catch(e){}
+      if (wantTempGlobal) {
+        if (!_charBeautyTmp.tempGlobal || document.documentElement.getAttribute('data-char-beauty-g') !== a.id) {
+          setGlobalSkin(a.id, true, { keepStore: true });
+          document.documentElement.setAttribute('data-char-beauty-g', a.id);
+        }
+        _charBeautyTmp.tempGlobal = true;
+      } else if (_charBeautyTmp.tempGlobal) {
+        setGlobalSkin(baseGlobal, true, { keepStore: true });
+        document.documentElement.removeAttribute('data-char-beauty-g');
+        _charBeautyTmp.tempGlobal = false;
+      }
+      var css = baseCss;
+      if (a && a.type === 'chat') {
+        var bc = String((a.data && a.data.css) || a.raw || '');
+        if (bc.trim()) css = bc;
+      }
+      if (css !== _charBeautyTmp.lastCss) {
+        repoInjectChatCss(css);
+        _charBeautyTmp.lastCss = css;
+      }
+    } catch(e){}
+  }
+  window.__syncCharBeauty = syncCharBeauty;
+  try {
+    var __chatRoomWatch = document.getElementById('chatRoom');
+    if (__chatRoomWatch && window.MutationObserver) new MutationObserver(syncCharBeauty).observe(__chatRoomWatch, { attributes: true, attributeFilter: ['class'] });
+  } catch(e){}
   var __caGlobalBtn = document.getElementById('caGlobalBtn');
   if (__caGlobalBtn && !__caGlobalBtn.__gskinBound) {
     __caGlobalBtn.__gskinBound = true;
